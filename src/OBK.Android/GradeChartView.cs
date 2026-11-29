@@ -61,7 +61,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
             var rect = new RectF((float)shape.X, (float)shape.Y, (float)Math.Max(0, shape.Width), (float)Math.Max(0, shape.Height));
             switch (shape.Kind)
             {
-                case ChartShapeKind.Rect when shape.Ink == ChartInk.Selection:
+                case ChartShapeKind.Rect when shape.Ink is ChartInk.Selection or ChartInk.Hover:
                     canvas.StrokeColor = color;
                     canvas.StrokeSize = 2;
                     canvas.DrawRoundedRectangle(rect, (float)shape.Radius);
@@ -119,7 +119,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
             ChartInk.Unknown => Color.FromArgb(dark ? "#9AA2AD" : "#7A8089"),
             ChartInk.Secondary => secondary,
             ChartInk.Grid => (dark ? ReaderTheme.DarkRelatedStroke : ReaderTheme.RelatedStroke).WithAlpha(0.35f),
-            ChartInk.BubbleText => dark ? ReaderTheme.DarkSurface : ReaderTheme.Surface,
+            ChartInk.Hover => dark ? ReaderTheme.DarkAccent : ReaderTheme.Accent,
             _ => text
         };
     }

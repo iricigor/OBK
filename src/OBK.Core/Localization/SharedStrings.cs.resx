@@ -491,8 +491,8 @@
   <data name="MarksOverall" xml:space="preserve"><value>Celkový průměr (vypočteno): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · celkový průměr (vypočteno): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Průměr předmětu {0}, pásmo známky {1}</value></data>
-  <data name="MarksTimeline" xml:space="preserve"><value>Hodnocení v čase · výška = váha</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Časová osa hodnocení ({0}); výška sloupce odpovídá váze</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Vypočteno aplikací OBK ze známek a vah; škola tento průměr neuvádí.</value></data>
   <data name="RefreshInterval" xml:space="preserve"><value>Interval automatického obnovování</value></data>
   <data name="RefreshOff" xml:space="preserve"><value>Vypnuto</value></data>
   <data name="Refresh15Minutes" xml:space="preserve"><value>15 minut</value></data>

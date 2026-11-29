@@ -16,6 +16,8 @@ public sealed class GradeChartView : FrameworkElement
     public static readonly DependencyProperty AverageProperty = Register(nameof(Average), typeof(GradeAverage));
     public static readonly DependencyProperty ModeProperty = Register(nameof(Mode), typeof(GradeChartMode), GradeChartMode.Gauge);
     public static readonly DependencyProperty SelectedIdProperty = Register(nameof(SelectedId), typeof(string));
+    public static readonly DependencyProperty HoveredIdProperty = DependencyProperty.Register(nameof(HoveredId), typeof(string), typeof(GradeChartView),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
     public static readonly DependencyProperty IsDarkProperty = Register(nameof(IsDark), typeof(bool), false);
     public static readonly DependencyProperty CommandProperty = DependencyProperty.Register(nameof(Command), typeof(ICommand), typeof(GradeChartView));
     private GradeChartLayout? layout;
@@ -24,6 +26,7 @@ public sealed class GradeChartView : FrameworkElement
     public GradeAverage? Average { get => (GradeAverage?)GetValue(AverageProperty); set => SetValue(AverageProperty, value); }
     public GradeChartMode Mode { get => (GradeChartMode)GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
     public string? SelectedId { get => (string?)GetValue(SelectedIdProperty); set => SetValue(SelectedIdProperty, value); }
+    public string? HoveredId { get => (string?)GetValue(HoveredIdProperty); set => SetValue(HoveredIdProperty, value); }
     public bool IsDark { get => (bool)GetValue(IsDarkProperty); set => SetValue(IsDarkProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
 
@@ -42,7 +45,7 @@ public sealed class GradeChartView : FrameworkElement
 
     private GradeChartLayout? Build(double width) => Mode switch
     {
-        GradeChartMode.Timeline => Grades is { } grades ? GradeChart.Timeline(grades, width, SelectedId) : null,
+        GradeChartMode.Timeline => Grades is { } grades ? GradeChart.Timeline(grades, width, SelectedId, HoveredId) : null,
         _ => GaugeAverage is { } average ? GradeChart.Gauge(average, width, Mode == GradeChartMode.CompactGauge) : null
     };
 
@@ -71,7 +74,7 @@ public sealed class GradeChartView : FrameworkElement
             var brush = Ink(shape);
             switch (shape.Kind)
             {
-                case ChartShapeKind.Rect when shape.Ink == ChartInk.Selection:
+                case ChartShapeKind.Rect when shape.Ink is ChartInk.Selection or ChartInk.Hover:
                     context.DrawRoundedRectangle(null, new Pen(brush, 2), Rect(shape), shape.Radius, shape.Radius);
                     break;
                 case ChartShapeKind.Rect when shape.Hatched:
@@ -117,7 +120,15 @@ public sealed class GradeChartView : FrameworkElement
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        Cursor = Mode == GradeChartMode.Timeline && layout?.Hit(e.GetPosition(this).X) is not null ? Cursors.Hand : null;
+        var id = Mode == GradeChartMode.Timeline ? layout?.Hit(e.GetPosition(this).X) : null;
+        Cursor = id is not null ? Cursors.Hand : null;
+        if (Mode == GradeChartMode.Timeline && HoveredId != id) HoveredId = id;
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (Mode == GradeChartMode.Timeline) HoveredId = null;
     }
 
     private static Rect Rect(ChartShape shape) => new(shape.X, shape.Y, Math.Max(0, shape.Width), Math.Max(0, shape.Height));
@@ -131,8 +142,8 @@ public sealed class GradeChartView : FrameworkElement
         ChartInk.Unknown => Resource("GradeUnknown"),
         ChartInk.Secondary => Resource("MessageHeaderSecondary"),
         ChartInk.Grid => Resource("RelatedStroke", 0.35),
-        ChartInk.Bubble or ChartInk.Text or ChartInk.Selection => Resource("TextPrimary"),
-        ChartInk.BubbleText => Resource("Surface"),
+        ChartInk.Text or ChartInk.Selection => Resource("TextPrimary"),
+        ChartInk.Hover => Resource("Accent"),
         _ => Resource("TextPrimary")
     };
 

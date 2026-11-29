@@ -491,8 +491,8 @@
   <data name="MarksOverall" xml:space="preserve"><value>Overall average (calculated): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · overall average (calculated): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Subject average {0}, grade band {1}</value></data>
-  <data name="MarksTimeline" xml:space="preserve"><value>Assessments over time · height = weight</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Timeline of {0} assessments; bar height shows weight</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Calculated by OBK from grades and weights; the school did not provide this average.</value></data>
   <data name="RefreshInterval" xml:space="preserve"><value>Automatic refresh interval</value></data>
   <data name="RefreshOff" xml:space="preserve"><value>Off</value></data>
   <data name="Refresh15Minutes" xml:space="preserve"><value>15 minutes</value></data>

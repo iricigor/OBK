@@ -37,6 +37,8 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
+    private string? hoveredMarkId;
+    public string? HoveredMarkId { get => hoveredMarkId; set => Set(ref hoveredMarkId, value); }
     public bool HasOverall => !IsRecent && Overall.Count > 0;
     public bool Busy { get => busy; private set { if (Set(ref busy, value)) CommandManager.InvalidateRequerySuggested(); } }
     public bool IsRecent { get => recent; set { if (Set(ref recent, value)) { Notify(nameof(IsSubjects)); Notify(nameof(HasOverall)); Apply(); } } }

@@ -56,16 +56,23 @@ internal sealed class MarksDetailPage : ContentPage
         var grades = entry.Grades;
         var summary = new VerticalStackLayout
         {
-            Padding = new Thickness(20, 16), Spacing = 4,
-            Children = { new Label { Text = entry.AverageLabel, FontSize = 12 } }
+            Padding = new Thickness(20, 12, 20, 10), Spacing = 6
         };
-        if (grades is null)
-            summary.Add(new Label { Text = (entry with { Assessment = null }).Value, FontSize = 24, FontAttributes = FontAttributes.Bold });
-        else
-            summary.Add(new ContentView { Content = GradeChartView.Gauge(grades), Margin = new Thickness(0, 8, 0, 0) });
-        summary.Add(new Label { Text = entry.CountText, FontSize = 12 });
+        var subjectEntry = entry with { Assessment = null };
+        var value = new Label { Text = subjectEntry.Value, FontSize = 16, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center };
+        if (subjectEntry.IsCalculated)
+        {
+            ToolTipProperties.SetText(value, subjectEntry.ValueHint);
+            SemanticProperties.SetHint(value, subjectEntry.ValueHint);
+        }
+        var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
+        row.Add(new Label { Text = entry.AverageLabel, FontSize = 12, VerticalOptions = LayoutOptions.Center });
+        row.Add(value, 1);
+        row.Add(new Label { Text = entry.CountText, FontSize = 12, VerticalOptions = LayoutOptions.Center }, 2);
+        summary.Add(row);
         if (grades is not null)
         {
+            summary.Add(GradeChartView.Gauge(grades));
             var timeline = GradeChartView.Timeline(grades);
             timeline.SelectedId = openedId;
             timeline.MarkTapped += async id =>
@@ -73,8 +80,6 @@ internal sealed class MarksDetailPage : ContentPage
                 if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
                     await OpenAsync(assessment);
             };
-            summary.Add(new BoxView { HeightRequest = 1, Margin = new Thickness(0, 12, 0, 6) });
-            summary.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksTimeline, FontSize = 12 }));
             summary.Add(timeline);
         }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
@@ -86,18 +91,20 @@ internal sealed class MarksDetailPage : ContentPage
         {
             var button = ReaderTheme.StartAlignedButton(new Button
             {
-                Text = assessment.Value + "  ·  " + assessment.Title,
-                Padding = new Thickness(20, 12), LineBreakMode = LineBreakMode.WordWrap
+                Text = assessment.Value + "  ·  " + assessment.Title, LineBreakMode = LineBreakMode.WordWrap
             });
+            button.SetDynamicResource(Button.PaddingProperty, "AssessmentButtonPadding");
             SemanticProperties.SetDescription(button, assessment.AccessibleName);
             button.Clicked += async (_, _) => { if (!Busy) await OpenAsync(assessment); };
             content.Add(button);
-            content.Add(ReaderTheme.Metadata(new Label
+            var info = ReaderTheme.Metadata(new Label
             {
                 Text = assessment.Detail +
                     (assessment.IsNew ? " · " + SharedStrings.MarksNew : ""),
-                Padding = new Thickness(20, 0, 20, 12), FontSize = 12
-            }));
+                FontSize = 12
+            });
+            info.SetDynamicResource(Label.PaddingProperty, "AssessmentDetailPadding");
+            content.Add(info);
             if (assessment.Assessment!.Id == openedId)
             {
                 var detail = ReaderTheme.Panel(new Label { Text = assessment.AssessmentDetail, FontSize = 13 }, 16);

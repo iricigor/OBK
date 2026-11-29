@@ -3,10 +3,11 @@ using System.Globalization;
 
 namespace OBK.Core;
 
-public sealed record GradeAverage(decimal Value)
+public sealed record GradeAverage(decimal Value, bool Calculated = false)
 {
     public int Band => GradeScale.Band(Value);
     public string Text => GradeScale.Format(Value);
+    public string DisplayText => Calculated ? Text + "*" : Text;
 }
 
 public sealed record GradeItem(Mark Mark, int? Grade);
@@ -14,7 +15,8 @@ public sealed record GradeItem(Mark Mark, int? Grade);
 public sealed record SubjectGrades(GradeAverage Average, IReadOnlyList<GradeItem> Items)
 {
     public int MaxWeight => Math.Max(1, Items.Max(item => item.Mark.Weight ?? 0));
-    public string GaugeName => Localized.Format(SharedStrings.MarksGaugeName, Average.Text, Average.Band);
+    public string GaugeName => Localized.Format(SharedStrings.MarksGaugeName, Average.DisplayText, Average.Band) +
+        (Average.Calculated ? " " + SharedStrings.MarksCalculated : "");
     public string TimelineName => Localized.Format(SharedStrings.MarksTimelineName, Items.Count);
 }
 
@@ -48,14 +50,30 @@ public static class GradeScale
 
     public static SubjectGrades? For(SubjectMarks subject)
     {
-        if (subject.PointsOnly || ParseAverage(subject.AverageText) is not { } average) return null;
+        if (subject.PointsOnly) return null;
         var items = subject.Marks.OrderBy(mark => mark.Date).ThenBy(mark => mark.Edited)
             .ThenBy(mark => mark.Id, StringComparer.Ordinal)
             .Select(mark => new GradeItem(mark, Grade(mark))).ToArray();
         // An integer outside 1–5 suggests a different grading scale for this subject.
         var otherScale = subject.Marks.Any(mark => !mark.IsPoints && Grade(mark) is null &&
             int.TryParse(mark.MarkText.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _));
-        return otherScale || items.All(item => item.Grade is null) ? null : new(new(average), items);
+        if (otherScale || items.All(item => item.Grade is null)) return null;
+        if (!HasSchoolAverage(subject.AverageText))
+            return Calculate(subject) is { } calculated ? new(new(calculated, Calculated: true), items) : null;
+        return ParseAverage(subject.AverageText) is { } average ? new(new(average), items) : null;
+    }
+
+    // Blank or placeholder text such as "-" means the school supplied no average.
+    public static bool HasSchoolAverage(string? text) => text?.Any(char.IsAsciiDigit) == true;
+
+    // Used only when the school supplies no average, and only when every assessment is an unmodified
+    // 1–5 grade with a known weight; otherwise the result would rest on guessed values.
+    public static decimal? Calculate(SubjectMarks subject)
+    {
+        if (subject.Marks.Count == 0 || subject.Marks.Any(mark => Grade(mark) is null || mark.Weight is null)) return null;
+        var total = subject.Marks.Sum(mark => mark.Weight!.Value);
+        return total == 0 ? null : Math.Round((decimal)subject.Marks.Sum(mark => Grade(mark)!.Value * mark.Weight!.Value) / total,
+            2, MidpointRounding.AwayFromZero);
     }
 
     public static IReadOnlyList<OverallGrade> Overall(MarksCatalog catalog)
@@ -73,7 +91,7 @@ public static class GradeScale
 }
 
 public enum ChartShapeKind { Rect, Line, Text }
-public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Bubble, BubbleText, Selection }
+public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover }
 public enum ChartAlign { Start, Center, End }
 
 public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double Width, double Height, ChartInk Ink)
@@ -98,7 +116,7 @@ public sealed record GradeChartLayout(IReadOnlyList<ChartShape> Shapes, IReadOnl
 public static class GradeChart
 {
     private const double Gap = 3;
-    public const double GaugeHeight = 72;
+    public const double GaugeHeight = 42;
     public const double CompactGaugeHeight = 16;
 
     public static double Position(decimal value, double width) => (double)(value - 1) / 4 * width;
@@ -107,8 +125,8 @@ public static class GradeChart
     {
         var shapes = new List<ChartShape>();
         if (width <= 0) return new(shapes, [], compact ? CompactGaugeHeight : GaugeHeight);
-        var top = compact ? 3 : 26;
-        var height = compact ? 10 : 22;
+        var top = compact ? 3 : 4;
+        var height = compact ? 10 : 18;
         var edges = new[] { 1m }.Concat(GradeScale.Boundaries).Append(5m).ToArray();
         for (var grade = 1; grade <= 5; grade++)
         {
@@ -119,33 +137,28 @@ public static class GradeChart
                 { Grade = grade, Radius = 3 });
             if (!compact)
                 shapes.Add(new(ChartShapeKind.Text, left, top, right - left, height, active ? ChartInk.OnGrade : ChartInk.GradeText)
-                    { Grade = grade, Text = grade.ToString(CultureInfo.InvariantCulture), Bold = true });
+                    { Grade = grade, Text = grade.ToString(CultureInfo.InvariantCulture), Bold = true, FontSize = 11 });
         }
         var x = Math.Clamp(Position(average.Value, width), 1.5, width - 1.5);
-        shapes.Add(new(ChartShapeKind.Line, x, top - 5, 0, height + 10, ChartInk.Text) { Bold = true });
+        shapes.Add(new(ChartShapeKind.Line, x, top - 4, 0, height + 8, ChartInk.Text) { Bold = true });
         if (compact) return new(shapes, [], CompactGaugeHeight);
-        var bubbleWidth = average.Text.Length * 7 + 14;
-        var bubbleX = Math.Clamp(x - bubbleWidth / 2, 0, width - bubbleWidth);
-        shapes.Add(new(ChartShapeKind.Rect, bubbleX, 0, bubbleWidth, 18, ChartInk.Bubble) { Radius = 4 });
-        shapes.Add(new(ChartShapeKind.Text, bubbleX, 0, bubbleWidth, 18, ChartInk.BubbleText)
-            { Text = average.Text, FontSize = 11, Bold = true });
         foreach (var edge in edges)
         {
             var align = edge == 1 ? ChartAlign.Start : edge == 5 ? ChartAlign.End : ChartAlign.Center;
-            shapes.Add(Label(Position(edge, width), top + height + 6, GradeScale.Format(edge), align, ChartInk.Secondary));
+            shapes.Add(Label(Position(edge, width), top + height + 4, GradeScale.Format(edge), align, ChartInk.Secondary, 11));
         }
         return new(shapes, [], GaugeHeight);
     }
 
-    public static GradeChartLayout Timeline(SubjectGrades grades, double width, string? selectedId = null)
+    public static GradeChartLayout Timeline(SubjectGrades grades, double width, string? selectedId = null, string? hoveredId = null)
     {
         var shapes = new List<ChartShape>();
         var items = grades.Items;
-        const double labelTop = 22, plot = 72, below = 20, axis = 18;
+        const double labelTop = 14, plot = 56, below = 17, axis = 15;
         var height = labelTop + plot + below + axis;
         if (width <= 0 || items.Count == 0) return new(shapes, [], height);
         var gap = items.Count > 20 ? 2.0 : 6.0;
-        var barWidth = Math.Clamp((width - gap * (items.Count - 1)) / items.Count, 3, 22);
+        var barWidth = Math.Clamp((width - gap * (items.Count - 1)) / items.Count, 3, 24);
         var centers = Place(items.Select(item => item.Mark.Date).ToArray(), width, barWidth, gap);
         var labels = barWidth >= 14;
         var baseline = labelTop + plot;
@@ -162,16 +175,23 @@ public static class GradeChart
             var known = item.Grade is not null && mark.Weight is not null;
             shapes.Add(new(ChartShapeKind.Rect, left, baseline - barHeight, barWidth, barHeight,
                 known ? ChartInk.Grade : ChartInk.Unknown) { Grade = item.Grade ?? 0, Hatched = !known, Radius = 2 });
+            if (mark.Id == hoveredId && mark.Id != selectedId)
+                shapes.Add(new(ChartShapeKind.Rect, left - 3, baseline - barHeight - 3, barWidth + 6, barHeight + 3, ChartInk.Hover)
+                    { Radius = 3 });
             if (mark.Id == selectedId)
                 shapes.Add(new(ChartShapeKind.Rect, left - 3, baseline - barHeight - 3, barWidth + 6, barHeight + 3, ChartInk.Selection)
-                    { Hatched = false, Radius = 3, Bold = true });
+                    { Radius = 3 });
             bars.Add(new(mark.Id, left, barWidth));
             if (!labels) continue;
             var weightText = mark.IsPoints || mark.Weight is null ? "?" : "×" + mark.Weight.Value.ToString(LanguageSettings.Culture);
-            shapes.Add(Label(centers[index], baseline - barHeight - 21, weightText, ChartAlign.Center, ChartInk.Secondary, 11));
+            // Weight sits inside the bar near its top when it fits, otherwise just above it.
+            shapes.Add(barHeight >= 15
+                ? Label(centers[index], baseline - barHeight + 1, weightText, ChartAlign.Center,
+                    known ? ChartInk.OnGrade : ChartInk.Secondary, 10) with { Grade = item.Grade ?? 0, Bold = true }
+                : Label(centers[index], baseline - barHeight - 14, weightText, ChartAlign.Center, ChartInk.Secondary, 10));
             var text = mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.PointsText : mark.MarkText.Trim();
-            shapes.Add(Label(centers[index], baseline + 3, text, ChartAlign.Center,
-                item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 12) with { Grade = item.Grade ?? 0, Bold = true });
+            shapes.Add(Label(centers[index], baseline + 2, text, ChartAlign.Center,
+                item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Grade ?? 0, Bold = true });
         }
         var axisTop = baseline + below;
         var start = Label(0, axisTop, first.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.Start, ChartInk.Secondary);

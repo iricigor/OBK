@@ -5,6 +5,7 @@
     xmlns:loc="clr-namespace:OBK.App.Localization"
     xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
+        <local:SameTextConverter x:Key="SameText"/>
         <Style x:Key="MarksRowButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="MinHeight" Value="0"/>
@@ -138,7 +139,7 @@
                                             </Style></TextBlock.Style>
                                         </TextBlock>
                                         <TextBlock Grid.Column="3" Text="{Binding Value}" FontSize="{DynamicResource ListSubjectSize}" FontWeight="SemiBold" Margin="8,0,0,0"
-                                                   HorizontalAlignment="Right" MaxWidth="90" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                                                   HorizontalAlignment="Right" MaxWidth="90" TextTrimming="CharacterEllipsis" ToolTip="{Binding ValueHint}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RowSubtitle}" FontSize="{DynamicResource ListSenderSize}"
                                                    Foreground="{DynamicResource TextSecondary}" Margin="{DynamicResource ListLineGap}" TextTrimming="CharacterEllipsis" ToolTip="{Binding RowSubtitle}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding RowDetail}" FontSize="{DynamicResource ListDateSize}"
@@ -165,45 +166,57 @@
                                 <TextBlock Text="{Binding Period}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource RelatedSurface}" Padding="24,16">
+                        <Border Background="{DynamicResource RelatedSurface}" Padding="24,12,24,10">
                             <StackPanel>
-                                <StackPanel DataContext="{Binding SelectedSubject}">
-                                    <TextBlock Text="{Binding AverageLabel}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}"/>
-                                    <TextBlock Text="{Binding Value}" FontSize="24" FontWeight="SemiBold">
-                                        <TextBlock.Style><Style TargetType="TextBlock">
-                                            <Style.Triggers><DataTrigger Binding="{Binding HasGrades}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                                        </Style></TextBlock.Style>
-                                    </TextBlock>
-                                    <local:GradeChartView Grades="{Binding Grades}" Mode="Gauge" Margin="0,8,0,0"
-                                                          IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                          Visibility="{Binding HasGrades, Converter={StaticResource VisibleIf}}"/>
-                                    <TextBlock Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,4,0,0"/>
-                                </StackPanel>
-                                <StackPanel Visibility="{Binding SelectedSubject.HasGrades, Converter={StaticResource VisibleIf}}" Margin="0,12,0,0">
-                                    <Border Height="1" Background="{DynamicResource RelatedStroke}" Opacity="0.35" Margin="0,0,0,10"/>
-                                    <TextBlock Text="{x:Static shared:SharedStrings.MarksTimeline}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,0,0,6"/>
-                                    <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Timeline"
+                                <Grid DataContext="{Binding SelectedSubject}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding AverageLabel}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" ToolTip="{Binding ValueHint}" FontSize="16" FontWeight="SemiBold"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" VerticalAlignment="Center"/>
+                                </Grid>
+                                <StackPanel Visibility="{Binding SelectedSubject.HasGrades, Converter={StaticResource VisibleIf}}" Margin="0,8,0,0">
+                                    <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Gauge"
+                                                          IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Timeline" Margin="0,6,0,0"
                                                           SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
+                                                          HoveredId="{Binding HoveredMarkId}"
                                                           IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
-                        <StackPanel Margin="24">
-                            <TextBlock Text="{x:Static shared:SharedStrings.MarksAssessments}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <StackPanel Margin="24,16,24,24">
+                            <TextBlock Text="{x:Static shared:SharedStrings.MarksAssessments}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksEmpty}" Visibility="{Binding SelectedSubject.NoAssessments, Converter={StaticResource VisibleIf}}"
                                        Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
                             <ItemsControl ItemsSource="{Binding SelectedSubject.Assessments}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Style="{StaticResource SubtleButton}" HorizontalContentAlignment="Stretch" Padding="0,12"
+                                        <Button HorizontalContentAlignment="Stretch" Padding="{DynamicResource AssessmentRowPadding}"
+                                                MouseEnter="AssessmentEnter" MouseLeave="AssessmentLeave"
                                                 Command="{Binding DataContext.OpenAssessmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Value="True">
+                                                            <DataTrigger.Binding>
+                                                                <MultiBinding Converter="{StaticResource SameText}">
+                                                                    <Binding Path="Assessment.Id"/>
+                                                                    <Binding Path="DataContext.HoveredMarkId" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                                                </MultiBinding>
+                                                            </DataTrigger.Binding>
+                                                            <Setter Property="Background" Value="{DynamicResource Selection}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Value}" FontSize="22" FontWeight="SemiBold" MinWidth="40" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                                <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Value}" FontSize="{DynamicResource AssessmentValueSize}" FontWeight="SemiBold" MinWidth="40" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
+                                                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="{DynamicResource AssessmentLineGap}"/>
                                                     <TextBlock Text="{x:Static shared:SharedStrings.MarksNew}" FontSize="11" Foreground="{DynamicResource Accent}" Visibility="{Binding IsNew, Converter={StaticResource VisibleIf}}"/>
                                                 </StackPanel>
                                             </Grid>

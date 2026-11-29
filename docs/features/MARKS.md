@@ -26,23 +26,33 @@ confirmation or read state to the school.
 Implemented on the draft branch for #97 (Variant 2 design); maintainer
 verification on both platforms is still required.
 
-- **Eligibility:** per subject. A subject is visualised only when its
-  school-supplied average parses within 1–5, at least one assessment is an
-  integer grade 1–5, and no assessment uses an integer outside 1–5 (which
-  suggests another scale). Modified marks such as `1-`, points and textual
+- **Eligibility:** per subject. A subject is visualised only when it has a
+  valid 1–5 average (school-supplied, or calculated as below), at least one
+  assessment is an integer grade 1–5, and no assessment uses an integer
+  outside 1–5 (which suggests another scale). Modified marks such as `1-`, points and textual
   grades stay text-only and never receive an inferred value, colour or bar
   height. Ineligible subjects keep the plain average text.
-- **Subject gauge:** a 1,00–5,00 scale split into grade bands at
+- **Subject gauge:** the summary row shows the average and assessment count;
+  below it a 1,00–5,00 scale split into grade bands at
   1,50 · 2,50 · 3,50 · 4,50 (half-down: exactly 2,50 belongs to band 2). The band
-  containing the school average is emphasised and shows its grade digit; a pin
-  and label show the locale-formatted average.
+  containing the average is emphasised and shows its grade digit; a pin marks
+  the exact value.
+- **Calculated average:** when the school supplies no average (blank or a
+  placeholder without digits), OBK calculates the weighted mean only if every
+  assessment is an unmodified 1–5 grade with a known weight (zero weights
+  count as no contribution). The value is marked with `*`; hovering (Windows)
+  or long-pressing (Android) explains it is calculated. Otherwise it stays `—`.
 - **Timeline:** one bar per assessment at its date (with month dividers),
-  coloured by grade, height scaled to the subject's largest weight. Weight is
-  labelled above each bar and the original grade text below; zero weight shows
-  a thin `×0` stub, and a missing weight or non-numeric grade a hatched outline.
-  Nearby bars are nudged apart and bars narrow to fit the width; labels are
-  omitted when bars become too narrow. Clicking or tapping a bar opens that
-  assessment, which is outlined while selected.
+  coloured by grade, height scaled to the subject's largest weight. Weight
+  (`×3`) is shown inside the bar near its top, or just above short bars, and
+  the original grade text below; zero weight shows a thin `×0` stub, and a
+  missing weight or non-numeric grade a hatched outline. Nearby bars are nudged
+  apart and bars narrow to fit the width; labels are omitted when bars become
+  too narrow. Clicking or tapping a bar opens that assessment, which is
+  outlined while selected. On Windows, hovering a bar or an assessment row
+  highlights its counterpart.
+- **Assessment list:** follows the **Compact / Relaxed** list-density setting;
+  Relaxed keeps the original spacing.
 - **Overall gauge:** above the subject list (Subjects view only), each child's
   unweighted mean of eligible subjects' school averages, labelled as calculated
   and kept separate from school-provided values. Children are never combined.

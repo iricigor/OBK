@@ -186,6 +186,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         resources["ListRowPadding"] = compact ? new Thickness(12, 4, 12, 4) : new Thickness(12, 8, 12, 8);
         resources["ListLineGap"] = compact ? new Thickness(0) : new Thickness(0, 2, 0, 0);
         resources["ListBadgeMargin"] = compact ? new Thickness(8, 0, 0, 0) : new Thickness(8, 2, 0, 0);
+        resources["AssessmentRowPadding"] = compact ? new Thickness(0, 4, 0, 4) : new Thickness(0, 12, 0, 12);
+        resources["AssessmentLineGap"] = compact ? new Thickness(0, 1, 0, 0) : new Thickness(0, 4, 0, 0);
+        resources["AssessmentValueSize"] = compact ? 17.0 : 22.0;
         listDensity = selected;
         Notify(nameof(ListDensity));
         Notify(nameof(IsCompactList));

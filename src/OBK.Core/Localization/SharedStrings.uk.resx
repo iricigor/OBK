@@ -491,8 +491,8 @@
   <data name="MarksOverall" xml:space="preserve"><value>Загальна середня (обчислено): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · загальна середня (обчислено): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Середня оцінка предмета {0}, діапазон оцінки {1}</value></data>
-  <data name="MarksTimeline" xml:space="preserve"><value>Оцінювання в часі · висота = вага</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Часова шкала оцінювань ({0}); висота стовпця відповідає вазі</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Обчислено OBK з оцінок і ваг; школа не надала цю середню.</value></data>
   <data name="RefreshInterval" xml:space="preserve"><value>Інтервал автоматичного оновлення</value></data>
   <data name="RefreshOff" xml:space="preserve"><value>Вимкнено</value></data>
   <data name="Refresh15Minutes" xml:space="preserve"><value>15 хвилин</value></data>

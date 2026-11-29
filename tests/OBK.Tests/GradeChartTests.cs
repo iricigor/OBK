@@ -33,7 +33,7 @@ public sealed class GradeChartTests
 
         Assert.Equal([2, null, null, null], grades.Items.Select(item => item.Grade));
         Assert.Null(GradeScale.For(Subject("2,00", Mark("a", "2", 5, 2), Mark("b", "6", 1, 3))));
-        Assert.Null(GradeScale.For(Subject("N", Mark("a", "2", 5, 2))));
+        Assert.True(GradeScale.For(Subject("N", Mark("a", "2", 5, 2)))!.Average.Calculated);
         Assert.Null(GradeScale.For(Subject("5,50", Mark("a", "2", 5, 2))));
         Assert.Null(GradeScale.For(Subject("1,00", Mark("a", "1-", 5, 2))));
     }
@@ -75,6 +75,23 @@ public sealed class GradeChartTests
     }
 
     [Fact]
+    public void MissingSchoolAverageIsCalculatedOnlyFromUnmodifiedWeightedGrades()
+    {
+        var grades = GradeScale.For(Subject(" - ", Mark("a", "1", 2, 2), Mark("b", "3", 1, 3), Mark("z", "5", 0, 4)))!;
+        Assert.Equal(1.67m, grades.Average.Value);
+        Assert.True(grades.Average.Calculated);
+        var entry = new MarksEntry(new("https://school.example", "anna"), Subject(" - ", Mark("a", "1", 2, 2), Mark("b", "3", 1, 3)),
+            new() { Data = new() { Subjects = [] }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = [] });
+        Assert.EndsWith("*", entry.Value);
+        Assert.True(entry.IsCalculated);
+
+        Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 2, 2), Mark("b", "1-", 1, 3))));
+        Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 2, 2), Mark("b", "2", null, 3))));
+        Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 0, 2))));
+        Assert.False(GradeScale.For(Subject("2,00", Mark("a", "1", 2, 2)))!.Average.Calculated);
+    }
+
+    [Fact]
     public void TimelineScalesToSubjectMaxWeightAndMarksUnknownsWithoutInventingValues()
     {
         var grades = GradeScale.For(Subject("2,00", Mark("a", "2", 4, 2), Mark("b", "1", 8, 3),
@@ -87,8 +104,10 @@ public sealed class GradeChartTests
         Assert.True(bars[3].Hatched);
         Assert.True(bars[4].Hatched);
         Assert.Equal(0, bars[4].Grade);
-        Assert.Contains(layout.Shapes, shape => shape.Text == "×0");
+        Assert.Contains(layout.Shapes, shape => shape.Text == "×0" && shape.Ink == ChartInk.Secondary);
+        Assert.Contains(layout.Shapes, shape => shape.Text == "×8" && shape.Ink == ChartInk.OnGrade && shape.Y >= bars[1].Y);
         Assert.Single(layout.Shapes, shape => shape.Ink == ChartInk.Selection);
+        Assert.Single(GradeChart.Timeline(grades, 400, "b", "a").Shapes, shape => shape.Ink == ChartInk.Hover);
         Assert.Equal("b", layout.Hit(layout.Bars[1].X + 1));
     }
 }

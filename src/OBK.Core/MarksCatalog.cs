@@ -17,7 +17,11 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
     public string Subtitle => Assessment is null ? OwnerLabel : OwnerLabel + " · " + Subject.Subject.Name;
     public string Value => Assessment is { } mark
         ? mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.PointsText : mark.MarkText
-        : string.IsNullOrWhiteSpace(Subject.AverageText) ? "—" : Subject.AverageText.Trim();
+        : GradeScale.HasSchoolAverage(Subject.AverageText) ? Subject.AverageText!.Trim() :
+            Grades?.Average is { Calculated: true } calculated ? calculated.DisplayText :
+            string.IsNullOrWhiteSpace(Subject.AverageText) ? "—" : Subject.AverageText.Trim();
+    public bool IsCalculated => Assessment is null && Grades?.Average.Calculated == true;
+    public string ValueHint => IsCalculated ? SharedStrings.MarksCalculated : Value;
     public int NewCount => Assessment is { } mark ? Archive.IsNew(mark) ? 1 : 0 : Subject.Marks.Count(Archive.IsNew);
     public bool IsNew => NewCount > 0;
     public string CountText => Localized.Plural(Subject.Marks.Count,
@@ -36,8 +40,8 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         ? SharedStrings.MarksPoints : SharedStrings.MarksAverage;
     public string Provisional => string.IsNullOrWhiteSpace(Subject.TemporaryMark) ? "" :
         Localized.Format(SharedStrings.MarksProvisional, Subject.TemporaryMark);
-    public string AccessibleName => string.Join(", ", new[] { Title, Subtitle, Value, Detail,
-        IsNew ? SharedStrings.MarksNew : "" }.Where(part => part.Length > 0));
+    public string AccessibleName => string.Join(", ", new[] { Title, Subtitle, Value, IsCalculated ? SharedStrings.MarksCalculated : "",
+        Detail, IsNew ? SharedStrings.MarksNew : "" }.Where(part => part.Length > 0));
     public string Period => Archive.Semester is { } semester
         ? Localized.Format(SharedStrings.MarksPeriod,
             Mark.ParseDate(semester.From).ToString("d", LanguageSettings.Culture),
