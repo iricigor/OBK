@@ -7,10 +7,12 @@ future work and its prerequisites are recorded in [Deferred ideas](../DEFERRED_I
 ## GitHub Pages user guide
 
 The guide is a dependency-free static HTML/CSS site in `docs\user-guide`.
-Its initial scope is three pages: overview, Windows getting started, and
-Android getting started. Detailed screen/folder guides and light/dark
-screenshots are a separate follow-up. No app build or site-generation step is
-needed.
+The overview and stable Windows/Android start pages link to platform topics
+for sign-in/accounts, all message folders, marks, and settings/help.
+`coverage.html` is the reviewed-screen inventory entry point;
+`captures.json` records the implementation base and individual capture/topic
+mapping. Each gallery has actual light/dark native captures using isolated
+fictional data. No app build or site-generation step is needed to preview it.
 
 Stable public destinations:
 
@@ -18,7 +20,7 @@ Stable public destinations:
 - Windows start: <https://iricigor.github.io/OBK/windows.html>
 - Android start: <https://iricigor.github.io/OBK/android.html>
 
-Keep these destinations when adding further guide pages: the app's follow-up
+Keep these destinations when adding further guide pages: the app's
 help menus use the platform URLs. Use relative paths for guide navigation and
 assets so they work under the `/OBK/` Pages prefix. Links to source documents
 outside the published guide must use their GitHub URLs.
@@ -44,7 +46,9 @@ a subdirectory rather than only the server root.
 
 In repository **Settings > Pages**, set **Source** to **GitHub Actions**.
 The `User guide` workflow validates required routes, local pages/assets,
-fragments, and page metadata on guide-related PRs. It uploads only
+fragments, page metadata, the required screen inventory, accessible image
+references, native PNG integrity and distinct light/dark pairs on
+guide-related PRs. Assets not listed in the capture inventory are rejected. It uploads only
 `docs\user-guide`, and deploys only after a matching push to `main` (or a manual
 run selected on `main`). PRs and manual runs on other branches cannot publish.
 The deploy job alone has `pages: write` and `id-token: write`; action versions
@@ -57,6 +61,60 @@ treating live publication as complete. The checker does not fetch external
 URLs, so release and source-document links also need a manual review.
 
 ## Documentation screenshots
+
+The full guide's source baseline and capture methods are recorded in
+`docs\user-guide\captures.json`. Reproduce its Windows pairs with the
+repository's capture-only harness:
+
+```powershell
+dotnet run --project .\tools\GuideCapture\GuideCapture.csproj -c Release `
+  -p:LocalBuild=false -- .\docs\user-guide\images
+```
+
+This renders the existing WPF controls, prompts and menus using a temporary
+DPAPI archive, then deletes that archive. It reuses the gated initial-download
+driver and marks fixture. The update-menu fixture performs real checksum
+validation over non-executable in-memory bytes and never runs an installer.
+It does not modify the user's accounts, appearance file or archive.
+
+For Android, use a dedicated emulator and an isolated Debug package as in
+[Android preview](#android-preview), with `ApplicationId=cz.obk.guide.capture`
+and `EmbedAssembliesIntoApk=true`. After installation, launch the resolved
+activity with:
+
+```powershell
+& $adb -s <serial> shell am start -n $activity `
+  --ez obk_verification true --ez obk_verification_guide true `
+  --ez obk_verification_guide_dark false --ez obk_verification_saved_password true
+```
+
+The opt-in guide fixture adds fictional Sent/Excuses examples to the isolated
+verification archive and selects the actual Light theme; set
+`obk_verification_guide_dark` to `true` for Dark. Navigate the real pages and
+menus, wait for them to finish appearing, then capture without PowerShell
+binary-redirection ambiguity:
+
+```powershell
+& $adb -s <serial> shell screencap -p /sdcard/obk-guide.png
+& $adb -s <serial> pull /sdcard/obk-guide.png .\docs\user-guide\images\<capture-id>-light.png
+```
+
+For the unlock-page image, also pass `--ez obk_verification_guide_unlock true`.
+It opens the real unlock page with a generated fictional code; this
+capture-only callback refuses account import. Wait for **Enter words** before
+capturing. For download states, instead add
+`--ez obk_verification_initial_download true`, enter a fictional password,
+and use the existing gated download fixture. For the scanner, explicitly
+choose **Scan from PC** and grant camera access on the dedicated emulator.
+All guide launch hooks are Debug-only and require `obk_verification`; Release
+builds do not contain them.
+
+Keep the inventory, topic galleries and PNG pairs consistent. Run the guide
+checker after replacing captures and visually review every pair, including
+folder identity, theme, unclipped task controls and absence of private data.
+System-owned file/share/permission/installer dialogs are not OBK screen
+captures. Stop the dedicated emulator when capture work is finished; do not
+replace or uninstall a user's existing reader package.
 
 `docs\images\obk-main.png` is rendered from fictional sample data, without
 contacting any school. The Windows and Android light/dark examples in

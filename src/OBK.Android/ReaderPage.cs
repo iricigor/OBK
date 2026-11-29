@@ -639,10 +639,23 @@ internal sealed class ReaderPage : ContentPage
         await ReloadAsync();
         if (App.TakeNotificationRequest() is { } destination) ShowNotification(destination);
 #if DEBUG
+        if (session.IsVerification &&
+            Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_guide", false) == true)
+            Application.Current!.UserAppTheme =
+                Platform.CurrentActivity.Intent.GetBooleanExtra("obk_verification_guide_dark", false)
+                    ? AppTheme.Dark : AppTheme.Light;
         if (session.IsInitialDownloadVerification)
             await Navigation.PushAsync(new SignInPage(session,
                 new(OBK.Verification.InitialDownloadFixture.Url, "sample.account", ChildName: "Anna"),
                 async saved => await RunAsync(() => ReloadAsync(saved))));
+        if (session.IsVerification &&
+            Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_guide_unlock", false) == true)
+        {
+            var transfer = CredentialTransfer.Create(new Login("https://fictional-school.example",
+                "anna", "fictional-only", "Anna", "Fictional school"));
+            await Navigation.PushAsync(new TransferUnlockPage(transfer.Code, _ =>
+                throw new ObkException("The guide capture fixture does not import accounts.")));
+        }
 #endif
     }
 

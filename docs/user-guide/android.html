@@ -25,11 +25,18 @@
                 <a href="windows.html">Windows</a>
                 <a href="android.html" aria-current="page">Android</a>
             </nav>
-            <p class="scope-note">Getting-started guide.<br>Detailed screen guides and screenshots are still to come.</p>
+            <nav class="topic-nav" aria-label="Android topics">
+                <a href="android-accounts.html">Sign-in and accounts</a>
+                <a href="android-messages.html">Messages and folders</a>
+                <a href="android-marks.html">Marks</a>
+                <a href="android-settings.html">Settings and help</a>
+            </nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All screenshot examples use fictional data.</p>
         </aside>
         <main id="content" tabindex="-1">
             <h1>Get started on Android</h1>
             <p class="intro">Read Komens messages on your phone, including when you are offline. The Android app is a preview and requires Android 10 or later.</p>
+            <p>For a specific task, open <a href="android-accounts.html">sign-in, downloads and account transfer</a>, <a href="android-messages.html">messages and every folder</a>, <a href="android-marks.html">marks and assessment details</a>, or <a href="android-settings.html">settings, updates and help</a>. Each screen has light/dark examples; expand a screenshot section and select an image for full size.</p>
 
             <h2 id="install">Install the preview</h2>
             <ol>
@@ -49,22 +56,25 @@
                 <li>When attachments start, choose <strong>Download attachments in background</strong> to enter the reader, or wait until they finish.</li>
             </ol>
             <p>Keep OBK open while files download. Android suspending the app can interrupt a download; pending files are not available offline.</p>
+            <p><a href="android-accounts.html#school">See the sign-in screens and download handoff</a>.</p>
 
             <h3 id="scan-from-pc">Or scan a saved account from Windows</h3>
             <p>If you already use OBK on a PC, open <strong>Settings &gt; Accounts &gt; Transfer to Android</strong> on Windows and choose <strong>Scan from PC</strong> on the phone. Follow the encrypted QR transfer and three-word confirmation while the Windows transfer window is open.</p>
-            <p>See the <a href="windows.html">Windows start guide</a> or <a href="https://github.com/iricigor/OBK/blob/main/docs/TECHNICAL.md#transferring-an-account-from-windows-to-android">transfer documentation</a>. No cloud account synchronization is involved.</p>
+            <p>See the <a href="android-accounts.html#scan">scan/unlock walkthrough</a> and <a href="windows-accounts.html#transfer">Windows transfer window</a>. No cloud synchronization is involved; the phone downloads its own archive after sign-in.</p>
 
             <h2 id="read">Read and refresh</h2>
             <p>Use the navigation menu to choose a child or <strong>All children</strong> and browse Inbox, Noticeboard, Sent, or Excuses. Tap a message to read it and use the search field to find downloaded content.</p>
             <p><strong>Refresh</strong> updates the selected child or all children in the current scope. <strong>Settings &gt; Refresh &gt; Always refresh all children</strong> can override that choice.</p>
-            <p>Optional hourly checks and notifications can be enabled in <strong>Settings &gt; Scheduled checks</strong>. Notification permission is requested when you enable notifications, not at first sign-in.</p>
+            <p>Optional interval-based checks and notifications can be enabled in <a href="android-settings.html#checks"><strong>Settings &gt; Scheduled checks</strong></a>. Android controls their approximate timing. Notification permission is requested when you enable notifications, not at first sign-in.</p>
             <p>OBK cannot send replies, excuses, or confirmations, and does not mark messages read on the school server. Use Bakaláři for those actions.</p>
+            <p>Choose <a href="android-marks.html"><strong>Marks</strong></a> for school-supplied subject averages and recent assessments. Marks refresh separately; message refresh and scheduled checks remain Komens-only.</p>
 
             <h2 id="updates">Update without losing your archive</h2>
             <p>Install a newer compatible release over the existing app. OBK's updater verifies checksum, package, version, and signing compatibility before opening Android's installer.</p>
             <p>Do not uninstall an existing app just to update it: uninstalling deletes its local archive and encryption key. A workflow preview signed with a different key may not update the installed app. Read the <a href="https://github.com/iricigor/OBK/blob/main/docs/ANDROID.md">Android installation and signing notes</a> before switching packages.</p>
 
             <h2 id="help">Need help?</h2>
+            <p>Tap <strong>?</strong> at the bottom right beside the language control for <strong>Get help</strong> or <strong>Submit feedback / issue</strong>. See <a href="android-settings.html#help">the help-menu screenshots</a>.</p>
             <p><a href="https://github.com/iricigor/OBK/issues/new">Create a GitHub issue</a> with the Android version, OBK version, and reproduction steps. Never include passwords, private messages, or screenshots containing personal school data.</p>
 
             <footer class="page-footer">

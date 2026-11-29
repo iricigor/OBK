@@ -83,6 +83,21 @@ li p { margin: .3rem 0; }
 .page-footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--stroke); font-size: .875rem; color: var(--muted); }
 .page-footer p { margin-bottom: .6rem; }
 code { overflow-wrap: anywhere; font-size: .9em; }
+.sidebar .topic-nav { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--stroke); }
+details[data-screen] { margin: 1rem 0 1.5rem; border-bottom: 1px solid var(--stroke); }
+summary { padding: .7rem 0; cursor: pointer; color: var(--accent); font-weight: 600; }
+summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.screenshots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: .5rem 0 1rem; }
+.screenshots.phone { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.screenshots figure { margin: 0; min-width: 0; }
+.screenshots img { display: block; width: 100%; height: auto; border: 1px solid var(--stroke); }
+.screenshots figcaption { margin-top: .4rem; color: var(--muted); font-size: .875rem; }
+.inventory { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.inventory th, .inventory td { text-align: left; padding: .6rem; border-bottom: 1px solid var(--stroke); vertical-align: top; }
+.inventory th { background: var(--surface); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+html { scrollbar-color: var(--muted) var(--background); }
 
 @media (prefers-color-scheme: dark) {
     :root {
@@ -106,4 +121,5 @@ code { overflow-wrap: anywhere; font-size: .9em; }
 
 @media (max-width: 22rem) {
     .header-inner { flex-wrap: wrap; }
+    .screenshots.phone { grid-template-columns: minmax(0, 1fr); }
 }

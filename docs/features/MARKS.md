@@ -1,6 +1,6 @@
 # Marks
 
-Implemented on the draft branch tracked by #93. Windows and Android have native
+Implemented in #94, tracked by #93. Windows and Android have native
 marks screens; maintainer verification against a real school is still required.
 
 ## Agreed behavior
