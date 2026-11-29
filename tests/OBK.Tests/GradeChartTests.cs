@@ -163,16 +163,22 @@ public sealed class GradeChartTests
     }
 
     [Fact]
-    public void HistoryRejectsUnknownInputsAndUnvalidatedSchoolAveragesWithoutChangingGauges()
+    public void HistorySkipsUnknownInputsAndLabelsPartialResultsWithoutChangingSchoolAverages()
     {
         var numeric = Mark("a", "2", 2, 2);
         foreach (var unsupported in new[] { Mark("b", "1-", 1, 3), Mark("b", "N", 1, 3),
                      Mark("b", "80", 1, 3, points: true), Mark("b", "6", 1, 3), Mark("b", "1", null, 3) })
         {
-            var history = GradeHistory.For(Subject("2,00", numeric, unsupported));
-            Assert.Equal(GradeHistoryUnavailable.UnknownInputs, history.Unavailable);
-            Assert.Empty(history.Points);
+            var subject = Subject("1,00", numeric, unsupported);
+            var history = GradeHistory.For(subject);
+            Assert.True(history.Available);
+            Assert.Equal(1, history.OmittedCount);
+            Assert.Equal(2m, Assert.Single(history.Points).Average);
+            Assert.NotEmpty(history.Explanation);
+            Assert.Equal("1,00", subject.AverageText);
+            Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("1,00", unsupported)).Unavailable);
         }
+        Assert.True(GradeHistory.For(Subject("", numeric, Mark("unknown", "1-", 1, 3))).Available);
         foreach (var average in new[] { "", "-", "N", "80%", "5.5" })
             Assert.Equal(GradeHistoryUnavailable.NoSchoolAverage, GradeHistory.For(Subject(average, numeric)).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2")).Unavailable);
@@ -195,9 +201,9 @@ public sealed class GradeChartTests
         Assert.True(dots[1].Y < dots[0].Y);
         Assert.Equal((dots[2].X - dots[0].X) / 10, dots[1].X - dots[0].X, 5);
         var labels = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Text && shape.X == 0).ToArray();
-        Assert.Equal(5, labels.Length);
+        Assert.Equal(4, labels.Length);
         Assert.Equal(GradeScale.Format(1), labels[0].Text);
-        Assert.Equal(GradeScale.Format(5), labels[^1].Text);
+        Assert.Equal(GradeScale.Format(3.6m), labels[^1].Text);
         Assert.True(labels[0].Y < labels[^1].Y);
         Assert.Empty(layout.Bars);
         Assert.Null(layout.Hit(dots[0].X));
@@ -210,6 +216,56 @@ public sealed class GradeChartTests
             Assert.InRange(shape.X + shape.Width, 0, 220);
             Assert.InRange(shape.Y + shape.Height, 0, GradeChart.HistoryHeight);
         });
+    }
+
+    [Theory]
+    [InlineData("1", "2")]
+    [InlineData("2", "2.4")]
+    [InlineData("3", "3.6")]
+    [InlineData("4", "4.8")]
+    [InlineData("5", "5")]
+    public void HistoryMaximumAddsTwentyPercentHeadroomWithinTwoToFive(string grade, string maximum)
+    {
+        var history = GradeHistory.For(Subject(grade, Mark("a", grade, 1, 2)));
+        Assert.Equal(decimal.Parse(maximum, System.Globalization.CultureInfo.InvariantCulture), history.Maximum);
+        Assert.InRange(history.Maximum, 2m, 5m);
+    }
+
+    [Fact]
+    public void HistoryScaleUsesTheHighestPointRatherThanTheLatestAverage()
+    {
+        var history = GradeHistory.For(Subject("1.67", Mark("a", "5", 1, 1), Mark("b", "1", 5, 2)));
+        Assert.True(history.Available);
+        Assert.Equal(5m / 3, history.Points[^1].Average);
+        Assert.Equal(5m, history.Maximum);
+    }
+
+    [Fact]
+    public void HistoryAddsProportionalMonthStartsAndARealSchoolProvisionalTarget()
+    {
+        var subject = Subject("3", Mark("a", "2", 1, 2) with { MarkDate = "2026-09-30T00:00:00+02:00" },
+            Mark("b", "4", 1, 2) with { MarkDate = "2026-12-02T00:00:00+01:00" }) with { TemporaryMark = "4" };
+        var history = GradeHistory.For(subject);
+        Assert.Equal(4m, history.Target);
+        Assert.Equal(4m, history.Maximum);
+        var layout = GradeChart.History(history, 400);
+        var dots = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent).ToArray();
+        var months = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Line && shape.Ink == ChartInk.Grid && shape.Width == 0).ToArray();
+        Assert.Equal(3, months.Length);
+        foreach (var (line, days) in months.Zip(new[] { 1, 32, 62 }))
+            Assert.Equal(dots[0].X + 3 + (dots[^1].X - dots[0].X) * days / 63, line.X, 5);
+        var target = Assert.Single(layout.Shapes, shape => shape.Ink == ChartInk.Target);
+        Assert.True(target.Dashed);
+        Assert.Equal(0, target.Height);
+        Assert.Equal(140, target.Y);
+        foreach (var text in new[] { "", "N", "1-", "6" })
+        {
+            var unsupportedTarget = GradeHistory.For(subject with { TemporaryMark = text });
+            Assert.Null(unsupportedTarget.Target);
+            Assert.DoesNotContain(GradeChart.History(unsupportedTarget, 400).Shapes, shape => shape.Ink == ChartInk.Target);
+        }
+        var lowAverage = GradeHistory.For(Subject("1", Mark("a", "1", 1, 2)) with { TemporaryMark = "3" });
+        Assert.Equal(3m, lowAverage.Maximum);
     }
 
     [Fact]

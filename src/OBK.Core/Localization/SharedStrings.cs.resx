@@ -497,9 +497,12 @@
   <data name="MarksGraph" xml:space="preserve"><value>Graf</value></data>
   <data name="MarksChartToggleHint" xml:space="preserve"><value>Vyberte pro zobrazení grafu; opětovným výběrem ho skryjete. Najednou se zobrazuje pouze jeden graf.</value></data>
   <data name="MarksHistoryTitle" xml:space="preserve"><value>Vývoj průměru</value></data>
-  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Vypočteno z aktuálních známek a vah, seskupených podle data hodnocení. Hodnota 1,00 je nahoře: lepší průměr stoupá. Úpravy, odstranění a pozdě zadané známky mění tuto rekonstrukci; nejde o uložené historické údaje školy.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Rekonstrukce z aktuálních známek a vah podle data hodnocení. Lepší průměr stoupá. Úpravy, odstranění a pozdě zadané známky mohou změnit dřívější body.</value></data>
   <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Vývoj není dostupný: nejsou k dispozici započítávané známky na stupnici 1–5.</value></data>
-  <data name="MarksHistoryUnknownInputs" xml:space="preserve"><value>Vývoj není dostupný: započítávaná známka nebo váha je neznámá či nepodporovaná. Známky s modifikátory a bodová hodnocení se nepřevádějí.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Částečný vývoj. Počet vynechaných hodnocení: {0} (neznámá či nepodporovaná známka/váha). Tento výběr se může lišit od průměru školy.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Přerušovaná čára: předběžná známka školy {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Škola neposkytla číselnou předběžnou známku; cílová čára se nezobrazuje.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Sloupce nejsou pro stupnici tohoto předmětu dostupné. Volba grafu zůstává zachována.</value></data>
   <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Vývoj není dostupný: škola neposkytla průměr na stupnici 1–5 pro ověření výpočtu.</value></data>
   <data name="MarksHistoryMismatch" xml:space="preserve"><value>Vývoj není dostupný: vypočtený průměr neodpovídá průměru školy v rámci zobrazené přesnosti zaokrouhlení.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Vypočteno aplikací OBK ze známek a vah; škola tento průměr neuvádí.</value></data>

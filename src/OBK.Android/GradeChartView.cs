@@ -111,7 +111,9 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
                 case ChartShapeKind.Line:
                     canvas.StrokeColor = color;
                     canvas.StrokeSize = shape.Bold ? 3 : 1;
+                    canvas.StrokeDashPattern = shape.Dashed ? [4, 3] : null;
                     canvas.DrawLine((float)shape.X, (float)shape.Y, (float)(shape.X + shape.Width), (float)(shape.Y + shape.Height));
+                    canvas.StrokeDashPattern = null;
                     break;
                 case ChartShapeKind.Text:
                     canvas.FontColor = color;
@@ -141,7 +143,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
             ChartInk.OnGrade => dark ? Color.FromArgb("#1A1A1A") : Color.FromArgb(LightOnGrade[index]),
             ChartInk.GradeText => shape.Grade is >= 1 and <= 5 ? Color.FromArgb((dark ? DarkGradeText : LightGradeText)[index]) : secondary,
             ChartInk.Unknown => Color.FromArgb(dark ? "#9AA2AD" : "#7A8089"),
-            ChartInk.Secondary => secondary,
+            ChartInk.Secondary or ChartInk.Target => secondary,
             ChartInk.Grid => (dark ? ReaderTheme.DarkRelatedStroke : ReaderTheme.RelatedStroke).WithAlpha(0.35f),
             ChartInk.Hover or ChartInk.Accent => dark ? ReaderTheme.DarkAccent : ReaderTheme.Accent,
             _ => text

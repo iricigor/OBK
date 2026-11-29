@@ -534,6 +534,9 @@ public partial class App : Application
                 Capture(window, Path.ChangeExtension(path, ".bars.png"));
                 window.ViewModel.Marks.ShowGraph = true;
                 window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".history-partial.png"));
+                window.ViewModel.Marks.SelectedEntry = window.ViewModel.Marks.Entries.First(entry => entry.Subject.Subject.Id == "science");
+                window.UpdateLayout();
                 Capture(window, Path.ChangeExtension(path, ".history-unavailable.png"));
                 window.ViewModel.Marks.SelectedEntry = window.ViewModel.Marks.Entries.First(entry => entry.Subject.Subject.Id == "math-history");
                 window.ViewModel.Marks.ShowGraph = true;

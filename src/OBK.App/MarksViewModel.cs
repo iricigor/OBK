@@ -18,8 +18,7 @@ public sealed class MarksViewModel : ObservableObject
     private string status = "";
     private bool recent;
     private bool busy;
-    private enum Chart { None, Bars, Graph }
-    private Chart chart;
+    private SubjectChartMode chart;
 
     public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available)
     {
@@ -40,20 +39,24 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenMarkCommand { get; }
     public bool ShowBars
     {
-        get => chart == Chart.Bars;
-        set => SetChart(value ? Chart.Bars : ShowBars ? Chart.None : chart);
+        get => chart == SubjectChartMode.Bars;
+        set => SetChart(value ? SubjectChartMode.Bars : ShowBars ? SubjectChartMode.Hidden : chart);
     }
     public bool ShowGraph
     {
-        get => chart == Chart.Graph;
-        set => SetChart(value ? Chart.Graph : ShowGraph ? Chart.None : chart);
+        get => chart == SubjectChartMode.Graph;
+        set => SetChart(value ? SubjectChartMode.Graph : ShowGraph ? SubjectChartMode.Hidden : chart);
     }
-    private void SetChart(Chart value)
+    public bool HasBars => ShowBars && SelectedSubject?.HasGrades == true;
+    public bool BarsUnavailable => ShowBars && HasSubject && !HasBars;
+    private void SetChart(SubjectChartMode value)
     {
         if (chart == value) return;
         chart = value;
         Notify(nameof(ShowBars));
         Notify(nameof(ShowGraph));
+        Notify(nameof(HasBars));
+        Notify(nameof(BarsUnavailable));
     }
     public GradeHistory? History { get; private set; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
@@ -82,11 +85,12 @@ public sealed class MarksViewModel : ObservableObject
         get => selectedSubject;
         private set
         {
-            if (selectedSubject?.Key != value?.Key) { SetChart(Chart.None); HoveredMarkId = null; }
+            if (selectedSubject?.Key != value?.Key) HoveredMarkId = null;
             Set(ref selectedSubject, value);
             History = value?.History;
-            if (value?.HasGrades != true && ShowBars) SetChart(Chart.None);
             Notify(nameof(History));
+            Notify(nameof(HasBars));
+            Notify(nameof(BarsUnavailable));
             CommandManager.InvalidateRequerySuggested();
         }
     }

@@ -636,8 +636,8 @@ public sealed class MainViewModel : ObservableObject
         Marks.RestoreSelection(state.MarksSelectionKey, state.MarksAssessmentId);
         FolderReady = RefreshFolderAsync();
         await FolderReady;
-        Marks.ShowBars = state.MarksBars && Marks.SelectedSubject?.HasGrades == true;
-        Marks.ShowGraph = state.MarksGraph && Marks.HasSubject;
+        Marks.ShowBars = state.MarksBars;
+        Marks.ShowGraph = state.MarksGraph;
         await MessageReady;
         NavigationExpanded = state.NavigationExpanded;
         SettingsOpen = state.SettingsOpen;

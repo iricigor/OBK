@@ -141,8 +141,9 @@ public static class GradeScale
 }
 
 public enum ChartShapeKind { Rect, Line, Text }
-public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent }
+public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent, Target }
 public enum ChartAlign { Start, Center, End }
+public enum SubjectChartMode { Hidden, Bars, Graph }
 
 public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double Width, double Height, ChartInk Ink)
 {
@@ -152,6 +153,7 @@ public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double 
     public double FontSize { get; init; } = 12;
     public bool Bold { get; init; }
     public bool Hatched { get; init; }
+    public bool Dashed { get; init; }
     public double Radius { get; init; }
 }
 
@@ -289,14 +291,36 @@ public static class GradeChart
         var span = (points[^1].Date - points[0].Date).TotalDays;
         double X(GradeHistoryPoint point) => left + (span == 0 ? plotWidth / 2 :
             (point.Date - points[0].Date).TotalDays / span * plotWidth);
-        static double Y(decimal average) => top + (double)(average - 1) / 4 * plot;
-        for (var grade = 1; grade <= 5; grade++)
+        var maximum = history.Maximum;
+        double Y(decimal average) => top + (double)((average - 1) / (maximum - 1)) * plot;
+        var ticks = Enumerable.Range(1, (int)maximum).Select(grade => (decimal)grade).ToList();
+        if (maximum != decimal.Truncate(maximum))
+        {
+            if (maximum - ticks[^1] < 0.25m) ticks.RemoveAt(ticks.Count - 1);
+            ticks.Add(maximum);
+        }
+        foreach (var grade in ticks)
         {
             var y = Y(grade);
             shapes.Add(new(ChartShapeKind.Line, left, y, plotWidth, 0, ChartInk.Grid));
             shapes.Add(new(ChartShapeKind.Text, 0, y - 8, left - 8, 16, ChartInk.Secondary)
                 { Text = GradeScale.Format(grade), Align = ChartAlign.End, FontSize = 11 });
         }
+        var firstDate = points[0].Date;
+        var lastDate = points[^1].Date;
+        var month = new DateTime(firstDate.Year, firstDate.Month, 1);
+        while (month <= lastDate)
+        {
+            if (month >= firstDate)
+            {
+                var x = left + (span == 0 ? plotWidth / 2 : (month - firstDate).TotalDays / span * plotWidth);
+                shapes.Add(new(ChartShapeKind.Line, x, top, 0, plot, ChartInk.Grid));
+            }
+            if (month.Year == lastDate.Year && month.Month == lastDate.Month) break;
+            month = month.AddMonths(1);
+        }
+        if (history.Target is { } target)
+            shapes.Add(new(ChartShapeKind.Line, left, Y(target), plotWidth, 0, ChartInk.Target) { Dashed = true });
         for (var index = 0; index < points.Count; index++)
         {
             var point = points[index];

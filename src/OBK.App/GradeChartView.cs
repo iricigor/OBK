@@ -104,7 +104,7 @@ public sealed class GradeChartView : FrameworkElement
                     context.DrawRoundedRectangle(brush, null, Rect(shape), shape.Radius, shape.Radius);
                     break;
                 case ChartShapeKind.Line:
-                    context.DrawLine(new Pen(brush, shape.Bold ? 3 : 1), new(shape.X, shape.Y),
+                    context.DrawLine(new Pen(brush, shape.Bold ? 3 : 1) { DashStyle = shape.Dashed ? DashStyles.Dash : DashStyles.Solid }, new(shape.X, shape.Y),
                         new(shape.X + shape.Width, shape.Y + shape.Height));
                     break;
                 case ChartShapeKind.Text:
@@ -156,6 +156,7 @@ public sealed class GradeChartView : FrameworkElement
         ChartInk.Unknown => Resource("GradeUnknown"),
         ChartInk.Secondary => Resource("MessageHeaderSecondary"),
         ChartInk.Grid => Resource("RelatedStroke", 0.35),
+        ChartInk.Target => Resource("TextSecondary"),
         ChartInk.Text or ChartInk.Selection => Resource("TextPrimary"),
         ChartInk.Hover or ChartInk.Accent => Resource("Accent"),
         ChartInk.Gradient => Gradient(),

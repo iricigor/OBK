@@ -12,20 +12,15 @@ internal sealed class MarksDetailPage : ContentPage
     private readonly VerticalStackLayout content = new() { Spacing = 0 };
     private readonly Label status = ReaderTheme.Metadata(new Label { FontSize = 12, Padding = 18, IsVisible = false });
     private bool initial = true;
-    private bool showBars;
-    private bool showGraph;
     internal bool Busy { get; private set; }
-    internal MarksDetailPage Rebuild() => new(session, entry, openedId, initial, showBars, showGraph);
+    internal MarksDetailPage Rebuild() => new(session, entry, openedId, initial);
 
-    internal MarksDetailPage(ReaderSession session, MarksEntry entry, string? openedId = null, bool initial = true,
-        bool showBars = false, bool showGraph = false)
+    internal MarksDetailPage(ReaderSession session, MarksEntry entry, string? openedId = null, bool initial = true)
     {
         this.session = session;
         this.entry = entry;
         this.openedId = openedId ?? entry.Assessment?.Id;
         this.initial = initial;
-        this.showBars = showBars;
-        this.showGraph = showGraph;
         Title = entry.Subject.Subject.Name;
         LanguageToolbar.Add(this);
         Content = new ScrollView { Content = content };
@@ -36,6 +31,7 @@ internal sealed class MarksDetailPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        Render();
         if (initial)
         {
             initial = false;
@@ -83,11 +79,10 @@ internal sealed class MarksDetailPage : ContentPage
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
         content.Add(summary);
         content.Add(status);
-        if (grades is null) showBars = false;
         var chartHost = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
         var controls = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 8, Margin = new Thickness(20, 12, 20, 12) };
         var barsButton = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1,
-            MinimumHeightRequest = 48, IsEnabled = grades is not null };
+            MinimumHeightRequest = 48 };
         var graphButton = new Button { Text = SharedStrings.MarksGraph, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
         foreach (var button in new[] { barsButton, graphButton })
         {
@@ -96,6 +91,8 @@ internal sealed class MarksDetailPage : ContentPage
         }
         void UpdateChart()
         {
+            var showBars = session.MarksChart == SubjectChartMode.Bars;
+            var showGraph = session.MarksChart == SubjectChartMode.Graph;
             void UpdateButton(Button button, bool selected)
             {
                 button.SetAppThemeColor(Button.BackgroundColorProperty, selected ? ReaderTheme.Accent : ReaderTheme.Surface,
@@ -120,6 +117,8 @@ internal sealed class MarksDetailPage : ContentPage
                 };
                 chartHost.Add(timeline);
             }
+            else if (showBars)
+                chartHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable, FontSize = 12 }));
             if (showGraph)
             {
                 var history = entry.History;
@@ -129,8 +128,16 @@ internal sealed class MarksDetailPage : ContentPage
             }
             ReaderTheme.Apply(chartHost);
         }
-        barsButton.Clicked += (_, _) => { showBars = !showBars; showGraph = false; UpdateChart(); };
-        graphButton.Clicked += (_, _) => { showGraph = !showGraph; showBars = false; UpdateChart(); };
+        barsButton.Clicked += (_, _) =>
+        {
+            session.MarksChart = session.MarksChart == SubjectChartMode.Bars ? SubjectChartMode.Hidden : SubjectChartMode.Bars;
+            UpdateChart();
+        };
+        graphButton.Clicked += (_, _) =>
+        {
+            session.MarksChart = session.MarksChart == SubjectChartMode.Graph ? SubjectChartMode.Hidden : SubjectChartMode.Graph;
+            UpdateChart();
+        };
         controls.Add(barsButton);
         controls.Add(graphButton, 1);
         content.Add(controls);

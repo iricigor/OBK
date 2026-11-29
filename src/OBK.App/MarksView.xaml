@@ -255,7 +255,7 @@
                         <StackPanel Margin="24,16,24,24">
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                 <ToggleButton x:Name="BarsToggle" Style="{StaticResource ChartToggle}" Margin="0,0,8,0"
-                                              IsChecked="{Binding ShowBars}" IsEnabled="{Binding SelectedSubject.HasGrades}"
+                                              IsChecked="{Binding ShowBars}" IsEnabled="{Binding HasSubject}"
                                               AutomationProperties.Name="{x:Static shared:SharedStrings.MarksBars}">
                                     <StackPanel Orientation="Horizontal">
                                         <Path Data="M0,8 H3 V16 H0 Z M5,4 H8 V16 H5 Z M10,0 H13 V16 H10 Z" Width="13" Height="16"
@@ -274,10 +274,13 @@
                                 </ToggleButton>
                             </StackPanel>
                             <local:GradeChartView x:Name="AssessmentBars" Grades="{Binding SelectedSubject.Grades}" Mode="Timeline" Margin="0,0,0,16"
-                                                  Visibility="{Binding ShowBars, Converter={StaticResource VisibleIf}}"
+                                                  Visibility="{Binding HasBars, Converter={StaticResource VisibleIf}}"
                                                   SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
                                                   HoveredId="{Binding HoveredMarkId}"
                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <TextBlock Text="{x:Static shared:SharedStrings.MarksBarsUnavailable}" Foreground="{DynamicResource TextSecondary}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
+                                       Visibility="{Binding BarsUnavailable, Converter={StaticResource VisibleIf}}"/>
                             <StackPanel Visibility="{Binding ShowGraph, Converter={StaticResource VisibleIf}}" Margin="0,0,0,16">
                                 <TextBlock Text="{x:Static shared:SharedStrings.MarksHistoryTitle}" FontWeight="SemiBold"/>
                                 <TextBlock Text="{Binding History.Explanation}" Foreground="{DynamicResource TextSecondary}" FontSize="12"

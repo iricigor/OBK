@@ -4,36 +4,39 @@ namespace OBK.Core;
 
 public sealed record GradeHistoryPoint(DateTime Date, decimal Average);
 
-public enum GradeHistoryUnavailable { None, NoGrades, UnknownInputs, NoSchoolAverage, Mismatch }
+public enum GradeHistoryUnavailable { None, NoGrades, NoSchoolAverage, Mismatch }
 
 public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, GradeHistoryUnavailable Unavailable)
 {
     public bool Available => Unavailable == GradeHistoryUnavailable.None;
-    public string Explanation => Unavailable switch
+    public int OmittedCount { get; init; }
+    public decimal? Target { get; init; }
+    public decimal Maximum => Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
+        Target ?? 1), 2, 5);
+    private string Status => Unavailable switch
     {
         GradeHistoryUnavailable.NoGrades => SharedStrings.MarksHistoryNoGrades,
-        GradeHistoryUnavailable.UnknownInputs => SharedStrings.MarksHistoryUnknownInputs,
         GradeHistoryUnavailable.NoSchoolAverage => SharedStrings.MarksHistoryNoSchoolAverage,
         GradeHistoryUnavailable.Mismatch => SharedStrings.MarksHistoryMismatch,
         _ => SharedStrings.MarksHistoryReconstructed
     };
+    public string Explanation => (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
+        Status + (Available ? " " + (Target is { } target
+            ? Localized.Format(SharedStrings.MarksHistoryTarget, GradeScale.Format(target))
+            : SharedStrings.MarksHistoryTargetUnavailable) : "");
     public string AccessibleName => Available
-        ? SharedStrings.MarksHistoryReconstructed + " " + string.Join("; ", Points.Select(point =>
+        ? Explanation + " " + string.Join("; ", Points.Select(point =>
             point.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture) + ": " + GradeScale.Format(point.Average)))
         : Explanation;
 
     public static GradeHistory For(SubjectMarks subject)
     {
-        static GradeHistory Missing(GradeHistoryUnavailable reason) => new([], reason);
-        if (subject.PointsOnly || subject.Marks.Count == 0)
-            return Missing(GradeHistoryUnavailable.NoGrades);
-        if (subject.Marks.Any(mark => mark.Weight is null or < 0 ||
-                mark.Weight > 0 && GradeScale.Grade(mark) is null))
-            return Missing(GradeHistoryUnavailable.UnknownInputs);
-        var contributing = subject.Marks.Where(mark => mark.Weight > 0).ToArray();
+        var omitted = subject.Marks.Count(mark => mark.Weight != 0 &&
+            (subject.PointsOnly || mark.Weight is null or < 0 || GradeScale.Grade(mark) is null));
+        GradeHistory Missing(GradeHistoryUnavailable reason) => new([], reason) { OmittedCount = omitted };
+        var contributing = subject.Marks.Where(mark => !subject.PointsOnly && mark.Weight > 0 &&
+            GradeScale.Grade(mark) is not null).ToArray();
         if (contributing.Length == 0) return Missing(GradeHistoryUnavailable.NoGrades);
-        if (GradeScale.ParseAverage(subject.AverageText) is not { } schoolAverage)
-            return Missing(GradeHistoryUnavailable.NoSchoolAverage);
 
         decimal weighted = 0, weight = 0;
         var points = new List<GradeHistoryPoint>();
@@ -48,13 +51,21 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
             points.Add(new(day.Key, weighted / weight));
         }
 
+        var history = new GradeHistory(points, GradeHistoryUnavailable.None)
+        {
+            OmittedCount = omitted, Target = GradeScale.ParseAverage(subject.TemporaryMark)
+        };
+        // An incomplete subset cannot be validated against the school's average of all assessments.
+        if (omitted > 0) return history;
+        if (GradeScale.ParseAverage(subject.AverageText) is not { } schoolAverage)
+            return Missing(GradeHistoryUnavailable.NoSchoolAverage);
         var text = subject.AverageText!.Trim().Replace(',', '.');
         var separator = text.IndexOf('.');
         var decimals = separator < 0 ? 0 : text.Length - separator - 1;
         var tolerance = 0.5m;
         for (var index = 0; index < decimals; index++) tolerance /= 10;
         return Math.Abs(points[^1].Average - schoolAverage) <= tolerance
-            ? new(points, GradeHistoryUnavailable.None)
+            ? history
             : Missing(GradeHistoryUnavailable.Mismatch);
     }
 }

@@ -768,6 +768,8 @@ public sealed class PresentationTests
                         var originalWidth = main.Width;
                         foreach (var mode in new[] { "Light", "Dark" })
                         {
+                            marksVm.ShowBars = false;
+                            marksVm.ShowGraph = false;
                             main.ViewModel.Theme.Apply(mode);
                             main.Width = mode == "Light" ? 880 : originalWidth;
                             marksVm.IsRecent = false;
@@ -813,19 +815,36 @@ public sealed class PresentationTests
                             Assert.False(marksVm.ShowGraph);
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math");
                             main.UpdateLayout();
-                            Assert.False(marksVm.ShowBars);
+                            Assert.True(marksVm.ShowBars);
                             Assert.False(marksVm.ShowGraph);
                             ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
                             main.UpdateLayout();
                             Assert.True(marksVm.ShowGraph);
-                            Assert.False(historyChart.IsVisible);
-                            Assert.Equal(GradeHistoryUnavailable.UnknownInputs, marksVm.History!.Unavailable);
+                            Assert.True(historyChart.IsVisible);
+                            Assert.Equal(1, marksVm.History!.OmittedCount);
                             Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Explanation);
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "science");
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             main.UpdateLayout();
-                            Assert.False(barsToggle.IsEnabled);
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.True(barsToggle.IsEnabled);
                             Assert.True(graphToggle.IsEnabled);
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(marksVm.BarsUnavailable);
+                            Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == SharedStrings.MarksBarsUnavailable);
+                            await main.ViewModel.SelectAllChildrenAsync();
+                            marksVm.SelectedEntry = marksVm.Entries.First(entry => entry.Subject.Subject.Id == "math-history");
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowBars);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            var child = main.ViewModel.Accounts.First(account => account.Login.Username != marksVm.SelectedSubject!.Owner.Username);
+                            await main.ViewModel.SelectAccountAsync(child);
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math-history");
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.True(historyChart.IsVisible);
                         }
                         main.Width = originalWidth;
                         await main.ViewModel.SelectAllChildrenAsync();
