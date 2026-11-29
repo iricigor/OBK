@@ -14,6 +14,27 @@ public partial class MarksView : UserControl
     }
     public MarksView() => InitializeComponent();
 
+    private void OpenHistoryInfo(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { ToolTip: ToolTip tooltip } target)
+        {
+            tooltip.PlacementTarget = target;
+            tooltip.IsOpen = true;
+        }
+    }
+
+    private void CloseHistoryInfo(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { ToolTip: ToolTip tooltip }) tooltip.IsOpen = false;
+    }
+
+    private void HistoryInfoKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Escape) return;
+        CloseHistoryInfo(sender, e);
+        e.Handled = true;
+    }
+
     private void AssessmentEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
         if (DataContext is MarksViewModel vm && sender is FrameworkElement { DataContext: OBK.Core.MarksEntry { Assessment: { } mark } })

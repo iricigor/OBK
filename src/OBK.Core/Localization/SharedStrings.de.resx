@@ -493,6 +493,21 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · Gesamtdurchschnitt (berechnet): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Fachdurchschnitt {0}, Notenbereich {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Zeitachse mit {0} Bewertungen; die Balkenhöhe zeigt das Gewicht</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Balken</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Auswählen, um dieses Diagramm anzuzeigen; erneut auswählen, um es auszublenden. Es wird jeweils nur ein Diagramm angezeigt.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Informationen zum Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Teilweiser Verlauf: {0} ausgelassen.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Verlauf nicht verfügbar.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Aus aktuellen Noten und Gewichten nach Bewertungsdatum rekonstruiert. Bessere Durchschnitte steigen. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Es gibt keine einbezogenen Noten auf der Skala 1–5.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Teilweiser Verlauf. Ausgelassene Bewertungen: {0} (unbekannte oder nicht unterstützte Note/Gewichtung). Diese Teilmenge kann vom Schuldurchschnitt abweichen.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Gestrichelte Linie: vorläufige Schulnote {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Keine numerische vorläufige Schulnote; keine Ziellinie.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Balken sind für die Notenskala dieses Fachs nicht verfügbar. Ihre Diagrammauswahl bleibt erhalten.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zur Prüfung der Berechnung angegeben.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Der berechnete Durchschnitt stimmt innerhalb der angezeigten Rundungsgenauigkeit nicht mit dem Schuldurchschnitt überein.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Von OBK aus Noten und Gewichten berechnet; die Schule hat diesen Durchschnitt nicht angegeben.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Von OBK als Gesamtpunkte / maximale Gesamtpunkte berechnet; die Schule hat diesen Prozentwert nicht angegeben.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Punkteprozentsatz {0}</value></data>

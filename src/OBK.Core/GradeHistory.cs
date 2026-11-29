@@ -1,0 +1,74 @@
+using OBK.Core.Localization;
+
+namespace OBK.Core;
+
+public sealed record GradeHistoryPoint(DateTime Date, decimal Average);
+
+public enum GradeHistoryUnavailable { None, NoGrades, NoSchoolAverage, Mismatch }
+
+public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, GradeHistoryUnavailable Unavailable)
+{
+    public bool Available => Unavailable == GradeHistoryUnavailable.None;
+    public int OmittedCount { get; init; }
+    public decimal? Target { get; init; }
+    public decimal Maximum => decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
+        Target ?? 1), 2, 5) * 10) / 10;
+    public bool HasNotice => !Available || OmittedCount > 0;
+    public string Brief => !Available ? SharedStrings.MarksHistoryUnavailableBrief : OmittedCount > 0
+        ? Localized.Format(SharedStrings.MarksHistoryPartialBrief, OmittedCount) : "";
+    private string Status => Unavailable switch
+    {
+        GradeHistoryUnavailable.NoGrades => SharedStrings.MarksHistoryNoGrades,
+        GradeHistoryUnavailable.NoSchoolAverage => SharedStrings.MarksHistoryNoSchoolAverage,
+        GradeHistoryUnavailable.Mismatch => SharedStrings.MarksHistoryMismatch,
+        _ => SharedStrings.MarksHistoryReconstructed
+    };
+    public string Explanation => (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
+        Status + (Available ? " " + (Target is { } target
+            ? Localized.Format(SharedStrings.MarksHistoryTarget, GradeScale.Format(target))
+            : SharedStrings.MarksHistoryTargetUnavailable) : "");
+    public string AccessibleName => Available
+        ? Explanation + " " + string.Join("; ", Points.Select(point =>
+            point.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture) + ": " + GradeScale.Format(point.Average)))
+        : Explanation;
+
+    public static GradeHistory For(SubjectMarks subject)
+    {
+        var omitted = subject.Marks.Count(mark => mark.Weight != 0 &&
+            (subject.PointsOnly || mark.Weight is null or < 0 || GradeScale.Grade(mark) is null));
+        GradeHistory Missing(GradeHistoryUnavailable reason) => new([], reason) { OmittedCount = omitted };
+        var contributing = subject.Marks.Where(mark => !subject.PointsOnly && mark.Weight > 0 &&
+            GradeScale.Grade(mark) is not null).ToArray();
+        if (contributing.Length == 0) return Missing(GradeHistoryUnavailable.NoGrades);
+
+        decimal weighted = 0, weight = 0;
+        var points = new List<GradeHistoryPoint>();
+        // Use the assessment's own calendar date, not UTC, edit date or download time.
+        foreach (var day in contributing.GroupBy(mark => mark.Date.Date).OrderBy(group => group.Key))
+        {
+            foreach (var mark in day)
+            {
+                weighted += (decimal)GradeScale.Grade(mark)!.Value * mark.Weight!.Value;
+                weight += mark.Weight.Value;
+            }
+            points.Add(new(day.Key, weighted / weight));
+        }
+
+        var history = new GradeHistory(points, GradeHistoryUnavailable.None)
+        {
+            OmittedCount = omitted, Target = GradeScale.ParseAverage(subject.TemporaryMark)
+        };
+        // An incomplete subset cannot be validated against the school's average of all assessments.
+        if (omitted > 0) return history;
+        if (GradeScale.ParseAverage(subject.AverageText) is not { } schoolAverage)
+            return Missing(GradeHistoryUnavailable.NoSchoolAverage);
+        var text = subject.AverageText!.Trim().Replace(',', '.');
+        var separator = text.IndexOf('.');
+        var decimals = separator < 0 ? 0 : text.Length - separator - 1;
+        var tolerance = 0.5m;
+        for (var index = 0; index < decimals; index++) tolerance /= 10;
+        return Math.Abs(points[^1].Average - schoolAverage) <= tolerance
+            ? history
+            : Missing(GradeHistoryUnavailable.Mismatch);
+    }
+}

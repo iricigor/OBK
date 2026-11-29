@@ -15,6 +15,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     private readonly bool timeline;
     private readonly bool compact;
     private PercentAverage? percent;
+    private GradeHistory? history;
     private GradeChartLayout? layout;
 
     internal string? SelectedId { get; set; }
@@ -49,6 +50,12 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     internal static GradeChartView CompactGauge(OverallGrade overall) =>
         new(null, overall.Average, false, true) { percent = overall.Percent };
     internal static GradeChartView Timeline(SubjectGrades grades) => new(grades, null, true, false);
+    internal static GradeChartView History(GradeHistory history)
+    {
+        var view = new GradeChartView(null, null, false, false) { history = history, HeightRequest = GradeChart.HistoryHeight };
+        SemanticProperties.SetDescription(view, history.AccessibleName);
+        return view;
+    }
     internal static GradeChartView PercentGauge(PercentAverage percent)
     {
         var view = new GradeChartView(null, null, false, false) { percent = percent };
@@ -59,7 +66,8 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         var width = dirtyRect.Width;
-        layout = percent is { } share ? GradeChart.PercentGauge(share, width, compact) :
+        layout = history is { } past ? GradeChart.History(past, width) :
+            percent is { } share ? GradeChart.PercentGauge(share, width, compact) :
             timeline ? GradeChart.Timeline(grades!, width, SelectedId) :
             average is { } value ? GradeChart.Gauge(value, width, compact) : null;
         if (layout is null) return;
@@ -103,7 +111,9 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
                 case ChartShapeKind.Line:
                     canvas.StrokeColor = color;
                     canvas.StrokeSize = shape.Bold ? 3 : 1;
+                    canvas.StrokeDashPattern = shape.Dashed ? [4, 3] : null;
                     canvas.DrawLine((float)shape.X, (float)shape.Y, (float)(shape.X + shape.Width), (float)(shape.Y + shape.Height));
+                    canvas.StrokeDashPattern = null;
                     break;
                 case ChartShapeKind.Text:
                     canvas.FontColor = color;
@@ -133,9 +143,9 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
             ChartInk.OnGrade => dark ? Color.FromArgb("#1A1A1A") : Color.FromArgb(LightOnGrade[index]),
             ChartInk.GradeText => shape.Grade is >= 1 and <= 5 ? Color.FromArgb((dark ? DarkGradeText : LightGradeText)[index]) : secondary,
             ChartInk.Unknown => Color.FromArgb(dark ? "#9AA2AD" : "#7A8089"),
-            ChartInk.Secondary => secondary,
+            ChartInk.Secondary or ChartInk.Target => secondary,
             ChartInk.Grid => (dark ? ReaderTheme.DarkRelatedStroke : ReaderTheme.RelatedStroke).WithAlpha(0.35f),
-            ChartInk.Hover => dark ? ReaderTheme.DarkAccent : ReaderTheme.Accent,
+            ChartInk.Hover or ChartInk.Accent => dark ? ReaderTheme.DarkAccent : ReaderTheme.Accent,
             _ => text
         };
     }

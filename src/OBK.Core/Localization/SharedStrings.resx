@@ -493,6 +493,21 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · overall average (calculated): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Subject average {0}, grade band {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Timeline of {0} assessments; bar height shows weight</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Bars</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Select to show this chart; select again to hide it. Only one chart is shown at a time.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Average history</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Average history information</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Partial history: {0} omitted.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>History unavailable.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Reconstructed from current grades and weights by assessment date. Better averages move upward. Edits, removals and late entries can change past points.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>History is unavailable: there are no contributing grades on the 1–5 scale.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Partial history. Omitted assessments: {0} (unknown or unsupported grade/weight). This subset may differ from the school average.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Dashed line: school provisional grade {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>No numeric school provisional grade; no target line.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Bars are unavailable for this subject's grading scale. Your chart selection is retained.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>History is unavailable: the school did not provide a 1–5 average against which to validate the calculation.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>History is unavailable: the calculated average does not match the school's average within its displayed rounding precision.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Calculated by OBK from grades and weights; the school did not provide this average.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Calculated by OBK as total points / total maximum points; the school did not provide this percentage.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Points percentage {0}</value></data>

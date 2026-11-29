@@ -18,6 +18,7 @@ public sealed class MarksViewModel : ObservableObject
     private string status = "";
     private bool recent;
     private bool busy;
+    private SubjectChartMode chart;
 
     public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available)
     {
@@ -36,6 +37,28 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenEntryCommand { get; }
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
+    public bool ShowBars
+    {
+        get => chart == SubjectChartMode.Bars;
+        set => SetChart(value ? SubjectChartMode.Bars : ShowBars ? SubjectChartMode.Hidden : chart);
+    }
+    public bool ShowGraph
+    {
+        get => chart == SubjectChartMode.Graph;
+        set => SetChart(value ? SubjectChartMode.Graph : ShowGraph ? SubjectChartMode.Hidden : chart);
+    }
+    public bool HasBars => ShowBars && SelectedSubject?.HasGrades == true;
+    public bool BarsUnavailable => ShowBars && HasSubject && !HasBars;
+    private void SetChart(SubjectChartMode value)
+    {
+        if (chart == value) return;
+        chart = value;
+        Notify(nameof(ShowBars));
+        Notify(nameof(ShowGraph));
+        Notify(nameof(HasBars));
+        Notify(nameof(BarsUnavailable));
+    }
+    public GradeHistory? History { get; private set; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
     public IReadOnlyList<MarksEntry> OverviewSubjects { get; private set; } = [];
     private string? hoveredMarkId;
@@ -57,7 +80,20 @@ public sealed class MarksViewModel : ObservableObject
         get => selectedEntry;
         set { if (Set(ref selectedEntry, value) && value is not null) Show(value); }
     }
-    public MarksEntry? SelectedSubject { get => selectedSubject; private set => Set(ref selectedSubject, value); }
+    public MarksEntry? SelectedSubject
+    {
+        get => selectedSubject;
+        private set
+        {
+            if (selectedSubject?.Key != value?.Key) HoveredMarkId = null;
+            Set(ref selectedSubject, value);
+            History = value?.History;
+            Notify(nameof(History));
+            Notify(nameof(HasBars));
+            Notify(nameof(BarsUnavailable));
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
     public MarksEntry? SelectedAssessment { get => selectedAssessment; private set => Set(ref selectedAssessment, value); }
     public bool HasSubject => SelectedSubject is not null;
     public bool HasAssessment => SelectedAssessment is not null;

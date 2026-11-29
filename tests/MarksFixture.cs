@@ -32,6 +32,9 @@ public static class MarksFixture
                         Assessment("math", "homework", "2", 8, 1) with { Caption = "Homework: expressions", TypeNote = "Homework" },
                         Assessment("math", "project", "1-", 20, null) with { Caption = "Project: graphs", TypeNote = "Project" },
                         Assessment("math", "oral", "3", 34, 0) with { Caption = "Oral check", TypeNote = "Oral" }),
+                    Subject("math-history", "Mathematics: numeric history", "1,44",
+                        old with { SubjectId = "math-history" }, Assessment("math-history", "new", "1", 0, 5),
+                        Assessment("math-history", "homework", "2", 59, 1) with { Caption = "Homework: expressions" }) with { TemporaryMark = "3" },
                     Subject("english", "English", "85%", Assessment("english", "points", "85", 1, null) with
                         { Caption = "Unit 3: listening", IsPoints = true, PointsText = "85/100", MaxPoints = 100 }),
                     Subject("science", "Science", null)

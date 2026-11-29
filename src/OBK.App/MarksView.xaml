@@ -6,6 +6,35 @@
     xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
         <local:SameTextConverter x:Key="SameText"/>
+        <Style x:Key="ChartToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="{x:Static shared:SharedStrings.MarksChartToggleHint}"/>
+            <Setter Property="AutomationProperties.HelpText" Value="{x:Static shared:SharedStrings.MarksChartToggleHint}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.88"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource TextPrimary}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="MarksRowButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="MinHeight" Value="0"/>
@@ -220,15 +249,64 @@
                                 <StackPanel Visibility="{Binding SelectedSubject.HasGrades, Converter={StaticResource VisibleIf}}" Margin="0,8,0,0">
                                     <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Gauge"
                                                           IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                    <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Timeline" Margin="0,6,0,0"
-                                                          SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
-                                                          HoveredId="{Binding HoveredMarkId}"
-                                                          IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
                         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24,16,24,24">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <ToggleButton x:Name="BarsToggle" Style="{StaticResource ChartToggle}" Margin="0,0,8,0"
+                                              IsChecked="{Binding ShowBars}" IsEnabled="{Binding HasSubject}"
+                                              AutomationProperties.Name="{x:Static shared:SharedStrings.MarksBars}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M0,8 H3 V16 H0 Z M5,4 H8 V16 H5 Z M10,0 H13 V16 H10 Z" Width="13" Height="16"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{x:Static shared:SharedStrings.MarksBars}"/>
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton x:Name="GraphToggle" Style="{StaticResource ChartToggle}"
+                                              IsChecked="{Binding ShowGraph}" IsEnabled="{Binding HasSubject}"
+                                              AutomationProperties.Name="{x:Static shared:SharedStrings.MarksGraph}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M0,0 V16 H16 M3,12 L7,6 L11,9 L16,2" Width="17" Height="17"
+                                              StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{x:Static shared:SharedStrings.MarksGraph}"/>
+                                    </StackPanel>
+                                </ToggleButton>
+                            </StackPanel>
+                            <local:GradeChartView x:Name="AssessmentBars" Grades="{Binding SelectedSubject.Grades}" Mode="Timeline" Margin="0,0,0,16"
+                                                  Visibility="{Binding HasBars, Converter={StaticResource VisibleIf}}"
+                                                  SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
+                                                  HoveredId="{Binding HoveredMarkId}"
+                                                  IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <TextBlock Text="{x:Static shared:SharedStrings.MarksBarsUnavailable}" Foreground="{DynamicResource TextSecondary}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
+                                       Visibility="{Binding BarsUnavailable, Converter={StaticResource VisibleIf}}"/>
+                            <StackPanel Visibility="{Binding ShowGraph, Converter={StaticResource VisibleIf}}" Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{x:Static shared:SharedStrings.MarksHistoryTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button x:Name="HistoryInfo" Style="{StaticResource SubtleButton}" Width="28" Height="28" MinHeight="0"
+                                            Padding="4" Margin="6,0,0,0" Foreground="{DynamicResource TextSecondary}"
+                                            ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="60000"
+                                            AutomationProperties.Name="{x:Static shared:SharedStrings.MarksHistoryInfo}"
+                                            AutomationProperties.HelpText="{Binding History.Explanation}"
+                                            GotKeyboardFocus="OpenHistoryInfo" LostKeyboardFocus="CloseHistoryInfo"
+                                            Click="OpenHistoryInfo" PreviewKeyDown="HistoryInfoKeyDown">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" FontSize="14"/>
+                                        <Button.ToolTip>
+                                            <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <TextBlock Text="{Binding History.Explanation}" MaxWidth="440" TextWrapping="Wrap"/>
+                                            </ToolTip>
+                                        </Button.ToolTip>
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock Text="{Binding History.Brief}" Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Visibility="{Binding History.HasNotice, Converter={StaticResource VisibleIf}}"/>
+                                <local:GradeChartView x:Name="AverageHistory" History="{Binding History}" Mode="History" Margin="0,8,0,0"
+                                                      Visibility="{Binding History.Available, Converter={StaticResource VisibleIf}}"
+                                                      IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </StackPanel>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksAssessments}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksEmpty}" Visibility="{Binding SelectedSubject.NoAssessments, Converter={StaticResource VisibleIf}}"
                                        Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>

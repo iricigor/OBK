@@ -15,6 +15,7 @@ internal sealed class ReaderSession(LocalStore store, SchoolDirectory schools, s
     public SchoolDirectory Schools { get; } = schools;
     public string AttachmentDirectory { get; } = attachmentDirectory;
     public bool IsVerification { get; private init; }
+    internal SubjectChartMode MarksChart { get; set; }
     internal InitialDownload? Download { get; private set; }
     internal bool ReadingDuringDownload { get; private set; }
     internal event Action? DownloadChanged;

@@ -493,6 +493,21 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · загальна середня (обчислено): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Середня оцінка предмета {0}, діапазон оцінки {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Часова шкала оцінювань ({0}); висота стовпця відповідає вазі</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Стовпці</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Графік</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Виберіть, щоб показати цей графік; виберіть повторно, щоб приховати. Одночасно відображається лише один графік.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Історія середньої оцінки</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Інформація про історію середньої оцінки</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Часткова історія: пропущено {0}.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Історія недоступна.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Реконструйовано з поточних оцінок і ваг за датою оцінювання. Кращі середні оцінки піднімаються. Зміни, видалення та пізні записи можуть змінити попередні точки.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Історія недоступна: немає врахованих оцінок за шкалою 1–5.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Часткова історія. Пропущені оцінювання: {0} (невідома або непідтримувана оцінка/вага). Ця підмножина може відрізнятися від шкільного середнього.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Пунктирна лінія: попередня шкільна оцінка {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Немає числової попередньої шкільної оцінки; цільова лінія не відображається.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Стовпці недоступні для шкали оцінювання цього предмета. Ваш вибір графіка збережено.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Історія недоступна: школа не надала середню оцінку за шкалою 1–5 для перевірки обчислення.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Історія недоступна: обчислена середня оцінка не збігається зі шкільною в межах відображеної точності округлення.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Обчислено OBK з оцінок і ваг; школа не надала цю середню.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Обчислено OBK як сума балів / сума максимальних балів; школа не надала цей відсоток.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Відсоток балів {0}</value></data>

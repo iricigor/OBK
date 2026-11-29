@@ -34,6 +34,7 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
     public bool NoAssessments => Subject.Marks.Count == 0;
     public SubjectGrades? Grades => GradeScale.For(Subject);
     public bool HasGrades => Grades is not null;
+    public GradeHistory History => GradeHistory.For(Subject);
     public PercentAverage? Percent => GradeScale.Percent(Subject);
     public bool HasPercent => Percent is not null;
     public string RowSubtitle => IsSubject

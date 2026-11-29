@@ -31,6 +31,7 @@ internal sealed class MarksDetailPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        Render();
         if (initial)
         {
             initial = false;
@@ -74,18 +75,84 @@ internal sealed class MarksDetailPage : ContentPage
         if (grades is not null)
         {
             summary.Add(GradeChartView.Gauge(grades));
-            var timeline = GradeChartView.Timeline(grades);
-            timeline.SelectedId = openedId;
-            timeline.MarkTapped += async id =>
-            {
-                if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
-                    await OpenAsync(assessment);
-            };
-            summary.Add(timeline);
         }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
         content.Add(summary);
         content.Add(status);
+        var chartHost = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
+        var controls = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 8, Margin = new Thickness(20, 12, 20, 12) };
+        var barsButton = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1,
+            MinimumHeightRequest = 48 };
+        var graphButton = new Button { Text = SharedStrings.MarksGraph, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
+        foreach (var button in new[] { barsButton, graphButton })
+        {
+            SemanticProperties.SetHint(button, SharedStrings.MarksChartToggleHint);
+            ToolTipProperties.SetText(button, SharedStrings.MarksChartToggleHint);
+        }
+        void UpdateChart()
+        {
+            var showBars = session.MarksChart == SubjectChartMode.Bars;
+            var showGraph = session.MarksChart == SubjectChartMode.Graph;
+            void UpdateButton(Button button, bool selected)
+            {
+                button.SetAppThemeColor(Button.BackgroundColorProperty, selected ? ReaderTheme.Accent : ReaderTheme.Surface,
+                    selected ? ReaderTheme.DarkAccent : ReaderTheme.DarkSurface);
+                button.SetAppThemeColor(Button.TextColorProperty, selected ? Colors.White : ReaderTheme.Accent,
+                    selected ? Color.FromArgb("#202020") : ReaderTheme.DarkAccent);
+                button.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+                SemanticProperties.SetDescription(button, selected ? Localized.Format(AppStrings.ReaderOptionSelected, button.Text) : button.Text);
+            }
+            UpdateButton(barsButton, showBars);
+            UpdateButton(graphButton, showGraph);
+            chartHost.Children.Clear();
+            chartHost.IsVisible = showBars || showGraph;
+            if (showBars && grades is not null)
+            {
+                var timeline = GradeChartView.Timeline(grades);
+                timeline.SelectedId = openedId;
+                timeline.MarkTapped += async id =>
+                {
+                    if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
+                        await OpenAsync(assessment);
+                };
+                chartHost.Add(timeline);
+            }
+            else if (showBars)
+                chartHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable, FontSize = 12 }));
+            if (showGraph)
+            {
+                var history = entry.History;
+                var heading = new HorizontalStackLayout { Spacing = 6 };
+                heading.Add(new Label { Text = SharedStrings.MarksHistoryTitle, FontAttributes = FontAttributes.Bold,
+                    VerticalOptions = LayoutOptions.Center });
+                var info = ReaderTheme.Icon("info", SharedStrings.MarksHistoryInfo);
+                ToolTipProperties.SetText(info, history.Explanation);
+                SemanticProperties.SetHint(info, history.Explanation);
+                info.Clicked += async (_, _) =>
+                    await DisplayAlertAsync(SharedStrings.MarksHistoryTitle, history.Explanation, AppStrings.AlertOkButton);
+                heading.Add(info);
+                chartHost.Add(heading);
+                if (history.HasNotice)
+                    chartHost.Add(ReaderTheme.Metadata(new Label { Text = history.Brief, FontSize = 12 }));
+                if (history.Available) chartHost.Add(GradeChartView.History(history));
+            }
+            ReaderTheme.Apply(chartHost);
+        }
+        barsButton.Clicked += (_, _) =>
+        {
+            session.MarksChart = session.MarksChart == SubjectChartMode.Bars ? SubjectChartMode.Hidden : SubjectChartMode.Bars;
+            UpdateChart();
+        };
+        graphButton.Clicked += (_, _) =>
+        {
+            session.MarksChart = session.MarksChart == SubjectChartMode.Graph ? SubjectChartMode.Hidden : SubjectChartMode.Graph;
+            UpdateChart();
+        };
+        controls.Add(barsButton);
+        controls.Add(graphButton, 1);
+        content.Add(controls);
+        content.Add(chartHost);
+        UpdateChart();
         content.Add(new Label { Text = SharedStrings.MarksAssessments, Padding = new Thickness(20, 8), FontAttributes = FontAttributes.Bold });
         if (entry.Subject.Marks.Count == 0) content.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksEmpty, Padding = 20 }));
         foreach (var assessment in entry.Assessments)
