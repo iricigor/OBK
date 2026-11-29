@@ -963,10 +963,11 @@ public sealed class PresentationTests
                             Assert.Equal(9, main.ViewModel.Marks.TotalCount);
                             var marksPage = (MarksView)main.FindName("MarksPage");
                             var marksTitle = (TextBlock)marksPage.FindName("MarksTitleText");
+                            var marksTitleLink = (Button)marksPage.FindName("MarksTitleLink");
                             var marksCount = (TextBlock)marksPage.FindName("MarksCountText");
                             main.UpdateLayout();
                             Assert.Equal("9 assessments", marksCount.Text);
-                            Assert.Same(marksTitle.Parent, marksCount.Parent);
+                            Assert.Same(marksTitleLink.Parent, marksCount.Parent);
                             Assert.True(marksCount.TranslatePoint(new Point(), main).X > marksTitle.TranslatePoint(new Point(), main).X);
                             Assert.Equal(marksTitle.TranslatePoint(new Point(0, marksTitle.ActualHeight / 2), main).Y,
                                 marksCount.TranslatePoint(new Point(0, marksCount.ActualHeight / 2), main).Y, precision: 1);
@@ -1004,6 +1005,77 @@ public sealed class PresentationTests
                         Assert.DoesNotContain(barsToggle, Within<ToggleButton>(assessmentsScroll));
                         Assert.DoesNotContain(graphToggle, Within<ToggleButton>(assessmentsScroll));
                         var marksVm = main.ViewModel.Marks;
+                        marksVm.IsRecent = false;
+                        marksVm.ShowGraph = true;
+                        marksVm.Search = "2";
+                        var preservedRows = marksVm.Entries;
+                        var unreadBeforeOverview = marksVm.NewCount;
+                        marksView.Height = 320;
+                        foreach (var mode in new[] { "Light", "Dark" })
+                        {
+                            main.ViewModel.Theme.Apply(mode);
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            var listScroll = Within<ScrollViewer>(marksList).First();
+                            Assert.True(listScroll.ScrollableHeight > 0);
+                            listScroll.ScrollToVerticalOffset(listScroll.ScrollableHeight);
+                            main.UpdateLayout();
+                            var offset = listScroll.VerticalOffset;
+                            var links = (ItemsControl)marksView.FindName("ChildOverviewLinks");
+                            var summary = Within<Button>(links).Single();
+                            Assert.True(summary.Focus());
+                            Assert.True(summary.IsKeyboardFocused);
+                            var summaryPeer = new ButtonAutomationPeer(summary);
+                            Assert.Contains(SharedStrings.MarksShowOverview, summaryPeer.GetName());
+                            ((IInvokeProvider)summaryPeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(listScroll.VerticalOffset, offset);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.Equal(SharedStrings.MarksChildOverview.Replace("{0}", marksVm.ChildOverviews.Single().Label),
+                                ((TextBlock)marksView.FindName("OverviewHeading")).Text);
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            main.UpdateLayout();
+                            var navigation = (ListBox)main.FindName("FolderList");
+                            var marksLink = Within<Button>(navigation).Single(button => button.IsVisible &&
+                                button.Command == main.ViewModel.ShowMarksOverviewCommand);
+                            Assert.True(marksLink.Focus());
+                            var marksPeer = new ButtonAutomationPeer(marksLink);
+                            Assert.Equal(SharedStrings.MarksTitle, marksPeer.GetName());
+                            ((IInvokeProvider)marksPeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.Null(marksVm.OverviewAccount);
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(offset, listScroll.VerticalOffset);
+                            Assert.Equal("2", marksVm.Search);
+                            Assert.True(marksVm.ShowGraph);
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            main.UpdateLayout();
+                            var titleLink = (Button)marksView.FindName("MarksTitleLink");
+                            Assert.True(titleLink.Focus());
+                            Assert.True(titleLink.IsKeyboardFocused);
+                            var titlePeer = new ButtonAutomationPeer(titleLink);
+                            Assert.Equal(SharedStrings.MarksTitle, titlePeer.GetName());
+                            Assert.Equal(SharedStrings.MarksShowOverview, titlePeer.GetHelpText());
+                            Assert.Contains((TextBlock)marksView.FindName("MarksTitleText"), Within<TextBlock>(titleLink));
+                            ((IInvokeProvider)titlePeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.Null(marksVm.OverviewAccount);
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(offset, listScroll.VerticalOffset);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            Assert.Equal("2", marksVm.Search);
+                            Assert.True(marksVm.ShowGraph);
+                        }
+                        marksView.Height = double.NaN;
+                        marksVm.Search = "";
                         marksVm.PropertyChanged += (_, _) => Assert.False(marksVm.ShowBars && marksVm.ShowGraph);
                         var originalWidth = main.Width;
                         foreach (var mode in new[] { "Light", "Dark" })

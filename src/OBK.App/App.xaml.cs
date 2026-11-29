@@ -560,6 +560,15 @@ public partial class App : Application
                 window.ViewModel.Marks.IsRecent = false;
                 window.UpdateLayout();
                 Capture(window, Path.ChangeExtension(path, ".compact-subjects.png"));
+                window.ViewModel.Marks.OpenOverviewCommand.Execute(window.ViewModel.Marks.ChildOverviews.First());
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".child-overview-dark.png"));
+                window.ViewModel.ShowMarksOverviewCommand.Execute(null);
+                await window.ViewModel.Theme.ToggleAsync();
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".overview-light.png"));
             }
             window.Close();
         }

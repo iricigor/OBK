@@ -302,6 +302,7 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
+                            <Grid>
                             <Grid Margin="12,0,10,0" ToolTip="{Binding Title}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="16" HorizontalAlignment="Left">
@@ -326,6 +327,37 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <Border Grid.Column="2" Style="{StaticResource NewBadge}"><TextBlock Style="{StaticResource NewBadgeText}"/></Border>
+                            </Grid>
+                            <Button x:Name="MarksOverviewLink" Padding="0"
+                                    Command="{Binding DataContext.ShowMarksOverviewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    AutomationProperties.Name="{Binding Title}" ToolTip="{x:Static shared:SharedStrings.MarksShowOverview}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent"
+                                                            BorderThickness="1" CornerRadius="6"/>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Key}" Value="marks">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>

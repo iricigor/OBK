@@ -489,6 +489,8 @@
   <data name="MarksPassword" xml:space="preserve"><value>Passwort für {0} (nur für diese Aktualisierung)</value></data>
   <data name="MarksSynced" xml:space="preserve"><value>Datenstand gespeichert: {0}</value></data>
   <data name="MarksOverview" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="MarksShowOverview" xml:space="preserve"><value>Übersicht anzeigen</value></data>
+  <data name="MarksChildOverview" xml:space="preserve"><value>{0} · Übersicht</value></data>
   <data name="MarksOverall" xml:space="preserve"><value>Gesamtdurchschnitt (berechnet): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · Gesamtdurchschnitt (berechnet): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Fachdurchschnitt {0}, Notenbereich {1}</value></data>

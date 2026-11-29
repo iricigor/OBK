@@ -489,6 +489,8 @@
   <data name="MarksPassword" xml:space="preserve"><value>Password for {0} (used for this refresh only)</value></data>
   <data name="MarksSynced" xml:space="preserve"><value>Snapshot saved: {0}</value></data>
   <data name="MarksOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="MarksShowOverview" xml:space="preserve"><value>Show overview</value></data>
+  <data name="MarksChildOverview" xml:space="preserve"><value>{0} · Overview</value></data>
   <data name="MarksOverall" xml:space="preserve"><value>Overall average (calculated): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · overall average (calculated): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Subject average {0}, grade band {1}</value></data>
