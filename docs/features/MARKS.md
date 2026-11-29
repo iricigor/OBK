@@ -21,6 +21,27 @@ New or changed assessments are detected locally after an initial baseline.
 Opening assessment details acknowledges that version locally, without writing
 confirmation or read state to the school.
 
+## Grade visualization (in progress, #97)
+
+Agreed design (Variant 2 in #97); implementation and maintainer verification
+are pending.
+
+- **Eligibility:** per subject. A subject qualifies only when every numeric
+  assessment is an integer grade 1–5 and its school-supplied average parses
+  within 1–5. Modified marks such as `1-`, points and textual grades stay
+  text-only and never receive an inferred value, colour or bar height.
+- **Subject gauge:** a 1,00–5,00 scale split into grade bands at
+  1,50 · 2,50 · 3,50 · 4,50 (half-down: exactly 2,50 belongs to band 2). The band
+  containing the school average is emphasised and shows its grade digit; a pin
+  and label show the locale-formatted average.
+- **Timeline:** one bar per assessment at its date, coloured by grade, height
+  scaled to the subject's largest weight. Weight is labelled above each bar and
+  the grade text below; zero weight shows a thin `×0` stub and a missing weight
+  a hatched `?` outline. Bars compress to fit the available width.
+- **Overall gauge:** above the subject list, the unweighted mean of eligible
+  subjects' school averages, labelled as calculated and kept separate from
+  school-provided values.
+
 ## Limits
 
 The documented marks endpoint has no historical school-year or semester
