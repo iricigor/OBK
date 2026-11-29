@@ -127,23 +127,23 @@ internal sealed class MarksDetailPage : ContentPage
                 chartHost.Add(timeline);
             }
             else if (showBars)
-                chartHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable, FontSize = 12 }));
+                chartHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable, FontSize = 12,
+                    HeightRequest = GradeChart.TimelineHeight }));
             if (showGraph)
             {
                 var history = entry.History;
-                var heading = new HorizontalStackLayout { Spacing = 6 };
-                heading.Add(new Label { Text = SharedStrings.MarksHistoryTitle, FontAttributes = FontAttributes.Bold,
-                    VerticalOptions = LayoutOptions.Center });
+                var tile = new Grid { HeightRequest = GradeChart.HistoryHeight };
+                if (history.Available) tile.Add(GradeChartView.History(history));
+                else tile.Add(ReaderTheme.Metadata(new Label { Text = history.Brief, FontSize = 12, Margin = new Thickness(0, 0, 52, 0) }));
                 var info = ReaderTheme.Icon("info", SharedStrings.MarksHistoryInfo);
+                info.HorizontalOptions = LayoutOptions.End;
+                info.VerticalOptions = LayoutOptions.Start;
                 ToolTipProperties.SetText(info, history.Explanation);
                 SemanticProperties.SetHint(info, history.Explanation);
                 info.Clicked += async (_, _) =>
                     await DisplayAlertAsync(SharedStrings.MarksHistoryTitle, history.Explanation, AppStrings.AlertOkButton);
-                heading.Add(info);
-                chartHost.Add(heading);
-                if (history.HasNotice)
-                    chartHost.Add(ReaderTheme.Metadata(new Label { Text = history.Brief, FontSize = 12 }));
-                if (history.Available) chartHost.Add(GradeChartView.History(history));
+                tile.Add(info);
+                chartHost.Add(tile);
             }
             ReaderTheme.Apply(chartHost);
         }

@@ -170,7 +170,8 @@ public static class GradeChart
     private const double Gap = 3;
     public const double GaugeHeight = 42;
     public const double CompactGaugeHeight = 16;
-    public const double HistoryHeight = 184;
+    public const double TimelineHeight = 102;
+    public const double HistoryHeight = TimelineHeight;
 
     public static double Position(decimal value, double width) => (double)(value - 1) / 4 * width;
 
@@ -226,8 +227,7 @@ public static class GradeChart
     {
         var shapes = new List<ChartShape>();
         var items = grades.Items;
-        const double labelTop = 14, plot = 56, below = 17, axis = 15;
-        var height = labelTop + plot + below + axis;
+        const double labelTop = 14, plot = 56, below = 17, height = TimelineHeight;
         if (width <= 0 || items.Count == 0) return new(shapes, [], height);
         var gap = items.Count > 20 ? 2.0 : 6.0;
         var barWidth = Math.Clamp((width - gap * (items.Count - 1)) / items.Count, 3, 24);
@@ -285,7 +285,8 @@ public static class GradeChart
     public static GradeChartLayout History(GradeHistory history, double width)
     {
         var shapes = new List<ChartShape>();
-        const double left = 52, right = 40, top = 24, plot = 116;
+        // The right margin stays clear for the host's information button.
+        const double left = 52, right = 52, top = 14, plot = 70;
         if (!history.Available || history.Points.Count == 0 || width <= left + right)
             return new(shapes, [], HistoryHeight);
         var points = history.Points;
@@ -336,17 +337,18 @@ public static class GradeChart
             shapes.Add(new(ChartShapeKind.Rect, x - 3, y - 3, 6, 6, ChartInk.Accent) { Radius = 3 });
         }
         var last = points[^1];
-        shapes.Add(new(ChartShapeKind.Text, X(last) - 32, Y(last.Average) - 20, 64, 16, ChartInk.Text)
-            { Text = GradeScale.Format(last.Average), Bold = true, FontSize = 11 });
-        var dateTop = top + plot + 12;
+        var lastY = Y(last.Average);
+        shapes.Add(new(ChartShapeKind.Text, Math.Max(0, X(last) - 68), lastY >= 20 ? lastY - 20 : lastY + 4, 64, 16, ChartInk.Text)
+            { Text = GradeScale.Format(last.Average), Bold = true, FontSize = 11, Align = ChartAlign.End });
+        var dateTop = top + plot + 2;
         var dateWidth = Math.Min(100, plotWidth / 2);
-        shapes.Add(new(ChartShapeKind.Text, left, dateTop, dateWidth, 18, ChartInk.Secondary)
+        shapes.Add(new(ChartShapeKind.Text, left, dateTop, dateWidth, 16, ChartInk.Secondary)
         {
             Text = firstDate.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
             Align = ChartAlign.Start, FontSize = 11
         });
         if (lastDate != firstDate)
-            shapes.Add(new(ChartShapeKind.Text, width - right - dateWidth, dateTop, dateWidth, 18, ChartInk.Secondary)
+            shapes.Add(new(ChartShapeKind.Text, width - right - dateWidth, dateTop, dateWidth, 16, ChartInk.Secondary)
             {
                 Text = last.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
                 Align = ChartAlign.End, FontSize = 11

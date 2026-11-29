@@ -932,6 +932,8 @@ public sealed class PresentationTests
                             Assert.True(barsToggle.IsChecked);
                             Assert.True(assessmentsScroll.ViewportHeight < hiddenViewport);
                             Assert.True(assessmentsScroll.ScrollableHeight > 0);
+                            Assert.Equal(GradeChart.TimelineHeight, barsChart.ActualHeight);
+                            var barsViewport = assessmentsScroll.ViewportHeight;
                             var barsPosition = barsChart.TranslatePoint(new Point(), marksView);
                             assessmentsScroll.ScrollToEnd();
                             main.UpdateLayout();
@@ -944,7 +946,7 @@ public sealed class PresentationTests
                             Assert.False(barsToggle.IsChecked);
                             Assert.True(graphToggle.IsChecked);
                             Assert.Equal(GradeChart.HistoryHeight, historyChart.ActualHeight);
-                            Assert.True(assessmentsScroll.ViewportHeight < hiddenViewport);
+                            Assert.Equal(barsViewport, assessmentsScroll.ViewportHeight, precision: 1);
                             var historyPosition = historyChart.TranslatePoint(new Point(), marksView);
                             assessmentsScroll.ScrollToTop();
                             main.UpdateLayout();
@@ -994,7 +996,8 @@ public sealed class PresentationTests
                             Assert.True(marksVm.ShowGraph);
                             Assert.True(historyChart.IsVisible);
                             Assert.Equal(1, marksVm.History!.OmittedCount);
-                            Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Brief);
+                            Assert.DoesNotContain(Within<TextBlock>(marksView), text => text.IsVisible &&
+                                (text.Text == marksVm.History.Brief || text.Text == SharedStrings.MarksHistoryTitle));
                             Assert.Equal(marksVm.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "science");
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

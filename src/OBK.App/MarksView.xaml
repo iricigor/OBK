@@ -2,6 +2,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:shared="clr-namespace:OBK.Core.Localization;assembly=OBK.Core"
+    xmlns:core="clr-namespace:OBK.Core;assembly=OBK.Core"
     xmlns:loc="clr-namespace:OBK.App.Localization"
     xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
@@ -279,13 +280,29 @@
                                                   HoveredId="{Binding HoveredMarkId}"
                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksBarsUnavailable}" Foreground="{DynamicResource TextSecondary}"
-                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" Height="{x:Static core:GradeChart.TimelineHeight}"
                                        Visibility="{Binding BarsUnavailable, Converter={StaticResource VisibleIf}}"/>
-                            <StackPanel Visibility="{Binding ShowGraph, Converter={StaticResource VisibleIf}}" Margin="0,0,0,16">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{x:Static shared:SharedStrings.MarksHistoryTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Grid x:Name="HistoryTile" Height="{x:Static core:GradeChart.HistoryHeight}" Margin="0,0,0,16"
+                                  Visibility="{Binding ShowGraph, Converter={StaticResource VisibleIf}}">
+                                <local:GradeChartView x:Name="AverageHistory" History="{Binding History}" Mode="History"
+                                                      Visibility="{Binding History.Available, Converter={StaticResource VisibleIf}}"
+                                                      IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <TextBlock Text="{Binding History.Brief}" Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                                           TextWrapping="Wrap" Margin="0,0,40,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding History.Available}" Value="False">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                     <Button x:Name="HistoryInfo" Style="{StaticResource SubtleButton}" Width="28" Height="28" MinHeight="0"
-                                            Padding="4" Margin="6,0,0,0" Foreground="{DynamicResource TextSecondary}"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Padding="4" Foreground="{DynamicResource TextSecondary}"
                                             ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="60000"
                                             AutomationProperties.Name="{x:Static shared:SharedStrings.MarksHistoryInfo}"
                                             AutomationProperties.HelpText="{Binding History.Explanation}"
@@ -298,14 +315,7 @@
                                             </ToolTip>
                                         </Button.ToolTip>
                                     </Button>
-                                </StackPanel>
-                                <TextBlock Text="{Binding History.Brief}" Foreground="{DynamicResource TextSecondary}" FontSize="12"
-                                           TextWrapping="Wrap" Margin="0,4,0,0"
-                                           Visibility="{Binding History.HasNotice, Converter={StaticResource VisibleIf}}"/>
-                                <local:GradeChartView x:Name="AverageHistory" History="{Binding History}" Mode="History" Margin="0,8,0,0"
-                                                      Visibility="{Binding History.Available, Converter={StaticResource VisibleIf}}"
-                                                      IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            </StackPanel>
+                            </Grid>
                         </StackPanel>
                         <ScrollViewer x:Name="AssessmentsScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24,0,24,24">
