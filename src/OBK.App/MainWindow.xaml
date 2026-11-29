@@ -14,6 +14,11 @@
         <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
     <Window.Resources>
+        <CollectionViewSource x:Key="NavigationGroups" Source="{Binding Navigation}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="NavigationGroup"/>
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
         <!-- Blue pill counting messages not yet opened on this PC; hidden when zero or while the sidebar shows icons only. -->
         <Style x:Key="NewBadge" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource Accent}"/>
@@ -291,9 +296,29 @@
                     </Grid>
                 </Button>
                 <Border DockPanel.Dock="Bottom" Height="1" Background="{DynamicResource Stroke}" Margin="8,0,8,8"/>
-                <ListBox x:Name="FolderList" ItemsSource="{Binding Navigation}" SelectedItem="{Binding SelectedFolder}"
+                <ListBox x:Name="FolderList" ItemsSource="{Binding Source={StaticResource NavigationGroups}}" SelectedItem="{Binding SelectedFolder}"
                          PreviewMouseLeftButtonUp="FolderListClick"
                          AutomationProperties.Name="{x:Static loc:AppStrings.SidebarFoldersName}">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="NavigationDivider" Height="1" Background="{DynamicResource Stroke}"
+                                            Margin="8,12" IsHitTestVisible="False" Focusable="False">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Name}" Value="noticeboard">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem" BasedOn="{StaticResource SelectableRow}">
                             <Setter Property="Height" Value="36"/>

@@ -541,8 +541,10 @@ features or implementing the separately tracked language controls.
 The reader uses an integrated search bar above the list: the hamburger opens
 a 280-dp navigation drawer headed **OBK / Offline Bakalari Komens** with a compact
 **Children** section (**All children** first when more than one account exists)
-and **Add child**, then **Inbox**, **Noticeboard**, **Sent**, and **Excuses**,
-followed by **Manage accounts** and **Settings**. Child and folder rows show
+and **Add child**, then **Noticeboard**, a divider, **Inbox**, **Sent**, and **Excuses**,
+another divider, and **Marks**, followed by **Manage accounts** and **Settings**.
+The dividers and spacing separate notices and marks from the three message folders
+without adding selectable destinations. Child and folder rows show
 blue new-message counts. The active folder is highlighted and announced in the drawer;
 selecting a folder or child closes it. Account rows show a 40-dp avatar, name, school
 where available, and active status. The 56-dp header avatar overlaps the left end
@@ -1329,6 +1331,9 @@ Drag the dividers to resize the sidebar, list, and reading pane. Dragging the
 sidebar narrower than about 140 pixels, or using the arrow button at its bottom,
 switches it to icons only (names in tooltips); the arrow expands it again. The layout
 adapts down to an 880-pixel-wide window while retaining all three columns.
+Decorative dividers and spacing separate **Noticeboard** above the
+**Inbox / Sent / Excuses** group and **Marks** below it in both expanded and
+icon-only navigation, in either theme.
 The Sent folder is for reading previously sent messages, not composing or
 sending new ones.
 

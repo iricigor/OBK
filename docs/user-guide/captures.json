@@ -4,6 +4,13 @@
   "captured_on": "2026-11-29",
   "windows_method": "GuideCapture renders the actual WPF controls against a temporary DPAPI archive, with production-style build metadata and updates disabled except an in-memory checksum fixture.",
   "android_method": "Dedicated Android 10 emulator and cz.obk.guide.capture Debug package. Existing verification archive plus opt-in fictional Sent/Excuses, native theme selection and transfer-unlock capture routes. PNGs are native adb screencap output.",
+  "navigation_grouping_update": {
+    "captured_on": "2026-11-30",
+    "screens": ["windows-inbox", "android-drawer"],
+    "scope": "Actual navigation grouping from the approved #116 implementation; other captures retain the original implementation baseline.",
+    "windows_method": "Existing GuideCapture harness with a temporary fictional archive.",
+    "android_method": "Session-owned Android 10 emulator at 360x800 dp, isolated cz.obk.sidebar.preview Debug package and fictional guide verification data."
+  },
   "screens": [
     {"id": "windows-inbox", "title": "Inbox", "page": "windows-messages.html#inbox"},
     {"id": "windows-noticeboard", "title": "Noticeboard", "page": "windows-messages.html#noticeboard"},
