@@ -226,7 +226,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <Grid Visibility="{Binding HasSubject, Converter={StaticResource VisibleIf}}" Background="{DynamicResource Surface}">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
                         <Border Background="{DynamicResource MessageHeaderSurface}" Padding="24">
                             <StackPanel DataContext="{Binding SelectedSubject}">
                                 <TextBlock Text="{Binding Subject.Subject.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -252,8 +252,7 @@
                                 </StackPanel>
                             </StackPanel>
                         </Border>
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="24,16,24,24">
+                        <StackPanel Grid.Row="2" Margin="24,16,24,0">
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                 <ToggleButton x:Name="BarsToggle" Style="{StaticResource ChartToggle}" Margin="0,0,8,0"
                                               IsChecked="{Binding ShowBars}" IsEnabled="{Binding HasSubject}"
@@ -307,6 +306,9 @@
                                                       Visibility="{Binding History.Available, Converter={StaticResource VisibleIf}}"
                                                       IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </StackPanel>
+                        </StackPanel>
+                        <ScrollViewer x:Name="AssessmentsScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="24,0,24,24">
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksAssessments}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksEmpty}" Visibility="{Binding SelectedSubject.NoAssessments, Converter={StaticResource VisibleIf}}"
                                        Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>

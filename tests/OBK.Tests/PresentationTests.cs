@@ -898,6 +898,11 @@ public sealed class PresentationTests
                         var graphToggle = (ToggleButton)marksView.FindName("GraphToggle");
                         var barsChart = (GradeChartView)marksView.FindName("AssessmentBars");
                         var historyChart = (GradeChartView)marksView.FindName("AverageHistory");
+                        var assessmentsScroll = (ScrollViewer)marksView.FindName("AssessmentsScroll");
+                        Assert.DoesNotContain(barsChart, Within<GradeChartView>(assessmentsScroll));
+                        Assert.DoesNotContain(historyChart, Within<GradeChartView>(assessmentsScroll));
+                        Assert.DoesNotContain(barsToggle, Within<ToggleButton>(assessmentsScroll));
+                        Assert.DoesNotContain(graphToggle, Within<ToggleButton>(assessmentsScroll));
                         var marksVm = main.ViewModel.Marks;
                         marksVm.PropertyChanged += (_, _) => Assert.False(marksVm.ShowBars && marksVm.ShowGraph);
                         var originalWidth = main.Width;
@@ -915,6 +920,7 @@ public sealed class PresentationTests
                             Assert.False(historyChart.IsVisible);
                             Assert.False(barsToggle.IsChecked);
                             Assert.False(graphToggle.IsChecked);
+                            var hiddenViewport = assessmentsScroll.ViewportHeight;
                             Assert.True(barsToggle.Focus());
                             Assert.True(barsToggle.IsKeyboardFocused);
                             var barsPeer = new ToggleButtonAutomationPeer(barsToggle);
@@ -924,6 +930,13 @@ public sealed class PresentationTests
                             Assert.True(barsChart.IsVisible);
                             Assert.False(historyChart.IsVisible);
                             Assert.True(barsToggle.IsChecked);
+                            Assert.True(assessmentsScroll.ViewportHeight < hiddenViewport);
+                            Assert.True(assessmentsScroll.ScrollableHeight > 0);
+                            var barsPosition = barsChart.TranslatePoint(new Point(), marksView);
+                            assessmentsScroll.ScrollToEnd();
+                            main.UpdateLayout();
+                            Assert.True(assessmentsScroll.VerticalOffset > 0);
+                            Assert.Equal(barsPosition, barsChart.TranslatePoint(new Point(), marksView));
                             ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
                             main.UpdateLayout();
                             Assert.False(barsChart.IsVisible);
@@ -931,6 +944,13 @@ public sealed class PresentationTests
                             Assert.False(barsToggle.IsChecked);
                             Assert.True(graphToggle.IsChecked);
                             Assert.Equal(GradeChart.HistoryHeight, historyChart.ActualHeight);
+                            Assert.True(assessmentsScroll.ViewportHeight < hiddenViewport);
+                            var historyPosition = historyChart.TranslatePoint(new Point(), marksView);
+                            assessmentsScroll.ScrollToTop();
+                            main.UpdateLayout();
+                            Assert.Equal(historyPosition, historyChart.TranslatePoint(new Point(), marksView));
+                            Assert.True(assessmentsScroll.TranslatePoint(new Point(), marksView).Y >=
+                                historyPosition.Y + historyChart.ActualHeight);
                             Assert.True(historyChart.ActualWidth > 92);
                             Assert.True(marksVm.History!.Available);
                             Assert.Equal(3, marksVm.History.Points.Count);

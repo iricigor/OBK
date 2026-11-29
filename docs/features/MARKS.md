@@ -114,9 +114,12 @@ assessment to clear its local **New or changed** indicator and inspect its
 dates, weight or points status, teacher ID, topic and assessment type.
 Subject notes, provisional grades and the snapshot time appear in details.
 
-Planned layout correction: on Windows and Android, keep the subject header,
-summary and Bars/Graph controls and charts above an independently scrolling
-assessment/details region.
+On Windows and Android, the subject header, summary and Bars/Graph controls
+and charts stay above the assessment scrollbar. Only the assessments, their
+details and subject notes scroll below them; hiding a chart gives the list
+more space.
+On short Android screens, the upper section can scroll independently so the
+assessment list remains usable. Scrolling assessments never moves the charts.
 
 Use **Refresh** while viewing Marks to download marks (on Windows, it is in the
 application title bar, not the subject list). The existing message refresh,
