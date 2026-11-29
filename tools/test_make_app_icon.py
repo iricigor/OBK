@@ -19,13 +19,25 @@ class ApplicationIconTests(unittest.TestCase):
                                   make_app_icon.TEAL, (0, 0, 0, 0)},
                                  {color for count, color in image.getcolors()})
                 self.assertEqual(make_app_icon.BLUE, image.getpixel((round(size * 0.18), size // 2)))
-                self.assertEqual(make_app_icon.PAPER, image.getpixel((round(size * 0.40), size // 2)))
-                self.assertEqual(make_app_icon.TEAL, image.getpixel((round(size * 0.63), round(size * 0.40))))
+                self.assertEqual(make_app_icon.PAPER, image.getpixel((round(size * 0.75), size // 2)))
+                self.assertEqual(make_app_icon.TEAL, image.getpixel((round(size * 0.45), round(size * 0.40))))
                 notch_y = round(size * 0.63)
-                self.assertEqual(make_app_icon.PAPER, image.getpixel((round(size * 0.63), notch_y)))
-                for x in (round(size * 0.53), round(size * 0.73)):
+                self.assertEqual(make_app_icon.PAPER, image.getpixel((round(size * 0.45), notch_y)))
+                for x in (round(size * 0.35), round(size * 0.55)):
                     self.assertEqual(make_app_icon.TEAL, image.getpixel((x, notch_y)))
                 self.assertEqual(0, image.getpixel((0, 0))[3])
+
+    def test_bookmark_is_left_of_the_front_page_center_at_every_windows_size(self):
+        for size in make_app_icon.SIZES:
+            with self.subTest(size=size):
+                image = make_app_icon.render(size)
+                teal_x = [
+                    x for y in range(size) for x in range(size)
+                    for r, g, b, alpha in [image.getpixel((x, y))]
+                    if alpha > 200 and g > r * 2 and g > b * 0.85 and b > r * 2
+                ]
+                self.assertTrue(teal_x)
+                self.assertLess(sum(teal_x) / len(teal_x), size * 0.58)
 
     def test_generated_assets_match_their_rendered_frames(self):
         with tempfile.TemporaryDirectory() as directory:

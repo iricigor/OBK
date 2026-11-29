@@ -28,9 +28,9 @@ def render(size: int) -> Image.Image:
                             radius=radius, fill=BLUE)
         d.rounded_rectangle((s(0.26), s(0.20), s(0.90), s(0.90)),
                             radius=radius, fill=PAPER)
-        d.polygon(((s(0.53), s(0.20)), (s(0.73), s(0.20)),
-                   (s(0.73), s(0.63)), (s(0.63), s(0.53)),
-                   (s(0.53), s(0.63))), fill=TEAL)
+        d.polygon(((s(0.35), s(0.20)), (s(0.55), s(0.20)),
+                   (s(0.55), s(0.63)), (s(0.45), s(0.53)),
+                   (s(0.35), s(0.63))), fill=TEAL)
         return image
 
     pixels = size * 4
@@ -62,8 +62,8 @@ def render(size: int) -> Image.Image:
     layer(front, (255, 253, 247, 255), PAPER, 264)
     bookmark = Image.new("L", image.size)
     ImageDraw.Draw(bookmark).polygon(
-        [tuple(s(x, y)) for x, y in ((500, 300), (672, 300), (672, 728),
-                                    (586, 642), (500, 728))], fill=255)
+        [tuple(s(x, y)) for x, y in ((360, 300), (532, 300), (532, 728),
+                                    (446, 642), (360, 728))], fill=255)
     layer(bookmark, (18, 183, 174, 255), (9, 146, 145, 255), 264)
     return image.resize((size, size), Image.Resampling.LANCZOS)
 

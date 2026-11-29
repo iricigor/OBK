@@ -232,8 +232,8 @@ disable checks yet; only HTTPS assets from this repository's releases are used.
 ## Application icon
 
 The **Layered bookmark** icon represents saved school information and offline
-reading: a blue rear page, off-white front page and teal bookmark. It follows
-the approved mockup variant 1 in #102, with no enclosing Windows tile or glow.
+reading: a blue rear page, off-white front page and a left-offset teal bookmark.
+It follows the approved mockup variant 1 in #102, with no enclosing Windows tile or glow.
 `tools\make_app_icon.py` generates both `src\OBK.App\Assets\OBK.ico` for the Windows
 executable, windows, and installer, and
 `src\OBK.Android\Resources\AppIcon\obk.png` for the Android launcher and splash.
