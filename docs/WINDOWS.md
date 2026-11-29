@@ -26,14 +26,15 @@ Choose **Subjects** or **Recent marks**, filter by child, and open an assessment
 for details. Refresh marks separately from messages; successful snapshots are
 available offline. See [marks behavior and limitations](features/MARKS.md).
 
-## Planned title-bar refresh
+## Refresh
 
-The agreed Windows layout places an icon-and-label **Refresh** button on the
+The icon-and-label **Refresh** button is on the
 right side of the application title bar, before the existing language and
-theme controls. It replaces Refresh in both the message and subject list
-headers. The existing command continues to refresh messages or marks according
-to the selected view, with the same child scope and sync feedback.
-Implementation is tracked in [#104](https://github.com/iricigor/OBK/issues/104).
+theme controls. Neither the message nor subject list has a separate Refresh
+button. Select a message folder to refresh messages, or **Marks** to refresh
+marks, for the selected child or **All children** scope. The icon spins and
+the label changes while syncing; Refresh is disabled while another operation
+is busy. Refresh results and errors remain in the status bar.
 
 ## Help and feedback
 
