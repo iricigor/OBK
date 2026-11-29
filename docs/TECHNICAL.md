@@ -135,6 +135,22 @@ captures use `.recent.png`, `.dark.png`, `.compact.png` and
 `.compact-subjects.png` suffixes. This also uses a temporary encrypted
 archive and never contacts a school.
 
+### Subject history charts (agreed scope, issue #98)
+
+The planned Windows and Android subject view uses separate Bars and Graph
+buttons. Both visualizations start hidden; selecting one hides the other,
+and selecting the active button again hides it. The existing average gauges
+and assessment details remain available.
+
+History will reconstruct cumulative weighted averages from current assessments,
+grouped by assessment date, excluding zero-weight assessments. It will be shown
+only when contributing grades and weights are known and its final average
+matches the school average within the school's displayed rounding precision.
+Unsupported data will have an explanation rather than a guessed graph.
+The grade axis places 1.00 at the top. Edits and late entries affect this
+reconstruction; it is not a record of past school-displayed values.
+Combined all-subject history and modified-grade conversions are out of scope.
+
 ## School directory maintenance
 
 `data\schools.json.gz` is a gzip-compressed UTF-8 JSON snapshot of the public
