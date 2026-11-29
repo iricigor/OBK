@@ -10,7 +10,10 @@ public sealed record GradeAverage(decimal Value, bool Calculated = false)
     public string DisplayText => Calculated ? Text + "*" : Text;
 }
 
-public sealed record GradeItem(Mark Mark, int? Grade);
+public sealed record GradeItem(Mark Mark, decimal? Grade, bool Estimated = false)
+{
+    public int Band => Grade is { } value ? GradeScale.Band(value) : 0;
+}
 
 public sealed record PercentAverage(decimal Value, bool Calculated = false)
 {
@@ -26,24 +29,36 @@ public sealed record SubjectGrades(GradeAverage Average, IReadOnlyList<GradeItem
     public string GaugeName => Localized.Format(SharedStrings.MarksGaugeName, Average.DisplayText, Average.Band) +
         (Average.Calculated ? " " + SharedStrings.MarksCalculated : "");
     public string TimelineName => Localized.Format(SharedStrings.MarksTimelineName, Items.Count);
+    public bool HasEstimates => Items.Any(item => item.Estimated);
+    public string EstimationNotice => HasEstimates ? SharedStrings.MarksEstimatedNotice : "";
 }
 
 public sealed record OverallGrade(string OwnerLabel, GradeAverage? Average, bool ShowOwner, PercentAverage? Percent = null)
 {
-    private string Value => Average?.Text ?? Percent!.Text;
+    private string Value => Average?.DisplayText ?? Percent!.DisplayText;
     public string Text => ShowOwner
         ? Localized.Format(SharedStrings.MarksOverallOwner, OwnerLabel, Value)
         : Localized.Format(SharedStrings.MarksOverall, Value);
 }
 
-// Only a confirmed 1 (best) to 5 (worst) integer scale is visualised. Modified grades such as "1-",
-// points and textual marks stay text-only: no value, colour or height is inferred for them.
+// Points, other scales and unsupported textual marks have no inferred grade value.
 public static class GradeScale
 {
     public static readonly decimal[] Boundaries = [1.5m, 2.5m, 3.5m, 4.5m];
 
-    public static int? Grade(Mark mark) => !mark.IsPoints && int.TryParse(mark.MarkText.Trim(), NumberStyles.None,
-        CultureInfo.InvariantCulture, out var grade) && grade is >= 1 and <= 5 ? grade : null;
+    public static decimal? Grade(Mark mark, GradeEstimation? estimation = null) =>
+        mark.IsPoints ? null : NumericGrade(mark.MarkText, estimation);
+
+    public static decimal? NumericGrade(string? markText, GradeEstimation? estimation = null)
+    {
+        var text = markText?.Trim() ?? "";
+        if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var grade) && grade is >= 1 and <= 5)
+            return grade;
+        var policy = estimation ?? new();
+        policy.Validate();
+        return policy.Enabled && text.Length == 2 && text[0] is >= '1' and <= '4' && text[1] is '-' or '\u2212'
+            ? text[0] - '0' + policy.Offset : null;
+    }
 
     public static decimal? ParseAverage(string? text)
     {
@@ -57,18 +72,19 @@ public static class GradeScale
 
     public static string Format(decimal value) => value.ToString("0.00", LanguageSettings.Culture);
 
-    public static SubjectGrades? For(SubjectMarks subject)
+    public static SubjectGrades? For(SubjectMarks subject, GradeEstimation? estimation = null)
     {
         if (subject.PointsOnly) return null;
         var items = subject.Marks.OrderBy(mark => mark.Date).ThenBy(mark => mark.Edited)
             .ThenBy(mark => mark.Id, StringComparer.Ordinal)
-            .Select(mark => new GradeItem(mark, Grade(mark))).ToArray();
+            .Select(mark => new GradeItem(mark, Grade(mark, estimation),
+                Grade(mark, estimation) is not null && Grade(mark, GradeEstimation.Disabled) is null)).ToArray();
         // An integer outside 1–5 suggests a different grading scale for this subject.
-        var otherScale = subject.Marks.Any(mark => !mark.IsPoints && Grade(mark) is null &&
+        var otherScale = subject.Marks.Any(mark => !mark.IsPoints && Grade(mark, estimation) is null &&
             int.TryParse(mark.MarkText.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _));
         if (otherScale || items.All(item => item.Grade is null)) return null;
         if (!HasSchoolAverage(subject.AverageText))
-            return Calculate(subject) is { } calculated ? new(new(calculated, Calculated: true), items) : null;
+            return Calculate(subject, estimation) is { } calculated ? new(new(calculated, Calculated: true), items) : null;
         return ParseAverage(subject.AverageText) is { } average ? new(new(average), items) : null;
     }
 
@@ -112,13 +128,14 @@ public static class GradeScale
         return (earned, max);
     }
 
-    // Used only when the school supplies no average, and only when every assessment is an unmodified
-    // 1–5 grade with a known weight; otherwise the result would rest on guessed values.
-    public static decimal? Calculate(SubjectMarks subject)
+    // A zero-weight assessment contributes nothing even if its text has no numeric interpretation.
+    public static decimal? Calculate(SubjectMarks subject, GradeEstimation? estimation = null)
     {
-        if (subject.Marks.Count == 0 || subject.Marks.Any(mark => Grade(mark) is null || mark.Weight is null)) return null;
-        var total = subject.Marks.Sum(mark => mark.Weight!.Value);
-        return total == 0 ? null : Math.Round((decimal)subject.Marks.Sum(mark => Grade(mark)!.Value * mark.Weight!.Value) / total,
+        if (subject.PointsOnly) return null;
+        var marks = subject.Marks.Where(mark => mark.Weight != 0).ToArray();
+        if (marks.Length == 0 || marks.Any(mark => Grade(mark, estimation) is null || mark.Weight is null or < 0)) return null;
+        var total = marks.Sum(mark => (decimal)mark.Weight!.Value);
+        return Math.Round(marks.Sum(mark => Grade(mark, estimation)!.Value * mark.Weight!.Value) / total,
             2, MidpointRounding.AwayFromZero);
     }
 
@@ -129,11 +146,13 @@ public static class GradeScale
         {
             var subjects = account.Archive!.Data.Subjects;
             var label = account.Owner.ChildName ?? account.Owner.SchoolName ?? account.Owner.Username;
-            var averages = subjects.Select(For).OfType<SubjectGrades>().Select(grades => grades.Average.Value).ToArray();
+            var averages = subjects.Select(subject => For(subject, catalog.Estimation.Resolve(account.Owner)))
+                .OfType<SubjectGrades>().Select(grades => grades.Average).ToArray();
             var percents = subjects.Select(Percent).OfType<PercentAverage>().Select(percent => percent.Value).ToArray();
             static decimal Mean(decimal[] values) => Math.Round(values.Average(), 2, MidpointRounding.AwayFromZero);
             var result = new List<OverallGrade>();
-            if (averages.Length > 0) result.Add(new(label, new(Mean(averages)), accounts.Length > 1));
+            if (averages.Length > 0) result.Add(new(label, new(Mean(averages.Select(average => average.Value).ToArray()),
+                averages.Any(average => average.Calculated)), accounts.Length > 1));
             if (percents.Length > 0) result.Add(new(label, null, accounts.Length > 1, new(Mean(percents))));
             return result;
         }).ToArray();
@@ -247,7 +266,7 @@ public static class GradeChart
             var barHeight = mark.Weight switch { null => 14, 0 => 2, { } weight => Math.Max(2, weight * plot / grades.MaxWeight) };
             var known = item.Grade is not null && mark.Weight is not null;
             shapes.Add(new(ChartShapeKind.Rect, left, baseline - barHeight, barWidth, barHeight,
-                known ? ChartInk.Grade : ChartInk.Unknown) { Grade = item.Grade ?? 0, Hatched = !known, Radius = 2 });
+                known ? ChartInk.Grade : ChartInk.Unknown) { Grade = item.Band, Hatched = !known, Radius = 2 });
             if (mark.Id == hoveredId && mark.Id != selectedId)
                 shapes.Add(new(ChartShapeKind.Rect, left - 3, baseline - barHeight - 3, barWidth + 6, barHeight + 3, ChartInk.Hover)
                     { Radius = 3 });
@@ -260,11 +279,11 @@ public static class GradeChart
             // Weight sits inside the bar near its top when it fits, otherwise just above it.
             shapes.Add(barHeight >= 15
                 ? Label(centers[index], baseline - barHeight + 1, weightText, ChartAlign.Center,
-                    known ? ChartInk.OnGrade : ChartInk.Secondary, 10) with { Grade = item.Grade ?? 0, Bold = true }
+                    known ? ChartInk.OnGrade : ChartInk.Secondary, 10) with { Grade = item.Band, Bold = true }
                 : Label(centers[index], baseline - barHeight - 14, weightText, ChartAlign.Center, ChartInk.Secondary, 10));
             var text = mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.PointsText : mark.MarkText.Trim();
-            shapes.Add(Label(centers[index], baseline + 2, text, ChartAlign.Center,
-                item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Grade ?? 0, Bold = true });
+            shapes.Add(Label(centers[index], baseline + 2, text + (item.Estimated ? "*" : ""), ChartAlign.Center,
+                item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Band, Bold = true });
         }
         var axisTop = baseline + below;
         var start = Label(0, axisTop, monthStart.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.Start, ChartInk.Secondary);

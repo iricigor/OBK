@@ -29,8 +29,10 @@ internal sealed class SettingsPage : ContentPage
     internal bool Busy => updateCancellation is not null || requestingNotifications;
 
     private sealed record SwitchRow(Grid View, Label Title, Label Description, Switch Toggle);
+    private sealed record GradeRow(Login? Owner, Grid View, Switch? Toggle, HorizontalStackLayout Controls,
+        Entry Offset, Button Decrease, Button Increase);
 
-    public SettingsPage()
+    public SettingsPage(IReadOnlyList<Login>? accounts = null)
     {
         LanguageToolbar.Add(this);
         Title = AppStrings.SettingsPageTitle;
@@ -182,6 +184,7 @@ internal sealed class SettingsPage : ContentPage
                         RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density),
                     translationSection,
                     Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View),
+                    GradeSettings(accounts ?? []),
                     Section(AppStrings.SettingsSectionChecks,
                         RowTitle(SharedStrings.RefreshInterval, AppStrings.SettingsChecksDescription), refreshInterval,
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
@@ -195,6 +198,141 @@ internal sealed class SettingsPage : ContentPage
             }
         };
         ReaderTheme.Apply(this);
+    }
+
+    private View GradeSettings(IReadOnlyList<Login> accounts)
+    {
+        var master = CreateSwitchRow(SharedStrings.GradeEstimationEnabled, "");
+        var perChild = CreateSwitchRow(SharedStrings.GradeEstimationPerChild, "");
+        ToolTipProperties.SetText(master.Toggle, SharedStrings.MarksEstimatedNotice);
+        SemanticProperties.SetHint(master.Toggle, SharedStrings.MarksEstimatedNotice);
+        ToolTipProperties.SetText(perChild.Toggle, SharedStrings.GradeEstimationPerChildDescription);
+        SemanticProperties.SetHint(perChild.Toggle, SharedStrings.GradeEstimationPerChildDescription);
+        var rowHost = new VerticalStackLayout { Spacing = 4 };
+        var error = new Label { FontSize = 12, IsVisible = false };
+        var settings = ReaderPreferences.GradeEstimation;
+        if (settings.PerChild && accounts.Any(owner => !settings.Children.ContainsKey(GradeEstimationSettings.ChildKey(owner))))
+        {
+            settings = settings.WithPerChild(true, accounts);
+            ReaderPreferences.GradeEstimation = settings;
+        }
+        var updating = false;
+        bool? shownPerChild = null;
+        var rows = new List<GradeRow>();
+        GradeEstimation Value(Login? owner) => owner is not null ? settings.Child(owner) : settings.Shared;
+        GradeRow CreateRow(Login? owner)
+        {
+            var name = owner is not null ? ReaderPage.AccountLabelConverter.Label(owner) : SharedStrings.GradeEstimationOffset;
+            var label = new Label { Text = name, FontSize = 15, MaxLines = owner is null ? 2 : 1,
+                LineBreakMode = owner is null ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation,
+                VerticalOptions = LayoutOptions.Center };
+            ToolTipProperties.SetText(label, owner?.SchoolName is { } school ? name + "\n" + school : name);
+            var toggle = owner is not null ? new Switch { VerticalOptions = LayoutOptions.Center, ThumbColor = Colors.White } : null;
+            if (toggle is not null)
+            {
+                toggle.SetAppThemeColor(Switch.OnColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+                SemanticProperties.SetDescription(toggle, name);
+            }
+            var offset = new Entry { Keyboard = Keyboard.Numeric, WidthRequest = 48, MinimumHeightRequest = 48,
+                HorizontalTextAlignment = TextAlignment.Center };
+            SemanticProperties.SetDescription(offset, owner is not null ? name + ": " + SharedStrings.GradeEstimationOffset : name);
+            var decrease = new Button { Text = "-", MinimumWidthRequest = 48, WidthRequest = 48, MinimumHeightRequest = 48, Padding = 0 };
+            var increase = new Button { Text = "+", MinimumWidthRequest = 48, WidthRequest = 48, MinimumHeightRequest = 48, Padding = 0 };
+            SemanticProperties.SetDescription(decrease, name + ": " + SharedStrings.GradeEstimationDecrease);
+            SemanticProperties.SetDescription(increase, name + ": " + SharedStrings.GradeEstimationIncrease);
+            var controls = new HorizontalStackLayout { Spacing = 0, Children = { decrease, offset, increase } };
+            var row = new Grid
+            {
+                ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)],
+                ColumnSpacing = 4, MinimumHeightRequest = 48
+            };
+            row.Add(label);
+            if (toggle is not null) row.Add(toggle, 1);
+            row.Add(controls, 2);
+            void Commit()
+            {
+                if (updating || !offset.IsEnabled) return;
+                try { Save(settings.WithValue(owner, Value(owner) with { Offset = GradeEstimation.ParseOffset(offset.Text ?? "") })); }
+                catch (ObkException failure) { error.Text = failure.Message; error.IsVisible = true; }
+            }
+            offset.Completed += (_, _) => Commit();
+            offset.Unfocused += (_, _) => Commit();
+            decrease.Clicked += (_, _) => Save(settings.WithValue(owner, Value(owner) with { Offset = Value(owner).Offset - 0.01m }));
+            increase.Clicked += (_, _) => Save(settings.WithValue(owner, Value(owner) with { Offset = Value(owner).Offset + 0.01m }));
+            if (toggle is not null)
+                toggle.Toggled += (_, args) =>
+                {
+                    if (!updating && toggle.IsEnabled)
+                        Save(settings.WithValue(owner, Value(owner) with { Enabled = args.Value }));
+                };
+            return new(owner, ReaderTheme.Apply(row), toggle, controls, offset, decrease, increase);
+        }
+        rows.Add(CreateRow(null));
+        rows.AddRange(accounts.Select(CreateRow));
+        void Update()
+        {
+            updating = true;
+            try
+            {
+                var enabled = settings.Shared.Enabled;
+                master.Toggle.IsToggled = enabled;
+                perChild.Toggle.IsToggled = settings.PerChild;
+                SetAvailable(perChild, enabled, "", "");
+                SemanticProperties.SetHint(perChild.Toggle, SharedStrings.GradeEstimationPerChildDescription);
+                foreach (var row in rows)
+                {
+                    var value = Value(row.Owner);
+                    var canEdit = enabled && (row.Owner is null || value.Enabled);
+                    if (row.Toggle is { } toggle)
+                    {
+                        toggle.IsToggled = value.Enabled;
+                        toggle.IsEnabled = enabled;
+                        toggle.Opacity = enabled ? 1 : 0.5;
+                    }
+                    row.Controls.Opacity = canEdit ? 1 : 0.4;
+                    row.Offset.Text = GradeScale.Format(value.Offset);
+                    row.Offset.IsEnabled = canEdit;
+                    row.Decrease.IsEnabled = canEdit && value.Offset > 0.01m;
+                    row.Increase.IsEnabled = canEdit && value.Offset < 0.99m;
+                    var help = SharedStrings.GradeEstimationRange + "\n" +
+                        Localized.Format(SharedStrings.GradeEstimationPreview, GradeScale.Format(1 + value.Offset));
+                    ToolTipProperties.SetText(row.Offset, help);
+                    SemanticProperties.SetHint(row.Offset, help);
+                }
+                if (shownPerChild != settings.PerChild)
+                {
+                    shownPerChild = settings.PerChild;
+                    rowHost.Children.Clear();
+                    foreach (var row in rows.Where(row => settings.PerChild == (row.Owner is not null))) rowHost.Add(row.View);
+                    if (settings.PerChild && accounts.Count == 0)
+                        rowHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksNoAccounts, FontSize = 12 }));
+                }
+            }
+            finally { updating = false; }
+        }
+        void Save(GradeEstimationSettings next)
+        {
+            try
+            {
+                ReaderPreferences.GradeEstimation = next;
+                settings = next;
+                error.IsVisible = false;
+                Update();
+            }
+            catch (ObkException failure) { error.Text = failure.Message; error.IsVisible = true; }
+        }
+        perChild.Toggle.Toggled += (_, args) =>
+        {
+            if (!updating && perChild.Toggle.IsEnabled) Save(settings.WithPerChild(args.Value, accounts));
+        };
+        master.Toggle.Toggled += (_, args) =>
+        {
+            if (!updating) Save(settings.WithValue(null, settings.Shared with { Enabled = args.Value }));
+        };
+        Update();
+        return Section(SharedStrings.GradeEstimationTitle, master.View,
+            new VerticalStackLayout { Margin = new Thickness(8, 0, 0, 0), Spacing = 4,
+                Children = { perChild.View, rowHost, error } });
     }
 
     private static VerticalStackLayout RowTitle(string title, string description) => new()

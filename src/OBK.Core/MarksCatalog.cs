@@ -8,6 +8,7 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
 {
     public bool ShowOwner { get; init; }
     public bool IsAlternate { get; init; }
+    public GradeEstimation Estimation { get; init; } = new();
     public string OwnerLabel => Owner.ChildName ?? Owner.SchoolName ?? Owner.Username;
     public string OwnerInitials => AvatarPresentation.Initials(OwnerLabel);
     public string OwnerColorKey => "Avatar" + AvatarPresentation.PaletteIndex(Owner.Url + "|" + Owner.Username);
@@ -22,7 +23,11 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
             Percent is { Calculated: true } percent ? percent.DisplayText :
             string.IsNullOrWhiteSpace(Subject.AverageText) ? "—" : Subject.AverageText.Trim();
     public bool IsCalculated => Assessment is null && (Grades?.Average.Calculated == true || Percent?.Calculated == true);
-    public string ValueHint => !IsCalculated ? Value :
+    public bool IsEstimated => Assessment is { } mark && GradeScale.Grade(mark, Estimation) is not null &&
+        GradeScale.Grade(mark, GradeEstimation.Disabled) is null;
+    public string ValueHint => IsEstimated
+        ? Localized.Format(SharedStrings.MarksEstimatedValue, GradeScale.Format(GradeScale.Grade(Assessment!, Estimation)!.Value))
+        : !IsCalculated ? Value :
         Percent is not null ? SharedStrings.MarksCalculatedPercent : SharedStrings.MarksCalculated;
     public int NewCount => Assessment is { } mark ? Archive.IsNew(mark) ? 1 : 0 : Subject.Marks.Count(Archive.IsNew);
     public bool IsNew => NewCount > 0;
@@ -32,9 +37,9 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         " · " + WeightText(mark) : CountText;
     public bool IsSubject => Assessment is null;
     public bool NoAssessments => Subject.Marks.Count == 0;
-    public SubjectGrades? Grades => GradeScale.For(Subject);
+    public SubjectGrades? Grades => GradeScale.For(Subject, Estimation);
     public bool HasGrades => Grades is not null;
-    public GradeHistory History => GradeHistory.For(Subject);
+    public GradeHistory History => GradeHistory.For(Subject, Estimation);
     public PercentAverage? Percent => GradeScale.Percent(Subject);
     public bool HasPercent => Percent is not null;
     public string RowSubtitle => IsSubject
@@ -45,7 +50,7 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         ? SharedStrings.MarksPoints : SharedStrings.MarksAverage;
     public string Provisional => string.IsNullOrWhiteSpace(Subject.TemporaryMark) ? "" :
         Localized.Format(SharedStrings.MarksProvisional, Subject.TemporaryMark);
-    public string AccessibleName => string.Join(", ", new[] { Title, Subtitle, Value, IsCalculated ? ValueHint : "",
+    public string AccessibleName => string.Join(", ", new[] { Title, Subtitle, Value, IsCalculated || IsEstimated ? ValueHint : "",
         Detail, IsNew ? SharedStrings.MarksNew : "" }.Where(part => part.Length > 0));
     public string Period => Archive.Semester is { } semester
         ? Localized.Format(SharedStrings.MarksPeriod,
@@ -58,7 +63,7 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
     {
         Localized.Format(SharedStrings.MarksDate, mark.Date.ToString(SharedStrings.DateLongFormat, LanguageSettings.Culture)),
         Localized.Format(SharedStrings.MarksEdited, mark.Edited.ToString(SharedStrings.DateLongFormat, LanguageSettings.Culture)),
-        WeightText(mark), mark.TypeNote ?? mark.Type,
+        WeightText(mark), IsEstimated ? ValueHint : null, mark.TypeNote ?? mark.Type,
         string.IsNullOrWhiteSpace(mark.TeacherId) ? null : Localized.Format(SharedStrings.MarksTeacher, mark.TeacherId),
         string.IsNullOrWhiteSpace(mark.Theme) ? null : Localized.Format(SharedStrings.MarksTopic, mark.Theme)
     }.Where(text => !string.IsNullOrWhiteSpace(text))) : "";
@@ -70,9 +75,10 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         mark.Weight is { } weight ? Localized.Format(SharedStrings.MarksWeight, weight) : SharedStrings.MarksWeightMissing;
 }
 
-public sealed class MarksCatalog(IReadOnlyList<MarksAccount> accounts)
+public sealed class MarksCatalog(IReadOnlyList<MarksAccount> accounts, GradeEstimationSettings? estimation = null)
 {
     public IReadOnlyList<MarksAccount> Accounts { get; } = accounts;
+    public GradeEstimationSettings Estimation { get; } = estimation ?? new();
     public int NewCount => Accounts.Sum(account => account.Archive?.Data.Subjects
         .Sum(subject => subject.Marks.Count(account.Archive.IsNew)) ?? 0);
     public string Notice => string.Join(Environment.NewLine, Accounts.Select(account =>
@@ -80,16 +86,17 @@ public sealed class MarksCatalog(IReadOnlyList<MarksAccount> accounts)
         account.Archive is null ? Localized.Format(SharedStrings.ErrorInContext, Label(account.Owner), SharedStrings.MarksNoData) : "")
         .Where(text => text.Length > 0));
 
-    public static MarksCatalog Read(LocalStore store, IEnumerable<Login> scope) => new(scope.Select(owner =>
+    public static MarksCatalog Read(LocalStore store, IEnumerable<Login> scope, GradeEstimationSettings? estimation = null) => new(scope.Select(owner =>
     {
         var safeOwner = owner with { Password = null };
         try { return new MarksAccount(safeOwner, store.LoadMarks(owner.Url, owner.Username), null); }
         catch (ObkException error) { return new MarksAccount(safeOwner, null, error.Message); }
-    }).ToArray());
+    }).ToArray(), estimation);
 
     private static string Label(Login owner) => owner.ChildName ?? owner.SchoolName ?? owner.Username;
     private IEnumerable<MarksEntry> AllSubjects() => Accounts.Where(account => account.Archive is not null)
-        .SelectMany(account => account.Archive!.Data.Subjects.Select(subject => new MarksEntry(account.Owner, subject, account.Archive)));
+        .SelectMany(account => account.Archive!.Data.Subjects.Select(subject => new MarksEntry(account.Owner, subject, account.Archive)
+            { Estimation = Estimation.Resolve(account.Owner) }));
 
     private IReadOnlyList<MarksEntry> Rows(IEnumerable<MarksEntry> entries) => entries
         .Select((entry, index) => entry with { ShowOwner = Accounts.Count > 1, IsAlternate = index % 2 == 1 }).ToArray();

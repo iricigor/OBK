@@ -89,7 +89,8 @@ internal sealed class MarksPage : ContentPage
 
     private async Task LoadAsync()
     {
-        catalog = await Task.Run(() => MarksCatalog.Read(session.Store, reader.MarksScope));
+        var estimation = ReaderPreferences.GradeEstimation;
+        catalog = await Task.Run(() => MarksCatalog.Read(session.Store, reader.MarksScope, estimation));
         child.Text = reader.ShowingAllChildren ? AppStrings.ReaderAllChildren :
             reader.ActiveAccount is { } account ? ReaderPage.AccountLabelConverter.Label(account) : AppStrings.ReaderDrawerChildren;
         scopeLabel.Text = SharedStrings.MarksCurrentPeriod;

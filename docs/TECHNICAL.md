@@ -206,7 +206,31 @@ or partial-history notice; only an unavailable history shows a brief notice in
 the tile, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
-Combined all-subject history and modified-grade conversions are out of scope.
+Combined all-subject history remains out of scope. `GradeEstimation` interprets
+only minus grades `1-`–`4-` (ASCII hyphen or Unicode minus), using base grade plus
+the configured decimal offset. Default enabled, offset 0.50, bounds 0.01–0.99
+and step 0.01. `GradeScale` and `GradeHistory` share this conversion; points,
+plus grades, other scales and unsupported text stay distinct. Calculated
+averages ignore zero-weight assessments, including unsupported text.
+
+`GradeEstimationSettings` holds device-wide shared values, a default-off
+per-child mode, and overrides keyed by SHA-256 of length-prefixed school URL
+and username. No child/account text is stored in these preferences. Enabling
+per-child mode copies shared values for children without overrides; disabling
+keeps overrides but resolves all children to shared settings. Renaming a child
+does not change its key. `Shared.Enabled` is the master gate, including in
+per-child mode: `Resolve` requires both master and child enablement while
+retaining the child's saved offset and switch. Both native Settings pages
+show the master first, then the mode switch and a compact shared editor or all
+child rows. Subordinate controls are disabled while the master is off.
+Settings are stored in Windows `appearance.json`
+and Android `grade_estimation` preferences JSON, with defaults for older installs
+and explicit validation of offsets and saved data. Platform views pass effective
+settings into `MarksCatalog`; school text and authoritative averages remain unchanged.
+Modified provisional grades use the same configured offset for the history
+target line and carry an asterisk in its explanation.
+Estimated bars, subject notices, assessment details and history information
+distinguish configured numeric estimates from school data.
 
 ## School directory maintenance
 
@@ -1315,7 +1339,8 @@ message text, login controls, menus, and window chrome. **Settings > Appearance*
 offers the same choice; both stay in sync. The choice is saved
 per Windows account in `%LOCALAPPDATA%\OBK\appearance.json` and restored on
 startup. It contains only the theme, reading size, list density,
-**All children** scope choice, and **Always refresh all children** preference,
+**All children** scope choice, **Always refresh all children**, refresh interval,
+and grade-estimation preferences (shared and hashed child overrides),
 not credentials or archive data. Older settings files default the new preference
 to off.
 
@@ -1327,6 +1352,9 @@ reading pane with Windows 11-style sections that start collapsed:
   (Compact, Relaxed) for row spacing. Medium and Relaxed match the original look.
 - **Refresh**: **Always refresh all children**, off by default. When enabled,
   manual refresh updates every known child even in a single-child view.
+- **Grade estimation**: default-enabled minus-grade estimation with a 0.50
+  offset, editable from 0.01 to 0.99 in 0.01 increments, and a conversion preview.
+  Optional per-child mode starts off and retains child overrides when disabled.
 - **Accounts**: each known child or school, with **Rename** for the optional
   child name (empty shows the school name), and **Save password**, or
   **Change password** and **Clear password** when one is saved. Saving or

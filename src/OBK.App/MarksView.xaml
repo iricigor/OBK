@@ -250,6 +250,9 @@
                                 <StackPanel Visibility="{Binding SelectedSubject.HasGrades, Converter={StaticResource VisibleIf}}" Margin="0,8,0,0">
                                     <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Gauge"
                                                           IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <TextBlock Text="{Binding SelectedSubject.Grades.EstimationNotice}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,4,0,0"
+                                               Visibility="{Binding SelectedSubject.Grades.HasEstimates, Converter={StaticResource VisibleIf}}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>

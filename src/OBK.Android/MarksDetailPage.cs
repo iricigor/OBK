@@ -49,6 +49,7 @@ internal sealed class MarksDetailPage : ContentPage
 
     private void Render()
     {
+        entry = entry with { Estimation = ReaderPreferences.GradeEstimation.Resolve(entry.Owner) };
         top.Children.Clear();
         content.Children.Clear();
         var header = new VerticalStackLayout
@@ -84,6 +85,8 @@ internal sealed class MarksDetailPage : ContentPage
         if (grades is not null)
         {
             summary.Add(GradeChartView.Gauge(grades));
+            if (grades.HasEstimates)
+                summary.Add(ReaderTheme.Metadata(new Label { Text = grades.EstimationNotice, FontSize = 12 }));
         }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
         top.Add(summary);
