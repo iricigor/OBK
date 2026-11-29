@@ -189,6 +189,10 @@ precision; only labels are rounded to two decimals. Same-day contributions
 form one point, and dates are spaced proportionally to elapsed days.
 Both graph and bar timelines start at the first assessment's calendar month
 start, with a vertical guide and no synthetic earlier grades.
+The history line uses the theme's continuous mark-color gradient by value:
+1.00 green through the intermediate grade colors to 5.00 red. Point markers
+use the same interpolation. Colors remain anchored to 1–5 even when the
+visible grade axis is narrower; flat segments retain their value's color.
 No known weighted grades, a missing school average for complete histories,
 and a complete-history mismatch have explicit explanations rather than a guessed graph.
 The grade axis places 1.00 at the top. Its maximum is the highest reconstructed

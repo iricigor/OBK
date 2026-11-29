@@ -1145,6 +1145,7 @@ public sealed class PresentationTests
                             marksVm.ShowBars = false;
                             marksVm.ShowGraph = false;
                             main.ViewModel.Theme.Apply(mode);
+                            AssertHistoryColors(main);
                             main.Width = mode == "Light" ? 880 : originalWidth;
                             marksVm.IsRecent = false;
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math-history");
@@ -1437,6 +1438,52 @@ public sealed class PresentationTests
         thread.Start();
         await completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
         thread.Join();
+    }
+
+    private static void AssertHistoryColors(FrameworkElement host)
+    {
+        foreach (var width in new[] { 220, 600 })
+        foreach (var values in new decimal[][] { [1, 5], [5, 1], [1.25m, 1.75m], [2.5m, 2.5m], [1], [5] })
+        {
+            var history = new GradeHistory(values.Select((value, index) =>
+                new GradeHistoryPoint(new DateTime(2026, 11, 2 + index * 10), value)).ToArray(), GradeHistoryUnavailable.None);
+            var chart = new GradeChartView { Mode = GradeChartMode.History, History = history };
+            for (var grade = 1; grade <= 5; grade++)
+                chart.Resources["Grade" + grade] = host.FindResource("Grade" + grade);
+            chart.Measure(new Size(width, GradeChart.HistoryHeight));
+            chart.Arrange(new Rect(0, 0, width, GradeChart.HistoryHeight));
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, (int)GradeChart.HistoryHeight,
+                96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(chart);
+            var pixels = new byte[width * (int)GradeChart.HistoryHeight * 4];
+            bitmap.CopyPixels(pixels, width * 4, 0);
+            void AssertColor(double x, double y, decimal value)
+            {
+                var (grade, fraction) = GradeChart.ColorBlend(value);
+                var a = ((SolidColorBrush)host.FindResource("Grade" + grade)).Color;
+                var b = ((SolidColorBrush)host.FindResource("Grade" + (grade + 1))).Color;
+                var offset = ((int)y * width + (int)x) * 4;
+                Assert.Equal(255, pixels[offset + 3]);
+                foreach (var (actual, first, second) in new[]
+                {
+                    (pixels[offset], a.B, b.B), (pixels[offset + 1], a.G, b.G), (pixels[offset + 2], a.R, b.R)
+                })
+                    Assert.InRange(Math.Abs(actual - (first + (second - first) * fraction)), 0, 5);
+            }
+            var layout = GradeChart.History(history, width);
+            foreach (var dot in layout.Shapes.Where(shape => shape.Ink == ChartInk.GradeValue))
+                AssertColor(dot.X + 3, dot.Y + 3, dot.GradeValue);
+            foreach (var line in layout.Shapes.Where(shape => shape.Ink == ChartInk.Gradient))
+            {
+                foreach (var fraction in new[] { 0.25, 0.5, 0.75 })
+                {
+                    var y = line.Y + line.Height * fraction;
+                    // Sample at the pixel center, since the brush is mapped to drawing coordinates.
+                    var value = 1 + (decimal)(((int)y + 0.5 - line.GradientTop) / line.GradientHeight * 4);
+                    AssertColor(line.X + line.Width * fraction, y, value);
+                }
+            }
+        }
     }
 
     private static double Contrast(Color foreground, Color background)
