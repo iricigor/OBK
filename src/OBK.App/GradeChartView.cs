@@ -60,6 +60,8 @@ public sealed class GradeChartView : FrameworkElement
     protected override void OnRender(DrawingContext context)
     {
         layout = Build(ActualWidth);
+        // Transparent fill makes the whole chart hit-testable, not just painted pixels.
+        context.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         if (layout is null) return;
         var typeface = new Typeface(TextElement.GetFontFamily(this), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var bold = new Typeface(typeface.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
