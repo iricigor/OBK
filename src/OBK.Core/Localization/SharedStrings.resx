@@ -543,6 +543,19 @@
   <data name="HelpBrowserFailed" xml:space="preserve">
     <value>Could not open the external browser. Check that a browser is installed and try again.</value>
   </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Grade estimation</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Estimate minus grades</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Configure per child</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Off: shared settings for all children on this device. On: each child has separate settings, initially copied from shared settings. Child settings are retained when switched off.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Child whose grades to configure</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Minus-grade offset</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0.01–0.99, in steps of 0.01. Default: 0.50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Applied to 1− through 4−; other modified grades remain unsupported.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Decrease offset by 0.01</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Increase offset by 0.01</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Invalid grade estimation setting. Enter an offset from 0.01 to 0.99 with at most two decimal places.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Minus grades use your configured estimate, not a school-provided numeric value. Original grades and school averages are unchanged.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Estimated numeric value: {0}*. Uses your configured minus-grade offset, not a school-provided value.</value></data>
   <data name="TranslationAction" xml:space="preserve"><value>Translate</value></data>
   <data name="TranslationSettings" xml:space="preserve"><value>Enable message translation</value></data>
   <data name="TranslationSettingsDescription" xml:space="preserve"><value>Show the Translate button to open messages in Google Translate after confirmation. This does not change your interface language.</value></data>

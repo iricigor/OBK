@@ -543,6 +543,19 @@
   <data name="HelpBrowserFailed" xml:space="preserve">
     <value>Der externe Browser konnte nicht geöffnet werden. Prüfen Sie, ob ein Browser installiert ist, und versuchen Sie es erneut.</value>
   </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Notenschätzung</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Minusnoten schätzen</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Pro Kind konfigurieren</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Aus: gemeinsame Einstellungen für alle Kinder auf diesem Gerät. Ein: eigene Einstellungen je Kind, anfangs aus den gemeinsamen Einstellungen übernommen. Beim Ausschalten bleiben die Kindereinstellungen gespeichert.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Kind für die Noteneinstellungen</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Aufschlag für Minusnoten</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0,01–0,99 in Schritten von 0,01. Standard: 0,50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Gilt für 1− bis 4−; andere modifizierte Noten bleiben ununterstützt.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Aufschlag um 0,01 verringern</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Aufschlag um 0,01 erhöhen</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Ungültige Notenschätzung. Geben Sie einen Aufschlag von 0,01 bis 0,99 mit höchstens zwei Nachkommastellen ein.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Minusnoten verwenden Ihre eingestellte Schätzung, keinen Zahlenwert der Schule. Originalnoten und Schuldurchschnitte bleiben unverändert.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Geschätzter Zahlenwert: {0}*. Verwendet Ihren Aufschlag für Minusnoten, keinen Wert der Schule.</value></data>
   <data name="TranslationAction" xml:space="preserve"><value>Übersetzen</value></data>
   <data name="TranslationSettings" xml:space="preserve"><value>Nachrichtenübersetzung aktivieren</value></data>
   <data name="TranslationSettingsDescription" xml:space="preserve"><value>Die Schaltfläche Übersetzen anzeigen, um Nachrichten nach Bestätigung in Google Übersetzer zu öffnen. Die Sprache der Oberfläche bleibt unverändert.</value></data>

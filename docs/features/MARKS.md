@@ -28,10 +28,11 @@ and Android.
 
 - **Eligibility:** per subject. A subject is visualised only when it has a
   valid 1–5 average (school-supplied, or calculated as below), at least one
-  assessment is an integer grade 1–5, and no assessment uses an integer
-  outside 1–5 (which suggests another scale). Modified marks such as `1-`, points and textual
-  grades stay text-only and never receive an inferred value, colour or bar
-  height. Ineligible subjects keep the plain average text.
+  assessment has a supported numeric grade, and no assessment uses an integer
+  outside 1–5 (which suggests another scale). With estimation enabled, `1-`
+  through `4-` (also written with `−`) use the configured offset below.
+  Points and other textual/modified grades remain unsupported.
+  Ineligible subjects keep the plain average text.
 - **Subject gauge:** the summary row shows the average and assessment count;
   below it a 1,00–5,00 scale split into grade bands at
   1,50 · 2,50 · 3,50 · 4,50 (half-down: exactly 2,50 belongs to band 2). The band
@@ -39,8 +40,8 @@ and Android.
   the exact value.
 - **Calculated average:** when the school supplies no average (blank or a
   placeholder without digits), OBK calculates the weighted mean only if every
-  assessment is an unmodified 1–5 grade with a known weight (zero weights
-  count as no contribution). The value is marked with `*`; hovering (Windows)
+  contributing assessment has a supported grade with a known weight (zero weights
+  count as no contribution, even for unsupported text). The value is marked with `*`; hovering (Windows)
   or long-pressing (Android) explains it is calculated. Otherwise it stays `—`.
 - **Timeline:** one bar per assessment at its date (with month dividers),
   coloured by grade, height scaled to the subject's largest weight. Weight
@@ -78,6 +79,33 @@ Shared rules and chart geometry live in `GradeScale`/`GradeChart`
 (`GradeChartView`, MAUI `GraphicsView`) only map chart inks to theme colours.
 Screen readers get summary names; individual grades and weights remain in the
 assessment list.
+
+## Grade estimation (#107)
+
+**Settings > Grade estimation** enables **Estimate minus grades** by default.
+The **Minus-grade offset** starts at **0.50**: `1-` counts as `1.50`.
+Type an offset or use **− / +** to adjust it by **0.01**, within **0.01–0.99**.
+The field's tooltip/help explains the range and conversion. Only `1-` through `4-` are supported;
+`5-`, plus grades, points and arbitrary text are not assigned a numeric value.
+The top-level estimation switch is the master: disabling it restores the
+unsupported/text-only treatment for every child's minus grades and disables
+all subordinate settings, without discarding saved mode, offsets or child switches.
+
+**Configure per child** is off by default. Off uses shared settings for all
+children on this device; on shows one compact row per child with its name,
+estimation switch and **− / offset / +** editor. Child settings initially copy the shared settings and
+remain saved when per-child mode is off. They are keyed by account and school,
+not the child's editable name. Newly configured children copy the current shared settings.
+Settings persist locally on Windows and Android; they do not sync between devices.
+
+Current calculated weighted averages, child-wide summary averages, grade-band
+colours and cumulative history all use the same effective child settings.
+Original grades and school averages are never overwritten. Estimated timeline
+labels carry `*`, with a notice in the subject summary and numeric explanation
+in assessment details. History information identifies configured estimates;
+modified provisional grades also use the offset for the target line, with an
+asterisk in its explanation;
+the existing partial-data and school-average consistency rules still apply.
 
 ## Limits
 

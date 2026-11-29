@@ -106,6 +106,7 @@ public partial class MainWindow : Window
             automaticRefresh.Stop();
             automaticRefresh.Tick -= AutomaticRefreshTick;
             theme.PropertyChanged -= RefreshSettingsChanged;
+            ViewModel.DetachSettings();
             if (replacing) return;
             Updates.OnExit();
             Updates.Dispose();
@@ -129,6 +130,22 @@ public partial class MainWindow : Window
     }
 
     public Task InitializeAsync() => initialization ??= ViewModel.InitializeAsync();
+    private async void GradeOffsetCommitted(object sender, KeyboardFocusChangedEventArgs args) =>
+        await CommitGradeOffsetAsync((TextBox)sender);
+
+    private async void GradeOffsetKeyDown(object sender, KeyEventArgs args)
+    {
+        if (args.Key != Key.Enter) return;
+        args.Handled = true;
+        await CommitGradeOffsetAsync((TextBox)sender);
+    }
+
+    private async Task CommitGradeOffsetAsync(TextBox input)
+    {
+        if (input.DataContext is not GradeEstimationRow { CanEdit: true } row) return;
+        try { await row.CommitOffsetAsync(input.Text); }
+        catch (ObkException error) { ViewModel.ReportError(error.Message); }
+    }
     private void OpenRepository(object sender, RoutedEventArgs e) =>
         LinkOpener.Open(((Hyperlink)sender).NavigateUri.AbsoluteUri, ViewModel.ReportError);
 
@@ -210,6 +227,7 @@ public partial class MainWindow : Window
             replacement.NavigationColumn.Width = new GridLength(state.NavigationExpanded ? expandedNavigationWidth : IconNavigationWidth);
             replacement.MessageColumn.Width = MessageColumn.Width;
             replacement.AppearanceSection.IsExpanded = AppearanceSection.IsExpanded;
+            replacement.GradeEstimationSection.IsExpanded = GradeEstimationSection.IsExpanded;
             replacement.TranslationSection.IsExpanded = TranslationSection.IsExpanded;
             replacement.RefreshSection.IsExpanded = RefreshSection.IsExpanded;
             replacement.AccountsSection.IsExpanded = AccountsSection.IsExpanded;
