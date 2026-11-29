@@ -104,7 +104,7 @@ internal sealed class MarksPage : ContentPage
                 Children =
                 {
                     ReaderTheme.Metadata(new Label { Text = grade.Text, FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }),
-                    GradeChartView.CompactGauge(grade.Average)
+                    GradeChartView.CompactGauge(grade)
                 }
             };
             SemanticProperties.SetDescription(row, grade.Text);

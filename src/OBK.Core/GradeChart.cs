@@ -28,11 +28,12 @@ public sealed record SubjectGrades(GradeAverage Average, IReadOnlyList<GradeItem
     public string TimelineName => Localized.Format(SharedStrings.MarksTimelineName, Items.Count);
 }
 
-public sealed record OverallGrade(string OwnerLabel, GradeAverage Average, bool ShowOwner)
+public sealed record OverallGrade(string OwnerLabel, GradeAverage? Average, bool ShowOwner, PercentAverage? Percent = null)
 {
+    private string Value => Average?.Text ?? Percent!.Text;
     public string Text => ShowOwner
-        ? Localized.Format(SharedStrings.MarksOverallOwner, OwnerLabel, Average.Text)
-        : Localized.Format(SharedStrings.MarksOverall, Average.Text);
+        ? Localized.Format(SharedStrings.MarksOverallOwner, OwnerLabel, Value)
+        : Localized.Format(SharedStrings.MarksOverall, Value);
 }
 
 // Only a confirmed 1 (best) to 5 (worst) integer scale is visualised. Modified grades such as "1-",
@@ -77,13 +78,15 @@ public static class GradeScale
     public static bool IsPointsSubject(SubjectMarks subject) =>
         subject.PointsOnly || subject.Marks.Count > 0 && subject.Marks.All(mark => mark.IsPoints);
 
-    // Percentage subjects: the school's "91,50 %" value, or Σ points / Σ max points when every
-    // assessment has known earned and maximum points. Anything less certain stays text-only.
+    // Percentage subjects: the school's "91,50 %" value (even when points are mixed with other marks),
+    // or Σ points / Σ max points when every assessment has known earned and maximum points.
     public static PercentAverage? Percent(SubjectMarks subject)
     {
-        if (!IsPointsSubject(subject)) return null;
+        var schoolPercent = subject.AverageText?.Contains('%') == true;
+        if (!schoolPercent && !IsPointsSubject(subject)) return null;
         if (HasSchoolAverage(subject.AverageText))
         {
+            if (!schoolPercent) return null;
             var text = subject.AverageText!.Replace("%", "").Trim().Replace(',', '.');
             return decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var school) &&
                 school is >= 0 and <= 100 ? new(school) : null;
@@ -122,14 +125,18 @@ public static class GradeScale
     public static IReadOnlyList<OverallGrade> Overall(MarksCatalog catalog)
     {
         var accounts = catalog.Accounts.Where(account => account.Archive is not null).ToArray();
-        return accounts.Select(account =>
+        return accounts.SelectMany(account =>
         {
-            var averages = account.Archive!.Data.Subjects.Select(For).OfType<SubjectGrades>()
-                .Select(grades => grades.Average.Value).ToArray();
-            if (averages.Length == 0) return null;
+            var subjects = account.Archive!.Data.Subjects;
             var label = account.Owner.ChildName ?? account.Owner.SchoolName ?? account.Owner.Username;
-            return new OverallGrade(label, new(Math.Round(averages.Average(), 2, MidpointRounding.AwayFromZero)), accounts.Length > 1);
-        }).OfType<OverallGrade>().ToArray();
+            var averages = subjects.Select(For).OfType<SubjectGrades>().Select(grades => grades.Average.Value).ToArray();
+            var percents = subjects.Select(Percent).OfType<PercentAverage>().Select(percent => percent.Value).ToArray();
+            static decimal Mean(decimal[] values) => Math.Round(values.Average(), 2, MidpointRounding.AwayFromZero);
+            var result = new List<OverallGrade>();
+            if (averages.Length > 0) result.Add(new(label, new(Mean(averages)), accounts.Length > 1));
+            if (percents.Length > 0) result.Add(new(label, null, accounts.Length > 1, new(Mean(percents))));
+            return result;
+        }).ToArray();
     }
 }
 
@@ -165,14 +172,15 @@ public static class GradeChart
     public static double Position(decimal value, double width) => (double)(value - 1) / 4 * width;
 
     // Continuous scale: 100 % (best, grade-1 green) on the left to 0 % (grade-5 red) on the right.
-    public static GradeChartLayout PercentGauge(PercentAverage average, double width)
+    public static GradeChartLayout PercentGauge(PercentAverage average, double width, bool compact = false)
     {
         var shapes = new List<ChartShape>();
-        if (width <= 0) return new(shapes, [], GaugeHeight);
-        const double top = 4, height = 18;
+        if (width <= 0) return new(shapes, [], compact ? CompactGaugeHeight : GaugeHeight);
+        double top = compact ? 3 : 4, height = compact ? 10 : 18;
         shapes.Add(new(ChartShapeKind.Rect, 0, top, width, height, ChartInk.Gradient) { Radius = 3 });
         var x = Math.Clamp((double)(100 - average.Value) / 100 * width, 1.5, width - 1.5);
         shapes.Add(new(ChartShapeKind.Line, x, top - 4, 0, height + 8, ChartInk.Text) { Bold = true });
+        if (compact) return new(shapes, [], CompactGaugeHeight);
         foreach (var percent in new[] { 100, 50, 0 })
         {
             var align = percent == 100 ? ChartAlign.Start : percent == 0 ? ChartAlign.End : ChartAlign.Center;

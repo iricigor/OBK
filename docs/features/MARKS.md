@@ -59,7 +59,12 @@ verification on both platforms is still required.
   bands or timeline. The school's percentage is used when supplied; otherwise
   OBK calculates total points / total maximum points, but only if every
   assessment has known earned and maximum points (from `MaxPoints` or an
-  `x/y` points text). Calculated values carry `*` with an explanation.
+  `x/y` points text). Calculated values carry `*` with an explanation. A school
+  average written with `%` also uses this gauge when points are mixed with
+  other marks; OBK calculates a percentage only for all-points subjects.
+- **Overall percentage:** children with any percentage subject also get a
+  compact continuous overall gauge: the unweighted mean of those subjects'
+  percentages (school-supplied or calculated), labelled as calculated.
 - **Overall gauge:** above the subject list (Subjects view only), each child's
   unweighted mean of eligible subjects' school averages, labelled as calculated
   and kept separate from school-provided values. Children are never combined.

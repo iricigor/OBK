@@ -46,7 +46,8 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs args) => Invalidate();
 
     internal static GradeChartView Gauge(SubjectGrades grades) => new(grades, null, false, false);
-    internal static GradeChartView CompactGauge(GradeAverage average) => new(null, average, false, true);
+    internal static GradeChartView CompactGauge(OverallGrade overall) =>
+        new(null, overall.Average, false, true) { percent = overall.Percent };
     internal static GradeChartView Timeline(SubjectGrades grades) => new(grades, null, true, false);
     internal static GradeChartView PercentGauge(PercentAverage percent)
     {
@@ -58,7 +59,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         var width = dirtyRect.Width;
-        layout = percent is { } share ? GradeChart.PercentGauge(share, width) :
+        layout = percent is { } share ? GradeChart.PercentGauge(share, width, compact) :
             timeline ? GradeChart.Timeline(grades!, width, SelectedId) :
             average is { } value ? GradeChart.Gauge(value, width, compact) : null;
         if (layout is null) return;

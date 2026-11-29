@@ -54,7 +54,12 @@ public sealed class GradeChartTests
             new(tom, null, "offline")]);
 
         var overall = Assert.Single(GradeScale.Overall(catalog));
-        Assert.Equal(1.88m, overall.Average.Value);
+        Assert.Null(overall.Percent);
+        var percents = new MarksCatalog([new(anna, Archive(
+            Subject("80 %", Mark("a", "80", null, 2, points: true)) with { Subject = new() { Id = "e", Name = "E" } },
+            Subject("90,50 %", Mark("b", "Z", 10, 2)) with { Subject = new() { Id = "s", Name = "S" } }), null)]);
+        Assert.Equal(85.25m, Assert.Single(GradeScale.Overall(percents)).Percent!.Value);
+        Assert.Equal(1.88m, overall.Average!.Value);
         Assert.False(overall.ShowOwner);
     }
 
@@ -107,6 +112,8 @@ public sealed class GradeChartTests
         Assert.Null(GradeScale.Percent(Subject("", P("a", "60", 50))));
         Assert.Null(GradeScale.Percent(Subject("2,00", Mark("a", "2", 1, 2))));
         Assert.Null(GradeScale.For(Subject("91,50 %", P("a", "100", 100))));
+        Assert.Equal(83m, GradeScale.Percent(Subject("83,00 %", P("a", "100", 100), Mark("z", "Z", 10, 3)))!.Value);
+        Assert.Null(GradeScale.Percent(Subject("", P("a", "100", 100), Mark("z", "Z", 10, 3))));
 
         var gauge = GradeChart.PercentGauge(school, 400);
         Assert.Single(gauge.Shapes, shape => shape.Ink == ChartInk.Gradient);

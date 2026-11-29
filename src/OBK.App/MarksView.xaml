@@ -80,7 +80,7 @@
                             <DataTemplate>
                                 <StackPanel Margin="0,0,0,8" AutomationProperties.Name="{Binding Text}">
                                     <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
-                                    <local:GradeChartView Average="{Binding Average}" Mode="CompactGauge"
+                                    <local:GradeChartView Average="{Binding Average}" Percent="{Binding Percent}" Mode="CompactGauge"
                                                           IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 </StackPanel>
                             </DataTemplate>

@@ -50,6 +50,7 @@ public sealed class GradeChartView : FrameworkElement
     {
         GradeChartMode.Timeline => Grades is { } grades ? GradeChart.Timeline(grades, width, SelectedId, HoveredId) : null,
         GradeChartMode.PercentGauge => Percent is { } percent ? GradeChart.PercentGauge(percent, width) : null,
+        GradeChartMode.CompactGauge when Percent is { } share => GradeChart.PercentGauge(share, width, compact: true),
         _ => GaugeAverage is { } average ? GradeChart.Gauge(average, width, Mode == GradeChartMode.CompactGauge) : null
     };
 
@@ -58,7 +59,7 @@ public sealed class GradeChartView : FrameworkElement
         var height = Mode switch
         {
             GradeChartMode.Timeline => Grades is null ? 0 : GradeChart.Timeline(Grades, 1).Height,
-            GradeChartMode.CompactGauge => GaugeAverage is null ? 0 : GradeChart.CompactGaugeHeight,
+            GradeChartMode.CompactGauge => GaugeAverage is null && Percent is null ? 0 : GradeChart.CompactGaugeHeight,
             GradeChartMode.PercentGauge => Percent is null ? 0 : GradeChart.GaugeHeight,
             _ => GaugeAverage is null ? 0 : GradeChart.GaugeHeight
         };
