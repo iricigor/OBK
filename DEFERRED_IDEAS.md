@@ -178,10 +178,10 @@ manual-only updates. End-to-end updates still require device verification.
 
 ## DI-13: Subject grade gauges and weight-scaled assessment bars
 
-**Status:** Implemented in draft PR #100 (tracked by #97): 1–5 subject gauge and
+**Status:** Implemented in PR #100 (closes #97): 1–5 subject gauge and
 weight timeline, calculated averages, percentage gauges and overall gauges.
-Modified grades such as `1-` remain text-only (follow-up task #101). User verification
-and merge are pending.
+Modified grades such as `1-` remain text-only (follow-up task #101). Verified on
+Windows and Android.
 
 **Idea:** For a confirmed 1-to-5 grading scale, with 1 best and 5 worst, show an
 average gauge when a subject is selected: green 1.00 at the left and red 5.00

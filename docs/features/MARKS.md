@@ -23,8 +23,8 @@ confirmation or read state to the school.
 
 ## Grade visualization (#97)
 
-Implemented on the draft branch for #97 (Variant 2 design); maintainer
-verification on both platforms is still required.
+Implemented for #97 (Variant 2 design) and verified by the maintainer on Windows
+and Android.
 
 - **Eligibility:** per subject. A subject is visualised only when it has a
   valid 1–5 average (school-supplied, or calculated as below), at least one
