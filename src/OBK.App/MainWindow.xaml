@@ -827,40 +827,49 @@
                             </Grid>
                         </Expander.Header>
                         <StackPanel Margin="72,14,20,14">
-                            <CheckBox Content="{x:Static shared:SharedStrings.GradeEstimationPerChild}"
-                                      IsChecked="{Binding GradePerChild, Mode=OneWay}" Command="{Binding ToggleGradePerChildCommand}"
-                                      AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationPerChild}"/>
-                            <TextBlock Text="{x:Static shared:SharedStrings.GradeEstimationPerChildDescription}" FontSize="12"
-                                       Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,8"/>
-                            <ComboBox x:Name="GradeChildBox" ItemsSource="{Binding Accounts}" SelectedItem="{Binding GradeChild}"
-                                      Visibility="{Binding GradePerChild, Converter={StaticResource VisibleIf}}"
-                                      MinHeight="32" Margin="0,0,0,12" MaxWidth="320" HorizontalAlignment="Left"
-                                      AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationChild}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate><TextBlock Text="{Binding Label}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <CheckBox Content="{x:Static shared:SharedStrings.GradeEstimationEnabled}"
+                            <CheckBox x:Name="GradeMasterSwitch" Content="{x:Static shared:SharedStrings.GradeEstimationEnabled}"
                                       IsChecked="{Binding GradeEnabled, Mode=OneWay}" Command="{Binding ToggleGradeEstimationCommand}"
-                                      IsEnabled="{Binding CanEditGrade}"
                                       AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationEnabled}"/>
-                            <TextBlock Text="{x:Static shared:SharedStrings.GradeEstimationOffset}" FontSize="13.5" Margin="0,16,0,8"/>
-                            <TextBlock Text="{x:Static shared:SharedStrings.GradeEstimationRange}" FontSize="12"
-                                       Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanEditGrade}">
-                                <Button Content="-" Command="{Binding DecreaseGradeOffsetCommand}" Style="{StaticResource SubtleButton}"
-                                        MinWidth="36" MinHeight="32" AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationDecrease}"/>
-                                <TextBox x:Name="GradeOffsetBox" Text="{Binding GradeOffsetText, Mode=OneWay}"
-                                         IsEnabled="{Binding GradeEnabled}" LostKeyboardFocus="GradeOffsetCommitted" KeyDown="GradeOffsetKeyDown"
-                                         MinWidth="68" MinHeight="32" Margin="8,0" VerticalContentAlignment="Center" TextAlignment="Center"
-                                         AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationOffset}"/>
-                                <Button Content="+" Command="{Binding IncreaseGradeOffsetCommand}" Style="{StaticResource SubtleButton}"
-                                        MinWidth="36" MinHeight="32" AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationIncrease}"/>
+                            <StackPanel Margin="24,10,0,0">
+                                <CheckBox x:Name="GradePerChildSwitch" Content="{x:Static shared:SharedStrings.GradeEstimationPerChild}"
+                                          IsChecked="{Binding GradePerChild, Mode=OneWay}" Command="{Binding ToggleGradePerChildCommand}"
+                                          IsEnabled="{Binding GradeEnabled}" Margin="0,0,0,8"
+                                          ToolTip="{x:Static shared:SharedStrings.GradeEstimationPerChildDescription}"
+                                          AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationPerChild}"/>
+                                <ItemsControl x:Name="GradeSettingsRows" ItemsSource="{Binding GradeRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Detail}" FontSize="13.5"
+                                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                                    <CheckBox Grid.Column="1" IsChecked="{Binding Enabled, Mode=OneWay}" Command="{Binding ToggleCommand}"
+                                                              Visibility="{Binding ShowSwitch, Converter={StaticResource VisibleIf}}"
+                                                              IsEnabled="{Binding MasterEnabled}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                              AutomationProperties.Name="{Binding Name}"/>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" IsEnabled="{Binding CanEdit}"
+                                                                ToolTip="{Binding Help}" AutomationProperties.HelpText="{Binding Help}">
+                                                        <Button Content="-" Command="{Binding DecreaseCommand}" Style="{StaticResource SubtleButton}"
+                                                                Width="28" Height="28" MinWidth="0" MinHeight="0" Padding="0"
+                                                                AutomationProperties.Name="{Binding DecreaseLabel}"/>
+                                                        <TextBox Text="{Binding OffsetText, Mode=OneWay}" Width="60" Height="28" MinHeight="0"
+                                                                 Margin="4,0" Padding="4,0" VerticalContentAlignment="Center" TextAlignment="Center"
+                                                                 LostKeyboardFocus="GradeOffsetCommitted" KeyDown="GradeOffsetKeyDown"
+                                                                 AutomationProperties.Name="{Binding OffsetLabel}" AutomationProperties.HelpText="{Binding Help}"/>
+                                                        <Button Content="+" Command="{Binding IncreaseCommand}" Style="{StaticResource SubtleButton}"
+                                                                Width="28" Height="28" MinWidth="0" MinHeight="0" Padding="0"
+                                                                AutomationProperties.Name="{Binding IncreaseLabel}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Error}" Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}"
+                                                           Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12"
+                                                           Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                            <TextBlock Text="{Binding GradePreview}" FontSize="12" Foreground="{DynamicResource TextSecondary}"
-                                       TextWrapping="Wrap" Margin="0,8,0,0"/>
-                            <TextBlock x:Name="GradeOffsetError" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"
-                                       FontSize="12" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
                         </StackPanel>
                     </Expander>
 

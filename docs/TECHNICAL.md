@@ -186,7 +186,12 @@ per-child mode, and overrides keyed by SHA-256 of length-prefixed school URL
 and username. No child/account text is stored in these preferences. Enabling
 per-child mode copies shared values for children without overrides; disabling
 keeps overrides but resolves all children to shared settings. Renaming a child
-does not change its key. Settings are stored in Windows `appearance.json`
+does not change its key. `Shared.Enabled` is the master gate, including in
+per-child mode: `Resolve` requires both master and child enablement while
+retaining the child's saved offset and switch. Both native Settings pages
+show the master first, then the mode switch and a compact shared editor or all
+child rows. Subordinate controls are disabled while the master is off.
+Settings are stored in Windows `appearance.json`
 and Android `grade_estimation` preferences JSON, with defaults for older installs
 and explicit validation of offsets and saved data. Platform views pass effective
 settings into `MarksCatalog`; school text and authoritative averages remain unchanged.

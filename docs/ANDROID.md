@@ -19,9 +19,12 @@ offline snapshots. See [marks behavior and limitations](features/MARKS.md).
 
 In **Settings > Grade estimation**, minus grades are estimated by default:
 `1- = 1.50`. Adjust the offset from 0.01 to 0.99 using the field or **− / +**
-controls. **Configure per child** starts off; turn it on to choose a child and
-set its own enablement and offset. Turning it off keeps the child settings but
-uses shared values. Original grades and school averages remain unchanged.
+controls in one compact row. **Configure per child** starts off; turn it on
+to see one row per child with its name, switch and offset controls. Turning it
+off keeps the child settings but uses shared values. The top-level estimation
+switch disables estimation for every child and all subordinate controls;
+saved child switches and offsets return when it is enabled again.
+Original grades and school averages remain unchanged.
 
 ## Help and feedback
 

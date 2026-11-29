@@ -85,13 +85,15 @@ assessment list.
 **Settings > Grade estimation** enables **Estimate minus grades** by default.
 The **Minus-grade offset** starts at **0.50**: `1-` counts as `1.50`.
 Type an offset or use **− / +** to adjust it by **0.01**, within **0.01–0.99**.
-The preview explains the conversion. Only `1-` through `4-` are supported;
+The field's tooltip/help explains the range and conversion. Only `1-` through `4-` are supported;
 `5-`, plus grades, points and arbitrary text are not assigned a numeric value.
-Disabling estimation restores the unsupported/text-only treatment for minus grades.
+The top-level estimation switch is the master: disabling it restores the
+unsupported/text-only treatment for every child's minus grades and disables
+all subordinate settings, without discarding saved mode, offsets or child switches.
 
 **Configure per child** is off by default. Off uses shared settings for all
-children on this device; on lets you choose a child and edit that child's
-enablement and offset. Child settings initially copy the shared settings and
+children on this device; on shows one compact row per child with its name,
+estimation switch and **− / offset / +** editor. Child settings initially copy the shared settings and
 remain saved when per-child mode is off. They are keyed by account and school,
 not the child's editable name. Newly configured children copy the current shared settings.
 Settings persist locally on Windows and Android; they do not sync between devices.

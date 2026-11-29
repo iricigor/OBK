@@ -77,6 +77,9 @@ public sealed class MainViewModel : ObservableObject
         this.store = store;
         this.openLogin = openLogin;
         Theme = theme;
+        SharedGradeRow = new(null, selected => Theme.SetGradeEstimationAsync(
+            Theme.GradeEstimation.WithValue(null, selected)), ReportError);
+        sharedGradeRows = [SharedGradeRow];
         Marks = new MarksViewModel(store, ReportError, RefreshMarksAsync, () => CanChangeAccount,
             () => Theme.GradeEstimation);
         Theme.PropertyChanged += GradeSettingsChanged;
@@ -93,15 +96,10 @@ public sealed class MainViewModel : ObservableObject
         ToggleAlwaysRefreshAllChildrenCommand = new AsyncCommand(
             _ => Theme.SetAlwaysRefreshAllChildrenAsync(!Theme.AlwaysRefreshAllChildren), ReportError);
         ToggleGradePerChildCommand = new AsyncCommand(_ => Theme.SetGradeEstimationAsync(
-            Theme.GradeEstimation.WithPerChild(!GradePerChild, Accounts.Select(row => row.Login))), ReportError);
-        ToggleGradeEstimationCommand = new AsyncCommand(_ => SaveGradeValueAsync(
-            GradeValue with { Enabled = !GradeValue.Enabled }), ReportError, _ => CanEditGrade);
-        DecreaseGradeOffsetCommand = new AsyncCommand(_ => SaveGradeValueAsync(
-            GradeValue with { Offset = GradeValue.Offset - 0.01m }), ReportError,
-            _ => CanEditGrade && GradeValue.Enabled && GradeValue.Offset > 0.01m);
-        IncreaseGradeOffsetCommand = new AsyncCommand(_ => SaveGradeValueAsync(
-            GradeValue with { Offset = GradeValue.Offset + 0.01m }), ReportError,
-            _ => CanEditGrade && GradeValue.Enabled && GradeValue.Offset < 0.99m);
+            Theme.GradeEstimation.WithPerChild(!GradePerChild, Accounts.Select(row => row.Login))), ReportError,
+            _ => GradeEnabled);
+        ToggleGradeEstimationCommand = new AsyncCommand(_ => Theme.SetGradeEstimationAsync(
+            Theme.GradeEstimation.WithValue(null, Theme.GradeEstimation.Shared with { Enabled = !GradeEnabled })), ReportError);
         OpenSettingsCommand = new RelayCommand(_ => SettingsOpen = true);
         CloseSettingsCommand = new RelayCommand(_ => SettingsOpen = false);
         SwitchSchoolCommand = new RelayCommand(_ => openLogin(true, null), _ => CanChangeAccount);
@@ -153,30 +151,24 @@ public sealed class MainViewModel : ObservableObject
     public ICommand ToggleAlwaysRefreshAllChildrenCommand { get; }
     public ICommand ToggleGradePerChildCommand { get; }
     public ICommand ToggleGradeEstimationCommand { get; }
-    public ICommand DecreaseGradeOffsetCommand { get; }
-    public ICommand IncreaseGradeOffsetCommand { get; }
-    private AccountRow? gradeChild;
-    public AccountRow? GradeChild
-    {
-        get => gradeChild;
-        set { if (Set(ref gradeChild, value)) NotifyGradeSettings(); }
-    }
+    public GradeEstimationRow SharedGradeRow { get; }
+    private readonly IReadOnlyList<GradeEstimationRow> sharedGradeRows;
+    private IReadOnlyList<GradeEstimationRow> childGradeRows = [];
+    private bool shownGradePerChild;
+    public IReadOnlyList<GradeEstimationRow> GradeRows => GradePerChild ? childGradeRows : sharedGradeRows;
     public bool GradePerChild => Theme.GradeEstimation.PerChild;
-    public bool CanEditGrade => !GradePerChild || GradeChild is not null;
-    private GradeEstimation GradeValue => GradePerChild && GradeChild is { } row
-        ? Theme.GradeEstimation.Child(row.Login) : Theme.GradeEstimation.Shared;
-    public bool GradeEnabled => GradeValue.Enabled;
-    public string GradeOffsetText => GradeScale.Format(GradeValue.Offset);
-    public string GradePreview => Localized.Format(SharedStrings.GradeEstimationPreview, GradeScale.Format(1 + GradeValue.Offset));
-    public Task SaveGradeValueAsync(GradeEstimation value) =>
-        Theme.SetGradeEstimationAsync(Theme.GradeEstimation.WithValue(GradePerChild ? GradeChild?.Login : null, value));
+    public bool GradeEnabled => Theme.GradeEstimation.Shared.Enabled;
     private void NotifyGradeSettings()
     {
         Notify(nameof(GradePerChild));
-        Notify(nameof(CanEditGrade));
         Notify(nameof(GradeEnabled));
-        Notify(nameof(GradeOffsetText));
-        Notify(nameof(GradePreview));
+        SharedGradeRow.Update(Theme.GradeEstimation.Shared, GradeEnabled);
+        foreach (var row in childGradeRows) row.Update(Theme.GradeEstimation.Child(row.Owner!), GradeEnabled);
+        if (shownGradePerChild != GradePerChild)
+        {
+            shownGradePerChild = GradePerChild;
+            Notify(nameof(GradeRows));
+        }
         CommandManager.InvalidateRequerySuggested();
     }
     private void GradeSettingsChanged(object? sender, PropertyChangedEventArgs args)
@@ -548,8 +540,10 @@ public sealed class MainViewModel : ObservableObject
             .Select(child => new AccountRow(child.Login, !showingAllChildren && Same(child.Login, account), child.PasswordSaved))
             .OrderBy(row => row.Label, comparer).ThenBy(row => row.Login.Url, StringComparer.Ordinal)
             .ThenBy(row => row.Login.Username, StringComparer.Ordinal).ToArray();
-        GradeChild = Accounts.FirstOrDefault(row => Same(row.Login, gradeChild?.Login)) ??
-            Accounts.FirstOrDefault(row => Same(row.Login, account)) ?? Accounts.FirstOrDefault();
+        childGradeRows = Accounts.Select(row => new GradeEstimationRow(row.Login,
+            selected => Theme.SetGradeEstimationAsync(Theme.GradeEstimation.WithValue(row.Login, selected)), ReportError)).ToArray();
+        NotifyGradeSettings();
+        Notify(nameof(GradeRows));
         AllChildrenEntry = accounts.Count >= 2 ? new AllChildrenRow(showingAllChildren, accounts) : null;
         UpdateNewCounts();
     }

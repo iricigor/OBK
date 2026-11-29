@@ -34,7 +34,11 @@ public sealed record GradeEstimationSettings
     public static string ChildKey(Login owner) => Convert.ToHexString(SHA256.HashData(
         Encoding.UTF8.GetBytes($"{owner.Url.Length}:{owner.Url}{owner.Username}")));
 
-    public GradeEstimation Resolve(Login owner) => PerChild ? Child(owner) : Shared;
+    public GradeEstimation Resolve(Login owner)
+    {
+        var value = PerChild ? Child(owner) : Shared;
+        return value with { Enabled = Shared.Enabled && value.Enabled };
+    }
     public GradeEstimation Child(Login owner) => Children.GetValueOrDefault(ChildKey(owner)) ?? Shared;
 
     public GradeEstimationSettings WithPerChild(bool enabled, IEnumerable<Login> owners)

@@ -110,7 +110,6 @@ public partial class MainWindow : Window
         };
         ViewModel.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(MainViewModel.GradeOffsetText)) GradeOffsetError.Text = "";
             if (enableUpdates && e.PropertyName is nameof(MainViewModel.Account) or nameof(MainViewModel.ShowingAllChildren) &&
                 (ViewModel.Account is not null || ViewModel.ShowingAllChildren)) Updates.Start();
             if (e.PropertyName == nameof(MainViewModel.NavigationExpanded))
@@ -129,32 +128,20 @@ public partial class MainWindow : Window
 
     public Task InitializeAsync() => initialization ??= ViewModel.InitializeAsync();
     private async void GradeOffsetCommitted(object sender, KeyboardFocusChangedEventArgs args) =>
-        await CommitGradeOffsetAsync();
+        await CommitGradeOffsetAsync((TextBox)sender);
 
     private async void GradeOffsetKeyDown(object sender, KeyEventArgs args)
     {
         if (args.Key != Key.Enter) return;
         args.Handled = true;
-        await CommitGradeOffsetAsync();
+        await CommitGradeOffsetAsync((TextBox)sender);
     }
 
-    private async Task CommitGradeOffsetAsync()
+    private async Task CommitGradeOffsetAsync(TextBox input)
     {
-        if (!ViewModel.CanEditGrade || !ViewModel.GradeEnabled) return;
-        try
-        {
-            var offset = GradeEstimation.ParseOffset(GradeOffsetBox.Text);
-            var settings = ViewModel.Theme.GradeEstimation;
-            var value = settings.PerChild && ViewModel.GradeChild is { } child
-                ? settings.Child(child.Login) : settings.Shared;
-            await ViewModel.SaveGradeValueAsync(value with { Offset = offset });
-            GradeOffsetError.Text = "";
-        }
-        catch (ObkException error)
-        {
-            GradeOffsetError.Text = error.Message;
-            ViewModel.ReportError(error.Message);
-        }
+        if (input.DataContext is not GradeEstimationRow { CanEdit: true } row) return;
+        try { await row.CommitOffsetAsync(input.Text); }
+        catch (ObkException error) { ViewModel.ReportError(error.Message); }
     }
     private void OpenRepository(object sender, RoutedEventArgs e) =>
         LinkOpener.Open(((Hyperlink)sender).NavigateUri.AbsoluteUri, ViewModel.ReportError);

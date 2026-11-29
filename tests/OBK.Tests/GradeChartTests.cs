@@ -121,6 +121,39 @@ public sealed class GradeChartTests
         Assert.Equal(band, GradeScale.Band(GradeScale.ParseAverage(average)!.Value));
 
     [Fact]
+    public void MasterSwitchDisablesEveryChildWithoutDiscardingOverrides()
+    {
+        var anna = new Login("https://school.example", "anna", ChildName: "Anna");
+        var tom = anna with { Username = "tom", ChildName = "Tom" };
+        var settings = new GradeEstimationSettings().WithPerChild(true, [anna, tom])
+            .WithValue(anna, new(Offset: 0.70m)).WithValue(tom, new(false, 0.20m));
+        settings = settings.WithValue(null, settings.Shared with { Enabled = false });
+        Assert.True(settings.PerChild);
+        Assert.True(settings.Child(anna).Enabled);
+        Assert.Equal(0.70m, settings.Child(anna).Offset);
+        foreach (var owner in new[] { anna, tom, anna with { Username = "new" } })
+        {
+            Assert.False(settings.Resolve(owner).Enabled);
+            var subject = Subject("", Mark("a", "1-", 3, 2));
+            MarksArchive archive = new()
+            {
+                Data = new() { Subjects = [subject] }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+            };
+            var catalog = new MarksCatalog([new(owner, archive, null)], settings);
+            Assert.Null(GradeScale.Calculate(subject, settings.Resolve(owner)));
+            Assert.False(GradeHistory.For(subject, settings.Resolve(owner)).Available);
+            Assert.Null(catalog.Subjects()[0].Grades);
+            Assert.Empty(GradeScale.Overall(catalog));
+        }
+        settings = settings.WithValue(null, settings.Shared with { Enabled = true });
+        Assert.Equal(new GradeEstimation(true, 0.70m), settings.Resolve(anna));
+        Assert.Equal(new GradeEstimation(false, 0.20m), settings.Resolve(tom));
+        settings = settings.WithPerChild(false, []);
+        Assert.Equal(settings.Shared, settings.Resolve(tom));
+        Assert.Equal(new GradeEstimation(false, 0.20m), settings.Child(tom));
+    }
+
+    [Fact]
     public void ModifiedPointsAndTextualMarksStayTextOnlyWhileOtherScalesAreIneligible()
     {
         var grades = GradeScale.For(Subject("2,19 ", Mark("a", "2", 5, 2), Mark("b", "1-", null, 3),
