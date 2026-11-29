@@ -543,4 +543,15 @@
   <data name="HelpBrowserFailed" xml:space="preserve">
     <value>Der externe Browser konnte nicht geöffnet werden. Prüfen Sie, ob ein Browser installiert ist, und versuchen Sie es erneut.</value>
   </data>
+  <data name="TranslationAction" xml:space="preserve"><value>Übersetzen</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Nachrichtenübersetzung aktivieren</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Die Schaltfläche Übersetzen anzeigen, um Nachrichten nach Bestätigung in Google Übersetzer zu öffnen. Die Sprache der Oberfläche bleibt unverändert.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Im Browser übersetzen?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>Betreff und Text der Nachricht werden an Google Übersetzer gesendet. Eine Internetverbindung ist erforderlich. Der Text kann im Browserverlauf erscheinen. Maschinelle Übersetzungen können ungenau sein. Die Originalnachricht bleibt unverändert. Sie können diese Funktion in den Einstellungen deaktivieren.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Zielsprache</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Google Übersetzer öffnen</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Text kopieren und Übersetzer öffnen</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>Diese Nachricht ist zu lang für einen vorausgefüllten Browserlink. Beim Fortfahren werden der vollständige Betreff und Text in die Zwischenablage kopiert und Google Übersetzer ohne Text geöffnet. Fügen Sie den Text dort ein; wenn Google die Länge ablehnt, fügen Sie selbst kleinere Abschnitte ein. Andere Apps können möglicherweise die Zwischenablage lesen.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Google Übersetzer konnte nicht im Browser geöffnet werden. Prüfen Sie, ob ein Browser installiert ist, und versuchen Sie es erneut.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Die Nachricht konnte nicht in die Zwischenablage kopiert werden. Google Übersetzer wurde nicht geöffnet. Versuchen Sie es erneut.</value></data>
 </root>

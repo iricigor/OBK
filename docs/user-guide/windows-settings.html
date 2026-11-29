@@ -17,7 +17,7 @@
         <aside class="sidebar">
             <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
             <nav class="topic-nav" aria-label="Windows topics"><a href="windows-accounts.html">Sign-in and accounts</a><a href="windows-messages.html">Messages and folders</a><a href="windows-marks.html">Marks</a><a href="windows-settings.html" aria-current="page">Settings and help</a></nav>
-            <nav class="topic-nav" aria-label="On this page"><a href="#settings">Open Settings</a><a href="#appearance">Appearance</a><a href="#refresh">Refresh</a><a href="#accounts">Accounts</a><a href="#updates">About and updates</a><a href="#help">Help and feedback</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#settings">Open Settings</a><a href="#appearance">Appearance</a><a href="#translation">Translation</a><a href="#refresh">Refresh</a><a href="#accounts">Accounts</a><a href="#updates">About and updates</a><a href="#help">Help and feedback</a></nav>
             <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
         </aside>
         <main id="content" tabindex="-1">
@@ -37,6 +37,9 @@
                 <figure><a href="images/windows-settings-appearance-light.png"><img src="images/windows-settings-appearance-light.png" alt="Windows Light/Dark, reading-size and density controls, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
                 <figure><a href="images/windows-settings-appearance-dark.png"><img src="images/windows-settings-appearance-dark.png" alt="Windows Light/Dark, reading-size and density controls, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
             </div></details>
+
+            <h2 id="translation">Optional message translation</h2>
+            <p><strong>Translate &gt; Enable message translation</strong> is on by default in English, Ukrainian and German interfaces. Turn it off to hide the message action without changing your interface language. Both the setting and action are hidden in Czech, while the saved preference survives language switches. Enabling it never translates automatically: each message still requires consent before opening Google Translate. See <a href="windows-messages.html#message">message translation and privacy</a>.</p>
 
             <h2 id="refresh">Refresh scope and interval</h2>
             <p><strong>Always refresh all children</strong> is off by default. Turn it on to make manual message and marks refresh update every known child even when you are viewing one child. Automatic message refresh, when enabled with the interval control, runs while the Windows app is open, including minimized, and uses the selected child scope and this preference. It skips busy operations and does not automatically fetch marks. Missing saved passwords and failures are reported without automatic sign-in prompts.</p>

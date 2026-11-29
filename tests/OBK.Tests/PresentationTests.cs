@@ -326,6 +326,8 @@ public sealed class PresentationTests
                     await theme.ToggleAsync();
                     Assert.Equal(Colors.White, ((SolidColorBrush)surface.Background).Color);
                     var settingsPath = Path.Combine(directory, "appearance.json");
+                    Assert.True(theme.MessageTranslationEnabled);
+                    await theme.SetMessageTranslationEnabledAsync(false);
                     Assert.False(theme.AlwaysRefreshAllChildren);
                     Assert.Equal(0, theme.RefreshIntervalMinutes);
                     await theme.SetRefreshIntervalAsync(240);
@@ -342,6 +344,15 @@ public sealed class PresentationTests
                             Source = restored, Mode = System.Windows.Data.BindingMode.OneWay
                         });
                     await restored.InitializeAsync();
+                    Assert.False(restored.MessageTranslationEnabled);
+                    Assert.False(restored.TranslationAvailable);
+                    await restored.SetMessageTranslationEnabledAsync(true);
+                    LanguageSettings.Apply("cs");
+                    Assert.True(restored.MessageTranslationEnabled);
+                    Assert.False(restored.TranslationAvailable);
+                    Assert.False(restored.TranslationSettingVisible);
+                    LanguageSettings.Apply("en");
+                    Assert.True(restored.TranslationAvailable);
                     Assert.True(restored.IsLargeText && restored.IsCompactList && restored.IsLight);
                     Assert.False(restored.AllChildren);
                     Assert.True(restored.AlwaysRefreshAllChildren);
@@ -356,6 +367,7 @@ public sealed class PresentationTests
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
                     await restored.InitializeAsync();
                     Assert.True(restored.IsMediumText && restored.IsRelaxedList);
+                    Assert.True(restored.MessageTranslationEnabled);
                     Assert.Null(restored.AllChildren);
                     Assert.False(restored.AlwaysRefreshAllChildren);
                     Assert.Equal(0, restored.RefreshIntervalMinutes);
@@ -376,6 +388,56 @@ public sealed class PresentationTests
                     application.Resources["VisibleIf"] = new BooleanVisibilityConverter();
                     application.Resources["AnyTrue"] = new AnyTrueConverter();
                     application.Resources["ThemeBrush"] = new ThemeBrushConverter();
+                    var wrapReader = new RichTextBox
+                    {
+                        IsReadOnly = true, IsDocumentEnabled = true, BorderThickness = new Thickness(0),
+                        Padding = new Thickness(0), VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
+                    };
+                    var wrapWindow = new Window { Width = 450, Height = 280, Content = wrapReader };
+                    try
+                    {
+                        var longBody = string.Join(" ", Enumerable.Repeat("Fictional school trip arrangements.", 12));
+                        MessageDocument.SetParts(wrapReader, [new(longBody, false, false, false, false)]);
+                        MessageDocument.SetTranslationCommand(wrapReader, new RelayCommand(_ => { }));
+                        MessageDocument.SetShowTranslation(wrapReader, true);
+                        wrapWindow.Show();
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        wrapWindow.UpdateLayout();
+                        var paragraph = Assert.IsType<Paragraph>(wrapReader.Document.Blocks.FirstBlock);
+                        var floater = Assert.IsType<Floater>(paragraph.Inlines.FirstInline);
+                        var action = Assert.IsType<Button>(Assert.IsType<BlockUIContainer>(floater.Blocks.FirstBlock).Child);
+                        Assert.Equal(HorizontalAlignment.Right, floater.HorizontalAlignment);
+                        Assert.Equal(SharedStrings.TranslationAction, AutomationProperties.GetName(action));
+                        Assert.True(action.Focus());
+                        var buttonPosition = action.TranslatePoint(new Point(0, 0), wrapReader);
+                        var run = Assert.IsType<Run>(paragraph.Inlines.LastInline);
+                        var rectangles = Enumerable.Range(0, longBody.Length)
+                            .Select(index => run.ContentStart.GetPositionAtOffset(index)!.GetCharacterRect(LogicalDirection.Forward))
+                            .Where(rect => !rect.IsEmpty).ToArray();
+                        var beside = rectangles.Where(rect => rect.Top < buttonPosition.Y + action.ActualHeight).ToArray();
+                        var below = rectangles.Where(rect => rect.Top >= buttonPosition.Y + action.ActualHeight + 10).ToArray();
+                        Assert.NotEmpty(beside);
+                        Assert.NotEmpty(below);
+                        Assert.All(beside, rect => Assert.True(rect.Right <= buttonPosition.X, "Text must not overlap the floated action."));
+                        Assert.Contains(below, rect => rect.Right > buttonPosition.X + 20);
+                        var consent = new TranslationWindow(wrapWindow, "Dobrý den");
+                        Assert.NotNull(consent.Request);
+                        Assert.Contains("tl=en", consent.Request.Destination.Query);
+                        Assert.False(((Button)consent.FindName("OpenButton")).IsDefault);
+                        Assert.Equal(Visibility.Collapsed, ((TextBlock)consent.FindName("LongMessageNotice")).Visibility);
+                        var target = (ComboBox)consent.FindName("TargetLanguage");
+                        target.SelectedValue = "uk";
+                        Assert.Contains("tl=uk", consent.Request.Destination.Query);
+                        var longConsent = new TranslationWindow(wrapWindow, new string('ě', 400));
+                        Assert.True(longConsent.Request!.RequiresCopy);
+                        Assert.Equal(Visibility.Visible, ((TextBlock)longConsent.FindName("LongMessageNotice")).Visibility);
+                        Assert.Equal(SharedStrings.TranslationCopyOpen, ((TextBlock)longConsent.FindName("OpenLabel")).Text);
+                        MessageDocument.SetShowTranslation(wrapReader, false);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        Assert.IsType<Run>(Assert.IsType<Paragraph>(wrapReader.Document.Blocks.FirstBlock).Inlines.FirstInline);
+                        Assert.Contains(longBody, new TextRange(wrapReader.Document.ContentStart, wrapReader.Document.ContentEnd).Text);
+                    }
+                    finally { wrapWindow.Close(); }
                     // Native popups clamp to the monitor, so keep the geometry fixture on screen.
                     var workArea = SystemParameters.WorkArea;
                     var main = new MainWindow(store, showLogin: false, enableUpdates: false)
@@ -1036,6 +1098,8 @@ public sealed class PresentationTests
                         Assert.Equal(TimeSpan.FromHours(1), replacementTimer.Interval);
                         Assert.Equal(60, ((ComboBox)main.FindName("RefreshIntervalBox")).SelectedValue);
                         Assert.Equal("cs", LanguageSettings.Code);
+                        Assert.Equal(Visibility.Collapsed, ((Expander)main.FindName("TranslationSection")).Visibility);
+                        Assert.False(MessageDocument.GetShowTranslation((RichTextBox)main.FindName("ContentReader")));
                         Assert.Equal("CS", ((TextBlock)main.FindName("LanguageCodeText")).Text);
                         Assert.True(main.ViewModel.SettingsOpen);
                         Assert.True(((Expander)main.FindName("RefreshSection")).IsExpanded);
@@ -1058,6 +1122,8 @@ public sealed class PresentationTests
                         Assert.Equal("listopad 2025", MessageInsights.DateGroup(new DateTimeOffset(2025, 11, 1, 12, 0, 0, TimeSpan.Zero), new DateTime(2026, 11, 22)));
                         main = await ClickLanguageAsync(main);
                         Assert.Equal("uk", LanguageSettings.Code);
+                        Assert.Equal(Visibility.Visible, ((Expander)main.FindName("TranslationSection")).Visibility);
+                        Assert.True(MessageDocument.GetShowTranslation((RichTextBox)main.FindName("ContentReader")));
                         Assert.Equal("UK", ((TextBlock)main.FindName("LanguageCodeText")).Text);
                         AssertRepositoryLink();
                         await AssertHelpMenuAsync();
