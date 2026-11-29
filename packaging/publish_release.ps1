@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('^1\.0\.(0|[1-9][0-9]*)$')]
+    [ValidatePattern('^1\.[01]\.(0|[1-9][0-9]*)$')]
     [string]$Version,
     [switch]$SignWindowsRelease,
     [string]$WindowsCertificateThumbprint = $env:SIGNPATH_CERTIFICATE_THUMBPRINT

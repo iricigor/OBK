@@ -47,6 +47,11 @@ Install a newer compatible release APK over the existing release app to keep
 accounts and offline archives. The updater inside OBK verifies checksum,
 package, version, and signing compatibility before opening Android's installer.
 
+For the first **1.1** release, Android readers on **1.0** need the manual APK
+installation above: their older in-app updater only recognizes 1.0 release
+tags. Keep the existing app installed to preserve accounts and offline data.
+The 1.1 reader supports both 1.0 and 1.1 releases.
+
 ## Install a preview workflow artifact
 
 Development-signed APKs from [Android preview runs](../.github/workflows/android-build.yml)
