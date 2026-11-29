@@ -114,6 +114,10 @@ assessment to clear its local **New or changed** indicator and inspect its
 dates, weight or points status, teacher ID, topic and assessment type.
 Subject notes, provisional grades and the snapshot time appear in details.
 
+Planned layout correction: on Windows and Android, keep the subject header,
+summary and Bars/Graph controls and charts above an independently scrolling
+assessment/details region.
+
 Use **Refresh** while viewing Marks to download marks (on Windows, it is in the
 application title bar, not the subject list). The existing message refresh,
 initial sign-in download and scheduled checks still download Komens only.
