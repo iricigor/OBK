@@ -33,6 +33,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     public bool? AllChildren => allChildren;
     public bool AlwaysRefreshAllChildren => alwaysRefreshAllChildren;
     public int RefreshIntervalMinutes => refreshIntervalMinutes;
+    public GradeEstimationSettings GradeEstimation { get; private set; } = new();
 
     public async Task InitializeAsync()
     {
@@ -51,6 +52,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
             }
         });
         RefreshIntervals.Validate(loaded.RefreshIntervalMinutes);
+        (loaded.GradeEstimation ?? new()).Validate();
+        GradeEstimation = loaded.GradeEstimation ?? new();
+        Notify(nameof(GradeEstimation));
         ApplyScale(loaded.ReadingSize is "Small" or "Large" ? loaded.ReadingSize : "Medium");
         ApplyDensity(loaded.ListDensity == "Compact" ? "Compact" : "Relaxed");
         Apply(loaded.Theme);
@@ -107,7 +111,8 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         await saveGate.WaitAsync();
         try
         {
-            var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren, refreshIntervalMinutes);
+            var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren,
+                refreshIntervalMinutes, GradeEstimation);
             await Task.Run(() =>
             {
                 var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -140,6 +145,14 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         if (refreshIntervalMinutes == minutes) return;
         refreshIntervalMinutes = minutes;
         Notify(nameof(RefreshIntervalMinutes));
+        await SaveAsync();
+    }
+
+    public async Task SetGradeEstimationAsync(GradeEstimationSettings selected)
+    {
+        selected.Validate();
+        GradeEstimation = selected;
+        Notify(nameof(GradeEstimation));
         await SaveAsync();
     }
 
@@ -196,5 +209,6 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     }
 
     private sealed record ThemeSettings(string Theme, string? ReadingSize = null, string? ListDensity = null,
-        bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0);
+        bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0,
+        GradeEstimationSettings? GradeEstimation = null);
 }

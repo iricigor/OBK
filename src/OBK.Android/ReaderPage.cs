@@ -479,7 +479,7 @@ internal sealed class ReaderPage : ContentPage
             date + " " + synced.ToString(SharedStrings.DateTimeFormat, LanguageSettings.Culture));
     }
 
-    internal SettingsPage CreateSettingsPage() => new();
+    internal SettingsPage CreateSettingsPage() => new(KnownAccounts);
     internal Task OpenSettingsAsync() => Navigation.PushAsync(CreateSettingsPage());
 
     internal void SelectFolder(int index)

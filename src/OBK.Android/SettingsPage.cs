@@ -28,7 +28,7 @@ internal sealed class SettingsPage : ContentPage
 
     private sealed record SwitchRow(Grid View, Label Title, Label Description, Switch Toggle);
 
-    public SettingsPage()
+    public SettingsPage(IReadOnlyList<Login>? accounts = null)
     {
         LanguageToolbar.Add(this);
         Title = AppStrings.SettingsPageTitle;
@@ -175,6 +175,7 @@ internal sealed class SettingsPage : ContentPage
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
                         RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density),
                     Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View),
+                    GradeSettings(accounts ?? []),
                     Section(AppStrings.SettingsSectionChecks,
                         RowTitle(SharedStrings.RefreshInterval, AppStrings.SettingsChecksDescription), refreshInterval,
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
@@ -188,6 +189,94 @@ internal sealed class SettingsPage : ContentPage
             }
         };
         ReaderTheme.Apply(this);
+    }
+
+    private View GradeSettings(IReadOnlyList<Login> accounts)
+    {
+        var perChild = CreateSwitchRow(SharedStrings.GradeEstimationPerChild, SharedStrings.GradeEstimationPerChildDescription);
+        var enabled = CreateSwitchRow(SharedStrings.GradeEstimationEnabled, SharedStrings.MarksEstimatedNotice);
+        var child = new Picker { Title = SharedStrings.GradeEstimationChild, MinimumHeightRequest = 48 };
+        child.ItemsSource = accounts.Select(ReaderPage.AccountLabelConverter.Label).ToArray();
+        child.SelectedIndex = accounts.Count > 0 ? 0 : -1;
+        var offset = new Entry { Keyboard = Keyboard.Numeric, MinimumWidthRequest = 80, MinimumHeightRequest = 48,
+            HorizontalTextAlignment = TextAlignment.Center };
+        SemanticProperties.SetDescription(offset, SharedStrings.GradeEstimationOffset);
+        var decrease = new Button { Text = "-", MinimumWidthRequest = 48, MinimumHeightRequest = 48 };
+        var increase = new Button { Text = "+", MinimumWidthRequest = 48, MinimumHeightRequest = 48 };
+        SemanticProperties.SetDescription(decrease, SharedStrings.GradeEstimationDecrease);
+        SemanticProperties.SetDescription(increase, SharedStrings.GradeEstimationIncrease);
+        var preview = ReaderTheme.Metadata(new Label { FontSize = 12 });
+        var error = new Label { FontSize = 12, IsVisible = false };
+        var settings = ReaderPreferences.GradeEstimation;
+        if (settings.PerChild && accounts.Any(owner => !settings.Children.ContainsKey(GradeEstimationSettings.ChildKey(owner))))
+        {
+            settings = settings.WithPerChild(true, accounts);
+            ReaderPreferences.GradeEstimation = settings;
+        }
+        var updating = false;
+        Login? Owner() => settings.PerChild && child.SelectedIndex >= 0 ? accounts[child.SelectedIndex] : null;
+        GradeEstimation Value() => Owner() is { } owner ? settings.Child(owner) : settings.Shared;
+        void Update()
+        {
+            updating = true;
+            try
+            {
+                var value = Value();
+                var canEdit = !settings.PerChild || Owner() is not null;
+                perChild.Toggle.IsToggled = settings.PerChild;
+                child.IsVisible = settings.PerChild;
+                enabled.Toggle.IsToggled = value.Enabled;
+                enabled.Toggle.IsEnabled = canEdit;
+                offset.Text = GradeScale.Format(value.Offset);
+                offset.IsEnabled = canEdit && value.Enabled;
+                decrease.IsEnabled = canEdit && value.Enabled && value.Offset > 0.01m;
+                increase.IsEnabled = canEdit && value.Enabled && value.Offset < 0.99m;
+                preview.Text = Localized.Format(SharedStrings.GradeEstimationPreview, GradeScale.Format(1 + value.Offset));
+            }
+            finally { updating = false; }
+        }
+        void Save(GradeEstimationSettings next)
+        {
+            try
+            {
+                ReaderPreferences.GradeEstimation = next;
+                settings = next;
+                error.IsVisible = false;
+                Update();
+            }
+            catch (ObkException failure) { error.Text = failure.Message; error.IsVisible = true; }
+        }
+        void Commit()
+        {
+            if (updating || !offset.IsEnabled) return;
+            try { Save(settings.WithValue(Owner(), Value() with { Offset = GradeEstimation.ParseOffset(offset.Text ?? "") })); }
+            catch (ObkException failure) { error.Text = failure.Message; error.IsVisible = true; }
+        }
+        perChild.Toggle.Toggled += (_, args) =>
+        {
+            if (!updating) Save(settings.WithPerChild(args.Value, accounts));
+        };
+        enabled.Toggle.Toggled += (_, args) =>
+        {
+            if (!updating && enabled.Toggle.IsEnabled)
+                Save(settings.WithValue(Owner(), Value() with { Enabled = args.Value }));
+        };
+        child.SelectedIndexChanged += (_, _) => Update();
+        offset.Completed += (_, _) => Commit();
+        offset.Unfocused += (_, _) => Commit();
+        decrease.Clicked += (_, _) => Save(settings.WithValue(Owner(), Value() with { Offset = Value().Offset - 0.01m }));
+        increase.Clicked += (_, _) => Save(settings.WithValue(Owner(), Value() with { Offset = Value().Offset + 0.01m }));
+        var controls = new Grid
+        {
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
+            ColumnSpacing = 8, MaximumWidthRequest = 280, HorizontalOptions = LayoutOptions.Start
+        };
+        controls.Add(decrease);
+        controls.Add(offset, 1);
+        controls.Add(increase, 2);
+        Update();
+        return Section(SharedStrings.GradeEstimationTitle, perChild.View, child, enabled.View,
+            RowTitle(SharedStrings.GradeEstimationOffset, SharedStrings.GradeEstimationRange), controls, preview, error);
     }
 
     private static VerticalStackLayout RowTitle(string title, string description) => new()

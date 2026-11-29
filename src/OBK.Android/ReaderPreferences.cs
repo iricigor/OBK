@@ -1,4 +1,5 @@
 using OBK.Core;
+using System.Text.Json;
 
 namespace OBK.AndroidApp;
 
@@ -17,8 +18,32 @@ internal static class ReaderPreferences
     private const string RefreshIntervalPreference = "refresh_interval_minutes";
     private const string CheckNotificationsPreference = "scheduled_check_notifications";
     private const string EmptyCheckNotificationsPreference = "scheduled_check_empty_notifications";
+    private const string GradeEstimationPreference = "grade_estimation";
     internal static readonly string[] ReadingSizes = ["Small", "Medium", "Large"];
     internal static readonly string[] ListDensities = ["Compact", "Relaxed"];
+    internal static GradeEstimationSettings GradeEstimation
+    {
+        get
+        {
+            try
+            {
+                var settings = JsonSerializer.Deserialize<GradeEstimationSettings>(
+                    Preferences.Default.Get(GradeEstimationPreference, "{}")) ??
+                    throw new ObkException(OBK.Core.Localization.SharedStrings.ErrorGradeEstimation);
+                settings.Validate();
+                return settings;
+            }
+            catch (JsonException)
+            {
+                throw new ObkException(OBK.Core.Localization.SharedStrings.ErrorGradeEstimation);
+            }
+        }
+        set
+        {
+            value.Validate();
+            Preferences.Default.Set(GradeEstimationPreference, JsonSerializer.Serialize(value));
+        }
+    }
 
     internal static string ReadingSize => Preferences.Default.Get(ReadingSizePreference, "Medium");
     internal static string ListDensity => Preferences.Default.Get(ListDensityPreference, "Relaxed");

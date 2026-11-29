@@ -346,6 +346,17 @@ public sealed class PresentationTests
                     Assert.False(restored.AllChildren);
                     Assert.True(restored.AlwaysRefreshAllChildren);
                     Assert.Equal(240, restored.RefreshIntervalMinutes);
+                    Assert.True(restored.GradeEstimation.Shared.Enabled);
+                    Assert.False(restored.GradeEstimation.PerChild);
+                    var gradeOwner = new Login("https://school.example", "grade-child");
+                    await theme.SetGradeEstimationAsync(theme.GradeEstimation.WithPerChild(true, [gradeOwner])
+                        .WithValue(gradeOwner, new(false, 0.25m)));
+                    await restored.InitializeAsync();
+                    Assert.Equal(new GradeEstimation(false, 0.25m), restored.GradeEstimation.Resolve(gradeOwner));
+                    await theme.SetGradeEstimationAsync(theme.GradeEstimation.WithPerChild(false, []));
+                    await restored.InitializeAsync();
+                    Assert.True(restored.GradeEstimation.Resolve(gradeOwner).Enabled);
+                    Assert.Equal(0.25m, restored.GradeEstimation.Child(gradeOwner).Offset);
                     await Task.WhenAll(theme.SetRefreshIntervalAsync(15), theme.SetRefreshIntervalAsync(60), theme.SetRefreshIntervalAsync(1440));
                     await restored.InitializeAsync();
                     Assert.Equal(1440, restored.RefreshIntervalMinutes);
@@ -359,6 +370,8 @@ public sealed class PresentationTests
                     Assert.Null(restored.AllChildren);
                     Assert.False(restored.AlwaysRefreshAllChildren);
                     Assert.Equal(0, restored.RefreshIntervalMinutes);
+                    Assert.Equal(0.50m, restored.GradeEstimation.Shared.Offset);
+                    Assert.False(restored.GradeEstimation.PerChild);
                     Assert.False(refreshSetting.IsChecked);
                     Assert.Equal(14.0, (double)application.Resources["ReaderBodySize"]);
                     await Assert.ThrowsAsync<ObkException>(() => restored.SetReadingSizeAsync("huge"));
@@ -388,6 +401,44 @@ public sealed class PresentationTests
                         main.Show();
                         await main.InitializeAsync();
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        var gradeSection = (Expander)main.FindName("GradeEstimationSection");
+                        var gradeChildBox = (ComboBox)main.FindName("GradeChildBox");
+                        var gradeOffsetBox = (TextBox)main.FindName("GradeOffsetBox");
+                        main.ViewModel.OpenSettingsCommand.Execute(null);
+                        Assert.False(gradeSection.IsExpanded);
+                        gradeSection.IsExpanded = true;
+                        Assert.True(main.ViewModel.GradeEnabled);
+                        Assert.Equal("0.50", gradeOffsetBox.Text);
+                        async Task FinishGradeCommandAsync(ICommand command)
+                        {
+                            for (var attempt = 0; attempt < 100 && !command.CanExecute(null); attempt++)
+                                await Task.Delay(20);
+                            Assert.True(command.CanExecute(null));
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        }
+                        main.ViewModel.ToggleGradePerChildCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradePerChildCommand);
+                        Assert.True(main.ViewModel.GradePerChild);
+                        Assert.True(gradeChildBox.IsVisible);
+                        Assert.Contains(Within<TextBlock>(gradeChildBox), text => text.Text == main.ViewModel.GradeChild!.Label);
+                        await main.ViewModel.SaveGradeValueAsync(new(Offset: 0.01m));
+                        Assert.False(main.ViewModel.DecreaseGradeOffsetCommand.CanExecute(null));
+                        main.ViewModel.IncreaseGradeOffsetCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.IncreaseGradeOffsetCommand);
+                        Assert.Equal("0.02", gradeOffsetBox.Text);
+                        await main.ViewModel.SaveGradeValueAsync(new(Offset: 0.99m));
+                        Assert.False(main.ViewModel.IncreaseGradeOffsetCommand.CanExecute(null));
+                        main.ViewModel.ToggleGradeEstimationCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradeEstimationCommand);
+                        Assert.False(gradeOffsetBox.IsEnabled);
+                        main.ViewModel.ToggleGradePerChildCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradePerChildCommand);
+                        Assert.True(gradeOffsetBox.IsEnabled);
+                        Assert.Equal("0.50", gradeOffsetBox.Text);
+                        Assert.Equal(0.99m, main.ViewModel.Theme.GradeEstimation.Child(main.ViewModel.GradeChild!.Login).Offset);
+                        await main.ViewModel.Theme.SetGradeEstimationAsync(new());
+                        main.ViewModel.CloseSettingsCommand.Execute(null);
+                        gradeSection.IsExpanded = false;
                         async Task AssertTitleBarRefreshAsync(MainWindow window, bool checkSync = false)
                         {
                             var button = (Button)window.FindName("SyncButton");

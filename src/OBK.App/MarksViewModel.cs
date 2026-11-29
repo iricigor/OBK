@@ -8,6 +8,7 @@ public sealed class MarksViewModel : ObservableObject
 {
     private readonly LocalStore store;
     private readonly Action<string> reportError;
+    private readonly Func<GradeEstimationSettings> estimation;
     private MarksCatalog catalog = new([]);
     private IReadOnlyList<Login> scope = [];
     private IReadOnlyList<MarksEntry> entries = [];
@@ -20,10 +21,12 @@ public sealed class MarksViewModel : ObservableObject
     private bool busy;
     private SubjectChartMode chart;
 
-    public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available)
+    public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available,
+        Func<GradeEstimationSettings>? estimation = null)
     {
         this.store = store;
         this.reportError = reportError;
+        this.estimation = estimation ?? (() => new());
         RefreshCommand = new AsyncCommand(_ => refresh(), reportError, _ => available());
         OpenEntryCommand = new AsyncCommand(p => p is MarksEntry entry ? OpenAsync(entry) : Task.CompletedTask,
             reportError, _ => !Busy);
@@ -108,7 +111,8 @@ public sealed class MarksViewModel : ObservableObject
         try
         {
             scope = accounts.Select(owner => owner with { Password = null }).ToArray();
-            catalog = await Task.Run(() => MarksCatalog.Read(store, scope));
+            var settings = estimation();
+            catalog = await Task.Run(() => MarksCatalog.Read(store, scope, settings));
             Overall = GradeScale.Overall(catalog);
             OverviewSubjects = catalog.Subjects();
             Apply();
@@ -121,7 +125,19 @@ public sealed class MarksViewModel : ObservableObject
             Notify(nameof(OverviewSubjects));
             Notify(nameof(HasOverall));
         }
+
         finally { Busy = false; }
+    }
+
+    public void UpdateEstimation()
+    {
+        catalog = new(catalog.Accounts, estimation());
+        Overall = GradeScale.Overall(catalog);
+        OverviewSubjects = catalog.Subjects();
+        Apply();
+        Notify(nameof(Overall));
+        Notify(nameof(OverviewSubjects));
+        Notify(nameof(HasOverall));
     }
 
     private void Apply()

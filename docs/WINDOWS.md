@@ -26,6 +26,12 @@ Choose **Subjects** or **Recent marks**, filter by child, and open an assessment
 for details. Refresh marks separately from messages; successful snapshots are
 available offline. See [marks behavior and limitations](features/MARKS.md).
 
+In **Settings > Grade estimation**, minus grades are estimated by default:
+`1- = 1.50`. Adjust the offset from 0.01 to 0.99 using the field or **− / +**
+controls. **Configure per child** is off by default; turn it on to give children
+different estimation settings. Turning it off retains their settings and uses
+the shared values again. Original grades and school averages remain unchanged.
+
 ## Refresh
 
 The icon-and-label **Refresh** button is on the

@@ -11,6 +11,8 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
     public bool Available => Unavailable == GradeHistoryUnavailable.None;
     public int OmittedCount { get; init; }
     public decimal? Target { get; init; }
+    public bool HasEstimates { get; init; }
+    public bool EstimatedTarget { get; init; }
     public decimal Maximum => decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
         Target ?? 1), 2, 5) * 10) / 10;
     public bool HasNotice => !Available || OmittedCount > 0;
@@ -24,21 +26,26 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
         _ => SharedStrings.MarksHistoryReconstructed
     };
     public string Explanation => (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
-        Status + (Available ? " " + (Target is { } target
-            ? Localized.Format(SharedStrings.MarksHistoryTarget, GradeScale.Format(target))
+        Status + (HasEstimates ? " " + SharedStrings.MarksEstimatedNotice : "") + (Available ? " " + (Target is { } target
+            ? Localized.Format(SharedStrings.MarksHistoryTarget, GradeScale.Format(target) + (EstimatedTarget ? "*" : ""))
             : SharedStrings.MarksHistoryTargetUnavailable) : "");
     public string AccessibleName => Available
         ? Explanation + " " + string.Join("; ", Points.Select(point =>
             point.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture) + ": " + GradeScale.Format(point.Average)))
         : Explanation;
 
-    public static GradeHistory For(SubjectMarks subject)
+    public static GradeHistory For(SubjectMarks subject, GradeEstimation? estimation = null)
     {
         var omitted = subject.Marks.Count(mark => mark.Weight != 0 &&
-            (subject.PointsOnly || mark.Weight is null or < 0 || GradeScale.Grade(mark) is null));
-        GradeHistory Missing(GradeHistoryUnavailable reason) => new([], reason) { OmittedCount = omitted };
+            (subject.PointsOnly || mark.Weight is null or < 0 || GradeScale.Grade(mark, estimation) is null));
+        GradeHistory Missing(GradeHistoryUnavailable reason) => new([], reason)
+        {
+            OmittedCount = omitted,
+            HasEstimates = subject.Marks.Any(mark => mark.Weight > 0 && GradeScale.Grade(mark, estimation) is not null &&
+                GradeScale.Grade(mark, GradeEstimation.Disabled) is null)
+        };
         var contributing = subject.Marks.Where(mark => !subject.PointsOnly && mark.Weight > 0 &&
-            GradeScale.Grade(mark) is not null).ToArray();
+            GradeScale.Grade(mark, estimation) is not null).ToArray();
         if (contributing.Length == 0) return Missing(GradeHistoryUnavailable.NoGrades);
 
         decimal weighted = 0, weight = 0;
@@ -48,15 +55,19 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
         {
             foreach (var mark in day)
             {
-                weighted += (decimal)GradeScale.Grade(mark)!.Value * mark.Weight!.Value;
+                weighted += GradeScale.Grade(mark, estimation)!.Value * mark.Weight!.Value;
                 weight += mark.Weight.Value;
             }
             points.Add(new(day.Key, weighted / weight));
         }
 
+        var schoolTarget = GradeScale.ParseAverage(subject.TemporaryMark);
+        var target = schoolTarget ?? GradeScale.NumericGrade(subject.TemporaryMark, estimation);
         var history = new GradeHistory(points, GradeHistoryUnavailable.None)
         {
-            OmittedCount = omitted, Target = GradeScale.ParseAverage(subject.TemporaryMark)
+            OmittedCount = omitted, Target = target, EstimatedTarget = schoolTarget is null && target is not null,
+            HasEstimates = schoolTarget is null && target is not null ||
+                contributing.Any(mark => GradeScale.Grade(mark, GradeEstimation.Disabled) is null)
         };
         // An incomplete subset cannot be validated against the school's average of all assessments.
         if (omitted > 0) return history;

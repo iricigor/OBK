@@ -17,6 +17,12 @@ Use its child button, search, and **Subjects / Recent marks** switch to browse;
 tap an assessment for details. Marks have their own refresh and encrypted
 offline snapshots. See [marks behavior and limitations](features/MARKS.md).
 
+In **Settings > Grade estimation**, minus grades are estimated by default:
+`1- = 1.50`. Adjust the offset from 0.01 to 0.99 using the field or **− / +**
+controls. **Configure per child** starts off; turn it on to choose a child and
+set its own enablement and offset. Turning it off keeps the child settings but
+uses shared values. Original grades and school averages remain unchanged.
+
 ## Help and feedback
 
 Tap **?** at the bottom right of the app, beside the language control.

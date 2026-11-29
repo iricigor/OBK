@@ -543,4 +543,17 @@
   <data name="HelpBrowserFailed" xml:space="preserve">
     <value>Externí prohlížeč se nepodařilo otevřít. Zkontrolujte, zda je nainstalovaný prohlížeč, a zkuste to znovu.</value>
   </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Odhad známek</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Odhadovat známky s mínusem</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Nastavit pro každé dítě zvlášť</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Vypnuto: společné nastavení pro všechny děti na tomto zařízení. Zapnuto: samostatné nastavení každého dítěte, na začátku převzaté ze společného. Po vypnutí zůstane nastavení dětí uložené.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Dítě, jehož známky chcete nastavit</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Přírůstek pro známku s mínusem</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0,01–0,99, krok 0,01. Výchozí: 0,50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Platí pro 1− až 4−; ostatní upravené známky nejsou podporovány.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Snížit přírůstek o 0,01</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Zvýšit přírůstek o 0,01</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Neplatné nastavení odhadu známek. Zadejte přírůstek od 0,01 do 0,99 s nejvýše dvěma desetinnými místy.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Známky s mínusem používají váš nastavený odhad, nikoli číselnou hodnotu od školy. Původní známky a školní průměry se nemění.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Odhadnutá číselná hodnota: {0}*. Používá nastavený přírůstek pro mínus, nikoli hodnotu od školy.</value></data>
 </root>

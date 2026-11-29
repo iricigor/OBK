@@ -543,4 +543,17 @@
   <data name="HelpBrowserFailed" xml:space="preserve">
     <value>Не вдалося відкрити зовнішній браузер. Перевірте, чи встановлено браузер, і спробуйте ще раз.</value>
   </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Оцінювання позначок з мінусом</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Оцінювати позначки з мінусом</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Налаштувати окремо для кожної дитини</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Вимкнено: спільні налаштування для всіх дітей на цьому пристрої. Увімкнено: окремі налаштування кожної дитини, спочатку скопійовані зі спільних. Після вимкнення налаштування дітей зберігаються.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Дитина, чиї оцінки потрібно налаштувати</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Додаток для оцінки з мінусом</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0,01–0,99 із кроком 0,01. Типово: 0,50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Застосовується до 1−–4−; інші змінені оцінки не підтримуються.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Зменшити додаток на 0,01</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Збільшити додаток на 0,01</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Неправильне налаштування оцінювання. Введіть додаток від 0,01 до 0,99 із не більше ніж двома десятковими знаками.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Оцінки з мінусом використовують ваше налаштування, а не числове значення школи. Початкові оцінки та шкільні середні не змінюються.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Оцінене числове значення: {0}*. Використовує ваш додаток для мінуса, а не значення школи.</value></data>
 </root>

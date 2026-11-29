@@ -103,12 +103,14 @@ public partial class MainWindow : Window
             automaticRefresh.Stop();
             automaticRefresh.Tick -= AutomaticRefreshTick;
             theme.PropertyChanged -= RefreshSettingsChanged;
+            ViewModel.DetachSettings();
             if (replacing) return;
             Updates.OnExit();
             Updates.Dispose();
         };
         ViewModel.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(MainViewModel.GradeOffsetText)) GradeOffsetError.Text = "";
             if (enableUpdates && e.PropertyName is nameof(MainViewModel.Account) or nameof(MainViewModel.ShowingAllChildren) &&
                 (ViewModel.Account is not null || ViewModel.ShowingAllChildren)) Updates.Start();
             if (e.PropertyName == nameof(MainViewModel.NavigationExpanded))
@@ -126,6 +128,34 @@ public partial class MainWindow : Window
     }
 
     public Task InitializeAsync() => initialization ??= ViewModel.InitializeAsync();
+    private async void GradeOffsetCommitted(object sender, KeyboardFocusChangedEventArgs args) =>
+        await CommitGradeOffsetAsync();
+
+    private async void GradeOffsetKeyDown(object sender, KeyEventArgs args)
+    {
+        if (args.Key != Key.Enter) return;
+        args.Handled = true;
+        await CommitGradeOffsetAsync();
+    }
+
+    private async Task CommitGradeOffsetAsync()
+    {
+        if (!ViewModel.CanEditGrade || !ViewModel.GradeEnabled) return;
+        try
+        {
+            var offset = GradeEstimation.ParseOffset(GradeOffsetBox.Text);
+            var settings = ViewModel.Theme.GradeEstimation;
+            var value = settings.PerChild && ViewModel.GradeChild is { } child
+                ? settings.Child(child.Login) : settings.Shared;
+            await ViewModel.SaveGradeValueAsync(value with { Offset = offset });
+            GradeOffsetError.Text = "";
+        }
+        catch (ObkException error)
+        {
+            GradeOffsetError.Text = error.Message;
+            ViewModel.ReportError(error.Message);
+        }
+    }
     private void OpenRepository(object sender, RoutedEventArgs e) =>
         LinkOpener.Open(((Hyperlink)sender).NavigateUri.AbsoluteUri, ViewModel.ReportError);
 
@@ -181,6 +211,7 @@ public partial class MainWindow : Window
             replacement.NavigationColumn.Width = new GridLength(state.NavigationExpanded ? expandedNavigationWidth : IconNavigationWidth);
             replacement.MessageColumn.Width = MessageColumn.Width;
             replacement.AppearanceSection.IsExpanded = AppearanceSection.IsExpanded;
+            replacement.GradeEstimationSection.IsExpanded = GradeEstimationSection.IsExpanded;
             replacement.RefreshSection.IsExpanded = RefreshSection.IsExpanded;
             replacement.AccountsSection.IsExpanded = AccountsSection.IsExpanded;
             replacement.AboutSection.IsExpanded = AboutSection.IsExpanded;

@@ -17,6 +17,101 @@ public sealed class GradeChartTests
     };
 
     [Theory]
+    [InlineData("0.01", "1-", 1.01)]
+    [InlineData("0,50", "1−", 1.50)]
+    [InlineData("0.99", "4-", 4.99)]
+    public void MinusGradesUseConfiguredOffsetWithinTheSupportedScale(string offset, string text, double expected)
+    {
+        var policy = new GradeEstimation(Offset: GradeEstimation.ParseOffset(offset));
+        Assert.Equal((decimal)expected, GradeScale.Grade(Mark("a", text, 1, 2), policy));
+        Assert.Null(GradeScale.Grade(Mark("a", text, 1, 2), GradeEstimation.Disabled));
+        Assert.Null(GradeScale.Grade(Mark("a", text, 1, 2, points: true), policy));
+        foreach (var unsupported in new[] { "5-", "2+", "1--", "1.5", "0-", "N" })
+            Assert.Null(GradeScale.Grade(Mark("a", unsupported, 1, 2), policy));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1.00")]
+    [InlineData("0.501")]
+    [InlineData("-0.50")]
+    [InlineData("NaN")]
+    [InlineData("")]
+    public void InvalidOffsetsAreRejected(string text) =>
+        Assert.Throws<ObkException>(() => GradeEstimation.ParseOffset(text));
+
+    [Fact]
+    public void EstimatedValuesAgreeAcrossWeightedAveragesBarsHistoryAndChildSummaries()
+    {
+        var subject = Subject("1.38", Mark("a", "1", 1, 2), Mark("b", "1-", 3, 3), Mark("excluded", "N", 0, 4));
+        var grades = GradeScale.For(subject)!;
+        Assert.Equal(1.5m, grades.Items.Single(item => item.Mark.Id == "b").Grade);
+        Assert.True(grades.HasEstimates);
+        Assert.False(grades.Average.Calculated);
+        Assert.Equal(1.38m, GradeScale.Calculate(subject));
+        var history = GradeHistory.For(subject);
+        Assert.True(history.Available);
+        Assert.True(history.HasEstimates);
+        Assert.Equal(1.375m, history.Points[^1].Average);
+        Assert.Equal(0, history.OmittedCount);
+        Assert.NotEmpty(history.Explanation);
+        var timeline = GradeChart.Timeline(grades, 400);
+        Assert.Contains(timeline.Shapes, shape => shape.Text == "1-*");
+        Assert.Equal(1, grades.Items.Single(item => item.Mark.Id == "b").Band);
+        var disabled = GradeHistory.For(subject, GradeEstimation.Disabled);
+        Assert.True(disabled.Available);
+        Assert.Equal(1, disabled.OmittedCount);
+        Assert.Null(GradeScale.Calculate(subject, GradeEstimation.Disabled));
+        Assert.Equal(GradeHistoryUnavailable.Mismatch,
+            GradeHistory.For(subject, new(Offset: 0.60m)).Unavailable);
+
+        var anna = new Login("https://school.example", "anna", ChildName: "Anna");
+        var tom = new Login("https://school.example", "tom", ChildName: "Tom");
+        var settings = new GradeEstimationSettings().WithPerChild(true, [anna, tom])
+            .WithValue(tom, new(Offset: 0.20m));
+        MarksArchive archive = new()
+        {
+            Data = new() { Subjects = [subject with { AverageText = "" }] },
+            SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var catalog = new MarksCatalog([new(anna, archive, null), new(tom, archive, null)], settings);
+        Assert.Equal([1.38m, 1.15m], GradeScale.Overall(catalog).Select(overall => overall.Average!.Value));
+        Assert.All(GradeScale.Overall(catalog), overall => Assert.True(overall.Average!.Calculated));
+        Assert.Equal([1.38m, 1.15m], catalog.Subjects().Select(entry => entry.Grades!.Average.Value));
+        var estimated = catalog.Subjects()[0].Assessments.Single(entry => entry.Assessment!.Id == "b");
+        Assert.Equal("1-", estimated.Value);
+        Assert.True(estimated.IsEstimated);
+        Assert.Contains("1.50", estimated.ValueHint);
+        Assert.Equal("1.38", subject.AverageText);
+    }
+
+    [Fact]
+    public void ChildOverridesCopySharedSettingsPersistAndStayIsolatedWhenModeChanges()
+    {
+        var anna = new Login("https://school.example", "same", ChildName: "Anna");
+        var otherSchool = anna with { Url = "https://other.example", ChildName = "Tom" };
+        var defaults = new GradeEstimationSettings();
+        Assert.True(defaults.Shared.Enabled);
+        Assert.Equal(0.50m, defaults.Shared.Offset);
+        Assert.False(defaults.PerChild);
+        var settings = defaults.WithValue(null, new(Offset: 0.30m))
+            .WithPerChild(true, [anna, otherSchool]).WithValue(anna, new(false, 0.70m));
+        Assert.Equal(new GradeEstimation(false, 0.70m), settings.Resolve(anna with { ChildName = "Renamed" }));
+        Assert.Equal(new GradeEstimation(Offset: 0.30m), settings.Resolve(otherSchool));
+        settings = settings.WithPerChild(false, []).WithValue(null, new(Offset: 0.60m));
+        Assert.Equal(0.60m, settings.Resolve(anna).Offset);
+        var json = System.Text.Json.JsonSerializer.Serialize(settings);
+        Assert.DoesNotContain("school.example", json);
+        var restored = System.Text.Json.JsonSerializer.Deserialize<GradeEstimationSettings>(json)!;
+        restored.Validate();
+        restored = restored.WithPerChild(true, [anna, otherSchool]);
+        Assert.False(restored.Resolve(anna).Enabled);
+        Assert.Equal(0.70m, restored.Resolve(anna).Offset);
+        Assert.Equal(0.30m, restored.Resolve(otherSchool).Offset);
+        Assert.Throws<ObkException>(() => (restored with { Shared = new(Offset: 0.501m) }).Validate());
+    }
+
+    [Theory]
     [InlineData("1,50", 1)]
     [InlineData("2,50", 2)]
     [InlineData("2.51", 3)]
@@ -29,13 +124,13 @@ public sealed class GradeChartTests
     public void ModifiedPointsAndTextualMarksStayTextOnlyWhileOtherScalesAreIneligible()
     {
         var grades = GradeScale.For(Subject("2,19 ", Mark("a", "2", 5, 2), Mark("b", "1-", null, 3),
-            Mark("c", "85", null, 4, points: true), Mark("d", "N", 1, 5)))!;
+            Mark("c", "85", null, 4, points: true), Mark("d", "N", 1, 5)), GradeEstimation.Disabled)!;
 
         Assert.Equal([2, null, null, null], grades.Items.Select(item => item.Grade));
         Assert.Null(GradeScale.For(Subject("2,00", Mark("a", "2", 5, 2), Mark("b", "6", 1, 3))));
         Assert.True(GradeScale.For(Subject("N", Mark("a", "2", 5, 2)))!.Average.Calculated);
         Assert.Null(GradeScale.For(Subject("5,50", Mark("a", "2", 5, 2))));
-        Assert.Null(GradeScale.For(Subject("1,00", Mark("a", "1-", 5, 2))));
+        Assert.Null(GradeScale.For(Subject("1,00", Mark("a", "1-", 5, 2)), GradeEstimation.Disabled));
     }
 
     [Fact]
@@ -90,7 +185,7 @@ public sealed class GradeChartTests
         Assert.EndsWith("*", entry.Value);
         Assert.True(entry.IsCalculated);
 
-        Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 2, 2), Mark("b", "1-", 1, 3))));
+        Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 2, 2), Mark("b", "1-", 1, 3)), GradeEstimation.Disabled));
         Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 2, 2), Mark("b", "2", null, 3))));
         Assert.Null(GradeScale.For(Subject("", Mark("a", "1", 0, 2))));
         Assert.False(GradeScale.For(Subject("2,00", Mark("a", "1", 2, 2)))!.Average.Calculated);
@@ -170,15 +265,15 @@ public sealed class GradeChartTests
                      Mark("b", "80", 1, 3, points: true), Mark("b", "6", 1, 3), Mark("b", "1", null, 3) })
         {
             var subject = Subject("1,00", numeric, unsupported);
-            var history = GradeHistory.For(subject);
+            var history = GradeHistory.For(subject, GradeEstimation.Disabled);
             Assert.True(history.Available);
             Assert.Equal(1, history.OmittedCount);
             Assert.Equal(2m, Assert.Single(history.Points).Average);
             Assert.NotEmpty(history.Explanation);
             Assert.Equal("1,00", subject.AverageText);
-            Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("1,00", unsupported)).Unavailable);
+            Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("1,00", unsupported), GradeEstimation.Disabled).Unavailable);
         }
-        Assert.True(GradeHistory.For(Subject("", numeric, Mark("unknown", "1-", 1, 3))).Available);
+        Assert.True(GradeHistory.For(Subject("", numeric, Mark("unknown", "1-", 1, 3)), GradeEstimation.Disabled).Available);
         foreach (var average in new[] { "", "-", "N", "80%", "5.5" })
             Assert.Equal(GradeHistoryUnavailable.NoSchoolAverage, GradeHistory.For(Subject(average, numeric)).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2")).Unavailable);
@@ -261,12 +356,16 @@ public sealed class GradeChartTests
         Assert.Equal(140, target.Y);
         foreach (var text in new[] { "", "N", "1-", "6" })
         {
-            var unsupportedTarget = GradeHistory.For(subject with { TemporaryMark = text });
+            var unsupportedTarget = GradeHistory.For(subject with { TemporaryMark = text }, GradeEstimation.Disabled);
             Assert.Null(unsupportedTarget.Target);
             Assert.DoesNotContain(GradeChart.History(unsupportedTarget, 400).Shapes, shape => shape.Ink == ChartInk.Target);
         }
         var lowAverage = GradeHistory.For(Subject("1", Mark("a", "1", 1, 2)) with { TemporaryMark = "3" });
         Assert.Equal(3m, lowAverage.Maximum);
+        var estimatedTarget = GradeHistory.For(subject with { TemporaryMark = "4-" }, new(Offset: 0.25m));
+        Assert.Equal(4.25m, estimatedTarget.Target);
+        Assert.True(estimatedTarget.EstimatedTarget);
+        Assert.True(estimatedTarget.HasEstimates);
     }
 
     [Theory]
@@ -341,7 +440,7 @@ public sealed class GradeChartTests
     public void TimelineScalesToSubjectMaxWeightAndMarksUnknownsWithoutInventingValues()
     {
         var grades = GradeScale.For(Subject("2,00", Mark("a", "2", 4, 2), Mark("b", "1", 8, 3),
-            Mark("z", "3", 0, 4), Mark("m", "2", null, 5), Mark("x", "1-", 2, 6)))!;
+            Mark("z", "3", 0, 4), Mark("m", "2", null, 5), Mark("x", "1-", 2, 6)), GradeEstimation.Disabled)!;
         var layout = GradeChart.Timeline(grades, 400, "b");
         var bars = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink != ChartInk.Selection).ToArray();
 
