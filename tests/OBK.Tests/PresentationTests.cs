@@ -752,6 +752,68 @@ public sealed class PresentationTests
                                 foreach (var nested in Within<T>(child)) yield return nested;
                             }
                         }
+                        var originalNavigationExpanded = main.ViewModel.NavigationExpanded;
+                        var originalTheme = main.ViewModel.Theme.IsDark;
+                        foreach (var dark in new[] { false, true })
+                        foreach (var expanded in new[] { true, false })
+                        {
+                            main.ViewModel.Theme.Apply(dark ? "Dark" : "Light");
+                            main.ViewModel.NavigationExpanded = expanded;
+                            main.UpdateLayout();
+                            var navigationRows = Within<ListBoxItem>(folderList).ToArray();
+                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"],
+                                navigationRows.Select(row => ((FolderRow)row.DataContext).Key));
+                            var dividers = Within<Border>(folderList)
+                                .Where(border => border.Name == "NavigationDivider" && border.IsVisible).ToArray();
+                            Assert.Equal(2, dividers.Length);
+                            foreach (var divider in dividers)
+                            {
+                                Assert.False(divider.Focusable);
+                                Assert.False(divider.IsHitTestVisible);
+                                Assert.True(divider.ActualWidth > 12);
+                                Assert.Equal(((SolidColorBrush)main.FindResource("Stroke")).Color,
+                                    ((SolidColorBrush)divider.Background).Color);
+                                var hit = main.InputHitTest(divider.TranslatePoint(
+                                    new Point(divider.ActualWidth / 2, divider.ActualHeight / 2), main));
+                                Assert.DoesNotContain(navigationRows,
+                                    row => hit is DependencyObject source && row.IsAncestorOf(source));
+                            }
+                            for (var index = 1; index < navigationRows.Length; index++)
+                            {
+                                var gap = navigationRows[index].TranslatePoint(new Point(), folderList).Y -
+                                    navigationRows[index - 1].TranslatePoint(
+                                        new Point(0, navigationRows[index - 1].ActualHeight), folderList).Y;
+                                if (index is 1 or 4) Assert.True(gap >= 24, "Distinct navigation groups need breathing room.");
+                                else Assert.InRange(gap, 0, 4);
+                            }
+                            Assert.Same(main.ViewModel.SelectedFolder, folderList.SelectedItem);
+                            Assert.Equal(36, inbox.ActualHeight);
+                        }
+                        main.ViewModel.NavigationExpanded = originalNavigationExpanded;
+                        main.ViewModel.Theme.Apply(originalTheme ? "Dark" : "Light");
+                        main.UpdateLayout();
+                        foreach (var (from, to, key) in new[]
+                        {
+                            ("noticeboard", "received", Key.Down),
+                            ("excuses", "marks", Key.Down),
+                            ("marks", "excuses", Key.Up)
+                        })
+                        {
+                            folderList.SelectedItem = main.ViewModel.Navigation.Single(folder => folder.Key == from);
+                            await main.ViewModel.FolderReady;
+                            main.UpdateLayout();
+                            var row = Item(folderList, folderList.SelectedItem);
+                            Assert.True(row.Focus());
+                            row.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(row),
+                                Environment.TickCount, key) { RoutedEvent = Keyboard.KeyDownEvent });
+                            Assert.Equal(to, main.ViewModel.SelectedFolder!.Key);
+                            await main.ViewModel.FolderReady;
+                        }
+                        folderList.SelectedItem = main.ViewModel.Navigation.Single(folder => folder.Key == "received");
+                        await main.ViewModel.FolderReady;
+                        await main.ViewModel.MessageReady;
+                        main.UpdateLayout();
+                        fresher = NewRow("fresher");
                         var freshRow = (MessageRow)fresher.DataContext;
                         var date = Within<TextBlock>(fresher).Single(text => text.Text == freshRow.ShortSent);
                         Assert.Equal(((SolidColorBrush)main.FindResource("Accent")).Color, ((SolidColorBrush)date.Foreground).Color);
@@ -1115,6 +1177,7 @@ public sealed class PresentationTests
                             marksVm.ShowBars = false;
                             marksVm.ShowGraph = false;
                             main.ViewModel.Theme.Apply(mode);
+                            AssertHistoryColors(main);
                             main.Width = mode == "Light" ? 880 : originalWidth;
                             marksVm.IsRecent = false;
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math-history");
@@ -1407,6 +1470,52 @@ public sealed class PresentationTests
         thread.Start();
         await completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
         thread.Join();
+    }
+
+    private static void AssertHistoryColors(FrameworkElement host)
+    {
+        foreach (var width in new[] { 220, 600 })
+        foreach (var values in new decimal[][] { [1, 5], [5, 1], [1.25m, 1.75m], [2.5m, 2.5m], [1], [5] })
+        {
+            var history = new GradeHistory(values.Select((value, index) =>
+                new GradeHistoryPoint(new DateTime(2026, 11, 2 + index * 10), value)).ToArray(), GradeHistoryUnavailable.None);
+            var chart = new GradeChartView { Mode = GradeChartMode.History, History = history };
+            for (var grade = 1; grade <= 5; grade++)
+                chart.Resources["Grade" + grade] = host.FindResource("Grade" + grade);
+            chart.Measure(new Size(width, GradeChart.HistoryHeight));
+            chart.Arrange(new Rect(0, 0, width, GradeChart.HistoryHeight));
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, (int)GradeChart.HistoryHeight,
+                96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(chart);
+            var pixels = new byte[width * (int)GradeChart.HistoryHeight * 4];
+            bitmap.CopyPixels(pixels, width * 4, 0);
+            void AssertColor(double x, double y, decimal value)
+            {
+                var (grade, fraction) = GradeChart.ColorBlend(value);
+                var a = ((SolidColorBrush)host.FindResource("Grade" + grade)).Color;
+                var b = ((SolidColorBrush)host.FindResource("Grade" + (grade + 1))).Color;
+                var offset = ((int)y * width + (int)x) * 4;
+                Assert.Equal(255, pixels[offset + 3]);
+                foreach (var (actual, first, second) in new[]
+                {
+                    (pixels[offset], a.B, b.B), (pixels[offset + 1], a.G, b.G), (pixels[offset + 2], a.R, b.R)
+                })
+                    Assert.InRange(Math.Abs(actual - (first + (second - first) * fraction)), 0, 5);
+            }
+            var layout = GradeChart.History(history, width);
+            foreach (var dot in layout.Shapes.Where(shape => shape.Ink == ChartInk.GradeValue))
+                AssertColor(dot.X + 3, dot.Y + 3, dot.GradeValue);
+            foreach (var line in layout.Shapes.Where(shape => shape.Ink == ChartInk.Gradient))
+            {
+                foreach (var fraction in new[] { 0.25, 0.5, 0.75 })
+                {
+                    var y = line.Y + line.Height * fraction;
+                    // Sample at the pixel center, since the brush is mapped to drawing coordinates.
+                    var value = 1 + (decimal)(((int)y + 0.5 - line.GradientTop) / line.GradientHeight * 4);
+                    AssertColor(line.X + line.Width * fraction, y, value);
+                }
+            }
+        }
     }
 
     private static double Contrast(Color foreground, Color background)

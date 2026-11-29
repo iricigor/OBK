@@ -80,6 +80,12 @@ Shared rules and chart geometry live in `GradeScale`/`GradeChart`
 Screen readers get summary names; individual grades and weights remain in the
 assessment list.
 
+Average-history lines and point markers use the existing theme's mark colors:
+1.00 green, 5.00 red, with gradual transitions through the intermediate grade
+colors. Color follows the average value, not elapsed time or the graph's
+visible axis range. Numeric labels and accessible summaries remain available
+without relying on color.
+
 ## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.

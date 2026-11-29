@@ -109,6 +109,11 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
                     canvas.FillRoundedRectangle(rect, (float)shape.Radius);
                     break;
                 case ChartShapeKind.Line:
+                    if (shape.Ink == ChartInk.Gradient)
+                    {
+                        DrawGradientLine(canvas, shape, dark);
+                        break;
+                    }
                     canvas.StrokeColor = color;
                     canvas.StrokeSize = shape.Bold ? 3 : 1;
                     canvas.StrokeDashPattern = shape.Dashed ? [4, 3] : null;
@@ -128,6 +133,30 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
         }
     }
 
+    private static void DrawGradientLine(ICanvas canvas, ChartShape shape, bool dark)
+    {
+        var length = Math.Sqrt(shape.Width * shape.Width + shape.Height * shape.Height);
+        var half = (shape.Bold ? 3 : 1) / 2.0;
+        var dx = (float)(-shape.Height / length * half);
+        var dy = (float)(shape.Width / length * half);
+        var x = (float)shape.X;
+        var y = (float)shape.Y;
+        var endX = (float)(shape.X + shape.Width);
+        var endY = (float)(shape.Y + shape.Height);
+        var path = new PathF();
+        path.MoveTo(x + dx, y + dy);
+        path.LineTo(endX + dx, endY + dy);
+        path.LineTo(endX - dx, endY - dy);
+        path.LineTo(x - dx, y - dy);
+        path.Close();
+        // ICanvas has no gradient stroke; fill the stroke outline with the grade-axis paint.
+        var paint = new LinearGradientPaint { StartPoint = new(0, 0), EndPoint = new(0, 1) };
+        paint.GradientStops = Enumerable.Range(0, 5).Select(index => new PaintGradientStop(index / 4f,
+            Color.FromArgb((dark ? DarkGrade : LightGrade)[index]))).ToArray();
+        canvas.SetFillPaint(paint, new RectF(0, (float)shape.GradientTop, 1, (float)shape.GradientHeight));
+        canvas.FillPath(path);
+    }
+
     private static Color Ink(ChartShape shape, bool dark)
     {
         var index = Math.Clamp(shape.Grade - 1, 0, 4);
@@ -138,6 +167,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
         return shape.Ink switch
         {
             ChartInk.Grade => grade,
+            ChartInk.GradeValue => ValueColor(shape.GradeValue, dark),
             ChartInk.GradeMuted => new Color(grade.Red * 0.3f + surface.Red * 0.7f, grade.Green * 0.3f + surface.Green * 0.7f,
                 grade.Blue * 0.3f + surface.Blue * 0.7f),
             ChartInk.OnGrade => dark ? Color.FromArgb("#1A1A1A") : Color.FromArgb(LightOnGrade[index]),
@@ -148,5 +178,16 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
             ChartInk.Hover or ChartInk.Accent => dark ? ReaderTheme.DarkAccent : ReaderTheme.Accent,
             _ => text
         };
+    }
+
+    private static Color ValueColor(decimal value, bool dark)
+    {
+        var (grade, fraction) = GradeChart.ColorBlend(value);
+        var colors = dark ? DarkGrade : LightGrade;
+        var a = Color.FromArgb(colors[grade - 1]);
+        var b = Color.FromArgb(colors[grade]);
+        var blend = (float)fraction;
+        return new Color(a.Red + (b.Red - a.Red) * blend, a.Green + (b.Green - a.Green) * blend,
+            a.Blue + (b.Blue - a.Blue) * blend);
     }
 }

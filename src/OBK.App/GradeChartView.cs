@@ -159,15 +159,34 @@ public sealed class GradeChartView : FrameworkElement
         ChartInk.Target => Resource("TextSecondary"),
         ChartInk.Text or ChartInk.Selection => Resource("TextPrimary"),
         ChartInk.Hover or ChartInk.Accent => Resource("Accent"),
-        ChartInk.Gradient => Gradient(),
+        ChartInk.Gradient => Gradient(shape),
+        ChartInk.GradeValue => ValueBrush(shape.GradeValue),
         _ => Resource("TextPrimary")
     };
 
-    private Brush Gradient()
+    private Brush Gradient(ChartShape shape)
     {
-        var brush = new LinearGradientBrush { StartPoint = new(0, 0.5), EndPoint = new(1, 0.5) };
+        var brush = shape.GradientHeight > 0
+            ? new LinearGradientBrush
+            {
+                MappingMode = BrushMappingMode.Absolute,
+                StartPoint = new(0, shape.GradientTop),
+                EndPoint = new(0, shape.GradientTop + shape.GradientHeight)
+            }
+            : new LinearGradientBrush { StartPoint = new(0, 0.5), EndPoint = new(1, 0.5) };
         for (var grade = 1; grade <= 5; grade++)
             brush.GradientStops.Add(new(((SolidColorBrush)Resource("Grade" + grade)).Color, (grade - 1) / 4.0));
+        brush.Freeze();
+        return brush;
+    }
+
+    private Brush ValueBrush(decimal value)
+    {
+        var (grade, fraction) = GradeChart.ColorBlend(value);
+        var a = ((SolidColorBrush)Resource("Grade" + grade)).Color;
+        var b = ((SolidColorBrush)Resource("Grade" + (grade + 1))).Color;
+        byte Mix(byte x, byte y) => (byte)Math.Round(x + (y - x) * fraction);
+        var brush = new SolidColorBrush(Color.FromRgb(Mix(a.R, b.R), Mix(a.G, b.G), Mix(a.B, b.B)));
         brush.Freeze();
         return brush;
     }
