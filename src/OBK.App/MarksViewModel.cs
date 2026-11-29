@@ -37,6 +37,7 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
+    public IReadOnlyList<MarksEntry> OverviewSubjects { get; private set; } = [];
     private string? hoveredMarkId;
     public string? HoveredMarkId { get => hoveredMarkId; set => Set(ref hoveredMarkId, value); }
     public bool HasOverall => !IsRecent && Overall.Count > 0;
@@ -73,12 +74,14 @@ public sealed class MarksViewModel : ObservableObject
             scope = accounts.Select(owner => owner with { Password = null }).ToArray();
             catalog = await Task.Run(() => MarksCatalog.Read(store, scope));
             Overall = GradeScale.Overall(catalog);
+            OverviewSubjects = catalog.Subjects();
             Apply();
             Notify(nameof(Notice));
             Notify(nameof(HasNotice));
             Notify(nameof(NewCount));
             Notify(nameof(ScopeText));
             Notify(nameof(Overall));
+            Notify(nameof(OverviewSubjects));
             Notify(nameof(HasOverall));
         }
         finally { Busy = false; }

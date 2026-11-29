@@ -52,7 +52,11 @@ verification on both platforms is still required.
   outlined while selected. On Windows, hovering a bar or an assessment row
   highlights its counterpart.
 - **Assessment list:** follows the **Compact / Relaxed** list-density setting;
-  Relaxed keeps the original spacing.
+  Relaxed keeps the original spacing. On Windows the subject header, summary,
+  gauge and timeline stay fixed while only the assessment list scrolls.
+- **Overview (Windows):** with no subject selected, the details panel shows each
+  child's overall gauges and every subject with its value and a compact gauge;
+  choosing a row opens that subject.
 - **Percentage subjects:** subjects graded only in points get a continuous
   gauge from 100 % (left, grade-1 green) to 0 % (right, grade-5 red), using the
   same colours as the grade bands, with a pin at the percentage and no 1–5

@@ -488,6 +488,7 @@
   <data name="MarksRefreshSummary" xml:space="preserve"><value>Známky obnoveny pro {0} z {1} účtů.</value></data>
   <data name="MarksPassword" xml:space="preserve"><value>Heslo pro {0} (pouze pro toto obnovení)</value></data>
   <data name="MarksSynced" xml:space="preserve"><value>Snímek uložen: {0}</value></data>
+  <data name="MarksOverview" xml:space="preserve"><value>Přehled</value></data>
   <data name="MarksOverall" xml:space="preserve"><value>Celkový průměr (vypočteno): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · celkový průměr (vypočteno): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Průměr předmětu {0}, pásmo známky {1}</value></data>

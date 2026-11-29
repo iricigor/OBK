@@ -156,9 +156,47 @@
         </Border>
         <Border Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8">
             <Grid>
-                <TextBlock Text="{x:Static shared:SharedStrings.MarksNoSelection}" Margin="24" Foreground="{DynamicResource TextSecondary}"/>
-                <ScrollViewer Visibility="{Binding HasSubject, Converter={StaticResource VisibleIf}}" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Surface}">
-                    <StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="24">
+                        <TextBlock Text="{x:Static shared:SharedStrings.MarksOverview}" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static shared:SharedStrings.MarksNoSelection}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,16"/>
+                        <ItemsControl ItemsSource="{Binding Overall}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,12" AutomationProperties.Name="{Binding Text}">
+                                        <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+                                        <local:GradeChartView Average="{Binding Average}" Percent="{Binding Percent}" Mode="CompactGauge"
+                                                              IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding OverviewSubjects}" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SubtleButton}" HorizontalContentAlignment="Stretch" Padding="{DynamicResource AssessmentRowPadding}"
+                                            Command="{Binding DataContext.OpenEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="72"/><ColumnDefinition Width="2*" MaxWidth="260"/></Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding RowSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" ToolTip="{Binding ValueHint}" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <local:GradeChartView Grid.Column="2" Average="{Binding Grades.Average}" Percent="{Binding Percent}" Mode="CompactGauge"
+                                                                  VerticalAlignment="Center"
+                                                                  IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+                <Grid Visibility="{Binding HasSubject, Converter={StaticResource VisibleIf}}" Background="{DynamicResource Surface}">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
                         <Border Background="{DynamicResource MessageHeaderSurface}" Padding="24">
                             <StackPanel DataContext="{Binding SelectedSubject}">
                                 <TextBlock Text="{Binding Subject.Subject.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -166,7 +204,7 @@
                                 <TextBlock Text="{Binding Period}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource RelatedSurface}" Padding="24,12,24,10">
+                        <Border Grid.Row="1" Background="{DynamicResource RelatedSurface}" Padding="24,12,24,10">
                             <StackPanel>
                                 <Grid DataContext="{Binding SelectedSubject}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -188,6 +226,7 @@
                                 </StackPanel>
                             </StackPanel>
                         </Border>
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24,16,24,24">
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksAssessments}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksEmpty}" Visibility="{Binding SelectedSubject.NoAssessments, Converter={StaticResource VisibleIf}}"
@@ -239,8 +278,8 @@
                             <TextBlock Text="{Binding SelectedSubject.SnapshotText}" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,16,0,0"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksLimit}" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
                         </StackPanel>
-                    </StackPanel>
-                </ScrollViewer>
+                        </ScrollViewer>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

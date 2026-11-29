@@ -488,6 +488,7 @@
   <data name="MarksRefreshSummary" xml:space="preserve"><value>Оцінки оновлено для {0} з {1} облікових записів.</value></data>
   <data name="MarksPassword" xml:space="preserve"><value>Пароль для {0} (лише для цього оновлення)</value></data>
   <data name="MarksSynced" xml:space="preserve"><value>Знімок збережено: {0}</value></data>
+  <data name="MarksOverview" xml:space="preserve"><value>Огляд</value></data>
   <data name="MarksOverall" xml:space="preserve"><value>Загальна середня (обчислено): {0}</value></data>
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · загальна середня (обчислено): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Середня оцінка предмета {0}, діапазон оцінки {1}</value></data>
