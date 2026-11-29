@@ -324,7 +324,7 @@ public sealed class GradeChartTests
         var history = GradeHistory.For(Subject("2.00", Mark("a", "3", 1, 2), Mark("b", "1", 1, 3),
             Mark("c", "2", 1, 12)));
         var layout = GradeChart.History(history, 300);
-        var dots = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent).ToArray();
+        var dots = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.GradeValue).ToArray();
         Assert.Equal(3, dots.Length);
         Assert.True(dots[1].Y < dots[0].Y);
         Assert.Equal((dots[2].X - dots[0].X) / 10, dots[1].X - dots[0].X, 5);
@@ -346,6 +346,33 @@ public sealed class GradeChartTests
             Assert.InRange(shape.X + shape.Width, 0, 220);
             Assert.InRange(shape.Y + shape.Height, 0, GradeChart.HistoryHeight);
         });
+    }
+
+    [Fact]
+    public void HistoryColorsFollowValuesRatherThanTimeOrTheVisibleScale()
+    {
+        foreach (var values in new decimal[][] { [1, 5], [5, 1], [1.25m, 1.75m], [2.5m, 2.5m], [5] })
+        {
+            var history = new GradeHistory(values.Select((value, index) =>
+                new GradeHistoryPoint(new DateTime(2026, 11, 2 + index * 10), value)).ToArray(), GradeHistoryUnavailable.None);
+            var layout = GradeChart.History(history, 400);
+            var dots = layout.Shapes.Where(shape => shape.Ink == ChartInk.GradeValue).ToArray();
+            Assert.Equal(values, dots.Select(shape => shape.GradeValue));
+            var lines = layout.Shapes.Where(shape => shape.Ink == ChartInk.Gradient).ToArray();
+            Assert.Equal(values.Length - 1, lines.Length);
+            for (var index = 0; index < lines.Length; index++)
+            {
+                var line = lines[index];
+                Assert.Equal(dots[index].X + 3, line.X, 8);
+                Assert.Equal(dots[index].Y + 3, line.Y, 8);
+                Assert.Equal(dots[index + 1].X + 3, line.X + line.Width, 8);
+                Assert.Equal(dots[index + 1].Y + 3, line.Y + line.Height, 8);
+                Assert.Equal((double)((values[index] - 1) / 4),
+                    (line.Y - line.GradientTop) / line.GradientHeight, 8);
+                Assert.Equal((double)((values[index + 1] - 1) / 4),
+                    (line.Y + line.Height - line.GradientTop) / line.GradientHeight, 8);
+            }
+        }
     }
 
     [Theory]
@@ -379,7 +406,7 @@ public sealed class GradeChartTests
         Assert.Equal(4m, history.Target);
         Assert.Equal(4m, history.Maximum);
         var layout = GradeChart.History(history, 400);
-        var dots = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent).ToArray();
+        var dots = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.GradeValue).ToArray();
         var months = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Line && shape.Ink == ChartInk.Grid && shape.Width == 0).ToArray();
         Assert.Equal(4, months.Length);
         Assert.Equal(52, months[0].X);
@@ -440,7 +467,7 @@ public sealed class GradeChartTests
         var barStart = Assert.Single(bars.Shapes, shape => shape.Ink == ChartInk.Grid && shape.Width == 0);
         Assert.Equal(52, graphStart.X);
         Assert.Equal(0, barStart.X);
-        var dot = graph.Shapes.First(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent);
+        var dot = graph.Shapes.First(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.GradeValue);
         Assert.Equal(52 + (400 - 52 - 52) * 8d / 19, dot.X + 3, 5);
         Assert.Equal((400 - bars.Bars[0].Width) * 8d / 19, bars.Bars[0].X, 5);
         var startLabel = new DateTime(2026, 10, 1).ToString(OBK.Core.Localization.SharedStrings.DateShortFormat,

@@ -160,7 +160,7 @@ public static class GradeScale
 }
 
 public enum ChartShapeKind { Rect, Line, Text }
-public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent, Target }
+public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent, Target, GradeValue }
 public enum ChartAlign { Start, Center, End }
 public enum SubjectChartMode { Hidden, Bars, Graph }
 
@@ -174,6 +174,9 @@ public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double 
     public bool Hatched { get; init; }
     public bool Dashed { get; init; }
     public double Radius { get; init; }
+    public decimal GradeValue { get; init; }
+    public double GradientTop { get; init; }
+    public double GradientHeight { get; init; }
 }
 
 public sealed record ChartBar(string MarkId, double X, double Width);
@@ -193,6 +196,12 @@ public static class GradeChart
     public const double HistoryHeight = TimelineHeight;
 
     public static double Position(decimal value, double width) => (double)(value - 1) / 4 * width;
+
+    public static (int Grade, double Fraction) ColorBlend(decimal value)
+    {
+        var grade = Math.Min((int)decimal.Floor(value), 4);
+        return (grade, (double)(value - grade));
+    }
 
     // Continuous scale: 100 % (best, grade-1 green) on the left to 0 % (grade-5 red) on the right.
     public static GradeChartLayout PercentGauge(PercentAverage average, double width, bool compact = false)
@@ -351,9 +360,11 @@ public static class GradeChart
             {
                 var previous = points[index - 1];
                 shapes.Add(new(ChartShapeKind.Line, X(previous), Y(previous.Average),
-                    x - X(previous), y - Y(previous.Average), ChartInk.Accent) { Bold = true });
+                    x - X(previous), y - Y(previous.Average), ChartInk.Gradient)
+                    { Bold = true, GradientTop = Y(1), GradientHeight = Y(5) - Y(1) });
             }
-            shapes.Add(new(ChartShapeKind.Rect, x - 3, y - 3, 6, 6, ChartInk.Accent) { Radius = 3 });
+            shapes.Add(new(ChartShapeKind.Rect, x - 3, y - 3, 6, 6, ChartInk.GradeValue)
+                { Radius = 3, GradeValue = point.Average });
         }
         var last = points[^1];
         var lastY = Y(last.Average);
