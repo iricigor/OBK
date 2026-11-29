@@ -59,6 +59,8 @@ internal static class VerificationData
         File.Delete(copy);
         store.SaveAccount(url, "anna", "Anna", "Fictional school");
         OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_guide", false) == true)
+            PrepareGuideFolders(store, year);
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_saved_password", false) == true)
             store.RememberPassword(url, "anna", "fictional-password");
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_new_message", false) == true)
@@ -75,6 +77,33 @@ internal static class VerificationData
             store.SaveArchive(url, "tomas", year, "Fictional school", archive.Folders);
         }
         global::Android.Util.Log.Info("OBK.Verify", "Keystore nonce/tamper checks and encrypted archive/attachment round-trip passed.");
+    }
+
+    private static void PrepareGuideFolders(LocalStore store, SchoolYear year)
+    {
+        foreach (var owner in store.KnownLogins())
+        {
+            var archive = store.LoadArchive(owner.Url, owner.Username, year)!;
+            var sent = archive.Folders["sent"];
+            if (sent.Any(message => message.Id == "guide-reply")) continue;
+            var date = new DateTimeOffset(year.StartYear, 11, 18, 9, 0, 0, TimeSpan.Zero);
+            sent.Add(new Message
+            {
+                Id = "guide-reply", Title = "Re: School trip: Friday arrangements",
+                Text = "<p>Thank you for the arrangements. This is a fictional reply.</p>",
+                SentDate = date.ToString("O"), RelevantName = "Eva Novak",
+                Sender = JsonSerializer.SerializeToElement(new { Name = "Parent" }), Attachments = []
+            });
+            sent.Add(new Message
+            {
+                Id = "guide-excuse", Title = $"Excuse: {owner.ChildName}, example class",
+                Text = "<p>Please excuse this fictional pupil's absence.</p>",
+                SentDate = date.AddDays(-1).ToString("O"), RelevantName = "Eva Novak",
+                Sender = JsonSerializer.SerializeToElement(new { Name = "Parent" }), Attachments = [],
+                Extra = new() { ["Type"] = JsonSerializer.SerializeToElement("OMLUVENKA") }
+            });
+            store.SaveArchive(owner.Url, owner.Username, year, "Fictional school", archive.Folders);
+        }
     }
 
     private static void AddListSamples(List<Message> messages, SchoolYear year)

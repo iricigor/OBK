@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Windows and Android screen coverage and fictional screenshot provenance for the OBK user guide.">
+    <title>Screen inventory · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a><a href="coverage.html" aria-current="page">Screen inventory</a></nav>
+            <p class="scope-note">Native app controls.<br>Fictional data only.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Screen inventory</h1>
+            <p class="intro">Every listed screen, folder and task state links to instructions with an expandable light/dark screenshot pair.</p>
+            <p>The implementation baseline is <a href="https://github.com/iricigor/OBK/commit/1b083053efd8da895ea6901044c732357917f0fd"><code>1b08305</code></a> from 29 November 2026, including Marks and both help menus. Captures use actual native controls, not mockups. Only isolated fictional children, schools, messages, passwords and marks appear.</p>
+            <p>Windows images come from the actual WPF controls with production-style build metadata and a temporary encrypted archive. Android images come from a dedicated Android 10 emulator and isolated Debug package. Debug-only fixtures add fictional Sent/Excuses items, choose the real Light/Dark theme, and open the real transfer-unlock page without scanning a private code. These fixture entry routes are not user-facing release features.</p>
+            <p>The download examples drive the real download controls against an in-memory fictional school, paused at committed attachment milestones. Windows update-menu examples use a checksum-verified non-executable fixture; no installer runs. Scanner examples show the dedicated emulator's scanner screen without a private QR code. Different themes can show different local acknowledgement states or positions.</p>
+            <p>Select an image in a topic to see it at full size. The <a href="captures.json">machine-readable inventory</a> maps each individual capture ID to its topic. Its image names are <code>images/&lt;id&gt;-light.png</code> and <code>images/&lt;id&gt;-dark.png</code>; publication checks require both valid, distinct PNGs and their matching guide galleries.</p>
+
+            <h2 id="windows">Windows coverage</h2>
+            <table class="inventory">
+                <caption>Windows native windows, panes and menus</caption>
+                <thead><tr><th scope="col">Screen or task state</th><th scope="col">Guide and both themes</th></tr></thead>
+                <tbody>
+                    <tr><td>Previously used accounts</td><td><a href="windows-accounts.html#accounts">Sign-in account chooser</a></td></tr>
+                    <tr><td>School search and manual address</td><td><a href="windows-accounts.html#school">Two school-selection states</a></td></tr>
+                    <tr><td>Credential entry</td><td><a href="windows-accounts.html#credentials">Sign-in form</a></td></tr>
+                    <tr><td>Initial download and background reader</td><td><a href="windows-accounts.html#downloads">Both download surfaces</a></td></tr>
+                    <tr><td>Inbox</td><td><a href="windows-messages.html#inbox">Inbox</a></td></tr>
+                    <tr><td>Noticeboard</td><td><a href="windows-messages.html#noticeboard">Noticeboard</a></td></tr>
+                    <tr><td>Sent</td><td><a href="windows-messages.html#sent">Sent</a></td></tr>
+                    <tr><td>Excuses</td><td><a href="windows-messages.html#excuses">Excuses</a></td></tr>
+                    <tr><td>Message, attachments and related links</td><td><a href="windows-messages.html#message">Reading pane</a></td></tr>
+                    <tr><td>Search and grouping</td><td><a href="windows-messages.html#search">Filtered search</a> · <a href="windows-messages.html#grouping">Date groups</a></td></tr>
+                    <tr><td>Marks: Subjects and Recent marks</td><td><a href="windows-marks.html#subjects">Subjects</a> · <a href="windows-marks.html#recent">Recent marks</a></td></tr>
+                    <tr><td>Marks: subject and assessment details</td><td><a href="windows-marks.html#subject">Subject</a> · <a href="windows-marks.html#assessment">Expanded assessment</a></td></tr>
+                    <tr><td>Settings overview</td><td><a href="windows-settings.html#settings">Collapsed sections</a></td></tr>
+                    <tr><td>Appearance, size and density</td><td><a href="windows-settings.html#appearance">Appearance section</a></td></tr>
+                    <tr><td>Refresh scope and interval</td><td><a href="windows-settings.html#refresh">Refresh section</a></td></tr>
+                    <tr><td>Accounts</td><td><a href="windows-settings.html#accounts">Accounts section</a></td></tr>
+                    <tr><td>Rename and saved-password dialogs</td><td><a href="windows-accounts.html#manage">Both prompts</a></td></tr>
+                    <tr><td>QR transfer</td><td><a href="windows-accounts.html#transfer">Transfer window</a></td></tr>
+                    <tr><td>About and ready-update menu</td><td><a href="windows-settings.html#updates">About and menu</a></td></tr>
+                    <tr><td>Help and feedback menu</td><td><a href="windows-settings.html#help">Help menu</a></td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="android">Android coverage</h2>
+            <table class="inventory">
+                <caption>Android native pages, drawer and menus</caption>
+                <thead><tr><th scope="col">Screen or task state</th><th scope="col">Guide and both themes</th></tr></thead>
+                <tbody>
+                    <tr><td>Navigation drawer and child chooser</td><td><a href="android-messages.html#drawer">Drawer</a> · <a href="android-messages.html#picker">Child/account chooser</a></td></tr>
+                    <tr><td>Inbox</td><td><a href="android-messages.html#inbox">Inbox</a></td></tr>
+                    <tr><td>Noticeboard</td><td><a href="android-messages.html#noticeboard">Noticeboard</a></td></tr>
+                    <tr><td>Sent</td><td><a href="android-messages.html#sent">Sent</a></td></tr>
+                    <tr><td>Excuses</td><td><a href="android-messages.html#excuses">Excuses</a></td></tr>
+                    <tr><td>Search, grouping and sorting</td><td><a href="android-messages.html#search">Arrangement options</a></td></tr>
+                    <tr><td>Message and attachment actions</td><td><a href="android-messages.html#message">Message page</a></td></tr>
+                    <tr><td>Add child, school search and manual address</td><td><a href="android-accounts.html#school">Both school-entry states</a></td></tr>
+                    <tr><td>Credential entry</td><td><a href="android-accounts.html#credentials">Scrolled form</a></td></tr>
+                    <tr><td>Initial download and background reader</td><td><a href="android-accounts.html#downloads">Both download surfaces</a></td></tr>
+                    <tr><td>Manage accounts and forgetting confirmation</td><td><a href="android-accounts.html#manage">Accounts</a> · <a href="android-accounts.html#forget">Confirmation</a></td></tr>
+                    <tr><td>QR scanner and transfer unlock</td><td><a href="android-accounts.html#scan">Scanner</a> · <a href="android-accounts.html#unlock">Unlock page</a></td></tr>
+                    <tr><td>Marks: Subjects and Recent marks</td><td><a href="android-marks.html#subjects">Subjects</a> · <a href="android-marks.html#recent">Recent marks</a></td></tr>
+                    <tr><td>Marks: subject and expanded assessment</td><td><a href="android-marks.html#subject">Subject</a> · <a href="android-marks.html#assessment">Assessment</a></td></tr>
+                    <tr><td>Marks: refresh-only password page</td><td><a href="android-marks.html#refresh">Missing-password prompt</a></td></tr>
+                    <tr><td>Settings: Appearance and Reading</td><td><a href="android-settings.html#appearance">Top of Settings</a></td></tr>
+                    <tr><td>Settings: Refresh and Scheduled checks</td><td><a href="android-settings.html#checks">Middle of Settings</a></td></tr>
+                    <tr><td>Settings: App updates and About</td><td><a href="android-settings.html#updates">Bottom of Settings</a></td></tr>
+                    <tr><td>Help and feedback menu</td><td><a href="android-settings.html#help">Help menu</a></td></tr>
+                </tbody>
+            </table>
+            <h2 id="boundaries">What this inventory does not claim</h2>
+            <p>System-owned file pickers, external viewers, Android permission/installer/share dialogs and Windows installation warnings vary by OS and installed apps; they are explained in the tasks, not presented as OBK-native screens. Transient failures, every language, every density and every account/folder combination are not separate screens. Fictional screenshots do not prove compatibility with every school.</p>
+            <p>Deferred companion prompts, separate Komens evaluation folders, grade-history graphs/gauges and unactivated signing are excluded. Maintainer coverage and both-theme review are required before this guide change is merged.</p>
+            <footer class="page-footer"><p><a href="windows.html">Windows start</a> · <a href="android.html">Android start</a> · <a href="index.html">Overview</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

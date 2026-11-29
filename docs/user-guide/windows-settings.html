@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Change Windows appearance and refresh settings, manage accounts, update OBK and open help or feedback.">
+    <title>Windows settings and help · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Windows topics"><a href="windows-accounts.html">Sign-in and accounts</a><a href="windows-messages.html">Messages and folders</a><a href="windows-marks.html">Marks</a><a href="windows-settings.html" aria-current="page">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#settings">Open Settings</a><a href="#appearance">Appearance</a><a href="#refresh">Refresh</a><a href="#accounts">Accounts</a><a href="#updates">About and updates</a><a href="#help">Help and feedback</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Windows settings and help</h1>
+            <p class="intro">Adjust reading comfort, control refresh scope and manage the app without changing the school's records.</p>
+
+            <h2 id="settings">Open and leave Settings</h2>
+            <p>Choose <strong>Settings</strong> at the bottom of the sidebar. It replaces the list and reading pane with collapsed sections. Expand a heading to see its controls. Choose <strong>Back to messages</strong>, a folder or a child to return.</p>
+            <details data-screen="windows-settings"><summary>Settings overview: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-settings-light.png"><img src="images/windows-settings-light.png" alt="Windows Settings with all sections collapsed, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-settings-dark.png"><img src="images/windows-settings-dark.png" alt="Windows Settings with all sections collapsed, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="appearance">Appearance and reading comfort</h2>
+            <p>Expand <strong>Appearance</strong>. Choose Light or Dark; the sun/moon control in the main title bar makes the same change. <strong>Reading size</strong> offers Small, Medium or Large. <strong>Message list density</strong> offers Compact or Relaxed. These settings update messages and marks immediately and are remembered for this Windows user. Medium/Relaxed are the defaults.</p>
+            <details data-screen="windows-settings-appearance"><summary>Appearance settings: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-settings-appearance-light.png"><img src="images/windows-settings-appearance-light.png" alt="Windows Light/Dark, reading-size and density controls, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-settings-appearance-dark.png"><img src="images/windows-settings-appearance-dark.png" alt="Windows Light/Dark, reading-size and density controls, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="refresh">Refresh scope and interval</h2>
+            <p><strong>Always refresh all children</strong> is off by default. Turn it on to make manual message and marks refresh update every known child even when you are viewing one child. Automatic message refresh, when enabled with the interval control, runs while the Windows app is open, including minimized, and uses the selected child scope and this preference. It skips busy operations and does not automatically fetch marks. Missing saved passwords and failures are reported without automatic sign-in prompts.</p>
+            <details data-screen="windows-settings-refresh"><summary>Refresh settings: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-settings-refresh-light.png"><img src="images/windows-settings-refresh-light.png" alt="Windows refresh interval and all-children preference, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-settings-refresh-dark.png"><img src="images/windows-settings-refresh-dark.png" alt="Windows refresh interval and all-children preference, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="accounts">Accounts</h2>
+            <p>Expand <strong>Accounts</strong> to see every known child and whether a password is saved. Use Rename, Save/Change/Clear password or Transfer to Android as explained in <a href="windows-accounts.html#manage">account management</a>. These actions do not switch the active child or delete an archive.</p>
+            <details data-screen="windows-settings-accounts"><summary>Accounts settings: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-settings-accounts-light.png"><img src="images/windows-settings-accounts-light.png" alt="Windows settings for fictional saved-password and unsaved-password accounts, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-settings-accounts-dark.png"><img src="images/windows-settings-accounts-dark.png" alt="Windows settings for fictional saved-password and unsaved-password accounts, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="updates">About and app updates</h2>
+            <p><strong>About</strong> shows the installed version and update status. <strong>Check now</strong> checks GitHub for a newer release; the repository link opens in your external browser. OBK also checks periodically while running. A ready update offers <strong>Update and restart</strong> in the bottom status bar; its extra-options menu offers <strong>Ignore during this session</strong> or <strong>Install when I exit</strong>. Wait for active downloads before restarting.</p>
+            <p>The screenshot below shows a current-version state, not an available update. To install manually, use the <a href="https://github.com/iricigor/OBK/releases/latest">official Releases page</a>. Current Windows releases remain unsigned while signing activation is pending: check the release's checksum and signing information and expect possible Windows unknown-publisher warnings.</p>
+            <details data-screen="windows-settings-about"><summary>About and current update status: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-settings-about-light.png"><img src="images/windows-settings-about-light.png" alt="Windows About section with version and update controls, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-settings-about-dark.png"><img src="images/windows-settings-about-dark.png" alt="Windows About section with version and update controls, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <p>After a download is verified, the update arrow opens these extra options. These close-ups use a checksum-verified, non-executable fictional download; they do not represent an available real release.</p>
+            <details data-screen="windows-update-menu"><summary>Ready-update options: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-update-menu-light.png"><img src="images/windows-update-menu-light.png" alt="Windows Ignore version and Install on exit menu for a fictional update, light theme" loading="lazy"></a><figcaption>Light · menu close-up</figcaption></figure>
+                <figure><a href="images/windows-update-menu-dark.png"><img src="images/windows-update-menu-dark.png" alt="Windows Ignore version and Install on exit menu for a fictional update, dark theme" loading="lazy"></a><figcaption>Dark · menu close-up</figcaption></figure>
+            </div></details>
+
+            <h2 id="help">Help and feedback</h2>
+            <p>Choose <strong>?</strong> at the bottom right beside the version indicator. Its upward-opening menu offers <strong>Get help</strong> for this platform's start page and <strong>Submit feedback / issue</strong> for GitHub. With the keyboard, use Tab then Enter/Space to open the menu, arrows to choose, and Escape to close it.</p>
+            <p>These external links need an internet connection. A browser-launch failure appears in the status bar. Feedback should contain OBK/Windows versions, steps, expected behavior and the error text, but never school passwords, private messages, real account QR codes or personal screenshots.</p>
+            <details data-screen="windows-help"><summary>Help menu: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-help-light.png"><img src="images/windows-help-light.png" alt="Windows Get help and Submit feedback menu, light theme" loading="lazy"></a><figcaption>Light · menu close-up</figcaption></figure>
+                <figure><a href="images/windows-help-dark.png"><img src="images/windows-help-dark.png" alt="Windows Get help and Submit feedback menu, dark theme" loading="lazy"></a><figcaption>Dark · menu close-up</figcaption></figure>
+            </div></details>
+            <footer class="page-footer"><p><a href="windows.html">Windows start</a> · <a href="https://github.com/iricigor/OBK/issues/new">Create a GitHub issue</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>
