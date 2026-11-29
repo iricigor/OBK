@@ -550,6 +550,17 @@ public partial class App : Application
                 window.ViewModel.Marks.SelectedEntry = window.ViewModel.Marks.Entries.First();
                 window.UpdateLayout();
                 Capture(window, Path.ChangeExtension(path, ".recent.png"));
+                window.ViewModel.Marks.Grouping = MarksGrouping.Subject;
+                window.ViewModel.Marks.Sort = MarksSort.Title;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".grouped.png"));
+                await window.ViewModel.Theme.ToggleAsync();
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".grouped-dark.png"));
+                await window.ViewModel.Theme.ToggleAsync();
+                window.ViewModel.Marks.Grouping = MarksGrouping.None;
+                window.ViewModel.Marks.Sort = MarksSort.Date;
                 await window.ViewModel.Theme.ToggleAsync();
                 window.UpdateLayout();
                 Capture(window, Path.ChangeExtension(path, ".dark.png"));
@@ -570,6 +581,7 @@ public partial class App : Application
                 window.UpdateLayout();
                 Capture(window, Path.ChangeExtension(path, ".overview-light.png"));
             }
+
             window.Close();
         }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)

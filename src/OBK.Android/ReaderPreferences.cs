@@ -12,6 +12,8 @@ internal static class ReaderPreferences
     private const string ListDensityPreference = "reader_list_density";
     private const string GroupingPreference = "reader_grouping";
     private const string SortPreference = "reader_sort";
+    private const string MarksSortPreference = "marks_sort";
+    private const string MarksGroupingPreference = "marks_grouping";
     private const string AllChildrenPreference = "reader_all_children";
     private const string AlwaysRefreshAllChildrenPreference = "always_refresh_all_children";
     private const string ScheduledChecksPreference = "scheduled_checks";
@@ -71,6 +73,19 @@ internal static class ReaderPreferences
         get => Preferences.Default.Get(AllChildrenPreference, true);
         set => Preferences.Default.Set(AllChildrenPreference, value);
     }
+    internal static MarksSort MarksSort
+    {
+        get => ReadMarksOption(MarksSortPreference, OBK.Core.MarksSort.Date);
+        set => Preferences.Default.Set(MarksSortPreference, value.ToString());
+    }
+    internal static MarksGrouping MarksGrouping
+    {
+        get => ReadMarksOption(MarksGroupingPreference, OBK.Core.MarksGrouping.None);
+        set => Preferences.Default.Set(MarksGroupingPreference, value.ToString());
+    }
+    private static T ReadMarksOption<T>(string key, T fallback) where T : struct, Enum =>
+        Enum.TryParse<T>(Preferences.Default.Get(key, fallback.ToString()), out var value) && Enum.IsDefined(value)
+            ? value : throw new ObkException(OBK.Core.Localization.SharedStrings.MarksArrangementInvalid);
     internal static bool AlwaysRefreshAllChildren
     {
         get => Preferences.Default.Get(AlwaysRefreshAllChildrenPreference, false);

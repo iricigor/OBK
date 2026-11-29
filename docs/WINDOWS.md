@@ -22,7 +22,7 @@ newer version is ready.
 ## Marks
 
 Choose **Marks** in navigation.
-Choose **Subjects** or **Recent marks**, filter by child, and open an assessment
+Choose **Subjects** or **All marks**, filter by child, and open an assessment
 for details. Refresh marks separately from messages; successful snapshots are
 available offline. See [marks behavior and limitations](features/MARKS.md).
 

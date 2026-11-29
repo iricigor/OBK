@@ -459,7 +459,10 @@
   </data>
   <data name="MarksTitle" xml:space="preserve"><value>Noten</value></data>
   <data name="MarksSubjects" xml:space="preserve"><value>Fächer</value></data>
-  <data name="MarksRecent" xml:space="preserve"><value>Letzte Noten</value></data>
+  <data name="MarksRecent" xml:space="preserve"><value>Alle Noten</value></data>
+  <data name="MarksAssessmentTitle" xml:space="preserve"><value>Bewertungstitel</value></data>
+  <data name="MarksSubject" xml:space="preserve"><value>Fach</value></data>
+  <data name="MarksArrangementInvalid" xml:space="preserve"><value>Die gespeicherte Sortierung oder Gruppierung der Noten ist ungültig.</value></data>
   <data name="MarksSearch" xml:space="preserve"><value>Fächer oder Bewertungen suchen</value></data>
   <data name="MarksAverage" xml:space="preserve"><value>Fachdurchschnitt</value></data>
   <data name="MarksAssessments" xml:space="preserve"><value>Bewertungen · neueste zuerst</value></data>

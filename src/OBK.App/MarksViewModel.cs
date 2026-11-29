@@ -1,6 +1,9 @@
 using OBK.Core;
 using OBK.Core.Localization;
 using System.Windows.Input;
+using System.ComponentModel;
+using System.Windows.Data;
+using OBK.App.Localization;
 
 namespace OBK.App;
 
@@ -15,6 +18,9 @@ public sealed class MarksViewModel : ObservableObject
     private readonly LocalStore store;
     private readonly Action<string> reportError;
     private readonly Func<GradeEstimationSettings> estimation;
+    private readonly ThemeManager? preferences;
+    private MarksSort sort;
+    private MarksGrouping grouping;
     private MarksCatalog catalog = new([]);
     private IReadOnlyList<Login> scope = [];
     private IReadOnlyList<MarksEntry> entries = [];
@@ -28,11 +34,15 @@ public sealed class MarksViewModel : ObservableObject
     private SubjectChartMode chart;
 
     public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available,
-        Func<GradeEstimationSettings>? estimation = null)
+        Func<GradeEstimationSettings>? estimation = null, ThemeManager? preferences = null)
     {
         this.store = store;
         this.reportError = reportError;
         this.estimation = estimation ?? (() => new());
+        this.preferences = preferences;
+        sort = preferences?.MarksSort ?? MarksSort.Date;
+        grouping = preferences?.MarksGrouping ?? MarksGrouping.None;
+        ClearSearchCommand = new RelayCommand(_ => Search = "");
         RefreshCommand = new AsyncCommand(_ => refresh(), reportError, _ => available());
         OpenEntryCommand = new AsyncCommand(p => p is MarksEntry entry ? OpenAsync(entry) : Task.CompletedTask,
             reportError, _ => !Busy);
@@ -48,6 +58,38 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
     public ICommand OpenOverviewCommand { get; }
+    public ICommand ClearSearchCommand { get; }
+    public bool SearchActive => Search.Length > 0;
+    public IReadOnlyList<DisplayOption<MarksSort>> SortOptions { get; } =
+    [
+        new(MarksSort.Date, AppStrings.MainSortOptionDate),
+        new(MarksSort.Subject, SharedStrings.MarksSubject),
+        new(MarksSort.Title, SharedStrings.MarksAssessmentTitle)
+    ];
+    public IReadOnlyList<DisplayOption<MarksGrouping>> GroupOptions => new DisplayOption<MarksGrouping>[]
+    {
+        new(MarksGrouping.None, AppStrings.MainGroupOptionNone),
+        new(MarksGrouping.Date, AppStrings.MainGroupOptionDate),
+        new(MarksGrouping.Child, AppStrings.MainGroupOptionChild),
+        new(MarksGrouping.Subject, SharedStrings.MarksSubject)
+    }.Where(option => option.Value != MarksGrouping.Child || scope.Count > 1).ToArray();
+    public MarksSort Sort
+    {
+        get => sort;
+        set { if (Set(ref sort, value)) { Apply(); SaveArrangement(); } }
+    }
+    public MarksGrouping Grouping
+    {
+        get => grouping == MarksGrouping.Child && scope.Count <= 1 ? MarksGrouping.None : grouping;
+        set { if (Set(ref grouping, value)) { Apply(); SaveArrangement(); } }
+    }
+    private async void SaveArrangement()
+    {
+        if (preferences is null) return;
+        try { await preferences.SetMarksArrangementAsync(sort, grouping); }
+        catch (ObkException error) { Status = error.Message; reportError(error.Message); }
+    }
+    public ICollectionView EntriesView { get; private set; } = new ListCollectionView(Array.Empty<MarksEntry>());
     public bool ShowBars
     {
         get => chart == SubjectChartMode.Bars;
@@ -86,7 +128,7 @@ public sealed class MarksViewModel : ObservableObject
     public bool Busy { get => busy; private set { if (Set(ref busy, value)) CommandManager.InvalidateRequerySuggested(); } }
     public bool IsRecent { get => recent; set { if (Set(ref recent, value)) { Notify(nameof(IsSubjects)); Notify(nameof(HasOverall)); Apply(); } } }
     public bool IsSubjects { get => !recent; set => IsRecent = !value; }
-    public string Search { get => search; set { if (Set(ref search, value ?? "")) Apply(); } }
+    public string Search { get => search; set { if (Set(ref search, value ?? "")) { Notify(nameof(SearchActive)); Apply(); } } }
     public string Status { get => status; set => Set(ref status, value); }
     public string Notice => catalog.Notice;
     public bool HasNotice => Notice.Length > 0;
@@ -127,6 +169,8 @@ public sealed class MarksViewModel : ObservableObject
         try
         {
             scope = accounts.Select(owner => owner with { Password = null }).ToArray();
+            Notify(nameof(GroupOptions));
+            Notify(nameof(Grouping));
             var settings = estimation();
             catalog = await Task.Run(() => MarksCatalog.Read(store, scope, settings));
             Overall = GradeScale.Overall(catalog);
@@ -194,7 +238,12 @@ public sealed class MarksViewModel : ObservableObject
     {
         var subjectKey = SelectedSubject?.Key;
         var assessmentId = SelectedAssessment?.Assessment?.Id;
-        Entries = IsRecent ? catalog.Recent(Search) : catalog.Subjects(Search);
+        Entries = IsRecent ? catalog.AllMarks(Search, Sort, Grouping) : catalog.Subjects(Search);
+        var view = new ListCollectionView(Entries.ToArray());
+        if (IsRecent && Grouping != MarksGrouping.None)
+            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(MarksEntry.GroupKey)));
+        EntriesView = view;
+        Notify(nameof(EntriesView));
         selectedEntry = Entries.FirstOrDefault(entry => entry.Key == subjectKey &&
             (!IsRecent || entry.Assessment?.Id == assessmentId));
         Notify(nameof(SelectedEntry));

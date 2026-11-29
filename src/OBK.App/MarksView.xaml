@@ -98,20 +98,39 @@
                                    Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                     </Grid>
                     <Grid Margin="0,10,0,0">
-                        <TextBox x:Name="MarksSearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="10,8"
+                        <TextBox x:Name="MarksSearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="30,7,28,7"
                                  ToolTip="{x:Static shared:SharedStrings.MarksSearch}" AutomationProperties.Name="{x:Static shared:SharedStrings.MarksSearch}"/>
-                        <TextBlock Text="{x:Static shared:SharedStrings.MarksSearch}" Margin="10,0" VerticalAlignment="Center" FontSize="12"
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                        <TextBlock Text="{x:Static shared:SharedStrings.MarksSearch}" Margin="30,0,0,0" VerticalAlignment="Center" FontSize="12.5"
                                    Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False">
                             <TextBlock.Style><Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=MarksSearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                             </Style></TextBlock.Style>
                         </TextBlock>
+                        <Button Style="{StaticResource SubtleButton}" Command="{Binding ClearSearchCommand}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Width="24" Height="24" MinHeight="0" Padding="0" Margin="0,0,4,0"
+                                ToolTip="{x:Static loc:AppStrings.MainClearSearch}" AutomationProperties.Name="{x:Static loc:AppStrings.MainClearSearch}"
+                                Visibility="{Binding SearchActive, Converter={StaticResource VisibleIf}}">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
+                        </Button>
                     </Grid>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksSubjects}" IsChecked="{Binding IsSubjects}" Margin="0,0,18,0" Style="{StaticResource MarksTab}"/>
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksRecent}" IsChecked="{Binding IsRecent}" Style="{StaticResource MarksTab}"/>
                     </StackPanel>
+                    <Grid Margin="0,8,0,0" Visibility="{Binding IsRecent, Converter={StaticResource VisibleIf}}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Static loc:AppStrings.MainSortLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="MarksSortBox" Grid.Column="1" ItemsSource="{Binding SortOptions}" SelectedValuePath="Value" SelectedValue="{Binding Sort}" FontSize="12"
+                                  AutomationProperties.Name="{x:Static loc:AppStrings.MainSortName}"/>
+                        <TextBlock Grid.Column="2" Text="{x:Static loc:AppStrings.MainGroupLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                        <ComboBox x:Name="MarksGroupBox" Grid.Column="3" ItemsSource="{Binding GroupOptions}" SelectedValuePath="Value" SelectedValue="{Binding Grouping}" FontSize="12"
+                                  AutomationProperties.Name="{x:Static loc:AppStrings.MainGroupName}"/>
+                    </Grid>
+                    <TextBlock Text="{x:Static shared:SharedStrings.MarksCurrentPeriod}" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                               TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding IsRecent, Converter={StaticResource VisibleIf}}"/>
                     <ItemsControl x:Name="ChildOverviewLinks" ItemsSource="{Binding ChildOverviews}" Visibility="{Binding HasChildOverviews, Converter={StaticResource VisibleIf}}" Margin="0,12,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -144,7 +163,8 @@
                 <Grid>
                     <TextBlock Text="{Binding EmptyText}" Visibility="{Binding Empty, Converter={StaticResource VisibleIf}}"
                                Margin="12,20" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"/>
-                    <ListBox x:Name="MarksList" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" IsSynchronizedWithCurrentItem="False"
+                    <ListBox x:Name="MarksList" ItemsSource="{Binding EntriesView}" SelectedItem="{Binding SelectedEntry}" IsSynchronizedWithCurrentItem="False"
+                             VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
                              AutomationProperties.Name="{x:Static shared:SharedStrings.MarksTitle}">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem" BasedOn="{StaticResource SelectableRow}">
@@ -156,6 +176,53 @@
                                 </Style.Triggers>
                             </Style>
                         </ListBox.ItemContainerStyle>
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="GroupItem">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="GroupItem">
+                                                    <StackPanel>
+                                                        <ToggleButton x:Name="GroupHeader" IsChecked="True" Cursor="Hand" Focusable="True"
+                                                                      ToolTip="{x:Static loc:AppStrings.MainGroupHeaderTooltip}">
+                                                            <AutomationProperties.Name>
+                                                                <MultiBinding StringFormat="{}{0}, {1}">
+                                                                    <Binding Path="Items[0].GroupLabel"/>
+                                                                    <Binding Path="ItemCount"/>
+                                                                </MultiBinding>
+                                                            </AutomationProperties.Name>
+                                                            <ToggleButton.Template>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Border x:Name="Chrome" Background="Transparent" CornerRadius="4" Padding="12,8,12,4">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                                            <TextBlock x:Name="Chevron" Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/>
+                                                                            <TextBlock Grid.Column="1" Text="{Binding Items[0].GroupLabel}" FontSize="11.5" FontWeight="SemiBold"
+                                                                                       Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Grid.Column="2" Text="{Binding ItemCount}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="8,0,0,0"/>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="False"><Setter TargetName="Chevron" Property="Text" Value="&#xE76C;"/></Trigger>
+                                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                                                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Selection}"/></Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </ToggleButton.Template>
+                                                        </ToggleButton>
+                                                        <ItemsPresenter x:Name="GroupItems"/>
+                                                    </StackPanel>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger SourceName="GroupHeader" Property="IsChecked" Value="False"><Setter TargetName="GroupItems" Property="Visibility" Value="Collapsed"/></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Button Command="{Binding DataContext.OpenEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"

@@ -334,6 +334,7 @@ public sealed class PresentationTests
                     await theme.SetAlwaysRefreshAllChildrenAsync(true);
                     await theme.SetReadingSizeAsync("Large");
                     await theme.SetListDensityAsync("Compact");
+                    await theme.SetMarksArrangementAsync(MarksSort.Title, MarksGrouping.Child);
                     Assert.Equal(16.0, (double)application.Resources["ReaderBodySize"]);
                     Assert.Equal(new Thickness(12, 4, 12, 4), (Thickness)application.Resources["ListRowPadding"]);
                     var restored = new ThemeManager(settingsPath);
@@ -344,6 +345,8 @@ public sealed class PresentationTests
                             Source = restored, Mode = System.Windows.Data.BindingMode.OneWay
                         });
                     await restored.InitializeAsync();
+                    Assert.Equal(MarksSort.Title, restored.MarksSort);
+                    Assert.Equal(MarksGrouping.Child, restored.MarksGrouping);
                     Assert.False(restored.MessageTranslationEnabled);
                     Assert.False(restored.TranslationAvailable);
                     await restored.SetMessageTranslationEnabledAsync(true);
@@ -380,6 +383,12 @@ public sealed class PresentationTests
                     await restored.SetAlwaysRefreshAllChildrenAsync(false);
                     await theme.InitializeAsync();
                     Assert.False(theme.AlwaysRefreshAllChildren);
+                    await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
+                    await restored.InitializeAsync();
+                    Assert.Equal(MarksSort.Date, restored.MarksSort);
+                    Assert.Equal(MarksGrouping.None, restored.MarksGrouping);
+                    await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"MarksSort\":999}");
+                    await Assert.ThrowsAsync<ObkException>(() => restored.InitializeAsync());
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
                     await restored.InitializeAsync();
                     Assert.True(restored.IsMediumText && restored.IsRelaxedList);
@@ -966,6 +975,10 @@ public sealed class PresentationTests
                             var marksTitleLink = (Button)marksPage.FindName("MarksTitleLink");
                             var marksCount = (TextBlock)marksPage.FindName("MarksCountText");
                             main.UpdateLayout();
+                            var marksSearch = (TextBox)marksPage.FindName("MarksSearchBox");
+                            var messageSearch = (TextBox)main.FindName("SearchBox");
+                            Assert.Equal(messageSearch.Padding, marksSearch.Padding);
+                            Assert.Equal(messageSearch.ActualHeight, marksSearch.ActualHeight, precision: 1);
                             Assert.Equal("9 assessments", marksCount.Text);
                             Assert.Same(marksTitleLink.Parent, marksCount.Parent);
                             Assert.True(marksCount.TranslatePoint(new Point(), main).X > marksTitle.TranslatePoint(new Point(), main).X);
@@ -994,6 +1007,25 @@ public sealed class PresentationTests
                             }
                         }
                         Assert.True(heights["Compact"] < heights["Relaxed"]);
+                        main.ViewModel.Marks.Grouping = MarksGrouping.Subject;
+                        main.ViewModel.Marks.Sort = MarksSort.Title;
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        var groupedHeaders = Within<ToggleButton>(marksList).Where(toggle => toggle.Name == "GroupHeader").ToArray();
+                        Assert.NotEmpty(groupedHeaders);
+                        Assert.All(groupedHeaders, header => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(header))));
+                        var groupHeader = groupedHeaders[0];
+                        var groupItems = (ItemsPresenter)((GroupItem)groupHeader.TemplatedParent).Template.FindName("GroupItems", (GroupItem)groupHeader.TemplatedParent);
+                        var selectedBeforeCollapse = main.ViewModel.Marks.SelectedAssessment;
+                        groupHeader.IsChecked = false;
+                        main.UpdateLayout();
+                        Assert.Equal(Visibility.Collapsed, groupItems.Visibility);
+                        Assert.Same(selectedBeforeCollapse, main.ViewModel.Marks.SelectedAssessment);
+                        groupHeader.IsChecked = true;
+                        main.UpdateLayout();
+                        Assert.Equal(Visibility.Visible, groupItems.Visibility);
+                        main.ViewModel.Marks.Grouping = MarksGrouping.None;
+                        main.ViewModel.Marks.Sort = MarksSort.Date;
                         var marksView = (MarksView)main.FindName("MarksPage");
                         var barsToggle = (ToggleButton)marksView.FindName("BarsToggle");
                         var graphToggle = (ToggleButton)marksView.FindName("GraphToggle");

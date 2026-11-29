@@ -35,6 +35,8 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     public bool AlwaysRefreshAllChildren => alwaysRefreshAllChildren;
     public int RefreshIntervalMinutes => refreshIntervalMinutes;
     public GradeEstimationSettings GradeEstimation { get; private set; } = new();
+    public MarksSort MarksSort { get; private set; } = MarksSort.Date;
+    public MarksGrouping MarksGrouping { get; private set; } = MarksGrouping.None;
     public bool MessageTranslationEnabled => messageTranslationEnabled;
     public bool TranslationAvailable => MessageTranslation.IsAvailable(messageTranslationEnabled, LanguageSettings.Code);
     public bool TranslationSettingVisible => MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
@@ -57,6 +59,10 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         });
         RefreshIntervals.Validate(loaded.RefreshIntervalMinutes);
         (loaded.GradeEstimation ?? new()).Validate();
+        if (!Enum.IsDefined(loaded.MarksSort) || !Enum.IsDefined(loaded.MarksGrouping))
+            throw new ObkException(AppStrings.ThemeErrorInvalid);
+        MarksSort = loaded.MarksSort;
+        MarksGrouping = loaded.MarksGrouping;
         GradeEstimation = loaded.GradeEstimation ?? new();
         Notify(nameof(GradeEstimation));
         ApplyScale(loaded.ReadingSize is "Small" or "Large" ? loaded.ReadingSize : "Medium");
@@ -119,7 +125,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         try
         {
             var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren,
-                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled);
+                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled, MarksSort, MarksGrouping);
             await Task.Run(() =>
             {
                 var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -169,6 +175,15 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         messageTranslationEnabled = enabled;
         Notify(nameof(MessageTranslationEnabled));
         Notify(nameof(TranslationAvailable));
+        await SaveAsync();
+    }
+
+    public async Task SetMarksArrangementAsync(MarksSort sort, MarksGrouping grouping)
+    {
+        if (!Enum.IsDefined(sort) || !Enum.IsDefined(grouping)) throw new ObkException(AppStrings.ThemeErrorInvalid);
+        if (MarksSort == sort && MarksGrouping == grouping) return;
+        MarksSort = sort;
+        MarksGrouping = grouping;
         await SaveAsync();
     }
 
@@ -226,5 +241,6 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
 
     private sealed record ThemeSettings(string Theme, string? ReadingSize = null, string? ListDensity = null,
         bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0,
-        GradeEstimationSettings? GradeEstimation = null, bool MessageTranslationEnabled = true);
+        GradeEstimationSettings? GradeEstimation = null, bool MessageTranslationEnabled = true,
+        MarksSort MarksSort = MarksSort.Date, MarksGrouping MarksGrouping = MarksGrouping.None);
 }

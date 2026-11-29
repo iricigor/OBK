@@ -81,7 +81,7 @@ public sealed class MainViewModel : ObservableObject
             Theme.GradeEstimation.WithValue(null, selected)), ReportError);
         sharedGradeRows = [SharedGradeRow];
         Marks = new MarksViewModel(store, ReportError, RefreshMarksAsync, () => CanChangeAccount,
-            () => Theme.GradeEstimation);
+            () => Theme.GradeEstimation, Theme);
         Theme.PropertyChanged += GradeSettingsChanged;
         Marks.PropertyChanged += (_, e) =>
         {
