@@ -963,10 +963,11 @@ public sealed class PresentationTests
                             Assert.Equal(9, main.ViewModel.Marks.TotalCount);
                             var marksPage = (MarksView)main.FindName("MarksPage");
                             var marksTitle = (TextBlock)marksPage.FindName("MarksTitleText");
+                            var marksTitleLink = (Button)marksPage.FindName("MarksTitleLink");
                             var marksCount = (TextBlock)marksPage.FindName("MarksCountText");
                             main.UpdateLayout();
                             Assert.Equal("9 assessments", marksCount.Text);
-                            Assert.Same(marksTitle.Parent, marksCount.Parent);
+                            Assert.Same(marksTitleLink.Parent, marksCount.Parent);
                             Assert.True(marksCount.TranslatePoint(new Point(), main).X > marksTitle.TranslatePoint(new Point(), main).X);
                             Assert.Equal(marksTitle.TranslatePoint(new Point(0, marksTitle.ActualHeight / 2), main).Y,
                                 marksCount.TranslatePoint(new Point(0, marksCount.ActualHeight / 2), main).Y, precision: 1);
@@ -1051,6 +1052,25 @@ public sealed class PresentationTests
                             Assert.Null(marksVm.OverviewAccount);
                             Assert.False(marksVm.HasSubject);
                             Assert.Equal(offset, listScroll.VerticalOffset);
+                            Assert.Equal("2", marksVm.Search);
+                            Assert.True(marksVm.ShowGraph);
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            main.UpdateLayout();
+                            var titleLink = (Button)marksView.FindName("MarksTitleLink");
+                            Assert.True(titleLink.Focus());
+                            Assert.True(titleLink.IsKeyboardFocused);
+                            var titlePeer = new ButtonAutomationPeer(titleLink);
+                            Assert.Equal(SharedStrings.MarksTitle, titlePeer.GetName());
+                            Assert.Equal(SharedStrings.MarksShowOverview, titlePeer.GetHelpText());
+                            Assert.Contains((TextBlock)marksView.FindName("MarksTitleText"), Within<TextBlock>(titleLink));
+                            ((IInvokeProvider)titlePeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.Null(marksVm.OverviewAccount);
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(offset, listScroll.VerticalOffset);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
                             Assert.Equal("2", marksVm.Search);
                             Assert.True(marksVm.ShowGraph);
                         }

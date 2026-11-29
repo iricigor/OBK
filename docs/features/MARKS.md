@@ -132,7 +132,8 @@ to that child's overall page. The entry remains available when no numeric
 gauge can be calculated. In **All children**, it shows only that child's
 subjects without changing the account scope or the left-hand list.
 
-Selecting **Marks** in the sidebar, including while Marks is already active,
+Clicking the **Marks** heading above the subject list or selecting **Marks**
+in the sidebar, including while Marks is already active,
 returns to the overview for the current account scope. Both routes retain
 search, list position and chart preference, and do not acknowledge unopened
 assessments. These are navigation controls, not new child-wide charts.
