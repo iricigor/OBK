@@ -22,8 +22,9 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        if (args.Length != 1) throw new ArgumentException("Supply the guide image output directory.");
-        var app = new CaptureApplication(Path.GetFullPath(args[0]));
+        if (args.Length is < 1 or > 2 || (args.Length == 2 && args[1] != "--translation"))
+            throw new ArgumentException("Supply the guide image output directory and optionally --translation.");
+        var app = new CaptureApplication(Path.GetFullPath(args[0]), args.Length == 2);
         app.Resources.MergedDictionaries.Add(new ResourceDictionary
             { Source = new Uri("pack://application:,,,/OBK;component/Themes/Light.xaml") });
         app.Resources.MergedDictionaries.Add(new ResourceDictionary
@@ -35,7 +36,7 @@ internal static class Program
     }
 }
 
-internal sealed class CaptureApplication(string output) : OBK.App.App
+internal sealed class CaptureApplication(string output, bool translationOnly) : OBK.App.App
 {
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -53,6 +54,13 @@ internal sealed class CaptureApplication(string output) : OBK.App.App
             MainWindow = window;
             window.Show();
             await window.InitializeAsync();
+            if (translationOnly)
+            {
+                await CaptureTranslationAsync(window);
+                Console.WriteLine("Fictional native translation captures completed; no external translator was opened.");
+                Shutdown(0);
+                return;
+            }
             await CaptureReaderAsync(window);
             await CaptureAccountsAsync(window);
             window.Close();
@@ -177,6 +185,7 @@ internal sealed class CaptureApplication(string output) : OBK.App.App
             await model.MessageReady;
             await BothAsync(window, window, name);
         }
+
         model.SelectedFolder = model.Navigation.Single(folder => folder.Key == "received");
         await model.FolderReady;
         model.SelectedMessage = model.Messages.First(row => row.Message.Id == "trip");
@@ -219,6 +228,32 @@ internal sealed class CaptureApplication(string output) : OBK.App.App
         help.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await BothAsync(window, help.ContextMenu, "help");
         help.ContextMenu.IsOpen = false;
+    }
+
+    private async Task CaptureTranslationAsync(MainWindow window)
+    {
+        var model = window.ViewModel;
+        await model.SelectAllChildrenAsync();
+        model.SelectedFolder = model.Navigation.Single(folder => folder.Key == "received");
+        await model.FolderReady;
+        model.SelectedMessage = model.Messages.First(row => row.Message.Id == "trip");
+        await model.MessageReady;
+        var reader = (FrameworkElement)window.FindName("ReadingPane");
+        await BothAsync(window, reader, "translation-message");
+        foreach (var (text, name) in new[]
+        {
+            (MessageTranslation.PlainText(model.SelectedMessage.Message), "translation-consent"),
+            (new string('ě', 400), "translation-long-consent")
+        })
+        {
+            var dialog = new TranslationWindow(window, text);
+            dialog.Show();
+            await BothAsync(window, dialog, name);
+            dialog.Close();
+        }
+        model.OpenSettingsCommand.Execute(null);
+        ((Expander)window.FindName("TranslationSection")).IsExpanded = true;
+        await BothAsync(window, window, "translation-settings");
     }
 
     private async Task CaptureAccountsAsync(MainWindow window)

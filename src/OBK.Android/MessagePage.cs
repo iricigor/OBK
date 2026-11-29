@@ -17,6 +17,10 @@ internal sealed class MessagePage : ContentPage
     private readonly Label status = new() { IsVisible = false };
     private readonly List<Button> actions = [];
     private readonly List<FileCard> fileCards = [];
+    private readonly Grid translationBand = new()
+    {
+        ColumnDefinitions = [new(GridLength.Star), new(new GridLength(4, GridUnitType.Star)), new(GridLength.Star)]
+    };
     private int availabilityVersion;
     private bool refreshingFiles;
     private bool refreshFilesAgain;
@@ -48,6 +52,20 @@ internal sealed class MessagePage : ContentPage
         header.StrokeThickness = 0;
         header.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.MessageHeaderSurface, ReaderTheme.DarkMessageHeaderSurface);
         UpdateHeader();
+        var translate = new Button
+        {
+            Text = SharedStrings.TranslationAction, MinimumHeightRequest = 48,
+            LineBreakMode = LineBreakMode.WordWrap, HorizontalOptions = LayoutOptions.Fill, BorderWidth = 1,
+            BackgroundColor = Colors.Transparent,
+            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Right, 8)
+        };
+        translate.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+        translate.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
+            ImageSource.FromFile("external.png"), ImageSource.FromFile("external_dark.png"));
+        SemanticProperties.SetHint(translate, SharedStrings.TranslationOpen);
+        translate.Clicked += async (_, _) => await PerformAsync(TranslateAsync);
+        translationBand.Add(translate, 1);
+        actions.Add(translate);
         content.Add(header);
         content.Add(status);
         var layout = new Grid { RowDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
@@ -102,6 +120,7 @@ internal sealed class MessagePage : ContentPage
         base.OnAppearing();
         // Settings can be opened on top of this page and change the density.
         UpdateHeader();
+        translationBand.IsVisible = MessageTranslation.IsAvailable(ReaderPreferences.MessageTranslationEnabled, LanguageSettings.Code);
         session.DownloadChanged -= DownloadChanged;
         session.DownloadChanged += DownloadChanged;
         if (loaded)
@@ -115,6 +134,7 @@ internal sealed class MessagePage : ContentPage
         {
             var (parts, related) = await Task.Run(() => (MessageRenderer.Render(message.Text), FindRelated()));
             if (related.Count > 0) content.Add(RelatedBand(related));
+            content.Add(translationBand);
             var text = new FormattedString();
             foreach (var part in parts)
             {
@@ -351,5 +371,40 @@ internal sealed class MessagePage : ContentPage
             busy = false;
             actions.ForEach(button => button.IsEnabled = true);
         }
+    }
+
+    private Task TranslateAsync()
+    {
+        if (!MessageTranslation.IsAvailable(ReaderPreferences.MessageTranslationEnabled, LanguageSettings.Code))
+            return Task.CompletedTask;
+        return MessageTranslation.OpenAsync(async () =>
+        {
+            var codes = MessageTranslation.TargetCodes.OrderBy(code => code == LanguageSettings.Code ? 0 : 1).ToArray();
+            var names = codes.Select(code => System.Globalization.CultureInfo.GetCultureInfo(code).NativeName).ToArray();
+            var selected = await DisplayActionSheetAsync(SharedStrings.TranslationTarget, AppStrings.ReaderAccountsSheetCancel, null, names);
+            var index = Array.IndexOf(names, selected);
+            if (index < 0) return null;
+            var request = MessageTranslation.Prepare(MessageTranslation.PlainText(message), codes[index]);
+            var description = SharedStrings.TranslationTarget + ": " + names[index] + "\n\n" + SharedStrings.TranslationConsentDescription;
+            if (request.RequiresCopy) description += "\n\n" + SharedStrings.TranslationLongMessage;
+            return await DisplayAlertAsync(SharedStrings.TranslationConsentTitle, description,
+                request.RequiresCopy ? SharedStrings.TranslationCopyOpen : SharedStrings.TranslationOpen,
+                AppStrings.ReaderAccountsSheetCancel) ? request : null;
+        }, async text =>
+        {
+            try { await Clipboard.Default.SetTextAsync(text); }
+            catch (Exception error) when (error is FeatureNotSupportedException or FeatureNotEnabledException or PermissionException)
+            {
+                throw new ObkException(SharedStrings.TranslationErrorClipboard);
+            }
+        }, async uri =>
+        {
+            try
+            {
+                if (!await Browser.Default.OpenAsync(uri, BrowserLaunchMode.External))
+                    throw new ObkException(SharedStrings.TranslationErrorBrowser);
+            }
+            catch (FeatureNotSupportedException) { throw new ObkException(SharedStrings.TranslationErrorBrowser); }
+        });
     }
 }

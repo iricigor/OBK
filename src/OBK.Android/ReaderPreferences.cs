@@ -19,6 +19,7 @@ internal static class ReaderPreferences
     private const string CheckNotificationsPreference = "scheduled_check_notifications";
     private const string EmptyCheckNotificationsPreference = "scheduled_check_empty_notifications";
     private const string GradeEstimationPreference = "grade_estimation";
+    private const string MessageTranslationPreference = "message_translation_enabled";
     internal static readonly string[] ReadingSizes = ["Small", "Medium", "Large"];
     internal static readonly string[] ListDensities = ["Compact", "Relaxed"];
     internal static GradeEstimationSettings GradeEstimation
@@ -48,6 +49,11 @@ internal static class ReaderPreferences
     internal static string ReadingSize => Preferences.Default.Get(ReadingSizePreference, "Medium");
     internal static string ListDensity => Preferences.Default.Get(ListDensityPreference, "Relaxed");
     internal static bool CompactDensity => ListDensity == "Compact";
+    internal static bool MessageTranslationEnabled
+    {
+        get => Preferences.Default.Get(MessageTranslationPreference, true);
+        set => Preferences.Default.Set(MessageTranslationPreference, value);
+    }
     internal static ListGrouping Grouping
     {
         get => Enum.TryParse<ListGrouping>(Preferences.Default.Get(GroupingPreference, nameof(ListGrouping.Date)), out var value)

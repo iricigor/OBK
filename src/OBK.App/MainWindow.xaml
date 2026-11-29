@@ -722,6 +722,8 @@
                         </Border>
                         <StackPanel Margin="24,20,24,24">
                             <RichTextBox x:Name="ContentReader" local:MessageDocument.Parts="{Binding Body}" IsReadOnly="True" IsDocumentEnabled="True"
+                                         local:MessageDocument.ShowTranslation="{Binding Theme.TranslationAvailable}"
+                                         local:MessageDocument.TranslationCommand="{Binding TranslateMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                          PreviewMouseWheel="ReaderMouseWheel"
                                          BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextPrimary}"
                                          SelectionBrush="{DynamicResource Accent}" Padding="0" FontSize="14"
@@ -871,6 +873,30 @@
                                 </ItemsControl>
                             </StackPanel>
                         </StackPanel>
+                    </Expander>
+
+                    <Expander x:Name="TranslationSection" Style="{StaticResource SettingsExpander}"
+                              Visibility="{Binding Theme.TranslationSettingVisible, Converter={StaticResource VisibleIf}}"
+                              AutomationProperties.Name="{x:Static shared:SharedStrings.TranslationAction}">
+                        <Expander.Header>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8F2;" FontSize="20" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="{x:Static shared:SharedStrings.TranslationAction}" FontSize="14" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Expander.Header>
+                        <Grid Margin="72,14,20,14">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="{x:Static shared:SharedStrings.TranslationSettings}" FontSize="13.5" TextWrapping="Wrap"/>
+                                <TextBlock Text="{x:Static shared:SharedStrings.TranslationSettingsDescription}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <CheckBox x:Name="TranslationToggle" Grid.Column="1" VerticalAlignment="Center"
+                                      IsChecked="{Binding Theme.MessageTranslationEnabled, Mode=OneWay}"
+                                      Command="{Binding ToggleMessageTranslationCommand}"
+                                      AutomationProperties.Name="{x:Static shared:SharedStrings.TranslationSettings}"/>
+                        </Grid>
                     </Expander>
 
                     <Expander x:Name="RefreshSection" Style="{StaticResource SettingsExpander}" AutomationProperties.Name="{x:Static loc:AppStrings.SettingsRefresh}">

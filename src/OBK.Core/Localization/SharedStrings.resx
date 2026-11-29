@@ -556,4 +556,15 @@
   <data name="ErrorGradeEstimation" xml:space="preserve"><value>Invalid grade estimation setting. Enter an offset from 0.01 to 0.99 with at most two decimal places.</value></data>
   <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Minus grades use your configured estimate, not a school-provided numeric value. Original grades and school averages are unchanged.</value></data>
   <data name="MarksEstimatedValue" xml:space="preserve"><value>Estimated numeric value: {0}*. Uses your configured minus-grade offset, not a school-provided value.</value></data>
+  <data name="TranslationAction" xml:space="preserve"><value>Translate</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Enable message translation</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Show the Translate button to open messages in Google Translate after confirmation. This does not change your interface language.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Translate in browser?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>This sends the message subject and text to Google Translate and requires an internet connection. The text may appear in browser history. Machine translation can be inaccurate. The original message stays unchanged. You can disable this feature in Settings.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Target language</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Open Google Translate</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Copy text and open Translate</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>This message is too long for a prefilled browser link. Continuing copies the full subject and text to the clipboard and opens Google Translate without the text. Paste it there; if Google rejects its length, paste smaller sections yourself. Other apps may be able to read the clipboard.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Could not open Google Translate in your browser. Check that a browser is installed and try again.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Could not copy the message to the clipboard. Google Translate was not opened. Try again.</value></data>
 </root>

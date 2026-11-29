@@ -76,6 +76,21 @@ internal static class VerificationData
             });
             store.SaveArchive(url, "tomas", year, "Fictional school", archive.Folders);
         }
+        if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_translation", false) == true)
+        {
+            var archive = store.LoadArchive(url, "anna", year)!;
+            if (!archive.Folders["received"].Any(message => message.Id == "translation-long"))
+            {
+                archive.Folders["received"].Add(new Message
+                {
+                    Id = "translation-long", Title = "Fictional long translation sample",
+                    Text = string.Concat(Enumerable.Repeat("<p>Příští výlet: voda &amp; oběd. Toto je fiktivní ukázková zpráva, nikoli školní data.</p>", 20)),
+                    SentDate = DateTimeOffset.Now.ToString("O"),
+                    Sender = JsonSerializer.SerializeToElement(new { Name = "Fictional teacher" }), Attachments = []
+                });
+                store.SaveArchive(url, "anna", year, "Fictional school", archive.Folders);
+            }
+        }
         global::Android.Util.Log.Info("OBK.Verify", "Keystore nonce/tamper checks and encrypted archive/attachment round-trip passed.");
     }
 

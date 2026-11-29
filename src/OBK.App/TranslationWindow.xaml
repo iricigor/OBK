@@ -1,0 +1,42 @@
+<Window x:Class="OBK.App.TranslationWindow" Icon="pack://application:,,,/OBK;component/Assets/OBK.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:loc="clr-namespace:OBK.App.Localization"
+        xmlns:shared="clr-namespace:OBK.Core.Localization;assembly=OBK.Core"
+        Style="{StaticResource {x:Type Window}}" Title="{x:Static shared:SharedStrings.TranslationConsentTitle}"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStyle="None"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8">
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Height="40">
+                <TextBlock Text="OBK" Foreground="{DynamicResource TextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="24,0"/>
+                <Button HorizontalAlignment="Right" Width="40" Height="40" Style="{StaticResource SubtleButton}"
+                        Click="CancelClick" ToolTip="{x:Static loc:AppStrings.CommonClose}"
+                        AutomationProperties.Name="{x:Static loc:AppStrings.CommonClose}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8BB;" FontSize="10"/>
+                </Button>
+            </Grid>
+            <StackPanel Margin="24,4,24,20">
+                <TextBlock Text="{x:Static shared:SharedStrings.TranslationConsentTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock Text="{x:Static shared:SharedStrings.TranslationConsentDescription}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                <TextBlock Text="{x:Static shared:SharedStrings.TranslationTarget}" FontSize="13" Margin="0,0,0,6"/>
+                <ComboBox x:Name="TargetLanguage" MinHeight="32" SelectionChanged="TargetChanged"
+                          AutomationProperties.Name="{x:Static shared:SharedStrings.TranslationTarget}"/>
+                <TextBlock x:Name="LongMessageNotice" Text="{x:Static shared:SharedStrings.TranslationLongMessage}"
+                           Foreground="{DynamicResource TextSecondary}" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <WrapPanel HorizontalAlignment="Right" Margin="0,18,0,0">
+                    <Button x:Name="CancelButton" Content="{x:Static loc:AppStrings.CommonCancel}" MinWidth="88"
+                            Margin="0,4,8,0" IsCancel="True" Click="CancelClick"/>
+                    <Button x:Name="OpenButton" Style="{StaticResource PrimaryButton}" MinWidth="96" Margin="0,4,0,0" Click="ConfirmClick">
+                        <TextBlock x:Name="OpenLabel" TextWrapping="Wrap" MaxWidth="340"/>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>

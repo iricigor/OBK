@@ -62,6 +62,36 @@ URLs, so release and source-document links also need a manual review.
 
 ## Documentation screenshots
 
+For focused translation verification without opening a browser or modifying
+real accounts, use the same native harness with an isolated output directory:
+
+```powershell
+dotnet run --project .\tools\GuideCapture\GuideCapture.csproj -c Release `
+  -p:LocalBuild=false -- <output-directory> --translation
+```
+
+This captures the actual message action, short/long consent dialogs and Settings
+in both themes using fictional data.
+
+`MessageTranslation` is the shared, network-free translation policy. It renders
+only the subject/body through the existing inert HTML parser and percent-encodes
+the complete plain text. Prefilled Google Translate URLs are limited to 1,900
+encoded characters, including query overhead; longer payloads use an empty
+translator URL and require explicit clipboard consent, never truncation.
+The website query parameters are a convention, not a guaranteed API.
+The shared consent workflow copies only a confirmed long request and aborts
+before launch if copying fails. No API key, HTTP translation client, browser
+automation, translation cache or school-side write is involved.
+
+Windows stores `MessageTranslationEnabled` in the existing appearance JSON;
+Android stores `message_translation_enabled` in app-private preferences.
+Both default to true when absent. Czech hides the controls without rewriting
+the saved preference. Windows uses a `Floater` containing a native button in
+the `FlowDocument`; Android uses a centered responsive grid above the label.
+Consent is required on every invocation. Android verification launches can add
+`--ez obk_verification_translation true` alongside `obk_verification` to include
+a fictional long-message fallback fixture; this hook is Debug-only.
+
 The full guide's source baseline and capture methods are recorded in
 `docs\user-guide\captures.json`. Reproduce its Windows pairs with the
 repository's capture-only harness:

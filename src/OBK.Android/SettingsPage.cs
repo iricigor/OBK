@@ -18,6 +18,8 @@ internal sealed class SettingsPage : ContentPage
     private readonly SwitchRow notifications = CreateSwitchRow(AppStrings.SettingsNotifications, AppStrings.SettingsNotificationsDescription);
     private readonly SwitchRow emptyNotifications =
         CreateSwitchRow(AppStrings.SettingsEmptyNotifications, AppStrings.SettingsEmptyNotificationsDescription);
+    private readonly SwitchRow translation =
+        CreateSwitchRow(SharedStrings.TranslationSettings, SharedStrings.TranslationSettingsDescription);
     private readonly VerticalStackLayout notificationsBlocked = new() { Spacing = 8, IsVisible = false };
     private AvailableUpdate? availableUpdate;
     private CancellationTokenSource? updateCancellation;
@@ -53,6 +55,10 @@ internal sealed class SettingsPage : ContentPage
         alwaysRefreshAllChildren.Toggle.IsToggled = ReaderPreferences.AlwaysRefreshAllChildren;
         alwaysRefreshAllChildren.Toggle.Toggled += (_, args) =>
             ReaderPreferences.AlwaysRefreshAllChildren = args.Value;
+        translation.Toggle.IsToggled = ReaderPreferences.MessageTranslationEnabled;
+        translation.Toggle.Toggled += (_, args) => ReaderPreferences.MessageTranslationEnabled = args.Value;
+        var translationSection = Section(SharedStrings.TranslationAction, translation.View);
+        translationSection.IsVisible = MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
         var repository = ReaderTheme.StartAlignedButton(new Button
         {
             Text = SharedStrings.RepositoryLink,
@@ -176,6 +182,7 @@ internal sealed class SettingsPage : ContentPage
                         RowTitle(AppStrings.SettingsReadingSize, AppStrings.SettingsReadingSizeDescription), readingSize,
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
                         RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density),
+                    translationSection,
                     Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View),
                     GradeSettings(accounts ?? []),
                     Section(AppStrings.SettingsSectionChecks,

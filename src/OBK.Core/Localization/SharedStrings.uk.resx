@@ -556,4 +556,15 @@
   <data name="ErrorGradeEstimation" xml:space="preserve"><value>Неправильне налаштування оцінювання. Введіть додаток від 0,01 до 0,99 із не більше ніж двома десятковими знаками.</value></data>
   <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Оцінки з мінусом використовують ваше налаштування, а не числове значення школи. Початкові оцінки та шкільні середні не змінюються.</value></data>
   <data name="MarksEstimatedValue" xml:space="preserve"><value>Оцінене числове значення: {0}*. Використовує ваш додаток для мінуса, а не значення школи.</value></data>
+  <data name="TranslationAction" xml:space="preserve"><value>Перекласти</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Увімкнути переклад повідомлень</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Показувати кнопку Перекласти, щоб після підтвердження відкрити повідомлення в Google Перекладачі. Мова інтерфейсу не змінюється.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Перекласти в браузері?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>Тему й текст повідомлення буде надіслано в Google Перекладач. Потрібне підключення до інтернету. Текст може з'явитися в історії браузера. Машинний переклад може бути неточним. Оригінальне повідомлення залишається без змін. Цю функцію можна вимкнути в Налаштуваннях.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Мова перекладу</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Відкрити Google Перекладач</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Копіювати текст і відкрити перекладач</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>Повідомлення задовге для посилання із заповненим текстом. Продовження скопіює повну тему й текст у буфер обміну та відкриє Google Перекладач без тексту. Вставте його там; якщо Google відхилить довжину, вставляйте менші частини вручну. Інші програми можуть мати доступ до буфера обміну.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Не вдалося відкрити Google Перекладач у браузері. Перевірте, чи встановлено браузер, і спробуйте ще раз.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Не вдалося скопіювати повідомлення в буфер обміну. Google Перекладач не було відкрито. Спробуйте ще раз.</value></data>
 </root>

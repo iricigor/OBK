@@ -100,6 +100,8 @@ public sealed class MainViewModel : ObservableObject
             _ => GradeEnabled);
         ToggleGradeEstimationCommand = new AsyncCommand(_ => Theme.SetGradeEstimationAsync(
             Theme.GradeEstimation.WithValue(null, Theme.GradeEstimation.Shared with { Enabled = !GradeEnabled })), ReportError);
+        ToggleMessageTranslationCommand = new AsyncCommand(
+            _ => Theme.SetMessageTranslationEnabledAsync(!Theme.MessageTranslationEnabled), ReportError);
         OpenSettingsCommand = new RelayCommand(_ => SettingsOpen = true);
         CloseSettingsCommand = new RelayCommand(_ => SettingsOpen = false);
         SwitchSchoolCommand = new RelayCommand(_ => openLogin(true, null), _ => CanChangeAccount);
@@ -178,6 +180,7 @@ public sealed class MainViewModel : ObservableObject
         Marks.UpdateEstimation();
     }
     internal void DetachSettings() => Theme.PropertyChanged -= GradeSettingsChanged;
+    public ICommand ToggleMessageTranslationCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ICommand CloseSettingsCommand { get; }
     public bool SettingsOpen

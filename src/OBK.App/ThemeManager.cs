@@ -16,6 +16,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     private bool? allChildren;
     private bool alwaysRefreshAllChildren;
     private int refreshIntervalMinutes;
+    private bool messageTranslationEnabled = true;
     private readonly SemaphoreSlim saveGate = new(1, 1);
     public string Theme => theme;
     public string ReadingSize => readingSize;
@@ -34,6 +35,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     public bool AlwaysRefreshAllChildren => alwaysRefreshAllChildren;
     public int RefreshIntervalMinutes => refreshIntervalMinutes;
     public GradeEstimationSettings GradeEstimation { get; private set; } = new();
+    public bool MessageTranslationEnabled => messageTranslationEnabled;
+    public bool TranslationAvailable => MessageTranslation.IsAvailable(messageTranslationEnabled, LanguageSettings.Code);
+    public bool TranslationSettingVisible => MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
 
     public async Task InitializeAsync()
     {
@@ -63,6 +67,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         Notify(nameof(AlwaysRefreshAllChildren));
         refreshIntervalMinutes = loaded.RefreshIntervalMinutes;
         Notify(nameof(RefreshIntervalMinutes));
+        messageTranslationEnabled = loaded.MessageTranslationEnabled;
+        Notify(nameof(MessageTranslationEnabled));
+        Notify(nameof(TranslationAvailable));
     }
 
     public async Task ToggleAsync() => await SetAsync(IsDark ? "Light" : "Dark");
@@ -112,7 +119,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         try
         {
             var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren,
-                refreshIntervalMinutes, GradeEstimation);
+                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled);
             await Task.Run(() =>
             {
                 var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -153,6 +160,15 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         selected.Validate();
         GradeEstimation = selected;
         Notify(nameof(GradeEstimation));
+        await SaveAsync();
+    }
+
+    public async Task SetMessageTranslationEnabledAsync(bool enabled)
+    {
+        if (messageTranslationEnabled == enabled) return;
+        messageTranslationEnabled = enabled;
+        Notify(nameof(MessageTranslationEnabled));
+        Notify(nameof(TranslationAvailable));
         await SaveAsync();
     }
 
@@ -210,5 +226,5 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
 
     private sealed record ThemeSettings(string Theme, string? ReadingSize = null, string? ListDensity = null,
         bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0,
-        GradeEstimationSettings? GradeEstimation = null);
+        GradeEstimationSettings? GradeEstimation = null, bool MessageTranslationEnabled = true);
 }
