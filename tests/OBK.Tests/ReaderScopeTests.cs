@@ -153,6 +153,112 @@ public sealed class ReaderScopeTests
     });
 
     [Fact]
+    public Task MarksOverviewRoutesKeepScopePreferencesAndUnreadAssessments() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Same name", "Sample school");
+        store.SaveAccount(School, "tomas", "Same name", "Sample school");
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        store.SaveAccount(School, "empty", "No marks", "Sample school");
+        store.SaveAccount(School, "text", "Text grades", "Sample school");
+        var date = Year.Start.ToString("O");
+        store.SaveMarks(School, "text", new(new MarksData
+        {
+            Subjects = [new()
+            {
+                Subject = new() { Id = "art", Name = "Art" },
+                Marks = [new()
+                {
+                    Id = "text", SubjectId = "art", MarkText = "Excellent", Weight = 1,
+                    MarkDate = date, EditDate = date
+                }]
+            }]
+        }, null));
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "anna");
+        await SettleAsync(vm);
+        vm.ShowMarksOverviewCommand.Execute(null);
+        var marks = vm.Marks;
+        Assert.True(vm.ShowingAllChildren);
+        var account = vm.Account;
+        var unread = marks.NewCount;
+        marks.Search = "2";
+        marks.ShowGraph = true;
+        var entries = marks.Entries;
+        marks.SelectedEntry = entries.First();
+        marks.HoveredMarkId = "new";
+        var anna = marks.ChildOverviews.Single(child => child.Owner.Username == "anna");
+        marks.OpenOverviewCommand.Execute(anna);
+        Assert.False(marks.HasSubject);
+        Assert.Null(marks.SelectedEntry);
+        Assert.False(marks.HasAssessment);
+        Assert.Null(marks.History);
+        Assert.Null(marks.HoveredMarkId);
+        Assert.Equal("anna", marks.OverviewAccount!.Username);
+        Assert.All(marks.OverviewSubjects, entry => Assert.Equal("anna", entry.Owner.Username));
+        Assert.True(vm.ShowingAllChildren);
+        Assert.Equal(account, vm.Account);
+        Assert.Same(entries, marks.Entries);
+        Assert.Equal("2", marks.Search);
+        Assert.True(marks.ShowGraph);
+        Assert.Equal(unread, marks.NewCount);
+
+        var restored = Reader(store, directory, theme: vm.Theme);
+        await restored.RestoreStateAsync(vm.CaptureState());
+        Assert.False(restored.Marks.HasSubject);
+        Assert.Equal("anna", restored.Marks.OverviewAccount!.Username);
+        Assert.True(restored.Marks.ShowGraph);
+        Assert.Equal("2", restored.Marks.Search);
+
+        var tomas = marks.ChildOverviews.Single(child => child.Owner.Username == "tomas");
+        marks.OpenOverviewCommand.Execute(tomas);
+        Assert.All(marks.OverviewSubjects, entry => Assert.Equal("tomas", entry.Owner.Username));
+        var empty = marks.ChildOverviews.Single(child => child.Owner.Username == "empty");
+        Assert.Empty(empty.Grades);
+        marks.OpenOverviewCommand.Execute(empty);
+        Assert.Equal("No marks · Overview", marks.OverviewTitle);
+        Assert.Empty(marks.OverviewSubjects);
+        var text = marks.ChildOverviews.Single(child => child.Owner.Username == "text");
+        Assert.Empty(text.Grades);
+        marks.OpenOverviewCommand.Execute(text);
+        Assert.Equal("Art", Assert.Single(marks.OverviewSubjects).Title);
+        Assert.Empty(marks.OverviewOverall);
+
+        marks.SelectedEntry = entries.First();
+        vm.ShowMarksOverviewCommand.Execute(null);
+        Assert.Null(marks.OverviewAccount);
+        Assert.False(marks.HasSubject);
+        Assert.Equal(9, marks.OverviewSubjects.Count);
+        Assert.Same(entries, marks.Entries);
+        Assert.True(marks.ShowGraph);
+        Assert.Equal(unread, marks.NewCount);
+        vm.SelectedFolder = Folder(vm, "received");
+        await SettleAsync(vm);
+        vm.SettingsOpen = true;
+        vm.ShowMarksOverviewCommand.Execute(null);
+        Assert.True(vm.ShowMarks);
+        Assert.False(vm.SettingsOpen);
+        Assert.False(marks.HasSubject);
+
+        marks.OpenOverviewCommand.Execute(tomas);
+        await vm.SelectAccountAsync(Child(vm, "anna"));
+        await SettleAsync(vm);
+        Assert.Null(marks.OverviewAccount);
+        marks.IsRecent = true;
+        marks.Search = "";
+        marks.SelectedEntry = marks.Entries.First();
+        var recent = marks.Entries;
+        var remaining = marks.NewCount;
+        vm.ShowMarksOverviewCommand.Execute(null);
+        Assert.False(vm.ShowingAllChildren);
+        Assert.Same(recent, marks.Entries);
+        Assert.True(marks.IsRecent);
+        Assert.False(marks.HasAssessment);
+        Assert.False(marks.HasSubject);
+        Assert.All(marks.OverviewSubjects, entry => Assert.Equal("anna", entry.Owner.Username));
+        Assert.Equal(remaining, marks.NewCount);
+    });
+
+    [Fact]
     public Task AllChildrenMergesArchivesCountsNewMessagesAndOnlyExplicitSelectionOpensThem() => RunAsync(async (store, directory) =>
     {
         await Task.Run(() =>

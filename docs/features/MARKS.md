@@ -125,14 +125,17 @@ Komens evaluation classification are outside this implementation.
 
 ## Using marks
 
-### Planned Windows overview navigation
+### Windows overview navigation
 
-Tracked separately as the navigation phase of #109. Reuse the child-wide
-summary above the subject list as a clickable overview entry; selecting
-**Marks** in the sidebar also returns to the scope-appropriate overview.
-Both routes retain child scope, search, list position and chart preference,
-without acknowledging unopened assessments. No additional subject-header
-return button or child-wide chart calculation is included in this phase.
+Click a child's summary or **Show overview** above the subject list to return
+to that child's overall page. The entry remains available when no numeric
+gauge can be calculated. In **All children**, it shows only that child's
+subjects without changing the account scope or the left-hand list.
+
+Selecting **Marks** in the sidebar, including while Marks is already active,
+returns to the overview for the current account scope. Both routes retain
+search, list position and chart preference, and do not acknowledge unopened
+assessments. These are navigation controls, not new child-wide charts.
 
 Choose **Marks** in Windows navigation or the Android drawer. **Subjects**
 shows the school's averages; **Recent marks** lists individual assessments,

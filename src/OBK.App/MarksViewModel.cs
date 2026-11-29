@@ -4,6 +4,12 @@ using System.Windows.Input;
 
 namespace OBK.App;
 
+public sealed record ChildMarksOverview(Login Owner, IReadOnlyList<OverallGrade> Grades)
+{
+    public string Label => Owner.ChildName ?? Owner.SchoolName ?? Owner.Username;
+    public string AccessibleName => Label + ", " + SharedStrings.MarksShowOverview;
+}
+
 public sealed class MarksViewModel : ObservableObject
 {
     private readonly LocalStore store;
@@ -34,12 +40,14 @@ public sealed class MarksViewModel : ObservableObject
         OpenMarkCommand = new AsyncCommand(p => p is string id && SelectedSubject?.Assessments
             .FirstOrDefault(entry => entry.Assessment!.Id == id) is { } assessment ? OpenAsync(assessment) : Task.CompletedTask,
             reportError, _ => !Busy);
+        OpenOverviewCommand = new RelayCommand(p => ShowOverview((p as ChildMarksOverview)?.Owner), _ => !Busy);
     }
 
     public ICommand RefreshCommand { get; }
     public ICommand OpenEntryCommand { get; }
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
+    public ICommand OpenOverviewCommand { get; }
     public bool ShowBars
     {
         get => chart == SubjectChartMode.Bars;
@@ -63,6 +71,14 @@ public sealed class MarksViewModel : ObservableObject
     }
     public GradeHistory? History { get; private set; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
+    public IReadOnlyList<ChildMarksOverview> ChildOverviews { get; private set; } = [];
+    public bool HasChildOverviews => ChildOverviews.Count > 0;
+    public Login? OverviewAccount { get; private set; }
+    public string OverviewTitle => OverviewAccount is { } owner
+        ? Localized.Format(SharedStrings.MarksChildOverview, owner.ChildName ?? owner.SchoolName ?? owner.Username)
+        : SharedStrings.MarksOverview;
+    public IReadOnlyList<OverallGrade> OverviewOverall => OverviewAccount is { } owner
+        ? ChildOverviews.Single(child => Same(child.Owner, owner)).Grades : Overall;
     public IReadOnlyList<MarksEntry> OverviewSubjects { get; private set; } = [];
     private string? hoveredMarkId;
     public string? HoveredMarkId { get => hoveredMarkId; set => Set(ref hoveredMarkId, value); }
@@ -114,7 +130,7 @@ public sealed class MarksViewModel : ObservableObject
             var settings = estimation();
             catalog = await Task.Run(() => MarksCatalog.Read(store, scope, settings));
             Overall = GradeScale.Overall(catalog);
-            OverviewSubjects = catalog.Subjects();
+            UpdateOverviews();
             Apply();
             Notify(nameof(Notice));
             Notify(nameof(HasNotice));
@@ -133,11 +149,45 @@ public sealed class MarksViewModel : ObservableObject
     {
         catalog = new(catalog.Accounts, estimation());
         Overall = GradeScale.Overall(catalog);
-        OverviewSubjects = catalog.Subjects();
+        UpdateOverviews();
         Apply();
         Notify(nameof(Overall));
         Notify(nameof(OverviewSubjects));
         Notify(nameof(HasOverall));
+    }
+
+    private static bool Same(Login left, Login right) => left.Url == right.Url && left.Username == right.Username;
+
+    private void UpdateOverviews()
+    {
+        ChildOverviews = catalog.Accounts.Select(account => new ChildMarksOverview(account.Owner,
+            GradeScale.Overall(new MarksCatalog([account], catalog.Estimation)))).ToArray();
+        if (OverviewAccount is { } owner)
+            OverviewAccount = ChildOverviews.FirstOrDefault(child => Same(child.Owner, owner))?.Owner;
+        UpdateOverviewContent();
+        Notify(nameof(ChildOverviews));
+        Notify(nameof(HasChildOverviews));
+    }
+
+    private void UpdateOverviewContent()
+    {
+        OverviewSubjects = catalog.Subjects().Where(entry => OverviewAccount is null || Same(entry.Owner, OverviewAccount)).ToArray();
+        Notify(nameof(OverviewAccount));
+        Notify(nameof(OverviewTitle));
+        Notify(nameof(OverviewOverall));
+        Notify(nameof(OverviewSubjects));
+    }
+
+    public void ShowOverview(Login? owner = null)
+    {
+        OverviewAccount = owner is null ? null : ChildOverviews.Single(child => Same(child.Owner, owner)).Owner;
+        SelectedEntry = null;
+        SelectedSubject = null;
+        SelectedAssessment = null;
+        HoveredMarkId = null;
+        UpdateOverviewContent();
+        Notify(nameof(HasSubject));
+        Notify(nameof(HasAssessment));
     }
 
     private void Apply()

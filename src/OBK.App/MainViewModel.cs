@@ -133,6 +133,12 @@ public sealed class MainViewModel : ObservableObject
             new("marks", SharedStrings.MarksTitle, "\uE9D5")
         ];
         selectedFolder = Navigation.Single(f => f.Key == "received");
+        ShowMarksOverviewCommand = new RelayCommand(_ =>
+        {
+            SettingsOpen = false;
+            SelectedFolder = Navigation.Single(folder => folder.Key == "marks");
+            Marks.ShowOverview();
+        }, _ => !Marks.Busy);
         RefreshFolder();
     }
 
@@ -142,6 +148,7 @@ public sealed class MainViewModel : ObservableObject
 
     public ThemeManager Theme { get; }
     public MarksViewModel Marks { get; }
+    public ICommand ShowMarksOverviewCommand { get; }
     public Func<Login, Task<string?>>? RequestMarksPassword { get; set; }
     public IReadOnlyList<DisplayOption<int>> RefreshIntervalOptions { get; } =
         RefreshIntervals.Minutes.Select(minutes => new DisplayOption<int>(minutes, RefreshIntervals.Label(minutes))).ToArray();
@@ -367,6 +374,7 @@ public sealed class MainViewModel : ObservableObject
         {
             if (!Set(ref selectedFolder, value) || value is null) return;
             SettingsOpen = false;
+            if (value.Key == "marks") Marks.ShowOverview();
             Notify(nameof(ShowMessages));
             Notify(nameof(ShowMarks));
             RefreshFolder();
@@ -668,11 +676,11 @@ public sealed class MainViewModel : ObservableObject
         MessageSort Sort, ListGrouping Grouping, Dictionary<string, MessageKey> MessageIds,
         bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded,
         bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null,
-        bool MarksBars = false, bool MarksGraph = false);
+        bool MarksBars = false, bool MarksGraph = false, Login? MarksOverviewAccount = null);
 
     public ReaderState CaptureState() => new(Account, year, SelectedFolder?.Key ?? "received", SearchText,
         Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded, Marks.IsRecent, Marks.Search,
-        Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph);
+        Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph, Marks.OverviewAccount);
 
     public async Task RestoreStateAsync(ReaderState state)
     {
@@ -693,6 +701,7 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(ShowMarks));
         Marks.IsRecent = state.MarksRecent;
         Marks.Search = state.MarksSearch;
+        Marks.ShowOverview(state.MarksOverviewAccount);
         Marks.RestoreSelection(state.MarksSelectionKey, state.MarksAssessmentId);
         FolderReady = RefreshFolderAsync();
         await FolderReady;
