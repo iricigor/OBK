@@ -33,6 +33,12 @@ function Assert-Rejected([scriptblock]$Action, [string]$Message) {
 $parameters = @{ Files = @('OBK.exe', 'OBK.dll', 'OBK.Core.dll'); Version = '1.0.7'; CertificateThumbprint = $thumbprint }
 & $verifier @parameters
 
+$parameters.Version = '1.1.47'
+$metadata.ProductVersion = '1.1.47'
+& $verifier @parameters
+$parameters.Version = '1.0.7'
+$metadata.ProductVersion = '1.0.7'
+
 $mockSignature.Status = 'NotSigned'
 Assert-Rejected { & $verifier @parameters } 'Invalid embedded Authenticode signature'
 & $verifier -Files 'OBK.exe' -Version '1.0.7' -MetadataOnly

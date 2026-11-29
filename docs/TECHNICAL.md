@@ -231,17 +231,23 @@ disable checks yet; only HTTPS assets from this repository's releases are used.
 
 ## Application icon
 
-The **Bold box** icon represents messages kept locally: a flat blue tile, solid
-white archive box, separated lid, and a large envelope emblem.
+The **Layered bookmark** icon represents saved school information and offline
+reading: a blue rear page, off-white front page and a left-offset teal bookmark.
+It follows the approved mockup variant 1 in #102, with no enclosing Windows tile or glow.
+The front page has a thin gray-blue outline for separation from light backgrounds;
+the same outlined artwork is used in both themes and by the Windows shell.
 `tools\make_app_icon.py` generates both `src\OBK.App\Assets\OBK.ico` for the Windows
 executable, windows, and installer, and
 `src\OBK.Android\Resources\AppIcon\obk.png` for the Android launcher and splash.
-Both platforms use the same geometry and the interface's blue accent (`#0F6CBD`).
+Both platforms use the same authored geometry and blue/teal palette.
 Windows includes 16, 20, 24, 32, 40, 48, 64, 128, and 256 px frames; frames up to
-32 px use pixel-aligned shapes and a single blue V on the white box, omitting the
-inset envelope panel to keep the title-bar and taskbar icon clear. Larger frames
-retain the detailed emblem. The 512 px Android image leaves
-space around the box so circular launcher masks do not clip the white artwork.
+32 px use pixel-aligned pages, solid colors and a visible bookmark notch for
+title-bar and taskbar clarity. Larger frames use gently slanted pages and
+restrained shading. The 512 px Android image centers 288 px artwork so it fits
+the central 72 dp circular mask of Android's 108 dp adaptive foreground.
+MAUI supplies an opaque navy (`#163A5F`) launcher background; the Windows
+background remains transparent. The Pillow generator is the editable source;
+the generated concept sheet is not used as a raster source.
 
 Regenerate and check both assets with Pillow installed:
 
@@ -772,13 +778,14 @@ manifest.
 
 ### Android release signing
 
-The Release workflow builds Windows and Android for the same `1.0.<build ID>`
+The Release workflow builds Windows and Android for the same `1.1.<build ID>`
 version. Android's `versionName` is that version and its integer `versionCode`
 is `<build ID> + 1` (maximum 2,100,000,000), greater than the preview's code 1
 and increasing with Release workflow run numbers. Re-running an unpublished
 release preserves its version; published commits are skipped rather than
 overwriting historical assets. Keep the Release workflow/run-number lineage
-and package ID `cz.obk.reader` stable. A future versioning change must preserve
+and package ID `cz.obk.reader` stable. The move from 1.0 to 1.1 does not reset
+the build ID or Android version code. A future versioning change must preserve
 increasing version codes.
 
 Generate the permanent release key locally with JDK 21 `keytool`. The helper
@@ -871,18 +878,18 @@ $env:JAVA_HOME = "$env:LOCALAPPDATA\Microsoft\jdk-21"
 try {
   $env:OBK_ANDROID_KEYSTORE_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Keystore password' -AsSecureString)).Password
   $env:OBK_ANDROID_KEY_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Key password' -AsSecureString)).Password
-  .\packaging\build_android_release.ps1 -Version 1.0.7 `
+  .\packaging\build_android_release.ps1 -Version 1.1.47 `
     -KeystorePath "$HOME\.obk-signing\obk-release.keystore" -KeyAlias obk
 } finally {
   Remove-Item Env:\OBK_ANDROID_KEYSTORE_PASSWORD, Env:\OBK_ANDROID_KEY_PASSWORD -ErrorAction SilentlyContinue
 }
 ```
 
-Choose an appropriate newer version for an update; example `1.0.7` is not a
+Choose an appropriate newer version for an update; example `1.1.47` is not a
 version reservation. PR Android checks run `tests\android_release.Tests.ps1`
 with a disposable test key, never production secrets. The tests build two
-consecutive Release versions and check signatures, versions, checksums, fixture
-exclusion, missing passwords, incorrect alias/password, signer mismatch,
+consecutive build IDs across the 1.0-to-1.1 transition and check signatures,
+versions, checksums, fixture exclusion, missing passwords, incorrect alias/password, signer mismatch,
 version mismatch, and invalid APK rejection. Test APKs are not published.
 
 Before merge, the user must verify a release-signed APK on Android 10+ and
@@ -906,10 +913,17 @@ activation (#38) is independent and retains its existing behavior.
 Android Settings exposes the installed display version and **Check for updates**.
 Opening Settings or starting the app never checks for releases; a check contacts
 GitHub only after the user taps the button. The latest stable release must contain
-exactly one `OBK-1.0.<build ID>-android.apk` and `ANDROID-SHA256SUMS.txt`, with
-canonical HTTPS download URLs for that release in `iricigor/OBK`. A newer release
+exactly one `OBK-1.1.<build ID>-android.apk` (or a historical 1.0 APK) and
+`ANDROID-SHA256SUMS.txt`, with canonical HTTPS download URLs for that release in
+`iricigor/OBK`. A newer release
 with missing or invalid Android assets is reported as a check failure, not as
 an up-to-date installation. Older/equal, draft and prerelease versions are not offered.
+
+Android readers built before 1.1 only recognize 1.0 release tags and will report
+a check failure for the first 1.1 release. Upgrade those readers by downloading
+the release APK manually and installing it over the existing app with the same
+signing identity; do not uninstall or reset the archive. The 1.1 reader supports
+both 1.0 and 1.1 release assets.
 
 **Download update** downloads to the app-private `cache/updates` directory using
 the shared updater's SHA-256 verification and 500 MiB limit, including streamed
@@ -1363,7 +1377,7 @@ retrieval still need independent verification.
 
 ## Windows installer and releases
 
-Download `OBK-1.0.N-windows-x64-setup.exe` from this repository's
+Download `OBK-1.1.N-windows-x64-setup.exe` from this repository's
 [GitHub Releases](https://github.com/iricigor/OBK/releases). The installer bundles
 the self-contained 64-bit .NET/WPF app, SQLite, an inert HTML parser, and
 dependency licenses. Windows 10 or later is required; users do not need Python,
@@ -1379,7 +1393,7 @@ Verify the download's origin and compare its SHA-256 hash with the
 release's `SHA256SUMS.txt` before deciding whether to run it:
 
 ```powershell
-Get-FileHash .\OBK-1.0.0-windows-x64-setup.exe -Algorithm SHA256
+Get-FileHash .\OBK-1.1.0-windows-x64-setup.exe -Algorithm SHA256
 ```
 
 Reinstalling a newer version upgrades the same application directory and removes
@@ -1395,13 +1409,14 @@ Pull requests targeting `main` run **Validation** on Windows: .NET mocked API,
 cache-format compatibility, DPAPI and attachment tests,
 an installer build, and silent install/start/uninstall verification. The
 `windows-installer` workflow artifact contains the installer and its checksum
-for manual verification; PR artifacts use placeholder version `1.0.0` and are
+for manual verification; PR artifacts use placeholder version `1.1.0` and are
 not published releases. The same validation supports GitHub's merge queue.
 
 After each push to `main` (including a PR merge), **Release** repeats those
 checks and publishes the installer only after they pass. Releases are numbered
-`v1.0.<build ID>`, where the build ID is the **Release** workflow's run number
-(earlier releases used `v0.1.N`; `1.0` versions supersede them for updates). The tag targets the exact
+`v1.1.<build ID>`, where the build ID is the **Release** workflow's continuing run
+number (earlier releases used `v0.1.N` and `v1.0.N`). The minor-version bump does
+not reset that run number. The tag targets the exact
 validated commit, not whichever commit happens to be latest on `main`.
 Release runs are serialized with a queue of up to 100 pending runs so multiple
 merges do not compete for a version; GitHub does not guarantee dispatch order.
@@ -1458,8 +1473,8 @@ To build an installer, install the .NET 10 SDK and Inno Setup 6
 
 ```powershell
 dotnet test .\tests\OBK.Tests\OBK.Tests.csproj -c Release
-.\packaging\build_installer.ps1 -Version 1.0.0
-.\packaging\verify_installer.ps1 -Installer .\dist\OBK-1.0.0-windows-x64-setup.exe
+.\packaging\build_installer.ps1 -Version 1.1.0
+.\packaging\verify_installer.ps1 -Installer .\dist\OBK-1.1.0-windows-x64-setup.exe
 ```
 
 For a non-default compiler location, pass `-Iscc "C:\path\to\ISCC.exe"` to the

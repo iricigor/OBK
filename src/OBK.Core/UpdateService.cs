@@ -96,11 +96,11 @@ public sealed class UpdateService : IDisposable
             var root = document.RootElement;
             if (root.GetProperty("draft").GetBoolean() || root.GetProperty("prerelease").GetBoolean()) return null;
             var tag = root.GetProperty("tag_name").GetString();
-            if (!Regex.IsMatch(tag ?? "", @"^v1\.0\.(0|[1-9]\d*)$") ||
+            if (!Regex.IsMatch(tag ?? "", @"^v1\.[01]\.(0|[1-9]\d*)$") ||
                 !TryParseVersion(tag, out var version) || version.Build >= 2100000000)
                 throw new ObkException(SharedStrings.ErrorUpdateCheckFailed);
             if (version <= installed) return null;
-            var name = $"OBK-1.0.{version.Build}-android.apk";
+            var name = $"OBK-{version.Major}.{version.Minor}.{version.Build}-android.apk";
             var assets = root.GetProperty("assets").EnumerateArray().ToArray();
             Uri Asset(string assetName)
             {

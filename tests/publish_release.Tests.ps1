@@ -3,7 +3,8 @@ $publisher = Join-Path (Split-Path $PSScriptRoot -Parent) 'packaging\publish_rel
 $calls = [Collections.Generic.List[string]]::new()
 $windowsHash = 'a' * 64
 $androidHash = 'b' * 64
-$androidChecksum = "$androidHash  OBK-1.0.7-android.apk"
+$version = '1.0.7'
+$androidChecksum = "$androidHash  OBK-$version-android.apk"
 $missingApk = $false
 $uploadFails = $false
 $published = $false
@@ -12,7 +13,7 @@ $signatureStatus = 'Valid'
 
 function Get-Item {
     param([string]$LiteralPath, [string]$ErrorAction)
-    [pscustomobject]@{ FullName = $LiteralPath; VersionInfo = [pscustomobject]@{ ProductName = 'OBK'; ProductVersion = '1.0.7' } }
+    [pscustomobject]@{ FullName = $LiteralPath; VersionInfo = [pscustomobject]@{ ProductName = 'OBK'; ProductVersion = $version } }
 }
 
 function Get-AuthenticodeSignature {
@@ -36,7 +37,7 @@ function Get-FileHash {
 function Get-Content {
     param([string]$LiteralPath, [switch]$Raw)
     if ($LiteralPath.EndsWith('ANDROID-SHA256SUMS.txt')) { return $androidChecksum }
-    "$windowsHash  OBK-1.0.7-windows-x64-setup.exe"
+    "$windowsHash  OBK-$version-windows-x64-setup.exe"
 }
 
 function gh {
@@ -61,6 +62,17 @@ if ($upload.Count -ne 1 -or $upload[0] -notlike '*OBK-1.0.7-windows-x64-setup.ex
     throw 'Both platform assets and their checksum files must be uploaded.'
 }
 if ($calls[-1] -notlike 'release edit *--draft=false*') { throw 'Publication must follow upload.' }
+
+$calls.Clear()
+$version = '1.1.47'
+$androidChecksum = "$androidHash  OBK-$version-android.apk"
+& $publisher -Version $version -SignWindowsRelease -WindowsCertificateThumbprint $thumbprint
+$upload = @($calls | Where-Object { $_ -like 'release upload *' })
+if ($upload.Count -ne 1 -or $upload[0] -notlike '*v1.1.47*OBK-1.1.47-windows-x64-setup.exe*OBK-1.1.47-android.apk*') {
+    throw 'The 1.1 release must retain its full version in tags and both asset names.'
+}
+$version = '1.0.7'
+$androidChecksum = "$androidHash  OBK-$version-android.apk"
 
 $calls.Clear()
 & $publisher -Version '1.0.7' -SignWindowsRelease -WindowsCertificateThumbprint $thumbprint

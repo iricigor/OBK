@@ -30,7 +30,7 @@ internal static class AndroidUpdateInstaller
         using var archive = manager.GetPackageArchiveInfo(path, PackageInfoFlags.SigningCertificates | PackageInfoFlags.Signatures);
 #pragma warning restore CS0618
         if (archive is null || archive.PackageName != installed.PackageName ||
-            archive.VersionName != $"1.0.{update.Version.Build}" ||
+            archive.VersionName != $"{update.Version.Major}.{update.Version.Minor}.{update.Version.Build}" ||
             archive.LongVersionCode != (long)update.Version.Build + 1 ||
             archive.LongVersionCode <= installed.LongVersionCode)
             throw new ObkException(AppStrings.UpdateInvalidPackage);
