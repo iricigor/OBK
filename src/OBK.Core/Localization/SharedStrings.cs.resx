@@ -497,6 +497,9 @@
   <data name="MarksGraph" xml:space="preserve"><value>Graf</value></data>
   <data name="MarksChartToggleHint" xml:space="preserve"><value>Vyberte pro zobrazení grafu; opětovným výběrem ho skryjete. Najednou se zobrazuje pouze jeden graf.</value></data>
   <data name="MarksHistoryTitle" xml:space="preserve"><value>Vývoj průměru</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Informace o vývoji průměru</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Částečný vývoj: vynecháno {0} hodnocení.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Vývoj není dostupný.</value></data>
   <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Rekonstrukce z aktuálních známek a vah podle data hodnocení. Lepší průměr stoupá. Úpravy, odstranění a pozdě zadané známky mohou změnit dřívější body.</value></data>
   <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Vývoj není dostupný: nejsou k dispozici započítávané známky na stupnici 1–5.</value></data>
   <data name="MarksHistoryOmitted" xml:space="preserve"><value>Částečný vývoj. Počet vynechaných hodnocení: {0} (neznámá či nepodporovaná známka/váha). Tento výběr se může lišit od průměru školy.</value></data>

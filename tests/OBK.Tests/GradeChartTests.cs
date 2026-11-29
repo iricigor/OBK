@@ -251,9 +251,10 @@ public sealed class GradeChartTests
         var layout = GradeChart.History(history, 400);
         var dots = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent).ToArray();
         var months = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Line && shape.Ink == ChartInk.Grid && shape.Width == 0).ToArray();
-        Assert.Equal(3, months.Length);
-        foreach (var (line, days) in months.Zip(new[] { 1, 32, 62 }))
-            Assert.Equal(dots[0].X + 3 + (dots[^1].X - dots[0].X) * days / 63, line.X, 5);
+        Assert.Equal(4, months.Length);
+        Assert.Equal(52, months[0].X);
+        foreach (var (line, days) in months.Zip(new[] { 0, 30, 61, 91 }))
+            Assert.Equal(months[0].X + (dots[^1].X + 3 - months[0].X) * days / 92, line.X, 5);
         var target = Assert.Single(layout.Shapes, shape => shape.Ink == ChartInk.Target);
         Assert.True(target.Dashed);
         Assert.Equal(0, target.Height);
@@ -266,6 +267,58 @@ public sealed class GradeChartTests
         }
         var lowAverage = GradeHistory.For(Subject("1", Mark("a", "1", 1, 2)) with { TemporaryMark = "3" });
         Assert.Equal(3m, lowAverage.Maximum);
+    }
+
+    [Theory]
+    [InlineData("1.84", "2.3", true)]
+    [InlineData("2.16", "2.6", true)]
+    [InlineData("2.5", "3", true)]
+    [InlineData("2.5001", "3.1", false)]
+    public void HistoryRoundsMaximumUpToTenthsAndUsesHalfGradeGuidesOnlyThroughThree(
+        string average, string expectedMaximum, bool halfGrades)
+    {
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        var history = new GradeHistory([new(new(2026, 10, 9), decimal.Parse(average, culture))], GradeHistoryUnavailable.None);
+        Assert.Equal(decimal.Parse(expectedMaximum, culture), history.Maximum);
+        var layout = GradeChart.History(history, 400);
+        var grids = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Line && shape.Height == 0 && shape.Ink == ChartInk.Grid).ToArray();
+        var labels = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Text && shape.X == 0).ToArray();
+        Assert.Equal(halfGrades, labels.Any(shape => shape.Text == GradeScale.Format(1.5m)));
+        if (expectedMaximum == "2.6")
+        {
+            Assert.Equal(5, grids.Length);
+            Assert.DoesNotContain(labels, shape => shape.Text == GradeScale.Format(2.5m));
+        }
+        var target = history with { Points = [new(new(2026, 10, 9), 1)], Target = 2.21m };
+        Assert.Equal(2.3m, target.Maximum);
+    }
+
+    [Fact]
+    public void BothChartsStartAtTheFirstCalendarMonthWithoutInventingEarlierAssessments()
+    {
+        var first = Mark("a", "1", 1, 9) with { MarkDate = "2026-10-09T00:30:00+14:00" };
+        var last = Mark("b", "3", 1, 20) with { MarkDate = "2026-10-20T23:30:00-12:00" };
+        var subject = Subject("2", first, last);
+        var history = GradeHistory.For(subject);
+        var graph = GradeChart.History(history, 400);
+        var bars = GradeChart.Timeline(GradeScale.For(subject)!, 400);
+        var graphStart = Assert.Single(graph.Shapes, shape => shape.Ink == ChartInk.Grid && shape.Width == 0);
+        var barStart = Assert.Single(bars.Shapes, shape => shape.Ink == ChartInk.Grid && shape.Width == 0);
+        Assert.Equal(52, graphStart.X);
+        Assert.Equal(0, barStart.X);
+        var dot = graph.Shapes.First(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent);
+        Assert.Equal(52 + (400 - 52 - 40) * 8d / 19, dot.X + 3, 5);
+        Assert.Equal((400 - bars.Bars[0].Width) * 8d / 19, bars.Bars[0].X, 5);
+        var startLabel = new DateTime(2026, 10, 1).ToString(OBK.Core.Localization.SharedStrings.DateShortFormat,
+            OBK.Core.Localization.LanguageSettings.Culture);
+        Assert.Contains(graph.Shapes, shape => shape.Text == startLabel);
+        Assert.Contains(bars.Shapes, shape => shape.Text == startLabel);
+        Assert.Equal(2, history.Points.Count);
+        Assert.Equal(2, bars.Bars.Count);
+        Assert.Equal(new DateTime(2026, 10, 9), history.Points[0].Date);
+        var single = GradeChart.History(GradeHistory.For(Subject("1", first)), 400);
+        Assert.Contains(single.Shapes, shape => shape.Text == first.Date.ToString(
+            OBK.Core.Localization.SharedStrings.DateShortFormat, OBK.Core.Localization.LanguageSettings.Culture));
     }
 
     [Fact]

@@ -801,6 +801,23 @@ public sealed class PresentationTests
                             Assert.Equal(3, marksVm.History.Points.Count);
                             Assert.Equal(marksVm.History.AccessibleName,
                                 UIElementAutomationPeer.CreatePeerForElement(historyChart).GetName());
+                            var historyInfo = (Button)marksView.FindName("HistoryInfo");
+                            Assert.Equal(marksVm.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
+                            Assert.DoesNotContain(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Explanation);
+                            Assert.True(historyInfo.Focus());
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            var tooltip = Assert.IsType<ToolTip>(historyInfo.ToolTip);
+                            Assert.True(tooltip.IsOpen);
+                            Assert.Equal(marksVm.History.Explanation, Assert.IsType<TextBlock>(tooltip.Content).Text);
+                            historyInfo.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                                PresentationSource.FromVisual(historyInfo), 0, System.Windows.Input.Key.Escape)
+                                { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                            Assert.False(tooltip.IsOpen);
+                            ((IInvokeProvider)new ButtonAutomationPeer(historyInfo).GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.True(tooltip.IsOpen);
+                            Assert.True(graphToggle.Focus());
+                            Assert.False(tooltip.IsOpen);
                             Assert.True(Contrast(((SolidColorBrush)graphToggle.Foreground).Color,
                                 ((SolidColorBrush)graphToggle.Background).Color) >= 4.5);
                             ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
@@ -822,7 +839,8 @@ public sealed class PresentationTests
                             Assert.True(marksVm.ShowGraph);
                             Assert.True(historyChart.IsVisible);
                             Assert.Equal(1, marksVm.History!.OmittedCount);
-                            Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Explanation);
+                            Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Brief);
+                            Assert.Equal(marksVm.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "science");
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             main.UpdateLayout();

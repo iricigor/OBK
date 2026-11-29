@@ -231,11 +231,12 @@ public static class GradeChart
         if (width <= 0 || items.Count == 0) return new(shapes, [], height);
         var gap = items.Count > 20 ? 2.0 : 6.0;
         var barWidth = Math.Clamp((width - gap * (items.Count - 1)) / items.Count, 3, 24);
-        var centers = Place(items.Select(item => item.Mark.Date).ToArray(), width, barWidth, gap);
+        var first = items[0].Mark.Date;
+        var monthStart = new DateTime(first.Year, first.Month, 1);
+        var centers = Place(items.Select(item => item.Mark.Date).ToArray(), width, barWidth, gap, monthStart);
         var labels = barWidth >= 14;
         var baseline = labelTop + plot;
         shapes.Add(new(ChartShapeKind.Line, 0, baseline, width, 0, ChartInk.Grid));
-        var first = items[0].Mark.Date;
         var last = items[^1].Mark.Date;
         var bars = new List<ChartBar>();
         for (var index = 0; index < items.Count; index++)
@@ -266,16 +267,17 @@ public static class GradeChart
                 item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Grade ?? 0, Bold = true });
         }
         var axisTop = baseline + below;
-        var start = Label(0, axisTop, first.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.Start, ChartInk.Secondary);
+        var start = Label(0, axisTop, monthStart.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.Start, ChartInk.Secondary);
         var end = Label(width, axisTop, last.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.End, ChartInk.Secondary);
         shapes.Add(start);
-        if (last.Date != first.Date) shapes.Add(end);
-        for (var month = new DateTime(first.Year, first.Month, 1).AddMonths(1); month <= last.Date; month = month.AddMonths(1))
+        if (last.Date != monthStart) shapes.Add(end);
+        for (var month = monthStart; month <= last.Date; month = month.AddMonths(1))
         {
-            var x = Interpolate(centers, items.Select(item => item.Mark.Date.Date).ToArray(), month);
+            var x = month == monthStart ? 0 : Interpolate(centers, items.Select(item => item.Mark.Date.Date).ToArray(), month);
             shapes.Add(new(ChartShapeKind.Line, x, 0, 0, baseline, ChartInk.Grid));
             if (x > 70 && x < width - 70)
                 shapes.Add(Label(x, axisTop, month.ToString("MMMM", LanguageSettings.Culture), ChartAlign.Center, ChartInk.Secondary) with { Bold = true });
+            if (month.Year == last.Year && month.Month == last.Month) break;
         }
         return new(shapes, bars, height);
     }
@@ -288,32 +290,31 @@ public static class GradeChart
             return new(shapes, [], HistoryHeight);
         var points = history.Points;
         var plotWidth = width - left - right;
-        var span = (points[^1].Date - points[0].Date).TotalDays;
-        double X(GradeHistoryPoint point) => left + (span == 0 ? plotWidth / 2 :
-            (point.Date - points[0].Date).TotalDays / span * plotWidth);
+        var firstDate = new DateTime(points[0].Date.Year, points[0].Date.Month, 1);
+        var lastDate = points[^1].Date;
+        var span = (lastDate - firstDate).TotalDays;
+        double X(GradeHistoryPoint point) => left + (span == 0 ? 0 :
+            (point.Date - firstDate).TotalDays / span * plotWidth);
         var maximum = history.Maximum;
         double Y(decimal average) => top + (double)((average - 1) / (maximum - 1)) * plot;
-        var ticks = Enumerable.Range(1, (int)maximum).Select(grade => (decimal)grade).ToList();
-        if (maximum != decimal.Truncate(maximum))
-        {
-            if (maximum - ticks[^1] < 0.25m) ticks.RemoveAt(ticks.Count - 1);
-            ticks.Add(maximum);
-        }
+        var ticks = new List<decimal>();
+        for (decimal grade = 1, step = maximum <= 3 ? 0.5m : 1; grade <= maximum; grade += step)
+            ticks.Add(grade);
+        if (ticks[^1] != maximum) ticks.Add(maximum);
         foreach (var grade in ticks)
         {
             var y = Y(grade);
             shapes.Add(new(ChartShapeKind.Line, left, y, plotWidth, 0, ChartInk.Grid));
+            if (grade != maximum && maximum - grade < 0.25m) continue;
             shapes.Add(new(ChartShapeKind.Text, 0, y - 8, left - 8, 16, ChartInk.Secondary)
                 { Text = GradeScale.Format(grade), Align = ChartAlign.End, FontSize = 11 });
         }
-        var firstDate = points[0].Date;
-        var lastDate = points[^1].Date;
-        var month = new DateTime(firstDate.Year, firstDate.Month, 1);
+        var month = firstDate;
         while (month <= lastDate)
         {
             if (month >= firstDate)
             {
-                var x = left + (span == 0 ? plotWidth / 2 : (month - firstDate).TotalDays / span * plotWidth);
+                var x = left + (span == 0 ? 0 : (month - firstDate).TotalDays / span * plotWidth);
                 shapes.Add(new(ChartShapeKind.Line, x, top, 0, plot, ChartInk.Grid));
             }
             if (month.Year == lastDate.Year && month.Month == lastDate.Month) break;
@@ -341,10 +342,10 @@ public static class GradeChart
         var dateWidth = Math.Min(100, plotWidth / 2);
         shapes.Add(new(ChartShapeKind.Text, left, dateTop, dateWidth, 18, ChartInk.Secondary)
         {
-            Text = points[0].Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
+            Text = firstDate.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
             Align = ChartAlign.Start, FontSize = 11
         });
-        if (points.Count > 1)
+        if (lastDate != firstDate)
             shapes.Add(new(ChartShapeKind.Text, width - right - dateWidth, dateTop, dateWidth, 18, ChartInk.Secondary)
             {
                 Text = last.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
@@ -354,19 +355,20 @@ public static class GradeChart
     }
 
     // Keeps each bar at its date where possible, nudging neighbours apart so bars never overlap.
-    public static double[] Place(IReadOnlyList<DateTimeOffset> dates, double width, double barWidth, double gap)
+    public static double[] Place(IReadOnlyList<DateTimeOffset> dates, double width, double barWidth, double gap, DateTime? start = null)
     {
         var count = dates.Count;
         var result = new double[count];
         if (count == 0) return result;
         var min = barWidth / 2;
         var max = width - barWidth / 2;
-        var span = (dates[^1] - dates[0]).TotalDays;
+        var first = start ?? dates[0].Date;
+        var span = (dates[^1].Date - first).TotalDays;
         var step = barWidth + gap;
         for (var index = 0; index < count; index++)
         {
             var ideal = span <= 0 ? min + (max - min) * (count == 1 ? 0.5 : (double)index / (count - 1))
-                : min + (dates[index] - dates[0]).TotalDays / span * (max - min);
+                : min + (dates[index].Date - first).TotalDays / span * (max - min);
             result[index] = index == 0 ? Math.Max(min, ideal) : Math.Max(ideal, result[index - 1] + step);
         }
         for (var index = count - 1; index >= 0; index--)

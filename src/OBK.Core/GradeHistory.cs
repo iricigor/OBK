@@ -11,8 +11,11 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
     public bool Available => Unavailable == GradeHistoryUnavailable.None;
     public int OmittedCount { get; init; }
     public decimal? Target { get; init; }
-    public decimal Maximum => Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
-        Target ?? 1), 2, 5);
+    public decimal Maximum => decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
+        Target ?? 1), 2, 5) * 10) / 10;
+    public bool HasNotice => !Available || OmittedCount > 0;
+    public string Brief => !Available ? SharedStrings.MarksHistoryUnavailableBrief : OmittedCount > 0
+        ? Localized.Format(SharedStrings.MarksHistoryPartialBrief, OmittedCount) : "";
     private string Status => Unavailable switch
     {
         GradeHistoryUnavailable.NoGrades => SharedStrings.MarksHistoryNoGrades,

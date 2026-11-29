@@ -497,6 +497,9 @@
   <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
   <data name="MarksChartToggleHint" xml:space="preserve"><value>Auswählen, um dieses Diagramm anzuzeigen; erneut auswählen, um es auszublenden. Es wird jeweils nur ein Diagramm angezeigt.</value></data>
   <data name="MarksHistoryTitle" xml:space="preserve"><value>Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Informationen zum Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Teilweiser Verlauf: {0} ausgelassen.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Verlauf nicht verfügbar.</value></data>
   <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Aus aktuellen Noten und Gewichten nach Bewertungsdatum rekonstruiert. Bessere Durchschnitte steigen. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern.</value></data>
   <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Es gibt keine einbezogenen Noten auf der Skala 1–5.</value></data>
   <data name="MarksHistoryOmitted" xml:space="preserve"><value>Teilweiser Verlauf. Ausgelassene Bewertungen: {0} (unbekannte oder nicht unterstützte Note/Gewichtung). Diese Teilmenge kann vom Schuldurchschnitt abweichen.</value></data>

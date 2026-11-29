@@ -497,6 +497,9 @@
   <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
   <data name="MarksChartToggleHint" xml:space="preserve"><value>Select to show this chart; select again to hide it. Only one chart is shown at a time.</value></data>
   <data name="MarksHistoryTitle" xml:space="preserve"><value>Average history</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Average history information</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Partial history: {0} omitted.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>History unavailable.</value></data>
   <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Reconstructed from current grades and weights by assessment date. Better averages move upward. Edits, removals and late entries can change past points.</value></data>
   <data name="MarksHistoryNoGrades" xml:space="preserve"><value>History is unavailable: there are no contributing grades on the 1–5 scale.</value></data>
   <data name="MarksHistoryOmitted" xml:space="preserve"><value>Partial history. Omitted assessments: {0} (unknown or unsupported grade/weight). This subset may differ from the school average.</value></data>

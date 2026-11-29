@@ -157,13 +157,21 @@ match the school average within half a unit of its displayed precision
 (for example, 0.005 for two decimals). Prefix averages retain full decimal
 precision; only labels are rounded to two decimals. Same-day contributions
 form one point, and dates are spaced proportionally to elapsed days.
+Both graph and bar timelines start at the first assessment's calendar month
+start, with a vertical guide and no synthetic earlier grades.
 No known weighted grades, a missing school average for complete histories,
 and a complete-history mismatch have explicit explanations rather than a guessed graph.
 The grade axis places 1.00 at the top. Its maximum is the highest reconstructed
 average times 1.20, clamped to 2–5 and extended to include the school's numeric
-provisional grade when necessary (still capped at 5). A dashed horizontal line
+provisional grade when necessary (still capped at 5), then rounded upward to the
+next 0.1. When that maximum is at most 3.00, horizontal guides use 0.50 intervals;
+otherwise they use whole grades. A dashed horizontal line
 marks that provisional grade; missing or unsupported targets are labeled and
 not invented. Pale vertical lines mark calendar month starts.
+Detailed explanations are available from the information icon beside the
+history heading: hover, keyboard focus or click on Windows; tap for a native
+information dialog on Android. A brief partial/omitted-count or unavailable
+notice remains visible, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
 Combined all-subject history and modified-grade conversions are out of scope.

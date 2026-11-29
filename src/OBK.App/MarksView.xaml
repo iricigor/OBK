@@ -282,9 +282,26 @@
                                        FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16"
                                        Visibility="{Binding BarsUnavailable, Converter={StaticResource VisibleIf}}"/>
                             <StackPanel Visibility="{Binding ShowGraph, Converter={StaticResource VisibleIf}}" Margin="0,0,0,16">
-                                <TextBlock Text="{x:Static shared:SharedStrings.MarksHistoryTitle}" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding History.Explanation}" Foreground="{DynamicResource TextSecondary}" FontSize="12"
-                                           TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{x:Static shared:SharedStrings.MarksHistoryTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button x:Name="HistoryInfo" Style="{StaticResource SubtleButton}" Width="28" Height="28" MinHeight="0"
+                                            Padding="4" Margin="6,0,0,0" Foreground="{DynamicResource TextSecondary}"
+                                            ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="60000"
+                                            AutomationProperties.Name="{x:Static shared:SharedStrings.MarksHistoryInfo}"
+                                            AutomationProperties.HelpText="{Binding History.Explanation}"
+                                            GotKeyboardFocus="OpenHistoryInfo" LostKeyboardFocus="CloseHistoryInfo"
+                                            Click="OpenHistoryInfo" PreviewKeyDown="HistoryInfoKeyDown">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" FontSize="14"/>
+                                        <Button.ToolTip>
+                                            <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <TextBlock Text="{Binding History.Explanation}" MaxWidth="440" TextWrapping="Wrap"/>
+                                            </ToolTip>
+                                        </Button.ToolTip>
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock Text="{Binding History.Brief}" Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Visibility="{Binding History.HasNotice, Converter={StaticResource VisibleIf}}"/>
                                 <local:GradeChartView x:Name="AverageHistory" History="{Binding History}" Mode="History" Margin="0,8,0,0"
                                                       Visibility="{Binding History.Available, Converter={StaticResource VisibleIf}}"
                                                       IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>

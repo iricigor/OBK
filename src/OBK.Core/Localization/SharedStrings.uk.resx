@@ -497,6 +497,9 @@
   <data name="MarksGraph" xml:space="preserve"><value>Графік</value></data>
   <data name="MarksChartToggleHint" xml:space="preserve"><value>Виберіть, щоб показати цей графік; виберіть повторно, щоб приховати. Одночасно відображається лише один графік.</value></data>
   <data name="MarksHistoryTitle" xml:space="preserve"><value>Історія середньої оцінки</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Інформація про історію середньої оцінки</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Часткова історія: пропущено {0}.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Історія недоступна.</value></data>
   <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Реконструйовано з поточних оцінок і ваг за датою оцінювання. Кращі середні оцінки піднімаються. Зміни, видалення та пізні записи можуть змінити попередні точки.</value></data>
   <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Історія недоступна: немає врахованих оцінок за шкалою 1–5.</value></data>
   <data name="MarksHistoryOmitted" xml:space="preserve"><value>Часткова історія. Пропущені оцінювання: {0} (невідома або непідтримувана оцінка/вага). Ця підмножина може відрізнятися від шкільного середнього.</value></data>

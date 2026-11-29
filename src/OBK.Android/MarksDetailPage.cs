@@ -122,8 +122,18 @@ internal sealed class MarksDetailPage : ContentPage
             if (showGraph)
             {
                 var history = entry.History;
-                chartHost.Add(new Label { Text = SharedStrings.MarksHistoryTitle, FontAttributes = FontAttributes.Bold });
-                chartHost.Add(ReaderTheme.Metadata(new Label { Text = history.Explanation, FontSize = 12 }));
+                var heading = new HorizontalStackLayout { Spacing = 6 };
+                heading.Add(new Label { Text = SharedStrings.MarksHistoryTitle, FontAttributes = FontAttributes.Bold,
+                    VerticalOptions = LayoutOptions.Center });
+                var info = ReaderTheme.Icon("info", SharedStrings.MarksHistoryInfo);
+                ToolTipProperties.SetText(info, history.Explanation);
+                SemanticProperties.SetHint(info, history.Explanation);
+                info.Clicked += async (_, _) =>
+                    await DisplayAlertAsync(SharedStrings.MarksHistoryTitle, history.Explanation, AppStrings.AlertOkButton);
+                heading.Add(info);
+                chartHost.Add(heading);
+                if (history.HasNotice)
+                    chartHost.Add(ReaderTheme.Metadata(new Label { Text = history.Brief, FontSize = 12 }));
                 if (history.Available) chartHost.Add(GradeChartView.History(history));
             }
             ReaderTheme.Apply(chartHost);
