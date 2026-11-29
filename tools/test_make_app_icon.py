@@ -15,7 +15,7 @@ class ApplicationIconTests(unittest.TestCase):
         for size in (16, 20, 24, 32):
             with self.subTest(size=size):
                 image = make_app_icon.render(size)
-                self.assertEqual({make_app_icon.BLUE, make_app_icon.PAPER,
+                self.assertEqual({make_app_icon.BLUE, make_app_icon.PAPER, make_app_icon.PAPER_BORDER,
                                   make_app_icon.TEAL, (0, 0, 0, 0)},
                                  {color for count, color in image.getcolors()})
                 self.assertEqual(make_app_icon.BLUE, image.getpixel((round(size * 0.18), size // 2)))
@@ -26,6 +26,20 @@ class ApplicationIconTests(unittest.TestCase):
                 for x in (round(size * 0.35), round(size * 0.55)):
                     self.assertEqual(make_app_icon.TEAL, image.getpixel((x, notch_y)))
                 self.assertEqual(0, image.getpixel((0, 0))[3])
+
+    def test_paper_outline_is_visible_against_a_light_background(self):
+        for size in make_app_icon.SIZES:
+            with self.subTest(size=size):
+                image = make_app_icon.render(size)
+                y = size // 2
+                edge = max(x for x in range(size) if image.getpixel((x, y))[3] > 128)
+                light = Image.new("RGBA", image.size, (255, 255, 255, 255))
+                light.alpha_composite(image)
+                channels = [value / 255 for value in light.getpixel((edge, y))[:3]]
+                linear = [value / 12.92 if value <= 0.04045
+                          else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+                luminance = sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+                self.assertGreaterEqual(1.05 / (luminance + 0.05), 1.5)
 
     def test_bookmark_is_left_of_the_front_page_center_at_every_windows_size(self):
         for size in make_app_icon.SIZES:

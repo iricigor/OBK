@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 BLUE = (24, 105, 235, 255)
 PAPER = (248, 246, 239, 255)
+PAPER_BORDER = (104, 139, 161, 255)
 TEAL = (13, 164, 157, 255)
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 OUTPUT = Path(__file__).resolve().parents[1] / "src" / "OBK.App" / "Assets" / "OBK.ico"
@@ -27,7 +28,7 @@ def render(size: int) -> Image.Image:
         d.rounded_rectangle((s(0.12), s(0.10), s(0.72), s(0.80)),
                             radius=radius, fill=BLUE)
         d.rounded_rectangle((s(0.26), s(0.20), s(0.90), s(0.90)),
-                            radius=radius, fill=PAPER)
+                            radius=radius, fill=PAPER, outline=PAPER_BORDER, width=1)
         d.polygon(((s(0.35), s(0.20)), (s(0.55), s(0.20)),
                    (s(0.55), s(0.63)), (s(0.45), s(0.53)),
                    (s(0.35), s(0.63))), fill=TEAL)
@@ -60,6 +61,11 @@ def render(size: int) -> Image.Image:
     ImageDraw.Draw(front).rounded_rectangle(s(264, 300, 912, 984),
                                             radius=round(56 * scale), fill=255)
     layer(front, (255, 253, 247, 255), PAPER, 264)
+    border = Image.new("L", image.size)
+    ImageDraw.Draw(border).rounded_rectangle(
+        s(264, 300, 912, 984), radius=round(56 * scale),
+        outline=255, width=max(4, round(6 * scale)))
+    layer(border, PAPER_BORDER, PAPER_BORDER, 264)
     bookmark = Image.new("L", image.size)
     ImageDraw.Draw(bookmark).polygon(
         [tuple(s(x, y)) for x, y in ((360, 300), (532, 300), (532, 728),
