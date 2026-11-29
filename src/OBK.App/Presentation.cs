@@ -319,12 +319,53 @@ public static class MessageDocument
         "Parts", typeof(IReadOnlyList<TextPart>), typeof(MessageDocument), new PropertyMetadata(null, PartsChanged));
     public static void SetParts(DependencyObject target, IReadOnlyList<TextPart> value) => target.SetValue(PartsProperty, value);
     public static IReadOnlyList<TextPart>? GetParts(DependencyObject target) => (IReadOnlyList<TextPart>?)target.GetValue(PartsProperty);
+    public static readonly DependencyProperty TranslationCommandProperty = DependencyProperty.RegisterAttached(
+        "TranslationCommand", typeof(ICommand), typeof(MessageDocument), new PropertyMetadata(null, PartsChanged));
+    public static void SetTranslationCommand(DependencyObject target, ICommand value) => target.SetValue(TranslationCommandProperty, value);
+    public static ICommand? GetTranslationCommand(DependencyObject target) => (ICommand?)target.GetValue(TranslationCommandProperty);
+    public static readonly DependencyProperty ShowTranslationProperty = DependencyProperty.RegisterAttached(
+        "ShowTranslation", typeof(bool), typeof(MessageDocument), new PropertyMetadata(false, PartsChanged));
+    public static void SetShowTranslation(DependencyObject target, bool value) => target.SetValue(ShowTranslationProperty, value);
+    public static bool GetShowTranslation(DependencyObject target) => (bool)target.GetValue(ShowTranslationProperty);
 
     private static async void PartsChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {
-        if (target is not RichTextBox reader || e.NewValue is not IReadOnlyList<TextPart> parts) return;
+        if (target is not RichTextBox reader || GetParts(reader) is not { } parts) return;
+        var command = GetTranslationCommand(reader);
+        var showTranslation = GetShowTranslation(reader);
         var paragraph = new Paragraph { Margin = new Thickness(0) };
         paragraph.SetResourceReference(Block.LineHeightProperty, "ReaderLineHeight");
+        if (showTranslation && command is not null && parts.Count > 0)
+        {
+            var label = new TextBlock { Text = SharedStrings.TranslationAction, TextWrapping = TextWrapping.Wrap };
+            var icon = new TextBlock { Text = "\uE8A7", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            icon.SetResourceReference(FrameworkElement.StyleProperty, "Icon");
+            icon.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
+            var content = new Grid();
+            content.ColumnDefinitions.Add(new ColumnDefinition());
+            content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            content.Children.Add(label);
+            Grid.SetColumn(icon, 1);
+            content.Children.Add(icon);
+            var button = new Button
+            {
+                Content = content, Command = command, Padding = new Thickness(12, 8, 12, 8),
+                MinHeight = 36, BorderThickness = new Thickness(1)
+            };
+            button.SetResourceReference(FrameworkElement.StyleProperty, "SubtleButton");
+            button.SetResourceReference(Control.FontSizeProperty, "ReaderBodySize");
+            button.SetResourceReference(Control.ForegroundProperty, "Accent");
+            button.SetResourceReference(Control.BorderBrushProperty, "Accent");
+            button.ToolTip = SharedStrings.TranslationOpen;
+            System.Windows.Automation.AutomationProperties.SetName(button, SharedStrings.TranslationAction);
+            System.Windows.Automation.AutomationProperties.SetHelpText(button, SharedStrings.TranslationOpen);
+            var floater = new Floater(new BlockUIContainer(button) { Margin = new Thickness(0) })
+            {
+                HorizontalAlignment = HorizontalAlignment.Right, Width = 140,
+                Margin = new Thickness(16, 0, 0, 10), Padding = new Thickness(0)
+            };
+            paragraph.Inlines.Add(floater);
+        }
         var count = 0;
         foreach (var part in parts)
         {
@@ -346,7 +387,8 @@ public static class MessageDocument
             if (++count % 100 == 0)
             {
                 await Dispatcher.Yield(DispatcherPriority.Background);
-                if (!ReferenceEquals(GetParts(reader), parts)) return;
+                if (!ReferenceEquals(GetParts(reader), parts) || GetShowTranslation(reader) != showTranslation ||
+                    !ReferenceEquals(GetTranslationCommand(reader), command)) return;
             }
         }
         reader.Document = new FlowDocument(paragraph) { PagePadding = new Thickness(0) };

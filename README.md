@@ -85,7 +85,10 @@ suspending it can interrupt downloads. Pending files are not available offline.
 
 OBK downloads the current school year (September–August). The interface
 language defaults to a supported system language and can be changed in the app;
-school messages are never translated.
+school messages remain in their original language. In a non-Czech interface,
+**Translate** opens Google Translate in your browser after confirmation.
+Disable the default-enabled button in **Settings > Translate** if you do not
+need it. The button and setting are hidden in the Czech interface.
 
 On Android, you can avoid typing a saved Windows password by using **Settings >
 Accounts > Transfer to Android** on Windows and **Scan from PC** on the phone.
@@ -101,6 +104,11 @@ confirmation is available in the Windows window.
   Bakaláři server over HTTPS. OBK does not send school data to its developer,
   GitHub, or an OBK cloud service.
 - Update checks connect to GitHub Releases, separately from school traffic.
+- Only when you confirm **Translate**, the message subject and plain text are
+  sent to Google Translate through your browser. The text may appear in browser
+  history. Long messages instead offer an explicit copy-and-open action for
+  manual pasting; other apps may be able to read the clipboard. Translation is
+  never automatic and does not change the original archive.
 - OBK uses the same interface as the official Bakaláři mobile app. It is not
   an official Bakaláři product, and individual schools can disable that access.
 

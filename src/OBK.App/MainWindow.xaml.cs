@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     public ICommand SetPasswordCommand { get; }
     public ICommand ClearPasswordCommand { get; }
     public ICommand TransferAccountCommand { get; }
+    public ICommand TranslateMessageCommand { get; }
     public string VersionText { get; } = UpdateService.Display(UpdateService.InstalledVersion);
     private readonly bool showLogin;
     private Task? initialization;
@@ -62,6 +63,8 @@ public partial class MainWindow : Window
         CloseCommand = new RelayCommand(_ => Close());
         var theme = appearance ?? new ThemeManager(Path.Combine(Path.GetDirectoryName(store.Path)!, "appearance.json"));
         ViewModel = new MainViewModel(store, theme, OpenLoginDialog, ExportAsync, SaveAllAsync);
+        TranslateMessageCommand = new AsyncCommand(_ => TranslateMessageAsync(), ViewModel.ReportError,
+            _ => ViewModel.SelectedMessage is not null && !ViewModel.Loading && theme.TranslationAvailable);
         ViewModel.RequestMarksPassword = login =>
         {
             var prompt = new PromptWindow(this, SharedStrings.MarksTitle,
@@ -138,6 +141,32 @@ public partial class MainWindow : Window
     private void OpenHelpLink(object sender, RoutedEventArgs e) =>
         LinkOpener.Open((string)((MenuItem)sender).Tag, ViewModel.ReportError);
 
+    private Task TranslateMessageAsync()
+    {
+        if (!ViewModel.Theme.TranslationAvailable || ViewModel.SelectedMessage is not { } row) return Task.CompletedTask;
+        return MessageTranslation.OpenAsync(() =>
+        {
+            var dialog = new TranslationWindow(this, MessageTranslation.PlainText(row.Message));
+            return Task.FromResult(dialog.ShowDialog() == true ? dialog.Request : null);
+        }, text =>
+        {
+            try { Clipboard.SetText(text); }
+            catch (ExternalException) { throw new ObkException(SharedStrings.TranslationErrorClipboard); }
+            return Task.CompletedTask;
+        }, uri =>
+        {
+            try
+            {
+                using var browser = Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+            {
+                throw new ObkException(SharedStrings.TranslationErrorBrowser);
+            }
+            return Task.CompletedTask;
+        });
+    }
+
     private async void SwitchLanguage(object sender, RoutedEventArgs e)
     {
         if (switchingLanguage) return;
@@ -181,6 +210,7 @@ public partial class MainWindow : Window
             replacement.NavigationColumn.Width = new GridLength(state.NavigationExpanded ? expandedNavigationWidth : IconNavigationWidth);
             replacement.MessageColumn.Width = MessageColumn.Width;
             replacement.AppearanceSection.IsExpanded = AppearanceSection.IsExpanded;
+            replacement.TranslationSection.IsExpanded = TranslationSection.IsExpanded;
             replacement.RefreshSection.IsExpanded = RefreshSection.IsExpanded;
             replacement.AccountsSection.IsExpanded = AccountsSection.IsExpanded;
             replacement.AboutSection.IsExpanded = AboutSection.IsExpanded;

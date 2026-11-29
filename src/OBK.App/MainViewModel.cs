@@ -90,6 +90,8 @@ public sealed class MainViewModel : ObservableObject
         SetListDensityCommand = new AsyncCommand(p => Theme.SetListDensityAsync(p as string ?? ""), ReportError);
         ToggleAlwaysRefreshAllChildrenCommand = new AsyncCommand(
             _ => Theme.SetAlwaysRefreshAllChildrenAsync(!Theme.AlwaysRefreshAllChildren), ReportError);
+        ToggleMessageTranslationCommand = new AsyncCommand(
+            _ => Theme.SetMessageTranslationEnabledAsync(!Theme.MessageTranslationEnabled), ReportError);
         OpenSettingsCommand = new RelayCommand(_ => SettingsOpen = true);
         CloseSettingsCommand = new RelayCommand(_ => SettingsOpen = false);
         SwitchSchoolCommand = new RelayCommand(_ => openLogin(true, null), _ => CanChangeAccount);
@@ -139,6 +141,7 @@ public sealed class MainViewModel : ObservableObject
     public ICommand SetReadingSizeCommand { get; }
     public ICommand SetListDensityCommand { get; }
     public ICommand ToggleAlwaysRefreshAllChildrenCommand { get; }
+    public ICommand ToggleMessageTranslationCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ICommand CloseSettingsCommand { get; }
     public bool SettingsOpen

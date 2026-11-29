@@ -528,4 +528,15 @@
   <data name="HelpBrowserFailed" xml:space="preserve">
     <value>Externí prohlížeč se nepodařilo otevřít. Zkontrolujte, zda je nainstalovaný prohlížeč, a zkuste to znovu.</value>
   </data>
+  <data name="TranslationAction" xml:space="preserve"><value>Přeložit</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Povolit překlad zpráv</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Zobrazit tlačítko Přeložit pro otevření zprávy v Překladači Google po potvrzení. Jazyk rozhraní se tím nezmění.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Přeložit v prohlížeči?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>Předmět a text zprávy se odešlou Překladači Google. Je nutné připojení k internetu. Text se může objevit v historii prohlížeče. Strojový překlad může být nepřesný. Původní zpráva zůstane beze změny. Tuto funkci můžete vypnout v Nastavení.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Cílový jazyk</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Otevřít Překladač Google</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Kopírovat text a otevřít překladač</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>Zpráva je příliš dlouhá pro předvyplněný odkaz. Pokračováním zkopírujete celý předmět a text do schránky a otevřete Překladač Google bez textu. Vložte jej tam; pokud Google délku odmítne, vložte menší části ručně. Schránku mohou číst jiné aplikace.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Překladač Google se nepodařilo otevřít v prohlížeči. Ověřte, že je prohlížeč nainstalovaný, a zkuste to znovu.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Zprávu se nepodařilo zkopírovat do schránky. Překladač Google nebyl otevřen. Zkuste to znovu.</value></data>
 </root>
