@@ -21,26 +21,37 @@ New or changed assessments are detected locally after an initial baseline.
 Opening assessment details acknowledges that version locally, without writing
 confirmation or read state to the school.
 
-## Grade visualization (in progress, #97)
+## Grade visualization (#97)
 
-Agreed design (Variant 2 in #97); implementation and maintainer verification
-are pending.
+Implemented on the draft branch for #97 (Variant 2 design); maintainer
+verification on both platforms is still required.
 
-- **Eligibility:** per subject. A subject qualifies only when every numeric
-  assessment is an integer grade 1–5 and its school-supplied average parses
-  within 1–5. Modified marks such as `1-`, points and textual grades stay
-  text-only and never receive an inferred value, colour or bar height.
+- **Eligibility:** per subject. A subject is visualised only when its
+  school-supplied average parses within 1–5, at least one assessment is an
+  integer grade 1–5, and no assessment uses an integer outside 1–5 (which
+  suggests another scale). Modified marks such as `1-`, points and textual
+  grades stay text-only and never receive an inferred value, colour or bar
+  height. Ineligible subjects keep the plain average text.
 - **Subject gauge:** a 1,00–5,00 scale split into grade bands at
   1,50 · 2,50 · 3,50 · 4,50 (half-down: exactly 2,50 belongs to band 2). The band
   containing the school average is emphasised and shows its grade digit; a pin
   and label show the locale-formatted average.
-- **Timeline:** one bar per assessment at its date, coloured by grade, height
-  scaled to the subject's largest weight. Weight is labelled above each bar and
-  the grade text below; zero weight shows a thin `×0` stub and a missing weight
-  a hatched `?` outline. Bars compress to fit the available width.
-- **Overall gauge:** above the subject list, the unweighted mean of eligible
-  subjects' school averages, labelled as calculated and kept separate from
-  school-provided values.
+- **Timeline:** one bar per assessment at its date (with month dividers),
+  coloured by grade, height scaled to the subject's largest weight. Weight is
+  labelled above each bar and the original grade text below; zero weight shows
+  a thin `×0` stub, and a missing weight or non-numeric grade a hatched outline.
+  Nearby bars are nudged apart and bars narrow to fit the width; labels are
+  omitted when bars become too narrow. Clicking or tapping a bar opens that
+  assessment, which is outlined while selected.
+- **Overall gauge:** above the subject list (Subjects view only), each child's
+  unweighted mean of eligible subjects' school averages, labelled as calculated
+  and kept separate from school-provided values. Children are never combined.
+
+Shared rules and chart geometry live in `GradeScale`/`GradeChart`
+(`OBK.Core/GradeChart.cs`); Windows (`GradeChartView`, WPF) and Android
+(`GradeChartView`, MAUI `GraphicsView`) only map chart inks to theme colours.
+Screen readers get summary names; individual grades and weights remain in the
+assessment list.
 
 ## Limits
 

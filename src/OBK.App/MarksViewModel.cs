@@ -27,13 +27,19 @@ public sealed class MarksViewModel : ObservableObject
         OpenEntryCommand = new AsyncCommand(p => p is MarksEntry entry ? OpenAsync(entry) : Task.CompletedTask,
             reportError, _ => !Busy);
         OpenAssessmentCommand = OpenEntryCommand;
+        OpenMarkCommand = new AsyncCommand(p => p is string id && SelectedSubject?.Assessments
+            .FirstOrDefault(entry => entry.Assessment!.Id == id) is { } assessment ? OpenAsync(assessment) : Task.CompletedTask,
+            reportError, _ => !Busy);
     }
 
     public ICommand RefreshCommand { get; }
     public ICommand OpenEntryCommand { get; }
     public ICommand OpenAssessmentCommand { get; }
+    public ICommand OpenMarkCommand { get; }
+    public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
+    public bool HasOverall => !IsRecent && Overall.Count > 0;
     public bool Busy { get => busy; private set { if (Set(ref busy, value)) CommandManager.InvalidateRequerySuggested(); } }
-    public bool IsRecent { get => recent; set { if (Set(ref recent, value)) { Notify(nameof(IsSubjects)); Apply(); } } }
+    public bool IsRecent { get => recent; set { if (Set(ref recent, value)) { Notify(nameof(IsSubjects)); Notify(nameof(HasOverall)); Apply(); } } }
     public bool IsSubjects { get => !recent; set => IsRecent = !value; }
     public string Search { get => search; set { if (Set(ref search, value ?? "")) Apply(); } }
     public string Status { get => status; set => Set(ref status, value); }
@@ -64,11 +70,14 @@ public sealed class MarksViewModel : ObservableObject
         {
             scope = accounts.Select(owner => owner with { Password = null }).ToArray();
             catalog = await Task.Run(() => MarksCatalog.Read(store, scope));
+            Overall = GradeScale.Overall(catalog);
             Apply();
             Notify(nameof(Notice));
             Notify(nameof(HasNotice));
             Notify(nameof(NewCount));
             Notify(nameof(ScopeText));
+            Notify(nameof(Overall));
+            Notify(nameof(HasOverall));
         }
         finally { Busy = false; }
     }

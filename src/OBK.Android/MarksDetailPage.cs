@@ -53,16 +53,30 @@ internal sealed class MarksDetailPage : ContentPage
         };
         header.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.MessageHeaderSurface, ReaderTheme.DarkMessageHeaderSurface);
         content.Add(header);
+        var grades = entry.Grades;
         var summary = new VerticalStackLayout
         {
             Padding = new Thickness(20, 16), Spacing = 4,
-            Children =
-            {
-                new Label { Text = entry.AverageLabel, FontSize = 12 },
-                new Label { Text = (entry with { Assessment = null }).Value, FontSize = 24, FontAttributes = FontAttributes.Bold },
-                new Label { Text = entry.CountText, FontSize = 12 }
-            }
+            Children = { new Label { Text = entry.AverageLabel, FontSize = 12 } }
         };
+        if (grades is null)
+            summary.Add(new Label { Text = (entry with { Assessment = null }).Value, FontSize = 24, FontAttributes = FontAttributes.Bold });
+        else
+            summary.Add(new ContentView { Content = GradeChartView.Gauge(grades), Margin = new Thickness(0, 8, 0, 0) });
+        summary.Add(new Label { Text = entry.CountText, FontSize = 12 });
+        if (grades is not null)
+        {
+            var timeline = GradeChartView.Timeline(grades);
+            timeline.SelectedId = openedId;
+            timeline.MarkTapped += async id =>
+            {
+                if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
+                    await OpenAsync(assessment);
+            };
+            summary.Add(new BoxView { HeightRequest = 1, Margin = new Thickness(0, 12, 0, 6) });
+            summary.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksTimeline, FontSize = 12 }));
+            summary.Add(timeline);
+        }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
         content.Add(summary);
         content.Add(status);

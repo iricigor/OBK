@@ -2,7 +2,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:shared="clr-namespace:OBK.Core.Localization;assembly=OBK.Core"
-    xmlns:loc="clr-namespace:OBK.App.Localization">
+    xmlns:loc="clr-namespace:OBK.App.Localization"
+    xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
         <Style x:Key="MarksRowButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
             <Setter Property="Padding" Value="0"/>
@@ -73,6 +74,17 @@
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksSubjects}" IsChecked="{Binding IsSubjects}" Margin="0,0,18,0" Style="{StaticResource MarksTab}"/>
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksRecent}" IsChecked="{Binding IsRecent}" Style="{StaticResource MarksTab}"/>
                     </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Overall}" Visibility="{Binding HasOverall, Converter={StaticResource VisibleIf}}" Margin="0,12,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,8" AutomationProperties.Name="{Binding Text}">
+                                    <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+                                    <local:GradeChartView Average="{Binding Average}" Mode="CompactGauge"
+                                                          IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <TextBlock Text="{Binding Notice}" Visibility="{Binding HasNotice, Converter={StaticResource VisibleIf}}"
                                Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
                     <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondary}"/>
@@ -154,10 +166,26 @@
                             </StackPanel>
                         </Border>
                         <Border Background="{DynamicResource RelatedSurface}" Padding="24,16">
-                            <StackPanel DataContext="{Binding SelectedSubject}">
-                                <TextBlock Text="{Binding AverageLabel}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}"/>
-                                <TextBlock Text="{Binding Value}" FontSize="24" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,4,0,0"/>
+                            <StackPanel>
+                                <StackPanel DataContext="{Binding SelectedSubject}">
+                                    <TextBlock Text="{Binding AverageLabel}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}"/>
+                                    <TextBlock Text="{Binding Value}" FontSize="24" FontWeight="SemiBold">
+                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                            <Style.Triggers><DataTrigger Binding="{Binding HasGrades}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                        </Style></TextBlock.Style>
+                                    </TextBlock>
+                                    <local:GradeChartView Grades="{Binding Grades}" Mode="Gauge" Margin="0,8,0,0"
+                                                          IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          Visibility="{Binding HasGrades, Converter={StaticResource VisibleIf}}"/>
+                                    <TextBlock Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding SelectedSubject.HasGrades, Converter={StaticResource VisibleIf}}" Margin="0,12,0,0">
+                                    <Border Height="1" Background="{DynamicResource RelatedStroke}" Opacity="0.35" Margin="0,0,0,10"/>
+                                    <TextBlock Text="{x:Static shared:SharedStrings.MarksTimeline}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,0,0,6"/>
+                                    <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Timeline"
+                                                          SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
+                                                          IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                         <StackPanel Margin="24">

@@ -1,0 +1,94 @@
+using OBK.Core;
+using Xunit;
+
+namespace OBK.Tests;
+
+public sealed class GradeChartTests
+{
+    private static Mark Mark(string id, string text, int? weight, int day, bool points = false) => new()
+    {
+        Id = id, SubjectId = "math", MarkText = text, Weight = weight, IsPoints = points,
+        MarkDate = $"2026-11-{day:00}T00:00:00+01:00", EditDate = $"2026-11-{day:00}T12:00:00+01:00"
+    };
+
+    private static SubjectMarks Subject(string average, params Mark[] marks) => new()
+    {
+        Subject = new() { Id = "math", Name = "Mathematics" }, Marks = marks.ToList(), AverageText = average
+    };
+
+    [Theory]
+    [InlineData("1,50", 1)]
+    [InlineData("2,50", 2)]
+    [InlineData("2.51", 3)]
+    [InlineData("4,50", 4)]
+    [InlineData("5,00", 5)]
+    public void BandsRoundHalfDown(string average, int band) =>
+        Assert.Equal(band, GradeScale.Band(GradeScale.ParseAverage(average)!.Value));
+
+    [Fact]
+    public void ModifiedPointsAndTextualMarksStayTextOnlyWhileOtherScalesAreIneligible()
+    {
+        var grades = GradeScale.For(Subject("2,19 ", Mark("a", "2", 5, 2), Mark("b", "1-", null, 3),
+            Mark("c", "85", null, 4, points: true), Mark("d", "N", 1, 5)))!;
+
+        Assert.Equal([2, null, null, null], grades.Items.Select(item => item.Grade));
+        Assert.Null(GradeScale.For(Subject("2,00", Mark("a", "2", 5, 2), Mark("b", "6", 1, 3))));
+        Assert.Null(GradeScale.For(Subject("N", Mark("a", "2", 5, 2))));
+        Assert.Null(GradeScale.For(Subject("5,50", Mark("a", "2", 5, 2))));
+        Assert.Null(GradeScale.For(Subject("1,00", Mark("a", "1-", 5, 2))));
+    }
+
+    [Fact]
+    public void OverallAveragesEligibleSubjectsPerChildOnly()
+    {
+        var anna = new Login("https://school.example", "anna", ChildName: "Anna");
+        var tom = new Login("https://school.example", "tom", ChildName: "Tom");
+        MarksArchive Archive(params SubjectMarks[] subjects) => new()
+        {
+            Data = new() { Subjects = subjects.ToList() }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var catalog = new MarksCatalog([
+            new(anna, Archive(Subject("1,50", Mark("a", "1", 1, 2)) with { Subject = new() { Id = "m", Name = "M" } },
+                Subject("2,25", Mark("b", "2", 1, 2)) with { Subject = new() { Id = "c", Name = "C" } },
+                Subject("1,00", Mark("p", "90", null, 2, points: true)) with { Subject = new() { Id = "p", Name = "P" } }), null),
+            new(tom, null, "offline")]);
+
+        var overall = Assert.Single(GradeScale.Overall(catalog));
+        Assert.Equal(1.88m, overall.Average.Value);
+        Assert.False(overall.ShowOwner);
+    }
+
+    [Fact]
+    public void PlacementKeepsDateOrderWithoutOverlapAndFitsManyBars()
+    {
+        var start = DateTimeOffset.Parse("2026-10-01T00:00:00+02:00");
+        var dates = new[] { 0, 20, 21, 21, 22, 60 }.Select(day => start.AddDays(day)).ToArray();
+        var centers = GradeChart.Place(dates, 300, 20, 6);
+        Assert.All(centers.Zip(centers.Skip(1)), pair => Assert.True(pair.Second - pair.First >= 26 - 1e-9));
+        Assert.InRange(centers[0], 10, 290);
+        Assert.InRange(centers[^1], 10, 290);
+
+        var many = Enumerable.Range(0, 60).Select(day => start.AddDays(day / 3)).ToArray();
+        var dense = GradeChart.Place(many, 300, 3, 2);
+        Assert.All(dense, x => Assert.InRange(x, 1.5, 298.5));
+        Assert.All(dense.Zip(dense.Skip(1)), pair => Assert.True(pair.Second > pair.First));
+    }
+
+    [Fact]
+    public void TimelineScalesToSubjectMaxWeightAndMarksUnknownsWithoutInventingValues()
+    {
+        var grades = GradeScale.For(Subject("2,00", Mark("a", "2", 4, 2), Mark("b", "1", 8, 3),
+            Mark("z", "3", 0, 4), Mark("m", "2", null, 5), Mark("x", "1-", 2, 6)))!;
+        var layout = GradeChart.Timeline(grades, 400, "b");
+        var bars = layout.Shapes.Where(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink != ChartInk.Selection).ToArray();
+
+        Assert.Equal(2 * bars[0].Height, bars[1].Height, 3);
+        Assert.Equal(2, bars[2].Height);
+        Assert.True(bars[3].Hatched);
+        Assert.True(bars[4].Hatched);
+        Assert.Equal(0, bars[4].Grade);
+        Assert.Contains(layout.Shapes, shape => shape.Text == "×0");
+        Assert.Single(layout.Shapes, shape => shape.Ink == ChartInk.Selection);
+        Assert.Equal("b", layout.Hit(layout.Bars[1].X + 1));
+    }
+}

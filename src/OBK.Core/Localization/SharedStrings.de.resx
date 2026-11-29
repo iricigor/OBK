@@ -488,6 +488,11 @@
   <data name="MarksRefreshSummary" xml:space="preserve"><value>Noten für {0} von {1} Konten aktualisiert.</value></data>
   <data name="MarksPassword" xml:space="preserve"><value>Passwort für {0} (nur für diese Aktualisierung)</value></data>
   <data name="MarksSynced" xml:space="preserve"><value>Datenstand gespeichert: {0}</value></data>
+  <data name="MarksOverall" xml:space="preserve"><value>Gesamtdurchschnitt (berechnet): {0}</value></data>
+  <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · Gesamtdurchschnitt (berechnet): {1}</value></data>
+  <data name="MarksGaugeName" xml:space="preserve"><value>Fachdurchschnitt {0}, Notenbereich {1}</value></data>
+  <data name="MarksTimeline" xml:space="preserve"><value>Bewertungen im Zeitverlauf · Höhe = Gewicht</value></data>
+  <data name="MarksTimelineName" xml:space="preserve"><value>Zeitachse mit {0} Bewertungen; die Balkenhöhe zeigt das Gewicht</value></data>
   <data name="RefreshInterval" xml:space="preserve"><value>Automatisches Aktualisierungsintervall</value></data>
   <data name="RefreshOff" xml:space="preserve"><value>Aus</value></data>
   <data name="Refresh15Minutes" xml:space="preserve"><value>15 Minuten</value></data>

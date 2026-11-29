@@ -26,6 +26,8 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         " · " + WeightText(mark) : CountText;
     public bool IsSubject => Assessment is null;
     public bool NoAssessments => Subject.Marks.Count == 0;
+    public SubjectGrades? Grades => GradeScale.For(Subject);
+    public bool HasGrades => Grades is not null;
     public string RowSubtitle => IsSubject
         ? ShowOwner ? OwnerLabel + " · " + CountText : CountText
         : ShowOwner ? Subtitle : Subject.Subject.Name;

@@ -1,0 +1,126 @@
+using OBK.Core;
+using Font = Microsoft.Maui.Graphics.Font;
+
+namespace OBK.AndroidApp;
+
+internal sealed class GradeChartView : GraphicsView, IDrawable
+{
+    private static readonly string[] LightGrade = ["#107C10", "#8AAE14", "#C99A00", "#E07020", "#C42B1C"];
+    private static readonly string[] DarkGrade = ["#4CC36B", "#CBE36A", "#F2C744", "#F7934C", "#FF6B5B"];
+    private static readonly string[] LightOnGrade = ["#FFFFFF", "#1A1A1A", "#1A1A1A", "#1A1A1A", "#FFFFFF"];
+    private static readonly string[] LightGradeText = ["#107C10", "#4F6B00", "#7A5C00", "#A84A0A", "#B32515"];
+    private static readonly string[] DarkGradeText = ["#7EE08F", "#D7EC8A", "#F5D36B", "#F9AC74", "#FF9486"];
+    private readonly SubjectGrades? grades;
+    private readonly GradeAverage? average;
+    private readonly bool timeline;
+    private readonly bool compact;
+    private GradeChartLayout? layout;
+
+    internal string? SelectedId { get; set; }
+    internal event Action<string>? MarkTapped;
+
+    private GradeChartView(SubjectGrades? grades, GradeAverage? average, bool timeline, bool compact)
+    {
+        this.grades = grades;
+        this.average = average ?? grades?.Average;
+        this.timeline = timeline;
+        this.compact = compact;
+        Drawable = this;
+        HeightRequest = timeline ? GradeChart.Timeline(grades!, 1).Height :
+            compact ? GradeChart.CompactGaugeHeight : GradeChart.GaugeHeight;
+        SemanticProperties.SetDescription(this, timeline ? grades!.TimelineName : grades?.GaugeName ?? this.average?.Text ?? "");
+        if (timeline)
+        {
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, args) =>
+            {
+                if (args.GetPosition(this) is { } point && layout?.Hit(point.X) is { } id) MarkTapped?.Invoke(id);
+            };
+            GestureRecognizers.Add(tap);
+        }
+        Loaded += (_, _) => { if (Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged; };
+        Unloaded += (_, _) => { if (Application.Current is { } app) app.RequestedThemeChanged -= OnThemeChanged; };
+    }
+
+    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs args) => Invalidate();
+
+    internal static GradeChartView Gauge(SubjectGrades grades) => new(grades, null, false, false);
+    internal static GradeChartView CompactGauge(GradeAverage average) => new(null, average, false, true);
+    internal static GradeChartView Timeline(SubjectGrades grades) => new(grades, null, true, false);
+
+    public void Draw(ICanvas canvas, RectF dirtyRect)
+    {
+        var width = dirtyRect.Width;
+        layout = timeline ? GradeChart.Timeline(grades!, width, SelectedId) :
+            average is { } value ? GradeChart.Gauge(value, width, compact) : null;
+        if (layout is null) return;
+        var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        foreach (var shape in layout.Shapes)
+        {
+            var color = Ink(shape, dark);
+            var rect = new RectF((float)shape.X, (float)shape.Y, (float)Math.Max(0, shape.Width), (float)Math.Max(0, shape.Height));
+            switch (shape.Kind)
+            {
+                case ChartShapeKind.Rect when shape.Ink == ChartInk.Selection:
+                    canvas.StrokeColor = color;
+                    canvas.StrokeSize = 2;
+                    canvas.DrawRoundedRectangle(rect, (float)shape.Radius);
+                    break;
+                case ChartShapeKind.Rect when shape.Hatched:
+                    canvas.SaveState();
+                    canvas.ClipRectangle(rect);
+                    canvas.StrokeColor = color;
+                    canvas.StrokeSize = 1.5f;
+                    for (var x = rect.Left - rect.Height; x < rect.Right; x += 5)
+                        canvas.DrawLine(x, rect.Bottom, x + rect.Height, rect.Top);
+                    canvas.RestoreState();
+                    canvas.StrokeColor = color;
+                    canvas.StrokeSize = 1;
+                    canvas.StrokeDashPattern = [3, 2];
+                    canvas.DrawRectangle(rect);
+                    canvas.StrokeDashPattern = null;
+                    break;
+                case ChartShapeKind.Rect:
+                    canvas.FillColor = color;
+                    canvas.FillRoundedRectangle(rect, (float)shape.Radius);
+                    break;
+                case ChartShapeKind.Line:
+                    canvas.StrokeColor = color;
+                    canvas.StrokeSize = shape.Bold ? 3 : 1;
+                    canvas.DrawLine((float)shape.X, (float)shape.Y, (float)(shape.X + shape.Width), (float)(shape.Y + shape.Height));
+                    break;
+                case ChartShapeKind.Text:
+                    canvas.FontColor = color;
+                    canvas.FontSize = (float)shape.FontSize;
+                    canvas.Font = shape.Bold ? Font.DefaultBold : Font.Default;
+                    canvas.DrawString(shape.Text, rect, shape.Align switch
+                    {
+                        ChartAlign.Start => HorizontalAlignment.Left, ChartAlign.End => HorizontalAlignment.Right, _ => HorizontalAlignment.Center
+                    }, VerticalAlignment.Center);
+                    break;
+            }
+        }
+    }
+
+    private static Color Ink(ChartShape shape, bool dark)
+    {
+        var index = Math.Clamp(shape.Grade - 1, 0, 4);
+        var surface = dark ? ReaderTheme.DarkRelatedSurface : ReaderTheme.RelatedSurface;
+        var secondary = dark ? ReaderTheme.DarkMessageHeaderSecondary : ReaderTheme.MessageHeaderSecondary;
+        var text = dark ? ReaderTheme.DarkForeground : ReaderTheme.Foreground;
+        Color grade = Color.FromArgb((dark ? DarkGrade : LightGrade)[index]);
+        return shape.Ink switch
+        {
+            ChartInk.Grade => grade,
+            ChartInk.GradeMuted => new Color(grade.Red * 0.3f + surface.Red * 0.7f, grade.Green * 0.3f + surface.Green * 0.7f,
+                grade.Blue * 0.3f + surface.Blue * 0.7f),
+            ChartInk.OnGrade => dark ? Color.FromArgb("#1A1A1A") : Color.FromArgb(LightOnGrade[index]),
+            ChartInk.GradeText => shape.Grade is >= 1 and <= 5 ? Color.FromArgb((dark ? DarkGradeText : LightGradeText)[index]) : secondary,
+            ChartInk.Unknown => Color.FromArgb(dark ? "#9AA2AD" : "#7A8089"),
+            ChartInk.Secondary => secondary,
+            ChartInk.Grid => (dark ? ReaderTheme.DarkRelatedStroke : ReaderTheme.RelatedStroke).WithAlpha(0.35f),
+            ChartInk.BubbleText => dark ? ReaderTheme.DarkSurface : ReaderTheme.Surface,
+            _ => text
+        };
+    }
+}
