@@ -182,10 +182,18 @@ public sealed class App : Application
             flyout.IsPresented = false;
             await reader.OpenMarksAsync();
         };
-        var folderButtons = new List<Button>();
-        var folderBadges = new List<Grid>();
-        foreach (var index in Enumerable.Range(0, reader.FolderLabels.Count))
+        static BoxView NavigationDivider()
         {
+            var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(0, 12), InputTransparent = true };
+            AutomationProperties.SetIsInAccessibleTree(divider, false);
+            return divider;
+        }
+        var folderButtons = new Button[reader.FolderLabels.Count];
+        var folderBadges = new Grid[reader.FolderLabels.Count];
+        // Reorder the drawer only; reader indices still drive selection, badges and refresh destinations.
+        foreach (var index in new[] { 1, 0, 2, 3 })
+        {
+            if (index == 0) folders.Add(NavigationDivider());
             var button = ReaderTheme.StartAlignedButton(new Button
             {
                 Text = reader.FolderLabels[index],
@@ -203,9 +211,11 @@ public sealed class App : Application
             };
             var badge = new Grid { InputTransparent = true, HorizontalOptions = LayoutOptions.End };
             folders.Add(new Grid { Children = { button, badge } });
-            folderButtons.Add(button);
-            folderBadges.Add(badge);
+            folderButtons[index] = button;
+            folderBadges[index] = badge;
         }
+        folders.Add(NavigationDivider());
+        folders.Add(marks);
         flyout.IsPresentedChanged += (_, _) =>
         {
             if (!flyout.IsPresented) return;
@@ -231,7 +241,7 @@ public sealed class App : Application
             children.IsEnabled = reader.AccountsAvailable;
             marks.IsEnabled = reader.AccountsAvailable;
             marks.FontAttributes = reader.CurrentMarks is not null ? FontAttributes.Bold : FontAttributes.None;
-            for (var index = 0; index < folderButtons.Count; index++)
+            for (var index = 0; index < folderButtons.Length; index++)
             {
                 var button = folderButtons[index];
                 var count = reader.FolderNewCount(index);
@@ -270,7 +280,7 @@ public sealed class App : Application
                         },
                         ReaderTheme.Metadata(new Label { Text = AppStrings.ReaderDrawerChildren, FontSize = 12, FontAttributes = FontAttributes.Bold }),
                         children, addChild, new BoxView { HeightRequest = 1 },
-                        folders, marks, new BoxView { HeightRequest = 1 }, accounts, settings
+                        folders, new BoxView { HeightRequest = 1 }, accounts, settings
                     }
                 }
             }

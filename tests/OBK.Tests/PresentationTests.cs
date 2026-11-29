@@ -743,6 +743,68 @@ public sealed class PresentationTests
                                 foreach (var nested in Within<T>(child)) yield return nested;
                             }
                         }
+                        var originalNavigationExpanded = main.ViewModel.NavigationExpanded;
+                        var originalTheme = main.ViewModel.Theme.IsDark;
+                        foreach (var dark in new[] { false, true })
+                        foreach (var expanded in new[] { true, false })
+                        {
+                            main.ViewModel.Theme.Apply(dark ? "Dark" : "Light");
+                            main.ViewModel.NavigationExpanded = expanded;
+                            main.UpdateLayout();
+                            var navigationRows = Within<ListBoxItem>(folderList).ToArray();
+                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"],
+                                navigationRows.Select(row => ((FolderRow)row.DataContext).Key));
+                            var dividers = Within<Border>(folderList)
+                                .Where(border => border.Name == "NavigationDivider" && border.IsVisible).ToArray();
+                            Assert.Equal(2, dividers.Length);
+                            foreach (var divider in dividers)
+                            {
+                                Assert.False(divider.Focusable);
+                                Assert.False(divider.IsHitTestVisible);
+                                Assert.True(divider.ActualWidth > 12);
+                                Assert.Equal(((SolidColorBrush)main.FindResource("Stroke")).Color,
+                                    ((SolidColorBrush)divider.Background).Color);
+                                var hit = main.InputHitTest(divider.TranslatePoint(
+                                    new Point(divider.ActualWidth / 2, divider.ActualHeight / 2), main));
+                                Assert.DoesNotContain(navigationRows,
+                                    row => hit is DependencyObject source && row.IsAncestorOf(source));
+                            }
+                            for (var index = 1; index < navigationRows.Length; index++)
+                            {
+                                var gap = navigationRows[index].TranslatePoint(new Point(), folderList).Y -
+                                    navigationRows[index - 1].TranslatePoint(
+                                        new Point(0, navigationRows[index - 1].ActualHeight), folderList).Y;
+                                if (index is 1 or 4) Assert.True(gap >= 24, "Distinct navigation groups need breathing room.");
+                                else Assert.InRange(gap, 0, 4);
+                            }
+                            Assert.Same(main.ViewModel.SelectedFolder, folderList.SelectedItem);
+                            Assert.Equal(36, inbox.ActualHeight);
+                        }
+                        main.ViewModel.NavigationExpanded = originalNavigationExpanded;
+                        main.ViewModel.Theme.Apply(originalTheme ? "Dark" : "Light");
+                        main.UpdateLayout();
+                        foreach (var (from, to, key) in new[]
+                        {
+                            ("noticeboard", "received", Key.Down),
+                            ("excuses", "marks", Key.Down),
+                            ("marks", "excuses", Key.Up)
+                        })
+                        {
+                            folderList.SelectedItem = main.ViewModel.Navigation.Single(folder => folder.Key == from);
+                            await main.ViewModel.FolderReady;
+                            main.UpdateLayout();
+                            var row = Item(folderList, folderList.SelectedItem);
+                            Assert.True(row.Focus());
+                            row.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(row),
+                                Environment.TickCount, key) { RoutedEvent = Keyboard.KeyDownEvent });
+                            Assert.Equal(to, main.ViewModel.SelectedFolder!.Key);
+                            await main.ViewModel.FolderReady;
+                        }
+                        folderList.SelectedItem = main.ViewModel.Navigation.Single(folder => folder.Key == "received");
+                        await main.ViewModel.FolderReady;
+                        await main.ViewModel.MessageReady;
+                        main.UpdateLayout();
+                        fresher = NewRow("fresher");
                         var freshRow = (MessageRow)fresher.DataContext;
                         var date = Within<TextBlock>(fresher).Single(text => text.Text == freshRow.ShortSent);
                         Assert.Equal(((SolidColorBrush)main.FindResource("Accent")).Color, ((SolidColorBrush)date.Foreground).Color);
