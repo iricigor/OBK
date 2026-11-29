@@ -50,9 +50,7 @@ public sealed class MarksViewModel : ObservableObject
     public bool HasNotice => Notice.Length > 0;
     public int NewCount => catalog.NewCount;
     public int TotalCount => catalog.Accounts.Sum(account => account.Archive?.Data.Subjects.Sum(subject => subject.Marks.Count) ?? 0);
-    public string ScopeText => Localized.Format(Localization.AppStrings.MainFolderCaptionDetail,
-        Localized.Plural(TotalCount, SharedStrings.MarksCountOne, SharedStrings.MarksCountFew, SharedStrings.MarksCountMany),
-        SharedStrings.MarksCurrentPeriod);
+    public string CountText => Localized.Plural(TotalCount, SharedStrings.MarksCountOne, SharedStrings.MarksCountFew, SharedStrings.MarksCountMany);
     public IReadOnlyList<MarksEntry> Entries { get => entries; private set => Set(ref entries, value); }
     public MarksEntry? SelectedEntry
     {
@@ -82,7 +80,7 @@ public sealed class MarksViewModel : ObservableObject
             Notify(nameof(HasNotice));
             Notify(nameof(NewCount));
             Notify(nameof(TotalCount));
-            Notify(nameof(ScopeText));
+            Notify(nameof(CountText));
             Notify(nameof(Overall));
             Notify(nameof(OverviewSubjects));
             Notify(nameof(HasOverall));

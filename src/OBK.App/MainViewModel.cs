@@ -222,7 +222,7 @@ public sealed class MainViewModel : ObservableObject
                 Localized.Format(AppStrings.MainFolderCaptionDetail, detail, AppStrings.ScopeAllChildren);
         }
     }
-    public string FolderCaption => selectedFolder?.Key == "marks" ? Marks.ScopeText :
+    public string FolderCaption => selectedFolder?.Key == "marks" ? Marks.CountText :
         FolderDetails.Length == 0 ? FolderCount : Localized.Format(AppStrings.MainFolderCaptionDetail, FolderCount, FolderDetails);
     public IReadOnlyList<FolderRow> Navigation { get; }
     public IReadOnlyList<AccountRow> Accounts { get => accounts; private set => Set(ref accounts, value); }

@@ -798,8 +798,15 @@ public sealed class PresentationTests
                             main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "marks");
                             await main.ViewModel.FolderReady;
                             Assert.Equal(6, main.ViewModel.Marks.TotalCount);
-                            Assert.Equal(main.ViewModel.Marks.ScopeText, ((TextBlock)((MarksView)main.FindName("MarksPage")).FindName("MarksCountText")).Text);
-                            Assert.StartsWith("6 assessments", main.ViewModel.Marks.ScopeText);
+                            var marksPage = (MarksView)main.FindName("MarksPage");
+                            var marksTitle = (TextBlock)marksPage.FindName("MarksTitleText");
+                            var marksCount = (TextBlock)marksPage.FindName("MarksCountText");
+                            main.UpdateLayout();
+                            Assert.Equal("6 assessments", marksCount.Text);
+                            Assert.Same(marksTitle.Parent, marksCount.Parent);
+                            Assert.True(marksCount.TranslatePoint(new Point(), main).X > marksTitle.TranslatePoint(new Point(), main).X);
+                            Assert.Equal(marksTitle.TranslatePoint(new Point(0, marksTitle.ActualHeight / 2), main).Y,
+                                marksCount.TranslatePoint(new Point(0, marksCount.ActualHeight / 2), main).Y, precision: 1);
                             foreach (var recent in new[] { false, true })
                             {
                                 main.ViewModel.Marks.IsRecent = recent;

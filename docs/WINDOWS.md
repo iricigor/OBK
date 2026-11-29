@@ -38,9 +38,10 @@ is busy. Refresh results and errors remain in the status bar.
 
 Message counts are at the top-right of the folder header, beside its title;
 search shows matching and total messages. New-message and All children details
-remain below the title. The Marks subtitle shows the total saved assessments
-for the selected child scope and the school-period label, not the child's name.
-Searching or switching Marks tabs does not change that total.
+remain below the title. The total saved assessments for the selected child
+scope appears at the top-right beside the Marks title, without a child-name or
+current-period subtitle. Searching or switching Marks tabs does not change
+that total.
 
 ## Help and feedback
 
