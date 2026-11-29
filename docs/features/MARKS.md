@@ -114,7 +114,8 @@ assessment to clear its local **New or changed** indicator and inspect its
 dates, weight or points status, teacher ID, topic and assessment type.
 Subject notes, provisional grades and the snapshot time appear in details.
 
-Use **Refresh** within Marks to download marks. The existing message refresh,
+Use **Refresh** while viewing Marks to download marks (on Windows, it is in the
+application title bar, not the subject list). The existing message refresh,
 initial sign-in download and scheduled checks still download Komens only.
 Automatic checks remain Komens-only even while the Marks view is open.
 The **Always refresh all children** preference also applies to marks.
