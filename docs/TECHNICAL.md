@@ -231,6 +231,12 @@ disable checks yet; only HTTPS assets from this repository's releases are used.
 
 ## Application icon
 
+Issue #102 tracks the approved replacement: a blue rear page, off-white front
+page and teal bookmark (mockup variant 1), without a surrounding Windows tile
+or glow. The same change moves releases to `1.1.<continuing build ID>`, preserving
+the Release workflow run-number lineage and Android's `build ID + 1` version code.
+Implementation and local appearance verification are pending.
+
 The **Bold box** icon represents messages kept locally: a flat blue tile, solid
 white archive box, separated lid, and a large envelope emblem.
 `tools\make_app_icon.py` generates both `src\OBK.App\Assets\OBK.ico` for the Windows
