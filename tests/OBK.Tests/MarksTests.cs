@@ -89,6 +89,39 @@ public sealed class MarksTests : IDisposable
     }
 
     [Fact]
+    public async Task HeaderCountsAssessmentsInScopeRegardlessOfSearchAndTab()
+    {
+        var store = Store;
+        var anna = new Login(Url, "anna", ChildName: "Anna");
+        var tomas = new Login(Url, "tomas", ChildName: "Tomáš");
+        store.SaveMarks(Url, anna.Username, new(Data(Mark(), Mark("m2")), null));
+        store.SaveMarks(Url, tomas.Username, new(Data(Mark()), null));
+        var model = new OBK.App.MarksViewModel(store, _ => { }, () => Task.CompletedTask, () => true);
+        await model.LoadAsync([anna, tomas, new(Url, "missing")]);
+        Assert.Equal(3, model.TotalCount);
+        Assert.Contains("missing", model.Notice);
+        Assert.DoesNotContain("Anna", model.ScopeText);
+        Assert.DoesNotContain("Tomáš", model.ScopeText);
+        var subtitle = model.ScopeText;
+        model.Search = "no matching assessments";
+        Assert.Empty(model.Entries);
+        model.IsRecent = true;
+        Assert.Empty(model.Entries);
+        Assert.Equal(3, model.TotalCount);
+        Assert.Equal(subtitle, model.ScopeText);
+        await model.LoadAsync([anna]);
+        Assert.Equal(2, model.TotalCount);
+        Assert.NotEqual(subtitle, model.ScopeText);
+        store.SaveMarks(Url, anna.Username, new(Data(), null));
+        await model.LoadAsync([anna]);
+        Assert.Equal(0, model.TotalCount);
+        Assert.DoesNotContain("Anna", model.ScopeText);
+        await model.LoadAsync([]);
+        Assert.Equal(0, model.TotalCount);
+        Assert.True(model.Empty);
+    }
+
+    [Fact]
     public async Task MarksUseAuthenticatedGetAndPreserveTextPointsAndSemester()
     {
         var points = Mark("points", "85") with { IsPoints = true, Weight = null, MaxPoints = 100, PointsText = "85/100" };

@@ -201,20 +201,29 @@ public sealed class MainViewModel : ObservableObject
     }
     public bool ShowAllChildrenEntry => allChildrenEntry is not null;
     public string FolderTitle => selectedFolder?.Title ?? SharedStrings.FolderInbox;
-    public string FolderCaption
+    public string FolderCount
     {
         get
         {
-            if (selectedFolder?.Key == "marks") return Marks.ScopeText;
             var total = FolderItems(selectedFolder?.Key ?? "received").Count();
-            var caption = SearchActive ? Localized.Format(AppStrings.MainFolderSearchCount, messages.Count, total) :
+            return SearchActive ? Localized.Format(AppStrings.MainFolderSearchCount, messages.Count, total) :
                 Localized.Format(AppStrings.MainFolderCount, total);
-            if (!SearchActive && selectedFolder is { HasNew: true } folder)
-                caption = Localized.Format(AppStrings.MainFolderCaptionDetail, caption, Localized.Plural(folder.NewCount,
-                    AppStrings.MainFolderNewOne, AppStrings.MainFolderNewFew, AppStrings.MainFolderNewMany));
-            return showingAllChildren ? Localized.Format(AppStrings.MainFolderCaptionDetail, caption, AppStrings.ScopeAllChildren) : caption;
         }
     }
+    public string FolderDetails
+    {
+        get
+        {
+            var detail = "";
+            if (!SearchActive && selectedFolder is { HasNew: true } folder)
+                detail = Localized.Plural(folder.NewCount, AppStrings.MainFolderNewOne, AppStrings.MainFolderNewFew, AppStrings.MainFolderNewMany);
+            if (!showingAllChildren) return detail;
+            return detail.Length == 0 ? AppStrings.ScopeAllChildren :
+                Localized.Format(AppStrings.MainFolderCaptionDetail, detail, AppStrings.ScopeAllChildren);
+        }
+    }
+    public string FolderCaption => selectedFolder?.Key == "marks" ? Marks.ScopeText :
+        FolderDetails.Length == 0 ? FolderCount : Localized.Format(AppStrings.MainFolderCaptionDetail, FolderCount, FolderDetails);
     public IReadOnlyList<FolderRow> Navigation { get; }
     public IReadOnlyList<AccountRow> Accounts { get => accounts; private set => Set(ref accounts, value); }
     public IReadOnlyList<MessageRow> Messages { get => messages; private set => Set(ref messages, value); }
@@ -502,6 +511,8 @@ public sealed class MainViewModel : ObservableObject
         foreach (var folder in Navigation)
             folder.NewCount = folder.Key == "marks" ? Marks.NewCount : scope.Sum(child => child.NewIn(folder.Key));
         Notify(nameof(FolderCaption));
+        Notify(nameof(FolderCount));
+        Notify(nameof(FolderDetails));
     }
 
     private async Task ReloadAccountsAsync()
@@ -710,6 +721,8 @@ public sealed class MainViewModel : ObservableObject
         }
         finally { listUpdating = false; }
         Notify(nameof(FolderCaption));
+        Notify(nameof(FolderCount));
+        Notify(nameof(FolderDetails));
         Notify(nameof(EmptyFolderText));
         Notify(nameof(EmptyFolder));
         if (key == "marks") return;
@@ -787,6 +800,8 @@ public sealed class MainViewModel : ObservableObject
         }
         finally { listUpdating = false; }
         Notify(nameof(FolderCaption));
+        Notify(nameof(FolderCount));
+        Notify(nameof(FolderDetails));
         Notify(nameof(EmptyFolderText));
         Notify(nameof(EmptyFolder));
     }

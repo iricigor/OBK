@@ -36,6 +36,12 @@ marks, for the selected child or **All children** scope. The icon spins and
 the label changes while syncing; Refresh is disabled while another operation
 is busy. Refresh results and errors remain in the status bar.
 
+Message counts are at the top-right of the folder header, beside its title;
+search shows matching and total messages. New-message and All children details
+remain below the title. The Marks subtitle shows the total saved assessments
+for the selected child scope and the school-period label, not the child's name.
+Searching or switching Marks tabs does not change that total.
+
 ## Help and feedback
 
 Select **?** at the bottom right of the main window, beside the version

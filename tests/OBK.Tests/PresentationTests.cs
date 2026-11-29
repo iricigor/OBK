@@ -441,6 +441,15 @@ public sealed class PresentationTests
                             window.UpdateLayout();
                         }
                         await AssertTitleBarRefreshAsync(main, checkSync: true);
+                        var listTitle = (TextBlock)main.FindName("ListTitle");
+                        var folderCount = (TextBlock)main.FindName("FolderCountText");
+                        var listCaption = (TextBlock)main.FindName("ListCaption");
+                        Assert.Same(listTitle.Parent, folderCount.Parent);
+                        Assert.Equal(main.ViewModel.FolderCount, folderCount.Text);
+                        Assert.Equal(main.ViewModel.FolderDetails, listCaption.Text);
+                        Assert.True(folderCount.TranslatePoint(new Point(), main).X > listTitle.TranslatePoint(new Point(), main).X);
+                        Assert.Equal(listTitle.TranslatePoint(new Point(0, listTitle.ActualHeight / 2), main).Y,
+                            folderCount.TranslatePoint(new Point(0, folderCount.ActualHeight / 2), main).Y, precision: 1);
                         var intervalBox = (ComboBox)main.FindName("RefreshIntervalBox");
                         var automaticTimer = (DispatcherTimer)typeof(MainWindow)
                             .GetField("automaticRefresh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
@@ -788,6 +797,9 @@ public sealed class PresentationTests
                             var messageHeight = RowContainers(messageList).First().ActualHeight;
                             main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "marks");
                             await main.ViewModel.FolderReady;
+                            Assert.Equal(6, main.ViewModel.Marks.TotalCount);
+                            Assert.Equal(main.ViewModel.Marks.ScopeText, ((TextBlock)((MarksView)main.FindName("MarksPage")).FindName("MarksCountText")).Text);
+                            Assert.StartsWith("6 assessments", main.ViewModel.Marks.ScopeText);
                             foreach (var recent in new[] { false, true })
                             {
                                 main.ViewModel.Marks.IsRecent = recent;
