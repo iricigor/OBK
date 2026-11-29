@@ -493,6 +493,15 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · celkový průměr (vypočteno): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Průměr předmětu {0}, pásmo známky {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Časová osa hodnocení ({0}); výška sloupce odpovídá váze</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Sloupce</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graf</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Vyberte pro zobrazení grafu; opětovným výběrem ho skryjete. Najednou se zobrazuje pouze jeden graf.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Vývoj průměru</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Vypočteno z aktuálních známek a vah, seskupených podle data hodnocení. Hodnota 1,00 je nahoře: lepší průměr stoupá. Úpravy, odstranění a pozdě zadané známky mění tuto rekonstrukci; nejde o uložené historické údaje školy.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Vývoj není dostupný: nejsou k dispozici započítávané známky na stupnici 1–5.</value></data>
+  <data name="MarksHistoryUnknownInputs" xml:space="preserve"><value>Vývoj není dostupný: započítávaná známka nebo váha je neznámá či nepodporovaná. Známky s modifikátory a bodová hodnocení se nepřevádějí.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Vývoj není dostupný: škola neposkytla průměr na stupnici 1–5 pro ověření výpočtu.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Vývoj není dostupný: vypočtený průměr neodpovídá průměru školy v rámci zobrazené přesnosti zaokrouhlení.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Vypočteno aplikací OBK ze známek a vah; škola tento průměr neuvádí.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Vypočteno aplikací OBK jako součet bodů / součet maximálních bodů; škola toto procento neuvádí.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Procento bodů {0}</value></data>

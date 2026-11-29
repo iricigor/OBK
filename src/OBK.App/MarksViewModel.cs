@@ -18,6 +18,8 @@ public sealed class MarksViewModel : ObservableObject
     private string status = "";
     private bool recent;
     private bool busy;
+    private enum Chart { None, Bars, Graph }
+    private Chart chart;
 
     public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available)
     {
@@ -36,6 +38,24 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenEntryCommand { get; }
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
+    public bool ShowBars
+    {
+        get => chart == Chart.Bars;
+        set => SetChart(value ? Chart.Bars : ShowBars ? Chart.None : chart);
+    }
+    public bool ShowGraph
+    {
+        get => chart == Chart.Graph;
+        set => SetChart(value ? Chart.Graph : ShowGraph ? Chart.None : chart);
+    }
+    private void SetChart(Chart value)
+    {
+        if (chart == value) return;
+        chart = value;
+        Notify(nameof(ShowBars));
+        Notify(nameof(ShowGraph));
+    }
+    public GradeHistory? History { get; private set; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
     public IReadOnlyList<MarksEntry> OverviewSubjects { get; private set; } = [];
     private string? hoveredMarkId;
@@ -57,7 +77,19 @@ public sealed class MarksViewModel : ObservableObject
         get => selectedEntry;
         set { if (Set(ref selectedEntry, value) && value is not null) Show(value); }
     }
-    public MarksEntry? SelectedSubject { get => selectedSubject; private set => Set(ref selectedSubject, value); }
+    public MarksEntry? SelectedSubject
+    {
+        get => selectedSubject;
+        private set
+        {
+            if (selectedSubject?.Key != value?.Key) { SetChart(Chart.None); HoveredMarkId = null; }
+            Set(ref selectedSubject, value);
+            History = value?.History;
+            if (value?.HasGrades != true && ShowBars) SetChart(Chart.None);
+            Notify(nameof(History));
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
     public MarksEntry? SelectedAssessment { get => selectedAssessment; private set => Set(ref selectedAssessment, value); }
     public bool HasSubject => SelectedSubject is not null;
     public bool HasAssessment => SelectedAssessment is not null;

@@ -40,6 +40,8 @@
 
             <h2 id="subject">Open a subject</h2>
             <p>Open a subject row to show its average, individual assessments, any notes/provisional grade, reported period and saved snapshot time. Merely opening the subject does not acknowledge every assessment. Choose an individual assessment to inspect it.</p>
+            <p><strong>Bars</strong> and <strong>Graph</strong> are hidden initially. Select Bars to see the assessment timeline (bar height shows weight), or Graph for cumulative weighted average history below the buttons. Selecting one hides the other; select the active button again to hide it. Opening a different subject starts with both hidden.</p>
+            <p>The history graph places <strong>1.00 at the top</strong>, so improving averages rise. It groups same-day grades and excludes zero-weight assessments. It appears only when contributing grades/weights are known and the final calculated average agrees with the school's current average within its displayed rounding precision. Otherwise an explanation is shown. This is a reconstruction from the latest assessments, not saved historical school values: edits, removals and late entries can change it.</p>
             <details data-screen="windows-marks-subject"><summary>Subject details: light and dark screenshots</summary><div class="screenshots">
                 <figure><a href="images/windows-marks-subject-light.png"><img src="images/windows-marks-subject-light.png" alt="Windows fictional Mathematics subject and its three assessments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
                 <figure><a href="images/windows-marks-subject-dark.png"><img src="images/windows-marks-subject-dark.png" alt="Windows fictional Mathematics subject and its three assessments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
@@ -55,7 +57,7 @@
 
             <h2 id="refresh">Download marks separately</h2>
             <p>Use <strong>Refresh</strong> within Marks. Initial sign-in, message refresh and automatic checks download Komens only. The selected child/All children scope and <strong>Always refresh all children</strong> preference also apply to marks. A missing password prompts for this refresh without saving it. Cancellation, unavailable marks rights or download failures are reported; a previously saved snapshot remains available offline.</p>
-            <div class="notice"><p><strong>Marks show the latest saved period exposed by the school.</strong> There is no historical school-year/semester selector, prediction, report-card download, average-history graph or numeric-grade gauge. The message school-year scope does not select historical marks. Textual grades and school-supplied averages are preserved without guessed conversions.</p></div>
+            <div class="notice"><p><strong>Marks show the latest saved period exposed by the school.</strong> There is no historical school-year/semester selector, prediction or report-card download. The message school-year scope does not select historical marks. The subject-history graph reconstructs only the current period; it does not combine subjects. Textual grades and school-supplied averages are preserved without guessed conversions.</p></div>
             <footer class="page-footer"><p><a href="windows.html">Windows start</a> · <a href="windows-settings.html">Appearance and refresh settings</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
         </main>
     </div>

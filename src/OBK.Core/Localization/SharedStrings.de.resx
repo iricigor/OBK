@@ -493,6 +493,15 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · Gesamtdurchschnitt (berechnet): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Fachdurchschnitt {0}, Notenbereich {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Zeitachse mit {0} Bewertungen; die Balkenhöhe zeigt das Gewicht</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Balken</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Auswählen, um dieses Diagramm anzuzeigen; erneut auswählen, um es auszublenden. Es wird jeweils nur ein Diagramm angezeigt.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Aus aktuellen Noten und Gewichten berechnet, nach Bewertungsdatum gruppiert. 1,00 steht oben: bessere Durchschnitte steigen. Änderungen, Löschungen und verspätete Einträge verändern diese Rekonstruktion; sie ist kein gespeicherter historischer Schulverlauf.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Es gibt keine einbezogenen Noten auf der Skala 1–5.</value></data>
+  <data name="MarksHistoryUnknownInputs" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Eine einbezogene Note oder ihr Gewicht ist unbekannt oder nicht unterstützt. Modifizierte Noten und Punktebewertungen werden nicht umgerechnet.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zur Prüfung der Berechnung angegeben.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Der berechnete Durchschnitt stimmt innerhalb der angezeigten Rundungsgenauigkeit nicht mit dem Schuldurchschnitt überein.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Von OBK aus Noten und Gewichten berechnet; die Schule hat diesen Durchschnitt nicht angegeben.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Von OBK als Gesamtpunkte / maximale Gesamtpunkte berechnet; die Schule hat diesen Prozentwert nicht angegeben.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Punkteprozentsatz {0}</value></data>

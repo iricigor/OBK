@@ -132,21 +132,30 @@ The command uses a temporary archive that is deleted afterwards.
 Use `--marks-screenshot <path.png>` instead to capture fictional marks in
 Subjects, Recent marks, dark mode and both list densities. The additional
 captures use `.recent.png`, `.dark.png`, `.compact.png` and
-`.compact-subjects.png` suffixes. This also uses a temporary encrypted
+`.compact-subjects.png` suffixes. Chart-state captures additionally use
+`.bars.png`, `.history-unavailable.png`, `.history.png` and
+`.history-dark.png`; the fixture includes a numeric-only subject whose weighted
+history validates and a modified-grade subject whose history is unavailable.
+This also uses a temporary encrypted
 archive and never contacts a school.
 
-### Subject history charts (agreed scope, issue #98)
+### Subject history charts
 
-The planned Windows and Android subject view uses separate Bars and Graph
+The Windows and Android subject view uses separate Bars and Graph
 buttons. Both visualizations start hidden; selecting one hides the other,
 and selecting the active button again hides it. The existing average gauges
 and assessment details remain available.
 
-History will reconstruct cumulative weighted averages from current assessments,
-grouped by assessment date, excluding zero-weight assessments. It will be shown
+History reconstructs cumulative weighted averages from current assessments,
+grouped by their calendar assessment date (in the timestamp's own offset, not
+UTC or edit date), excluding zero-weight assessments. It is shown
 only when contributing grades and weights are known and its final average
-matches the school average within the school's displayed rounding precision.
-Unsupported data will have an explanation rather than a guessed graph.
+matches the school average within half a unit of its displayed precision
+(for example, 0.005 for two decimals). Prefix averages retain full decimal
+precision; only labels are rounded to two decimals. Same-day contributions
+form one point, and dates are spaced proportionally to elapsed days.
+Unknown weights, unsupported contributing grades, a missing school average,
+and a mismatch have explicit explanations rather than a guessed graph.
 The grade axis places 1.00 at the top. Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
 Combined all-subject history and modified-grade conversions are out of scope.

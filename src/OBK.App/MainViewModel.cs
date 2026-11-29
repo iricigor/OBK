@@ -607,11 +607,12 @@ public sealed class MainViewModel : ObservableObject
     public sealed record ReaderState(Login? Account, SchoolYear Year, string Folder, string Search,
         MessageSort Sort, ListGrouping Grouping, Dictionary<string, MessageKey> MessageIds,
         bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded,
-        bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null);
+        bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null,
+        bool MarksBars = false, bool MarksGraph = false);
 
     public ReaderState CaptureState() => new(Account, year, SelectedFolder?.Key ?? "received", SearchText,
         Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded, Marks.IsRecent, Marks.Search,
-        Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id);
+        Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph);
 
     public async Task RestoreStateAsync(ReaderState state)
     {
@@ -635,6 +636,8 @@ public sealed class MainViewModel : ObservableObject
         Marks.RestoreSelection(state.MarksSelectionKey, state.MarksAssessmentId);
         FolderReady = RefreshFolderAsync();
         await FolderReady;
+        Marks.ShowBars = state.MarksBars && Marks.SelectedSubject?.HasGrades == true;
+        Marks.ShowGraph = state.MarksGraph && Marks.HasSubject;
         await MessageReady;
         NavigationExpanded = state.NavigationExpanded;
         SettingsOpen = state.SettingsOpen;

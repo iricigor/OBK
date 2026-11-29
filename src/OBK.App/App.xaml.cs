@@ -529,6 +529,20 @@ public partial class App : Application
             if (marks)
             {
                 if (!window.MarksPage.IsVisible) throw new ObkException("Marks view was not displayed.");
+                window.ViewModel.Marks.ShowBars = true;
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".bars.png"));
+                window.ViewModel.Marks.ShowGraph = true;
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".history-unavailable.png"));
+                window.ViewModel.Marks.SelectedEntry = window.ViewModel.Marks.Entries.First(entry => entry.Subject.Subject.Id == "math-history");
+                window.ViewModel.Marks.ShowGraph = true;
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".history.png"));
+                await window.ViewModel.Theme.ToggleAsync();
+                window.UpdateLayout();
+                Capture(window, Path.ChangeExtension(path, ".history-dark.png"));
+                await window.ViewModel.Theme.ToggleAsync();
                 window.ViewModel.Marks.IsRecent = true;
                 window.ViewModel.Marks.SelectedEntry = window.ViewModel.Marks.Entries.First();
                 window.UpdateLayout();

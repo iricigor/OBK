@@ -2,19 +2,21 @@ using OBK.Core;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
 namespace OBK.App;
 
-public enum GradeChartMode { Gauge, CompactGauge, Timeline, PercentGauge }
+public enum GradeChartMode { Gauge, CompactGauge, Timeline, PercentGauge, History }
 
 public sealed class GradeChartView : FrameworkElement
 {
     public static readonly DependencyProperty GradesProperty = Register(nameof(Grades), typeof(SubjectGrades));
     public static readonly DependencyProperty AverageProperty = Register(nameof(Average), typeof(GradeAverage));
     public static readonly DependencyProperty PercentProperty = Register(nameof(Percent), typeof(PercentAverage));
+    public static readonly DependencyProperty HistoryProperty = Register(nameof(History), typeof(GradeHistory));
     public static readonly DependencyProperty ModeProperty = Register(nameof(Mode), typeof(GradeChartMode), GradeChartMode.Gauge);
     public static readonly DependencyProperty SelectedIdProperty = Register(nameof(SelectedId), typeof(string));
     public static readonly DependencyProperty HoveredIdProperty = DependencyProperty.Register(nameof(HoveredId), typeof(string), typeof(GradeChartView),
@@ -26,6 +28,7 @@ public sealed class GradeChartView : FrameworkElement
     public SubjectGrades? Grades { get => (SubjectGrades?)GetValue(GradesProperty); set => SetValue(GradesProperty, value); }
     public GradeAverage? Average { get => (GradeAverage?)GetValue(AverageProperty); set => SetValue(AverageProperty, value); }
     public PercentAverage? Percent { get => (PercentAverage?)GetValue(PercentProperty); set => SetValue(PercentProperty, value); }
+    public GradeHistory? History { get => (GradeHistory?)GetValue(HistoryProperty); set => SetValue(HistoryProperty, value); }
     public GradeChartMode Mode { get => (GradeChartMode)GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
     public string? SelectedId { get => (string?)GetValue(SelectedIdProperty); set => SetValue(SelectedIdProperty, value); }
     public string? HoveredId { get => (string?)GetValue(HoveredIdProperty); set => SetValue(HoveredIdProperty, value); }
@@ -39,9 +42,12 @@ public sealed class GradeChartView : FrameworkElement
 
     private GradeAverage? GaugeAverage => Average ?? Grades?.Average;
 
+    protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
+
     private void UpdateName() => AutomationProperties.SetName(this, Mode switch
     {
         GradeChartMode.Timeline => Grades?.TimelineName ?? "",
+        GradeChartMode.History => History?.AccessibleName ?? "",
         GradeChartMode.PercentGauge => Percent?.GaugeName ?? "",
         _ => Grades?.GaugeName ?? GaugeAverage?.Text ?? ""
     });
@@ -49,6 +55,7 @@ public sealed class GradeChartView : FrameworkElement
     private GradeChartLayout? Build(double width) => Mode switch
     {
         GradeChartMode.Timeline => Grades is { } grades ? GradeChart.Timeline(grades, width, SelectedId, HoveredId) : null,
+        GradeChartMode.History => History is { Available: true } history ? GradeChart.History(history, width) : null,
         GradeChartMode.PercentGauge => Percent is { } percent ? GradeChart.PercentGauge(percent, width) : null,
         GradeChartMode.CompactGauge when Percent is { } share => GradeChart.PercentGauge(share, width, compact: true),
         _ => GaugeAverage is { } average ? GradeChart.Gauge(average, width, Mode == GradeChartMode.CompactGauge) : null
@@ -59,6 +66,7 @@ public sealed class GradeChartView : FrameworkElement
         var height = Mode switch
         {
             GradeChartMode.Timeline => Grades is null ? 0 : GradeChart.Timeline(Grades, 1).Height,
+            GradeChartMode.History => History?.Available == true ? GradeChart.HistoryHeight : 0,
             GradeChartMode.CompactGauge => GaugeAverage is null && Percent is null ? 0 : GradeChart.CompactGaugeHeight,
             GradeChartMode.PercentGauge => Percent is null ? 0 : GradeChart.GaugeHeight,
             _ => GaugeAverage is null ? 0 : GradeChart.GaugeHeight
@@ -149,7 +157,7 @@ public sealed class GradeChartView : FrameworkElement
         ChartInk.Secondary => Resource("MessageHeaderSecondary"),
         ChartInk.Grid => Resource("RelatedStroke", 0.35),
         ChartInk.Text or ChartInk.Selection => Resource("TextPrimary"),
-        ChartInk.Hover => Resource("Accent"),
+        ChartInk.Hover or ChartInk.Accent => Resource("Accent"),
         ChartInk.Gradient => Gradient(),
         _ => Resource("TextPrimary")
     };

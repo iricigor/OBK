@@ -141,7 +141,7 @@ public static class GradeScale
 }
 
 public enum ChartShapeKind { Rect, Line, Text }
-public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient }
+public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent }
 public enum ChartAlign { Start, Center, End }
 
 public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double Width, double Height, ChartInk Ink)
@@ -168,6 +168,7 @@ public static class GradeChart
     private const double Gap = 3;
     public const double GaugeHeight = 42;
     public const double CompactGaugeHeight = 16;
+    public const double HistoryHeight = 184;
 
     public static double Position(decimal value, double width) => (double)(value - 1) / 4 * width;
 
@@ -275,6 +276,57 @@ public static class GradeChart
                 shapes.Add(Label(x, axisTop, month.ToString("MMMM", LanguageSettings.Culture), ChartAlign.Center, ChartInk.Secondary) with { Bold = true });
         }
         return new(shapes, bars, height);
+    }
+
+    public static GradeChartLayout History(GradeHistory history, double width)
+    {
+        var shapes = new List<ChartShape>();
+        const double left = 52, right = 40, top = 24, plot = 116;
+        if (!history.Available || history.Points.Count == 0 || width <= left + right)
+            return new(shapes, [], HistoryHeight);
+        var points = history.Points;
+        var plotWidth = width - left - right;
+        var span = (points[^1].Date - points[0].Date).TotalDays;
+        double X(GradeHistoryPoint point) => left + (span == 0 ? plotWidth / 2 :
+            (point.Date - points[0].Date).TotalDays / span * plotWidth);
+        static double Y(decimal average) => top + (double)(average - 1) / 4 * plot;
+        for (var grade = 1; grade <= 5; grade++)
+        {
+            var y = Y(grade);
+            shapes.Add(new(ChartShapeKind.Line, left, y, plotWidth, 0, ChartInk.Grid));
+            shapes.Add(new(ChartShapeKind.Text, 0, y - 8, left - 8, 16, ChartInk.Secondary)
+                { Text = GradeScale.Format(grade), Align = ChartAlign.End, FontSize = 11 });
+        }
+        for (var index = 0; index < points.Count; index++)
+        {
+            var point = points[index];
+            var x = X(point);
+            var y = Y(point.Average);
+            if (index > 0)
+            {
+                var previous = points[index - 1];
+                shapes.Add(new(ChartShapeKind.Line, X(previous), Y(previous.Average),
+                    x - X(previous), y - Y(previous.Average), ChartInk.Accent) { Bold = true });
+            }
+            shapes.Add(new(ChartShapeKind.Rect, x - 3, y - 3, 6, 6, ChartInk.Accent) { Radius = 3 });
+        }
+        var last = points[^1];
+        shapes.Add(new(ChartShapeKind.Text, X(last) - 32, Y(last.Average) - 20, 64, 16, ChartInk.Text)
+            { Text = GradeScale.Format(last.Average), Bold = true, FontSize = 11 });
+        var dateTop = top + plot + 12;
+        var dateWidth = Math.Min(100, plotWidth / 2);
+        shapes.Add(new(ChartShapeKind.Text, left, dateTop, dateWidth, 18, ChartInk.Secondary)
+        {
+            Text = points[0].Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
+            Align = ChartAlign.Start, FontSize = 11
+        });
+        if (points.Count > 1)
+            shapes.Add(new(ChartShapeKind.Text, width - right - dateWidth, dateTop, dateWidth, 18, ChartInk.Secondary)
+            {
+                Text = last.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture),
+                Align = ChartAlign.End, FontSize = 11
+            });
+        return new(shapes, [], HistoryHeight);
     }
 
     // Keeps each bar at its date where possible, nudging neighbours apart so bars never overlap.

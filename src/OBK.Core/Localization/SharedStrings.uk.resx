@@ -493,6 +493,15 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · загальна середня (обчислено): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Середня оцінка предмета {0}, діапазон оцінки {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Часова шкала оцінювань ({0}); висота стовпця відповідає вазі</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Стовпці</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Графік</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Виберіть, щоб показати цей графік; виберіть повторно, щоб приховати. Одночасно відображається лише один графік.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Історія середньої оцінки</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Обчислено з поточних оцінок і ваг, згрупованих за датою оцінювання. 1,00 розташовано вгорі: кращі середні оцінки піднімаються. Зміни, видалення та пізні записи змінюють цю реконструкцію; це не збережені історичні дані школи.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Історія недоступна: немає врахованих оцінок за шкалою 1–5.</value></data>
+  <data name="MarksHistoryUnknownInputs" xml:space="preserve"><value>Історія недоступна: врахована оцінка або вага невідома чи не підтримується. Модифіковані та бальні оцінки не перетворюються.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Історія недоступна: школа не надала середню оцінку за шкалою 1–5 для перевірки обчислення.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Історія недоступна: обчислена середня оцінка не збігається зі шкільною в межах відображеної точності округлення.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Обчислено OBK з оцінок і ваг; школа не надала цю середню.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Обчислено OBK як сума балів / сума максимальних балів; школа не надала цей відсоток.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Відсоток балів {0}</value></data>

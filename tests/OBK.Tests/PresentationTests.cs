@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Documents;
@@ -757,6 +758,76 @@ public sealed class PresentationTests
                             }
                         }
                         Assert.True(heights["Compact"] < heights["Relaxed"]);
+                        var marksView = (MarksView)main.FindName("MarksPage");
+                        var barsToggle = (ToggleButton)marksView.FindName("BarsToggle");
+                        var graphToggle = (ToggleButton)marksView.FindName("GraphToggle");
+                        var barsChart = (GradeChartView)marksView.FindName("AssessmentBars");
+                        var historyChart = (GradeChartView)marksView.FindName("AverageHistory");
+                        var marksVm = main.ViewModel.Marks;
+                        marksVm.PropertyChanged += (_, _) => Assert.False(marksVm.ShowBars && marksVm.ShowGraph);
+                        var originalWidth = main.Width;
+                        foreach (var mode in new[] { "Light", "Dark" })
+                        {
+                            main.ViewModel.Theme.Apply(mode);
+                            main.Width = mode == "Light" ? 880 : originalWidth;
+                            marksVm.IsRecent = false;
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math-history");
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.False(barsChart.IsVisible);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.False(barsToggle.IsChecked);
+                            Assert.False(graphToggle.IsChecked);
+                            Assert.True(barsToggle.Focus());
+                            Assert.True(barsToggle.IsKeyboardFocused);
+                            var barsPeer = new ToggleButtonAutomationPeer(barsToggle);
+                            var graphPeer = new ToggleButtonAutomationPeer(graphToggle);
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(barsChart.IsVisible);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.True(barsToggle.IsChecked);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.False(barsChart.IsVisible);
+                            Assert.True(historyChart.IsVisible);
+                            Assert.False(barsToggle.IsChecked);
+                            Assert.True(graphToggle.IsChecked);
+                            Assert.Equal(GradeChart.HistoryHeight, historyChart.ActualHeight);
+                            Assert.True(historyChart.ActualWidth > 92);
+                            Assert.True(marksVm.History!.Available);
+                            Assert.Equal(3, marksVm.History.Points.Count);
+                            Assert.Equal(marksVm.History.AccessibleName,
+                                UIElementAutomationPeer.CreatePeerForElement(historyChart).GetName());
+                            Assert.True(Contrast(((SolidColorBrush)graphToggle.Foreground).Color,
+                                ((SolidColorBrush)graphToggle.Background).Color) >= 4.5);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.False(historyChart.IsVisible);
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            await marksVm.OpenAsync(marksVm.SelectedSubject!.Assessments[0]);
+                            Assert.True(marksVm.ShowBars);
+                            var readerState = main.ViewModel.CaptureState();
+                            await main.ViewModel.RestoreStateAsync(readerState);
+                            Assert.True(marksVm.ShowBars);
+                            Assert.False(marksVm.ShowGraph);
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math");
+                            main.UpdateLayout();
+                            Assert.False(marksVm.ShowBars);
+                            Assert.False(marksVm.ShowGraph);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.Equal(GradeHistoryUnavailable.UnknownInputs, marksVm.History!.Unavailable);
+                            Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Explanation);
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "science");
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.False(barsToggle.IsEnabled);
+                            Assert.True(graphToggle.IsEnabled);
+                        }
+                        main.Width = originalWidth;
                         await main.ViewModel.SelectAllChildrenAsync();
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         main.UpdateLayout();

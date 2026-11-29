@@ -493,6 +493,15 @@
   <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · overall average (calculated): {1}</value></data>
   <data name="MarksGaugeName" xml:space="preserve"><value>Subject average {0}, grade band {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Timeline of {0} assessments; bar height shows weight</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Bars</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Select to show this chart; select again to hide it. Only one chart is shown at a time.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Average history</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Calculated from current grades and weights, grouped by assessment date. 1.00 is at the top: better averages move upward. Edits, removals and late entries change this reconstruction; it is not saved historical school data.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>History is unavailable: there are no contributing grades on the 1–5 scale.</value></data>
+  <data name="MarksHistoryUnknownInputs" xml:space="preserve"><value>History is unavailable: a contributing grade or weight is unknown or unsupported. Modified and points-based grades are not converted.</value></data>
+  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>History is unavailable: the school did not provide a 1–5 average against which to validate the calculation.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>History is unavailable: the calculated average does not match the school's average within its displayed rounding precision.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Calculated by OBK from grades and weights; the school did not provide this average.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Calculated by OBK as total points / total maximum points; the school did not provide this percentage.</value></data>
   <data name="MarksPercentGaugeName" xml:space="preserve"><value>Points percentage {0}</value></data>

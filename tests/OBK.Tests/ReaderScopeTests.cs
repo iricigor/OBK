@@ -109,17 +109,17 @@ public sealed class ReaderScopeTests
         await SettleAsync(vm);
         Assert.True(vm.ShowMarks);
         Assert.False(vm.ShowMessages);
-        Assert.Equal(6, vm.Marks.Entries.Count);
-        Assert.Equal(10, Folder(vm, "marks").NewCount);
+        Assert.Equal(8, vm.Marks.Entries.Count);
+        Assert.Equal(16, Folder(vm, "marks").NewCount);
 
         var math = vm.Marks.Entries.Single(entry => entry.Owner.Username == "anna" && entry.Subject.Subject.Id == "math");
         await vm.Marks.OpenAsync(math);
-        Assert.Equal(10, vm.Marks.NewCount);
+        Assert.Equal(16, vm.Marks.NewCount);
         var newMark = math.Assessments.Single(entry => entry.Assessment!.Id == "new");
         await vm.Marks.OpenAsync(newMark);
         Assert.Equal("anna", vm.Marks.SelectedEntry!.Owner.Username);
-        Assert.Equal(9, vm.Marks.NewCount);
-        Assert.Equal(9, Folder(vm, "marks").NewCount);
+        Assert.Equal(15, vm.Marks.NewCount);
+        Assert.Equal(15, Folder(vm, "marks").NewCount);
         Assert.False(store.LoadMarks(School, "anna")!.IsNew(newMark.Assessment!));
         Assert.True(store.LoadMarks(School, "tomas")!.IsNew(newMark.Assessment!));
         OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
@@ -127,7 +127,7 @@ public sealed class ReaderScopeTests
 
         await vm.SelectAccountAsync(Child(vm, "tomas"));
         await SettleAsync(vm);
-        Assert.Equal(3, vm.Marks.Entries.Count);
+        Assert.Equal(4, vm.Marks.Entries.Count);
         Assert.All(vm.Marks.Entries, entry => Assert.Equal("tomas", entry.Owner.Username));
         vm.Marks.IsRecent = true;
         vm.Marks.Search = "listening";
