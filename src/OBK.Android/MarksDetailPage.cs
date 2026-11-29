@@ -70,6 +70,7 @@ internal sealed class MarksDetailPage : ContentPage
         row.Add(value, 1);
         row.Add(new Label { Text = entry.CountText, FontSize = 12, VerticalOptions = LayoutOptions.Center }, 2);
         summary.Add(row);
+        if (subjectEntry.Percent is { } percent) summary.Add(GradeChartView.PercentGauge(percent));
         if (grades is not null)
         {
             summary.Add(GradeChartView.Gauge(grades));

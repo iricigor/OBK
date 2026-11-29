@@ -8,12 +8,13 @@ using System.Windows.Media;
 
 namespace OBK.App;
 
-public enum GradeChartMode { Gauge, CompactGauge, Timeline }
+public enum GradeChartMode { Gauge, CompactGauge, Timeline, PercentGauge }
 
 public sealed class GradeChartView : FrameworkElement
 {
     public static readonly DependencyProperty GradesProperty = Register(nameof(Grades), typeof(SubjectGrades));
     public static readonly DependencyProperty AverageProperty = Register(nameof(Average), typeof(GradeAverage));
+    public static readonly DependencyProperty PercentProperty = Register(nameof(Percent), typeof(PercentAverage));
     public static readonly DependencyProperty ModeProperty = Register(nameof(Mode), typeof(GradeChartMode), GradeChartMode.Gauge);
     public static readonly DependencyProperty SelectedIdProperty = Register(nameof(SelectedId), typeof(string));
     public static readonly DependencyProperty HoveredIdProperty = DependencyProperty.Register(nameof(HoveredId), typeof(string), typeof(GradeChartView),
@@ -24,6 +25,7 @@ public sealed class GradeChartView : FrameworkElement
 
     public SubjectGrades? Grades { get => (SubjectGrades?)GetValue(GradesProperty); set => SetValue(GradesProperty, value); }
     public GradeAverage? Average { get => (GradeAverage?)GetValue(AverageProperty); set => SetValue(AverageProperty, value); }
+    public PercentAverage? Percent { get => (PercentAverage?)GetValue(PercentProperty); set => SetValue(PercentProperty, value); }
     public GradeChartMode Mode { get => (GradeChartMode)GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
     public string? SelectedId { get => (string?)GetValue(SelectedIdProperty); set => SetValue(SelectedIdProperty, value); }
     public string? HoveredId { get => (string?)GetValue(HoveredIdProperty); set => SetValue(HoveredIdProperty, value); }
@@ -40,12 +42,14 @@ public sealed class GradeChartView : FrameworkElement
     private void UpdateName() => AutomationProperties.SetName(this, Mode switch
     {
         GradeChartMode.Timeline => Grades?.TimelineName ?? "",
+        GradeChartMode.PercentGauge => Percent?.GaugeName ?? "",
         _ => Grades?.GaugeName ?? GaugeAverage?.Text ?? ""
     });
 
     private GradeChartLayout? Build(double width) => Mode switch
     {
         GradeChartMode.Timeline => Grades is { } grades ? GradeChart.Timeline(grades, width, SelectedId, HoveredId) : null,
+        GradeChartMode.PercentGauge => Percent is { } percent ? GradeChart.PercentGauge(percent, width) : null,
         _ => GaugeAverage is { } average ? GradeChart.Gauge(average, width, Mode == GradeChartMode.CompactGauge) : null
     };
 
@@ -55,6 +59,7 @@ public sealed class GradeChartView : FrameworkElement
         {
             GradeChartMode.Timeline => Grades is null ? 0 : GradeChart.Timeline(Grades, 1).Height,
             GradeChartMode.CompactGauge => GaugeAverage is null ? 0 : GradeChart.CompactGaugeHeight,
+            GradeChartMode.PercentGauge => Percent is null ? 0 : GradeChart.GaugeHeight,
             _ => GaugeAverage is null ? 0 : GradeChart.GaugeHeight
         };
         return new(double.IsInfinity(available.Width) ? 0 : available.Width, height);
@@ -144,8 +149,18 @@ public sealed class GradeChartView : FrameworkElement
         ChartInk.Grid => Resource("RelatedStroke", 0.35),
         ChartInk.Text or ChartInk.Selection => Resource("TextPrimary"),
         ChartInk.Hover => Resource("Accent"),
+        ChartInk.Gradient => Gradient(),
         _ => Resource("TextPrimary")
     };
+
+    private Brush Gradient()
+    {
+        var brush = new LinearGradientBrush { StartPoint = new(0, 0.5), EndPoint = new(1, 0.5) };
+        for (var grade = 1; grade <= 5; grade++)
+            brush.GradientStops.Add(new(((SolidColorBrush)Resource("Grade" + grade)).Color, (grade - 1) / 4.0));
+        brush.Freeze();
+        return brush;
+    }
 
     private Brush Resource(string key, double opacity = 1)
     {

@@ -493,6 +493,8 @@
   <data name="MarksGaugeName" xml:space="preserve"><value>Fachdurchschnitt {0}, Notenbereich {1}</value></data>
   <data name="MarksTimelineName" xml:space="preserve"><value>Zeitachse mit {0} Bewertungen; die Balkenhöhe zeigt das Gewicht</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Von OBK aus Noten und Gewichten berechnet; die Schule hat diesen Durchschnitt nicht angegeben.</value></data>
+  <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Von OBK als Gesamtpunkte / maximale Gesamtpunkte berechnet; die Schule hat diesen Prozentwert nicht angegeben.</value></data>
+  <data name="MarksPercentGaugeName" xml:space="preserve"><value>Punkteprozentsatz {0}</value></data>
   <data name="RefreshInterval" xml:space="preserve"><value>Automatisches Aktualisierungsintervall</value></data>
   <data name="RefreshOff" xml:space="preserve"><value>Aus</value></data>
   <data name="Refresh15Minutes" xml:space="preserve"><value>15 Minuten</value></data>

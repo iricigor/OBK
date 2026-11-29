@@ -14,6 +14,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     private readonly GradeAverage? average;
     private readonly bool timeline;
     private readonly bool compact;
+    private PercentAverage? percent;
     private GradeChartLayout? layout;
 
     internal string? SelectedId { get; set; }
@@ -47,11 +48,18 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     internal static GradeChartView Gauge(SubjectGrades grades) => new(grades, null, false, false);
     internal static GradeChartView CompactGauge(GradeAverage average) => new(null, average, false, true);
     internal static GradeChartView Timeline(SubjectGrades grades) => new(grades, null, true, false);
+    internal static GradeChartView PercentGauge(PercentAverage percent)
+    {
+        var view = new GradeChartView(null, null, false, false) { percent = percent };
+        SemanticProperties.SetDescription(view, percent.GaugeName);
+        return view;
+    }
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         var width = dirtyRect.Width;
-        layout = timeline ? GradeChart.Timeline(grades!, width, SelectedId) :
+        layout = percent is { } share ? GradeChart.PercentGauge(share, width) :
+            timeline ? GradeChart.Timeline(grades!, width, SelectedId) :
             average is { } value ? GradeChart.Gauge(value, width, compact) : null;
         if (layout is null) return;
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
@@ -79,6 +87,13 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
                     canvas.StrokeDashPattern = [3, 2];
                     canvas.DrawRectangle(rect);
                     canvas.StrokeDashPattern = null;
+                    break;
+                case ChartShapeKind.Rect when shape.Ink == ChartInk.Gradient:
+                    var paint = new LinearGradientPaint { StartPoint = new(0, 0.5), EndPoint = new(1, 0.5) };
+                    paint.GradientStops = Enumerable.Range(0, 5).Select(index => new PaintGradientStop(index / 4f,
+                        Color.FromArgb((dark ? DarkGrade : LightGrade)[index]))).ToArray();
+                    canvas.SetFillPaint(paint, rect);
+                    canvas.FillRoundedRectangle(rect, (float)shape.Radius);
                     break;
                 case ChartShapeKind.Rect:
                     canvas.FillColor = color;

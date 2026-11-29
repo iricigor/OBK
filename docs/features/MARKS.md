@@ -53,6 +53,13 @@ verification on both platforms is still required.
   highlights its counterpart.
 - **Assessment list:** follows the **Compact / Relaxed** list-density setting;
   Relaxed keeps the original spacing.
+- **Percentage subjects:** subjects graded only in points get a continuous
+  gauge from 100 % (left, grade-1 green) to 0 % (right, grade-5 red), using the
+  same colours as the grade bands, with a pin at the percentage and no 1–5
+  bands or timeline. The school's percentage is used when supplied; otherwise
+  OBK calculates total points / total maximum points, but only if every
+  assessment has known earned and maximum points (from `MaxPoints` or an
+  `x/y` points text). Calculated values carry `*` with an explanation.
 - **Overall gauge:** above the subject list (Subjects view only), each child's
   unweighted mean of eligible subjects' school averages, labelled as calculated
   and kept separate from school-provided values. Children are never combined.

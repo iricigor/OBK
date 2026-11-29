@@ -12,6 +12,14 @@ public sealed record GradeAverage(decimal Value, bool Calculated = false)
 
 public sealed record GradeItem(Mark Mark, int? Grade);
 
+public sealed record PercentAverage(decimal Value, bool Calculated = false)
+{
+    public string Text => GradeScale.Format(Value) + " %";
+    public string DisplayText => Calculated ? Text + "*" : Text;
+    public string GaugeName => Localized.Format(SharedStrings.MarksPercentGaugeName, DisplayText) +
+        (Calculated ? " " + SharedStrings.MarksCalculatedPercent : "");
+}
+
 public sealed record SubjectGrades(GradeAverage Average, IReadOnlyList<GradeItem> Items)
 {
     public int MaxWeight => Math.Max(1, Items.Max(item => item.Mark.Weight ?? 0));
@@ -66,6 +74,41 @@ public static class GradeScale
     // Blank or placeholder text such as "-" means the school supplied no average.
     public static bool HasSchoolAverage(string? text) => text?.Any(char.IsAsciiDigit) == true;
 
+    public static bool IsPointsSubject(SubjectMarks subject) =>
+        subject.PointsOnly || subject.Marks.Count > 0 && subject.Marks.All(mark => mark.IsPoints);
+
+    // Percentage subjects: the school's "91,50 %" value, or Σ points / Σ max points when every
+    // assessment has known earned and maximum points. Anything less certain stays text-only.
+    public static PercentAverage? Percent(SubjectMarks subject)
+    {
+        if (!IsPointsSubject(subject)) return null;
+        if (HasSchoolAverage(subject.AverageText))
+        {
+            var text = subject.AverageText!.Replace("%", "").Trim().Replace(',', '.');
+            return decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var school) &&
+                school is >= 0 and <= 100 ? new(school) : null;
+        }
+        if (subject.Marks.Count == 0) return null;
+        decimal earned = 0, maximum = 0;
+        foreach (var mark in subject.Marks)
+        {
+            if (Points(mark) is not ({ } got, { } max) || max <= 0 || got < 0 || got > max) return null;
+            earned += got;
+            maximum += max;
+        }
+        return new(Math.Round(earned / maximum * 100, 2, MidpointRounding.AwayFromZero), Calculated: true);
+    }
+
+    private static (decimal? Earned, decimal? Max) Points(Mark mark)
+    {
+        static decimal? Number(string? text) => decimal.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture, out var value) ? value : null;
+        var parts = mark.PointsText?.Split('/') ?? [];
+        var earned = parts.Length == 2 ? Number(parts[0]) : Number(mark.PointsText) ?? Number(mark.MarkText);
+        var max = mark.MaxPoints > 0 ? mark.MaxPoints : parts.Length == 2 ? Number(parts[1]) : null;
+        return (earned, max);
+    }
+
     // Used only when the school supplies no average, and only when every assessment is an unmodified
     // 1–5 grade with a known weight; otherwise the result would rest on guessed values.
     public static decimal? Calculate(SubjectMarks subject)
@@ -91,7 +134,7 @@ public static class GradeScale
 }
 
 public enum ChartShapeKind { Rect, Line, Text }
-public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover }
+public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient }
 public enum ChartAlign { Start, Center, End }
 
 public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double Width, double Height, ChartInk Ink)
@@ -120,6 +163,24 @@ public static class GradeChart
     public const double CompactGaugeHeight = 16;
 
     public static double Position(decimal value, double width) => (double)(value - 1) / 4 * width;
+
+    // Continuous scale: 100 % (best, grade-1 green) on the left to 0 % (grade-5 red) on the right.
+    public static GradeChartLayout PercentGauge(PercentAverage average, double width)
+    {
+        var shapes = new List<ChartShape>();
+        if (width <= 0) return new(shapes, [], GaugeHeight);
+        const double top = 4, height = 18;
+        shapes.Add(new(ChartShapeKind.Rect, 0, top, width, height, ChartInk.Gradient) { Radius = 3 });
+        var x = Math.Clamp((double)(100 - average.Value) / 100 * width, 1.5, width - 1.5);
+        shapes.Add(new(ChartShapeKind.Line, x, top - 4, 0, height + 8, ChartInk.Text) { Bold = true });
+        foreach (var percent in new[] { 100, 50, 0 })
+        {
+            var align = percent == 100 ? ChartAlign.Start : percent == 0 ? ChartAlign.End : ChartAlign.Center;
+            shapes.Add(Label((100 - percent) / 100.0 * width, top + height + 4,
+                percent.ToString(LanguageSettings.Culture) + " %", align, ChartInk.Secondary, 11));
+        }
+        return new(shapes, [], GaugeHeight);
+    }
 
     public static GradeChartLayout Gauge(GradeAverage average, double width, bool compact = false)
     {

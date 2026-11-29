@@ -175,6 +175,9 @@
                                                Margin="8,0,0,0" VerticalAlignment="Center"/>
                                     <TextBlock Grid.Column="2" Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource MessageHeaderSecondary}" VerticalAlignment="Center"/>
                                 </Grid>
+                                <local:GradeChartView Percent="{Binding SelectedSubject.Percent}" Mode="PercentGauge" Margin="0,8,0,0"
+                                                      IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      Visibility="{Binding SelectedSubject.HasPercent, Converter={StaticResource VisibleIf}}"/>
                                 <StackPanel Visibility="{Binding SelectedSubject.HasGrades, Converter={StaticResource VisibleIf}}" Margin="0,8,0,0">
                                     <local:GradeChartView Grades="{Binding SelectedSubject.Grades}" Mode="Gauge"
                                                           IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>

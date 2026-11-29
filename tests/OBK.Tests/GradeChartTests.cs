@@ -92,6 +92,29 @@ public sealed class GradeChartTests
     }
 
     [Fact]
+    public void PercentSubjectsUseSchoolValueOrSumOfPointsOnlyWhenComplete()
+    {
+        Mark P(string id, string text, decimal max, string? pointsText = null) =>
+            Mark(id, text, null, 2, points: true) with { MaxPoints = max, PointsText = pointsText };
+
+        var school = GradeScale.Percent(Subject("91,50 %", P("a", "100", 100)))!;
+        Assert.Equal(91.5m, school.Value);
+        Assert.False(school.Calculated);
+        var calculated = GradeScale.Percent(Subject("", P("a", "45", 50), P("b", "0", 0, "30/50")))!;
+        Assert.Equal(75m, calculated.Value);
+        Assert.True(calculated.Calculated);
+        Assert.Null(GradeScale.Percent(Subject("", P("a", "45", 0))));
+        Assert.Null(GradeScale.Percent(Subject("", P("a", "60", 50))));
+        Assert.Null(GradeScale.Percent(Subject("2,00", Mark("a", "2", 1, 2))));
+        Assert.Null(GradeScale.For(Subject("91,50 %", P("a", "100", 100))));
+
+        var gauge = GradeChart.PercentGauge(school, 400);
+        Assert.Single(gauge.Shapes, shape => shape.Ink == ChartInk.Gradient);
+        Assert.Equal(34, Assert.Single(gauge.Shapes, shape => shape.Kind == ChartShapeKind.Line).X, 3);
+        Assert.DoesNotContain(gauge.Shapes, shape => shape.Text is "1" or "5");
+    }
+
+    [Fact]
     public void TimelineScalesToSubjectMaxWeightAndMarksUnknownsWithoutInventingValues()
     {
         var grades = GradeScale.For(Subject("2,00", Mark("a", "2", 4, 2), Mark("b", "1", 8, 3),
