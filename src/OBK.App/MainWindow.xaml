@@ -54,12 +54,49 @@
         </Grid.RowDefinitions>
         <Border Background="{DynamicResource HeaderSurface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1"/>
         <Grid>
-            <StackPanel Orientation="Horizontal" Margin="20,0,260,0" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Margin="20,0,12,0" VerticalAlignment="Center">
                 <Image Source="pack://application:,,,/OBK;component/Assets/OBK.ico" Width="16" Height="16" Margin="0,0,8,0"
                        RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="OBK"/>
-                <TextBlock Text="{x:Static loc:AppStrings.AppTitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock x:Name="ApplicationTitle" Text="{x:Static loc:AppStrings.AppTitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button x:Name="SyncButton" Style="{StaticResource PrimaryButton}" Height="28" MinHeight="0" FontSize="12"
+                        Padding="10,2" Margin="0,0,8,0" VerticalAlignment="Center" Command="{Binding RefreshCommand}"
+                        ToolTip="{x:Static loc:AppStrings.MainRefreshTooltip}" ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.Name="{Binding Text, ElementName=SyncLabel}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="SyncIcon" Text="&#xE895;" FontFamily="{StaticResource IconFont}"
+                                   Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" Margin="0,0,8,0" RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform><RotateTransform/></TextBlock.RenderTransform>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSyncing}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="SyncAnimation">
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                         From="0" To="360" Duration="0:0:1.2" RepeatBehavior="Forever"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="SyncAnimation"/></DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock x:Name="SyncLabel" Foreground="{DynamicResource AccentText}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{x:Static loc:AppStrings.MainRefresh}"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding IsSyncing}" Value="True"><Setter Property="Text" Value="{x:Static loc:AppStrings.MainRefreshing}"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Button>
                 <Button x:Name="LanguageButton" Width="64" Height="40" MinHeight="0" Style="{StaticResource SubtleButton}"
                         Click="SwitchLanguage"
                         ToolTip="{Binding LanguageTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -303,44 +340,23 @@
                     <StackPanel DockPanel.Dock="Top" Margin="12,12,12,10">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name="ListTitle" Text="{Binding FolderTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <Button x:Name="SyncButton" Style="{StaticResource PrimaryButton}" Grid.Column="1" VerticalAlignment="Center" Command="{Binding RefreshCommand}"
-                                    ToolTip="{x:Static loc:AppStrings.MainRefreshTooltip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="SyncIcon" Text="&#xE895;" FontFamily="{StaticResource IconFont}"
-                                               Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" Margin="0,0,8,0" RenderTransformOrigin="0.5,0.5">
-                                        <TextBlock.RenderTransform><RotateTransform/></TextBlock.RenderTransform>
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsSyncing}" Value="True">
-                                                        <DataTrigger.EnterActions>
-                                                            <BeginStoryboard x:Name="SyncAnimation">
-                                                                <Storyboard>
-                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                                                     From="0" To="360" Duration="0:0:1.2" RepeatBehavior="Forever"/>
-                                                                </Storyboard>
-                                                            </BeginStoryboard>
-                                                        </DataTrigger.EnterActions>
-                                                        <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="SyncAnimation"/></DataTrigger.ExitActions>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBlock Foreground="{DynamicResource AccentText}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="{x:Static loc:AppStrings.MainRefresh}"/>
-                                                <Style.Triggers><DataTrigger Binding="{Binding IsSyncing}" Value="True"><Setter Property="Text" Value="{x:Static loc:AppStrings.MainRefreshing}"/></DataTrigger></Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Button>
+                            <TextBlock x:Name="ListTitle" Text="{Binding FolderTitle}" FontSize="20" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="FolderCountText" Grid.Column="1" Text="{Binding FolderCount}" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                         </Grid>
-                        <TextBlock Text="{Binding FolderCaption}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,10" TextWrapping="Wrap"/>
-                        <Grid>
+                        <TextBlock x:Name="ListCaption" Text="{Binding FolderDetails}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Grid Margin="0,10,0,0">
                             <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="30,7,28,7"
                                      AutomationProperties.Name="{x:Static loc:AppStrings.MainSearchMessages}" ToolTip="{x:Static loc:AppStrings.MainSearchTooltip}"/>
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Foreground="{DynamicResource TextSecondary}"

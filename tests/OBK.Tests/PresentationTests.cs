@@ -388,6 +388,69 @@ public sealed class PresentationTests
                         main.Show();
                         await main.InitializeAsync();
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        async Task AssertTitleBarRefreshAsync(MainWindow window, bool checkSync = false)
+                        {
+                            var button = (Button)window.FindName("SyncButton");
+                            var label = (TextBlock)window.FindName("SyncLabel");
+                            var title = (TextBlock)window.FindName("ApplicationTitle");
+                            var language = (Button)window.FindName("LanguageButton");
+                            var actions = Assert.IsType<StackPanel>(button.Parent);
+                            Assert.Same(window.ViewModel.RefreshCommand, button.Command);
+                            Assert.True(System.Windows.Shell.WindowChrome.GetIsHitTestVisibleInChrome(actions));
+                            Assert.Equal(actions.Children.IndexOf(button) + 1, actions.Children.IndexOf(language));
+                            Assert.Single(Within<Button>(window), candidate => candidate.Command == window.ViewModel.RefreshCommand);
+                            Assert.DoesNotContain(Within<Button>((MarksView)window.FindName("MarksPage")),
+                                candidate => candidate.Command == window.ViewModel.Marks.RefreshCommand);
+                            Assert.Equal(OBK.App.Localization.AppStrings.MainRefresh, label.Text);
+                            Assert.Equal(label.Text, AutomationProperties.GetName(button));
+                            var width = window.Width;
+                            window.Width = window.MinWidth;
+                            window.UpdateLayout();
+                            var position = button.TranslatePoint(new Point(), window);
+                            Assert.InRange(position.Y, 0, 40 - button.ActualHeight);
+                            Assert.True(title.TranslatePoint(new Point(title.ActualWidth, 0), window).X < position.X);
+                            Assert.True(position.X + button.ActualWidth <= language.TranslatePoint(new Point(), window).X);
+                            Assert.True(label.ActualWidth >= label.DesiredSize.Width);
+                            Assert.True(button.Focus());
+                            Assert.True(button.IsKeyboardFocused);
+                            if (checkSync)
+                            {
+                                var folder = window.ViewModel.SelectedFolder;
+                                window.ViewModel.SelectedFolder = window.ViewModel.Navigation.Single(item => item.Key == "marks");
+                                await window.ViewModel.FolderReady;
+                                var requestPassword = window.ViewModel.RequestMarksPassword;
+                                var password = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+                                window.ViewModel.RequestMarksPassword = _ => password.Task;
+                                var refresh = window.ViewModel.RefreshAllAsync();
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                Assert.False(button.IsEnabled);
+                                Assert.Equal(OBK.App.Localization.AppStrings.MainRefreshing, label.Text);
+                                Assert.Equal(label.Text, AutomationProperties.GetName(button));
+                                Assert.True(((TextBlock)window.FindName("SyncIcon")).RenderTransform.HasAnimatedProperties);
+                                password.SetResult(null);
+                                await refresh;
+                                window.ViewModel.RequestMarksPassword = requestPassword;
+                                window.ViewModel.SelectedFolder = folder;
+                                await window.ViewModel.FolderReady;
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                Assert.True(button.IsEnabled);
+                                Assert.Equal(OBK.App.Localization.AppStrings.MainRefresh, label.Text);
+                                await Task.Delay(50);
+                                Assert.Equal(0, ((RotateTransform)((TextBlock)window.FindName("SyncIcon")).RenderTransform).Angle);
+                            }
+                            window.Width = width;
+                            window.UpdateLayout();
+                        }
+                        await AssertTitleBarRefreshAsync(main, checkSync: true);
+                        var listTitle = (TextBlock)main.FindName("ListTitle");
+                        var folderCount = (TextBlock)main.FindName("FolderCountText");
+                        var listCaption = (TextBlock)main.FindName("ListCaption");
+                        Assert.Same(listTitle.Parent, folderCount.Parent);
+                        Assert.Equal(main.ViewModel.FolderCount, folderCount.Text);
+                        Assert.Equal(main.ViewModel.FolderDetails, listCaption.Text);
+                        Assert.True(folderCount.TranslatePoint(new Point(), main).X > listTitle.TranslatePoint(new Point(), main).X);
+                        Assert.Equal(listTitle.TranslatePoint(new Point(0, listTitle.ActualHeight / 2), main).Y,
+                            folderCount.TranslatePoint(new Point(0, folderCount.ActualHeight / 2), main).Y, precision: 1);
                         var intervalBox = (ComboBox)main.FindName("RefreshIntervalBox");
                         var automaticTimer = (DispatcherTimer)typeof(MainWindow)
                             .GetField("automaticRefresh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
@@ -735,6 +798,16 @@ public sealed class PresentationTests
                             var messageHeight = RowContainers(messageList).First().ActualHeight;
                             main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "marks");
                             await main.ViewModel.FolderReady;
+                            Assert.Equal(9, main.ViewModel.Marks.TotalCount);
+                            var marksPage = (MarksView)main.FindName("MarksPage");
+                            var marksTitle = (TextBlock)marksPage.FindName("MarksTitleText");
+                            var marksCount = (TextBlock)marksPage.FindName("MarksCountText");
+                            main.UpdateLayout();
+                            Assert.Equal("9 assessments", marksCount.Text);
+                            Assert.Same(marksTitle.Parent, marksCount.Parent);
+                            Assert.True(marksCount.TranslatePoint(new Point(), main).X > marksTitle.TranslatePoint(new Point(), main).X);
+                            Assert.Equal(marksTitle.TranslatePoint(new Point(0, marksTitle.ActualHeight / 2), main).Y,
+                                marksCount.TranslatePoint(new Point(0, marksCount.ActualHeight / 2), main).Y, precision: 1);
                             foreach (var recent in new[] { false, true })
                             {
                                 main.ViewModel.Marks.IsRecent = recent;
@@ -932,6 +1005,7 @@ public sealed class PresentationTests
                                     Assert.Equal(0, DwmGetWindowAttribute(new WindowInteropHelper(next).Handle, 14, out var cloaked, sizeof(int)));
                                     Assert.True(cloaked == 0, "The rebuilt window must be revealed after rendering.");
                                     Assert.False(current.IsVisible, "The previous window must close only after the replacement is revealed.");
+                                    await AssertTitleBarRefreshAsync(next);
                                     return next;
                                 }
                                 await Task.Delay(10);

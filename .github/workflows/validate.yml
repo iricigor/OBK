@@ -25,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - run: .\tests\publish_release.Tests.ps1
+      - run: .\tests\release_version.Tests.ps1
       - run: .\tests\android_signer.Tests.ps1
 
   school-directory:
@@ -55,5 +56,5 @@ jobs:
   windows:
     uses: ./.github/workflows/windows-build.yml
     with:
-      version: 1.0.0
+      version: 1.1.0
       fast-compression: true

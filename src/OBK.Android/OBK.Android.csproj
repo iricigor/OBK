@@ -10,7 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationTitle>OBK</ApplicationTitle>
     <ApplicationId>cz.obk.reader</ApplicationId>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <SupportedOSPlatformVersion>29.0</SupportedOSPlatformVersion>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
@@ -24,7 +24,7 @@
   </ItemGroup>
   <Import Project="..\Localization.targets" />
   <ItemGroup>
-    <MauiIcon Include="Resources\AppIcon\obk.png" />
+    <MauiIcon Include="Resources\AppIcon\obk.png" Color="#163A5F" />
     <MauiImage Include="Resources\Images\*.svg" BaseSize="24,24" />
     <MauiSplashScreen Include="Resources\AppIcon\obk.png" Color="#0F6CBD" BaseSize="128,128" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />

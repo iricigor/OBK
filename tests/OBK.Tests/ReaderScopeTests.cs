@@ -193,6 +193,8 @@ public sealed class ReaderScopeTests
 
         Assert.Equal(["t1", "a2", "a1"], vm.Messages.Select(row => row.Message.Id));
         Assert.Equal("3 messages · 2 new · All children", vm.FolderCaption);
+        Assert.Equal("3 messages", vm.FolderCount);
+        Assert.Equal("2 new · All children", vm.FolderDetails);
         var trip = vm.SelectedMessage!;
         Assert.Equal("t1", trip.Message.Id);
         Assert.True(trip.IsNew, "Opening a folder selects its newest message without marking it opened.");
@@ -227,6 +229,8 @@ public sealed class ReaderScopeTests
         await SettleAsync(vm);
         Assert.Equal("an1", Assert.Single(vm.Messages).Message.Id);
         Assert.Equal("1 of 2 messages match · All children", vm.FolderCaption);
+        Assert.Equal("1 of 2 messages match", vm.FolderCount);
+        Assert.Equal("All children", vm.FolderDetails);
         vm.SearchText = "";
         await SettleAsync(vm);
         Assert.True(Row(vm, "anna", "an2").IsNew);
@@ -263,6 +267,8 @@ public sealed class ReaderScopeTests
         Assert.All(vm.Messages, row => Assert.False(row.ShowOwner));
         Assert.Equal("Jana Malá", Row(vm, "anna", "a1").PersonLine);
         Assert.Equal("2 messages", vm.FolderCaption);
+        Assert.Equal("2 messages", vm.FolderCount);
+        Assert.Empty(vm.FolderDetails);
         Assert.DoesNotContain("Child:", vm.Metadata);
         Assert.Equal([1, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal([1, 0], vm.Accounts.Select(row => row.NewCount));

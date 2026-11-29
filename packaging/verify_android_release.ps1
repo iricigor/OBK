@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory)]
     [string]$ApkPath,
     [Parameter(Mandatory)]
-    [ValidatePattern('^1\.0\.(0|[1-9][0-9]*)$')]
+    [ValidatePattern('^1\.[01]\.(0|[1-9][0-9]*)$')]
     [string]$Version,
     [Parameter(Mandatory)]
     [ValidatePattern('^[0-9a-fA-F]{64}$')]

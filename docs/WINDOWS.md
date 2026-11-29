@@ -26,6 +26,23 @@ Choose **Subjects** or **Recent marks**, filter by child, and open an assessment
 for details. Refresh marks separately from messages; successful snapshots are
 available offline. See [marks behavior and limitations](features/MARKS.md).
 
+## Refresh
+
+The icon-and-label **Refresh** button is on the
+right side of the application title bar, before the existing language and
+theme controls. Neither the message nor subject list has a separate Refresh
+button. Select a message folder to refresh messages, or **Marks** to refresh
+marks, for the selected child or **All children** scope. The icon spins and
+the label changes while syncing; Refresh is disabled while another operation
+is busy. Refresh results and errors remain in the status bar.
+
+Message counts are at the top-right of the folder header, beside its title;
+search shows matching and total messages. New-message and All children details
+remain below the title. The total saved assessments for the selected child
+scope appears at the top-right beside the Marks title, without a child-name or
+current-period subtitle. Searching or switching Marks tabs does not change
+that total.
+
 ## Help and feedback
 
 Select **?** at the bottom right of the main window, beside the version
