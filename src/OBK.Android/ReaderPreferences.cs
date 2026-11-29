@@ -155,5 +155,7 @@ internal static class ReaderPreferences
         var resources = Application.Current!.Resources;
         resources["ListRowPadding"] = new Thickness(8, compact ? 4 : 8);
         resources["ListLineGap"] = compact ? 0d : 2d;
+        resources["AssessmentButtonPadding"] = new Thickness(20, compact ? 4 : 12, 20, compact ? 2 : 12);
+        resources["AssessmentDetailPadding"] = new Thickness(20, 0, 20, compact ? 6 : 12);
     }
 }

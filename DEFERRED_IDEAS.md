@@ -1,7 +1,9 @@
 # Deferred ideas
 
-Ideas recorded here are not committed implementation work. Revisit them when
-their prerequisites are understood and their scope is agreed.
+Ideas recorded here are ones we have decided not to pursue for now. They are
+not committed implementation work. Revisit them when their prerequisites are
+understood and their scope is agreed. Planned follow-up work, even if
+scheduled for later, is tracked as GitHub issues instead.
 
 ## DI-01: Komens message hierarchy (original messages and replies)
 
@@ -176,8 +178,10 @@ manual-only updates. End-to-end updates still require device verification.
 
 ## DI-13: Subject grade gauges and weight-scaled assessment bars
 
-**Status:** Deferred follow-up tracked in #97. Not started; recording this idea
-does not authorize implementation or expand marks PR #94.
+**Status:** Implemented in PR #100 (closes #97): 1–5 subject gauge and
+weight timeline, calculated averages, percentage gauges and overall gauges.
+Modified grades such as `1-` remain text-only (follow-up task #101). Verified on
+Windows and Android.
 
 **Idea:** For a confirmed 1-to-5 grading scale, with 1 best and 5 worst, show an
 average gauge when a subject is selected: green 1.00 at the left and red 5.00

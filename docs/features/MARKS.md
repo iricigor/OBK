@@ -21,6 +21,64 @@ New or changed assessments are detected locally after an initial baseline.
 Opening assessment details acknowledges that version locally, without writing
 confirmation or read state to the school.
 
+## Grade visualization (#97)
+
+Implemented for #97 (Variant 2 design) and verified by the maintainer on Windows
+and Android.
+
+- **Eligibility:** per subject. A subject is visualised only when it has a
+  valid 1–5 average (school-supplied, or calculated as below), at least one
+  assessment is an integer grade 1–5, and no assessment uses an integer
+  outside 1–5 (which suggests another scale). Modified marks such as `1-`, points and textual
+  grades stay text-only and never receive an inferred value, colour or bar
+  height. Ineligible subjects keep the plain average text.
+- **Subject gauge:** the summary row shows the average and assessment count;
+  below it a 1,00–5,00 scale split into grade bands at
+  1,50 · 2,50 · 3,50 · 4,50 (half-down: exactly 2,50 belongs to band 2). The band
+  containing the average is emphasised and shows its grade digit; a pin marks
+  the exact value.
+- **Calculated average:** when the school supplies no average (blank or a
+  placeholder without digits), OBK calculates the weighted mean only if every
+  assessment is an unmodified 1–5 grade with a known weight (zero weights
+  count as no contribution). The value is marked with `*`; hovering (Windows)
+  or long-pressing (Android) explains it is calculated. Otherwise it stays `—`.
+- **Timeline:** one bar per assessment at its date (with month dividers),
+  coloured by grade, height scaled to the subject's largest weight. Weight
+  (`×3`) is shown inside the bar near its top, or just above short bars, and
+  the original grade text below; zero weight shows a thin `×0` stub, and a
+  missing weight or non-numeric grade a hatched outline. Nearby bars are nudged
+  apart and bars narrow to fit the width; labels are omitted when bars become
+  too narrow. Clicking or tapping a bar opens that assessment, which is
+  outlined while selected. On Windows, hovering a bar or an assessment row
+  highlights its counterpart.
+- **Assessment list:** follows the **Compact / Relaxed** list-density setting;
+  Relaxed keeps the original spacing. On Windows the subject header, summary,
+  gauge and timeline stay fixed while only the assessment list scrolls.
+- **Overview (Windows):** with no subject selected, the details panel shows each
+  child's overall gauges and every subject with its value and a compact gauge;
+  choosing a row opens that subject.
+- **Percentage subjects:** subjects graded only in points get a continuous
+  gauge from 100 % (left, grade-1 green) to 0 % (right, grade-5 red), using the
+  same colours as the grade bands, with a pin at the percentage and no 1–5
+  bands or timeline. The school's percentage is used when supplied; otherwise
+  OBK calculates total points / total maximum points, but only if every
+  assessment has known earned and maximum points (from `MaxPoints` or an
+  `x/y` points text). Calculated values carry `*` with an explanation. A school
+  average written with `%` also uses this gauge when points are mixed with
+  other marks; OBK calculates a percentage only for all-points subjects.
+- **Overall percentage:** children with any percentage subject also get a
+  compact continuous overall gauge: the unweighted mean of those subjects'
+  percentages (school-supplied or calculated), labelled as calculated.
+- **Overall gauge:** above the subject list (Subjects view only), each child's
+  unweighted mean of eligible subjects' school averages, labelled as calculated
+  and kept separate from school-provided values. Children are never combined.
+
+Shared rules and chart geometry live in `GradeScale`/`GradeChart`
+(`OBK.Core/GradeChart.cs`); Windows (`GradeChartView`, WPF) and Android
+(`GradeChartView`, MAUI `GraphicsView`) only map chart inks to theme colours.
+Screen readers get summary names; individual grades and weights remain in the
+assessment list.
+
 ## Limits
 
 The documented marks endpoint has no historical school-year or semester

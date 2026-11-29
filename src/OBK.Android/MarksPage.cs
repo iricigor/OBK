@@ -14,6 +14,7 @@ internal sealed class MarksPage : ContentPage
     private readonly Label notice = ReaderTheme.Metadata(new Label { FontSize = 12 });
     private readonly Label scopeLabel = ReaderTheme.Metadata(new Label { FontSize = 12 });
     private readonly Label empty = ReaderTheme.Metadata(new Label { Padding = 24 });
+    private readonly VerticalStackLayout overall = new() { Spacing = 8 };
     private readonly Button child = ReaderTheme.Subtle(new Button { Text = AppStrings.ReaderDrawerChildren });
     private readonly ImageButton refresh = ReaderTheme.Icon("refresh", AppStrings.ReaderRefreshAll);
     private readonly ActivityIndicator progress = new() { IsVisible = false };
@@ -66,6 +67,7 @@ internal sealed class MarksPage : ContentPage
                 heading, scopeLabel, search,
                 ReaderTheme.Segmented([SharedStrings.MarksSubjects, SharedStrings.MarksRecent], recent ? 1 : 0,
                     index => { this.recent = index == 1; ApplyList(); }),
+                overall,
                 notice
             }
         };
@@ -93,11 +95,27 @@ internal sealed class MarksPage : ContentPage
         scopeLabel.Text = SharedStrings.MarksCurrentPeriod;
         notice.Text = catalog.Notice;
         notice.IsVisible = notice.Text.Length > 0;
+        overall.Children.Clear();
+        foreach (var grade in GradeScale.Overall(catalog))
+        {
+            var row = new VerticalStackLayout
+            {
+                Spacing = 4,
+                Children =
+                {
+                    ReaderTheme.Metadata(new Label { Text = grade.Text, FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }),
+                    GradeChartView.CompactGauge(grade)
+                }
+            };
+            SemanticProperties.SetDescription(row, grade.Text);
+            overall.Add(row);
+        }
         ApplyList();
     }
 
     private void ApplyList()
     {
+        overall.IsVisible = !recent && overall.Children.Count > 0;
         entries.ItemsSource = recent ? catalog.Recent(search.Text ?? "") : catalog.Subjects(search.Text ?? "");
         empty.Text = !string.IsNullOrWhiteSpace(search.Text) ? SharedStrings.MarksNoMatches :
             catalog.Accounts.Count == 0 ? SharedStrings.MarksNoAccounts :

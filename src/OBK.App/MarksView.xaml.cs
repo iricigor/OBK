@@ -13,4 +13,17 @@ public partial class MarksView : UserControl
         set => SetValue(ListWidthProperty, value);
     }
     public MarksView() => InitializeComponent();
+
+    private void AssessmentEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (DataContext is MarksViewModel vm && sender is FrameworkElement { DataContext: OBK.Core.MarksEntry { Assessment: { } mark } })
+            vm.HoveredMarkId = mark.Id;
+    }
+
+    private void AssessmentLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (DataContext is MarksViewModel vm && sender is FrameworkElement { DataContext: OBK.Core.MarksEntry { Assessment: { } mark } } &&
+            vm.HoveredMarkId == mark.Id)
+            vm.HoveredMarkId = null;
+    }
 }

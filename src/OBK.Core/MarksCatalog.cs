@@ -17,7 +17,13 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
     public string Subtitle => Assessment is null ? OwnerLabel : OwnerLabel + " · " + Subject.Subject.Name;
     public string Value => Assessment is { } mark
         ? mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.PointsText : mark.MarkText
-        : string.IsNullOrWhiteSpace(Subject.AverageText) ? "—" : Subject.AverageText.Trim();
+        : GradeScale.HasSchoolAverage(Subject.AverageText) ? Subject.AverageText!.Trim() :
+            Grades?.Average is { Calculated: true } calculated ? calculated.DisplayText :
+            Percent is { Calculated: true } percent ? percent.DisplayText :
+            string.IsNullOrWhiteSpace(Subject.AverageText) ? "—" : Subject.AverageText.Trim();
+    public bool IsCalculated => Assessment is null && (Grades?.Average.Calculated == true || Percent?.Calculated == true);
+    public string ValueHint => !IsCalculated ? Value :
+        Percent is not null ? SharedStrings.MarksCalculatedPercent : SharedStrings.MarksCalculated;
     public int NewCount => Assessment is { } mark ? Archive.IsNew(mark) ? 1 : 0 : Subject.Marks.Count(Archive.IsNew);
     public bool IsNew => NewCount > 0;
     public string CountText => Localized.Plural(Subject.Marks.Count,
@@ -26,6 +32,10 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         " · " + WeightText(mark) : CountText;
     public bool IsSubject => Assessment is null;
     public bool NoAssessments => Subject.Marks.Count == 0;
+    public SubjectGrades? Grades => GradeScale.For(Subject);
+    public bool HasGrades => Grades is not null;
+    public PercentAverage? Percent => GradeScale.Percent(Subject);
+    public bool HasPercent => Percent is not null;
     public string RowSubtitle => IsSubject
         ? ShowOwner ? OwnerLabel + " · " + CountText : CountText
         : ShowOwner ? Subtitle : Subject.Subject.Name;
@@ -34,8 +44,8 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         ? SharedStrings.MarksPoints : SharedStrings.MarksAverage;
     public string Provisional => string.IsNullOrWhiteSpace(Subject.TemporaryMark) ? "" :
         Localized.Format(SharedStrings.MarksProvisional, Subject.TemporaryMark);
-    public string AccessibleName => string.Join(", ", new[] { Title, Subtitle, Value, Detail,
-        IsNew ? SharedStrings.MarksNew : "" }.Where(part => part.Length > 0));
+    public string AccessibleName => string.Join(", ", new[] { Title, Subtitle, Value, IsCalculated ? ValueHint : "",
+        Detail, IsNew ? SharedStrings.MarksNew : "" }.Where(part => part.Length > 0));
     public string Period => Archive.Semester is { } semester
         ? Localized.Format(SharedStrings.MarksPeriod,
             Mark.ParseDate(semester.From).ToString("d", LanguageSettings.Culture),
