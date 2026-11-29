@@ -389,6 +389,10 @@
     <value>Benutzername</value>
     <comment>Field label.</comment>
   </data>
+  <data name="SignInSchoolUrlPlaceholder" xml:space="preserve">
+    <value>https://ihre-schule.bakalari.cz</value>
+    <comment>Field placeholder showing a school address. Keep a valid web address: ASCII letters and hyphens only; translate only the school-name part.</comment>
+  </data>
   <data name="SignInUsernamePlaceholder" xml:space="preserve">
     <value>Komens-Benutzername</value>
     <comment>Field placeholder. Komens is the school messaging system name.</comment>
