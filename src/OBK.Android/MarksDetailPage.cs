@@ -9,6 +9,7 @@ internal sealed class MarksDetailPage : ContentPage
     private readonly ReaderSession session;
     private MarksEntry entry;
     private string? openedId;
+    private readonly VerticalStackLayout top = new() { Spacing = 0 };
     private readonly VerticalStackLayout content = new() { Spacing = 0 };
     private readonly Label status = ReaderTheme.Metadata(new Label { FontSize = 12, Padding = 18, IsVisible = false });
     private bool initial = true;
@@ -23,7 +24,14 @@ internal sealed class MarksDetailPage : ContentPage
         this.initial = initial;
         Title = entry.Subject.Subject.Name;
         LanguageToolbar.Add(this);
-        Content = new ScrollView { Content = content };
+        var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+        var overview = new ScrollView { Content = top };
+        // Reserve space for an assessment and its metadata on short screens.
+        layout.SizeChanged += (_, _) =>
+            overview.MaximumHeightRequest = Math.Max(0, layout.Height - 120);
+        layout.Add(overview);
+        layout.Add(new ScrollView { Content = content }, 0, 1);
+        Content = layout;
         ReaderTheme.Apply(this);
         Render();
     }
@@ -42,6 +50,7 @@ internal sealed class MarksDetailPage : ContentPage
     private void Render()
     {
         entry = entry with { Estimation = ReaderPreferences.GradeEstimation.Resolve(entry.Owner) };
+        top.Children.Clear();
         content.Children.Clear();
         var header = new VerticalStackLayout
         {
@@ -54,7 +63,7 @@ internal sealed class MarksDetailPage : ContentPage
             }
         };
         header.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.MessageHeaderSurface, ReaderTheme.DarkMessageHeaderSurface);
-        content.Add(header);
+        top.Add(header);
         var grades = entry.Grades;
         var summary = new VerticalStackLayout
         {
@@ -80,8 +89,8 @@ internal sealed class MarksDetailPage : ContentPage
                 summary.Add(ReaderTheme.Metadata(new Label { Text = grades.EstimationNotice, FontSize = 12 }));
         }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
-        content.Add(summary);
-        content.Add(status);
+        top.Add(summary);
+        top.Add(status);
         var chartHost = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
         var controls = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 8, Margin = new Thickness(20, 12, 20, 12) };
         var barsButton = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1,
@@ -121,23 +130,23 @@ internal sealed class MarksDetailPage : ContentPage
                 chartHost.Add(timeline);
             }
             else if (showBars)
-                chartHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable, FontSize = 12 }));
+                chartHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable, FontSize = 12,
+                    HeightRequest = GradeChart.TimelineHeight }));
             if (showGraph)
             {
                 var history = entry.History;
-                var heading = new HorizontalStackLayout { Spacing = 6 };
-                heading.Add(new Label { Text = SharedStrings.MarksHistoryTitle, FontAttributes = FontAttributes.Bold,
-                    VerticalOptions = LayoutOptions.Center });
+                var tile = new Grid { HeightRequest = GradeChart.HistoryHeight };
+                if (history.Available) tile.Add(GradeChartView.History(history));
+                else tile.Add(ReaderTheme.Metadata(new Label { Text = history.Brief, FontSize = 12, Margin = new Thickness(0, 0, 52, 0) }));
                 var info = ReaderTheme.Icon("info", SharedStrings.MarksHistoryInfo);
+                info.HorizontalOptions = LayoutOptions.End;
+                info.VerticalOptions = LayoutOptions.Start;
                 ToolTipProperties.SetText(info, history.Explanation);
                 SemanticProperties.SetHint(info, history.Explanation);
                 info.Clicked += async (_, _) =>
                     await DisplayAlertAsync(SharedStrings.MarksHistoryTitle, history.Explanation, AppStrings.AlertOkButton);
-                heading.Add(info);
-                chartHost.Add(heading);
-                if (history.HasNotice)
-                    chartHost.Add(ReaderTheme.Metadata(new Label { Text = history.Brief, FontSize = 12 }));
-                if (history.Available) chartHost.Add(GradeChartView.History(history));
+                tile.Add(info);
+                chartHost.Add(tile);
             }
             ReaderTheme.Apply(chartHost);
         }
@@ -153,8 +162,8 @@ internal sealed class MarksDetailPage : ContentPage
         };
         controls.Add(barsButton);
         controls.Add(graphButton, 1);
-        content.Add(controls);
-        content.Add(chartHost);
+        top.Add(controls);
+        top.Add(chartHost);
         UpdateChart();
         content.Add(new Label { Text = SharedStrings.MarksAssessments, Padding = new Thickness(20, 8), FontAttributes = FontAttributes.Bold });
         if (entry.Subject.Marks.Count == 0) content.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksEmpty, Padding = 20 }));
@@ -193,6 +202,7 @@ internal sealed class MarksDetailPage : ContentPage
         notes.Add(ReaderTheme.Metadata(new Label { Text = entry.SnapshotText, FontSize = 12 }));
         notes.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksLimit, FontSize = 12 }));
         content.Add(notes);
+        ReaderTheme.Apply(top);
         ReaderTheme.Apply(content);
     }
 

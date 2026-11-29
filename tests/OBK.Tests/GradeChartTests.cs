@@ -337,6 +337,8 @@ public sealed class GradeChartTests
         Assert.Null(layout.Hit(dots[0].X));
         Assert.Empty(GradeChart.History(history, 80).Shapes);
         var single = GradeChart.History(GradeHistory.For(Subject("1.00", Mark("a", "1", 1, 2))), 220);
+        Assert.Equal(GradeChart.TimelineHeight, GradeChart.History(history, 300).Height);
+        Assert.DoesNotContain(layout.Shapes, shape => shape.X + shape.Width > 300 - 52 + 3 && shape.Y < 28);
         Assert.All(single.Shapes, shape =>
         {
             Assert.InRange(shape.X, 0, 220);
@@ -386,7 +388,7 @@ public sealed class GradeChartTests
         var target = Assert.Single(layout.Shapes, shape => shape.Ink == ChartInk.Target);
         Assert.True(target.Dashed);
         Assert.Equal(0, target.Height);
-        Assert.Equal(140, target.Y);
+        Assert.Equal(84, target.Y);
         foreach (var text in new[] { "", "N", "1-", "6" })
         {
             var unsupportedTarget = GradeHistory.For(subject with { TemporaryMark = text }, GradeEstimation.Disabled);
@@ -439,7 +441,7 @@ public sealed class GradeChartTests
         Assert.Equal(52, graphStart.X);
         Assert.Equal(0, barStart.X);
         var dot = graph.Shapes.First(shape => shape.Kind == ChartShapeKind.Rect && shape.Ink == ChartInk.Accent);
-        Assert.Equal(52 + (400 - 52 - 40) * 8d / 19, dot.X + 3, 5);
+        Assert.Equal(52 + (400 - 52 - 52) * 8d / 19, dot.X + 3, 5);
         Assert.Equal((400 - bars.Bars[0].Width) * 8d / 19, bars.Bars[0].X, 5);
         var startLabel = new DateTime(2026, 10, 1).ToString(OBK.Core.Localization.SharedStrings.DateShortFormat,
             OBK.Core.Localization.LanguageSettings.Culture);

@@ -198,10 +198,12 @@ next 0.1. When that maximum is at most 3.00, horizontal guides use 0.50 interval
 otherwise they use whole grades. A dashed horizontal line
 marks that provisional grade; missing or unsupported targets are labeled and
 not invented. Pale vertical lines mark calendar month starts.
-Detailed explanations are available from the information icon beside the
-history heading: hover, keyboard focus or click on Windows; tap for a native
-information dialog on Android. A brief partial/omitted-count or unavailable
-notice remains visible, and accessible graph summaries retain the full detail.
+Detailed explanations are available from the information icon in the graph's
+top-right corner: hover, keyboard focus or click on Windows; tap for a native
+information dialog on Android. Bars and Graph share one fixed tile height, so
+switching between them does not move the assessments. The graph has no heading
+or partial-history notice; only an unavailable history shows a brief notice in
+the tile, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
 Combined all-subject history remains out of scope. `GradeEstimation` interprets
