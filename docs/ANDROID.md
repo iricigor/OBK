@@ -13,7 +13,7 @@ notifications in **Settings > Scheduled checks**.
 ## Marks
 
 Choose **Marks** in the drawer.
-Use its child button, search, and **Subjects / Recent marks** switch to browse;
+Use its child button, search, and **Subjects / All marks** switch to browse;
 tap an assessment for details. Marks have their own refresh and encrypted
 offline snapshots. See [marks behavior and limitations](features/MARKS.md).
 

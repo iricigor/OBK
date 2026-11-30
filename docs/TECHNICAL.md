@@ -160,14 +160,22 @@ dotnet build .\src\OBK.App\OBK.App.csproj -c Release -p:LocalBuild=false
 The command uses a temporary archive that is deleted afterwards.
 
 Use `--marks-screenshot <path.png>` instead to capture fictional marks in
-Subjects, Recent marks, dark mode and both list densities. The additional
+Subjects, All marks, dark mode and both list densities. The additional
 captures use `.recent.png`, `.dark.png`, `.compact.png` and
-`.compact-subjects.png` suffixes. Chart-state captures additionally use
+`.compact-subjects.png` suffixes. All marks arrangement captures use
+`.grouped.png` and `.grouped-dark.png`. Chart-state captures additionally use
 `.bars.png`, `.history-partial.png`, `.history-unavailable.png`, `.history.png` and
 `.history-dark.png`; the fixture includes a numeric-only subject whose weighted
 history validates, a modified-grade subject with partial history, and an empty subject.
 This also uses a temporary encrypted
 archive and never contacts a school.
+
+All marks arrangement uses the shared `MarksArrangement` helper and the same
+date buckets as Messages. Child groups are keyed by school/account identity,
+not editable names, so equally named children remain separate. Search is
+applied before grouping and counts reflect the filtered rows. Windows saves
+`MarksSort`/`MarksGrouping` in `appearance.json`; Android uses separate
+`marks_sort`/`marks_grouping` preferences. Neither changes Messages preferences.
 
 ### Subject history charts
 

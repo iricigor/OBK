@@ -459,7 +459,10 @@
   </data>
   <data name="MarksTitle" xml:space="preserve"><value>Marks</value></data>
   <data name="MarksSubjects" xml:space="preserve"><value>Subjects</value></data>
-  <data name="MarksRecent" xml:space="preserve"><value>Recent marks</value></data>
+  <data name="MarksRecent" xml:space="preserve"><value>All marks</value></data>
+  <data name="MarksAssessmentTitle" xml:space="preserve"><value>Assessment title</value></data>
+  <data name="MarksSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="MarksArrangementInvalid" xml:space="preserve"><value>Saved marks sorting or grouping is invalid.</value></data>
   <data name="MarksSearch" xml:space="preserve"><value>Search subjects or assessments</value></data>
   <data name="MarksAverage" xml:space="preserve"><value>Subject average</value></data>
   <data name="MarksAssessments" xml:space="preserve"><value>Assessments · newest first</value></data>

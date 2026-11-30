@@ -8,6 +8,8 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
 {
     public bool ShowOwner { get; init; }
     public bool IsAlternate { get; init; }
+    public string GroupKey { get; init; } = "";
+    public string GroupLabel { get; init; } = "";
     public GradeEstimation Estimation { get; init; } = new();
     public string OwnerLabel => Owner.ChildName ?? Owner.SchoolName ?? Owner.Username;
     public string OwnerInitials => AvatarPresentation.Initials(OwnerLabel);
@@ -107,12 +109,13 @@ public sealed class MarksCatalog(IReadOnlyList<MarksAccount> accounts, GradeEsti
         .ThenBy(entry => entry.OwnerLabel, StringComparer.Create(LanguageSettings.Culture, true))
         .ThenBy(entry => entry.Key, StringComparer.Ordinal));
 
-    public IReadOnlyList<MarksEntry> Recent(string search = "") => Rows(AllSubjects()
-        .SelectMany(entry => entry.Assessments).Where(entry => Matches(entry, search))
-        .OrderByDescending(entry => entry.Assessment!.Date)
-        .ThenByDescending(entry => entry.Assessment!.Edited)
-        .ThenBy(entry => entry.Key, StringComparer.Ordinal)
-        .ThenBy(entry => entry.Assessment!.Id, StringComparer.Ordinal));
+    public IReadOnlyList<MarksEntry> Recent(string search = "") => AllMarks(search);
+
+    public IReadOnlyList<MarksEntry> AllMarks(string search = "", MarksSort sort = MarksSort.Date,
+        MarksGrouping grouping = MarksGrouping.None, DateTime? today = null) => MarksArrangement.Arrange(
+        Rows(AllSubjects().SelectMany(entry => entry.Assessments).Where(entry => Matches(entry, search))),
+        sort, grouping == MarksGrouping.Child && Accounts.Count <= 1 ? MarksGrouping.None : grouping,
+        today ?? DateTime.Today);
 
     private static bool Matches(MarksEntry entry, string search)
     {
@@ -120,6 +123,6 @@ public sealed class MarksCatalog(IReadOnlyList<MarksAccount> accounts, GradeEsti
         var text = string.Join(" ", new[] { entry.Subject.Subject.Name, entry.Subject.Subject.Abbrev,
             entry.OwnerLabel, entry.Owner.Username, entry.Owner.SchoolName }
             .Concat(marks.SelectMany(mark => new[] { mark.Caption, mark.Theme, mark.MarkText, mark.PointsText })));
-        return MessageInsights.Matches(text, search);
+        return MessageInsights.Matches(MessageInsights.Fold(text), search);
     }
 }

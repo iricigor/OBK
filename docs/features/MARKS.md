@@ -5,7 +5,7 @@ marks screens; maintainer verification against a real school is still required.
 
 ## Agreed behavior
 
-Windows and Android offer **Subjects** and **Recent marks** views, scoped
+Windows and Android offer **Subjects** and **All marks** views, scoped
 to one child or all children, with search and assessment details. The feature
 preserves OBK's existing message navigation and light/dark appearance.
 
@@ -124,8 +124,8 @@ Komens evaluation classification are outside this implementation.
 
 - [x] Typed API and capability responses with malformed-data checks.
 - [x] Encrypted snapshots and local version acknowledgements.
-- [x] Windows Subjects/Recent views and details.
-- [x] Android Subjects/Recent views and details.
+- [x] Windows Subjects/All marks views and details.
+- [x] Android Subjects/All marks views and details.
 - [x] Focused checks and documentation.
 - [ ] Maintainer verification on both platforms and a real school response.
 
@@ -137,6 +137,8 @@ Click a child's summary or **Show overview** above the subject list to return
 to that child's overall page. The entry remains available when no numeric
 gauge can be calculated. In **All children**, it shows only that child's
 subjects without changing the account scope or the left-hand list.
+Each compact summary places **Show overview** beside the child's name, keeping
+more room for the list below. Empty status text does not reserve a header row.
 
 Clicking the **Marks** heading above the subject list or selecting **Marks**
 in the sidebar, including while Marks is already active,
@@ -145,10 +147,23 @@ search, list position and chart preference, and do not acknowledge unopened
 assessments. These are navigation controls, not new child-wide charts.
 
 Choose **Marks** in Windows navigation or the Android drawer. **Subjects**
-shows the school's averages; **Recent marks** lists individual assessments,
+shows the school's averages; **All marks** lists every individual assessment in the
+loaded current-period snapshot (not historical semesters),
 newest first. Choose one child or **All children** using the existing account
 controls (or the child button on Android's marks screen). Search matches
 subjects, children, captions, topics and grade/points text.
+
+**All marks** has Messages-style sorting by **Date**, **Subject** or
+**Assessment title**, and grouping by **None**, **Date**, **Child** (only in
+multi-child scope) or **Subject**. Date order is newest first; subjects and
+titles are alphabetical, with newest dates breaking ties. Groups remain
+contiguous and their headers show counts and expand/collapse without opening
+or acknowledging assessments. Windows shows dropdowns; Android's sliders
+button opens the same chip-style options used by Messages.
+Marks choices persist on each device independently of Messages; defaults are
+Date sorting and no grouping. A saved Child grouping is temporarily inactive
+in single-child scope and restored in multi-child scope.
+Both Marks tabs use the same search size and magnifier styling as Messages.
 
 Both lists use message-style two-line rows, alternating backgrounds and local
 new-state dots. Child avatars appear only when showing multiple children.

@@ -89,6 +89,87 @@ public sealed class MarksTests : IDisposable
     }
 
     [Fact]
+    public void AllMarksArrangesWithinDateSubjectAndSeparateChildGroupsAfterFiltering()
+    {
+        var store = Store;
+        var first = new Login(Url, "first", ChildName: "Alex");
+        var second = new Login(Url, "second", ChildName: "Alex");
+        var older = Mark("old") with { Caption = "Álgebra", MarkDate = "2026-09-01T12:00:00Z" };
+        var yesterday = Mark("yesterday") with { Caption = "Zebra", MarkDate = "2026-11-29T12:00:00Z" };
+        var today = Mark("today") with { Caption = "Álgebra", MarkDate = "2026-11-30T12:00:00Z" };
+        store.SaveMarks(Url, first.Username, new(Data(older, yesterday, today), null));
+        store.SaveMarks(Url, second.Username, new(Data(today), null));
+        var catalog = MarksCatalog.Read(store, [second, first]);
+        var referenceDate = new DateTime(2026, 11, 30);
+
+        Assert.Equal(4, catalog.AllMarks().Count);
+        Assert.Equal(["today", "today", "yesterday", "old"], catalog.AllMarks().Select(entry => entry.Assessment!.Id));
+        var titles = catalog.AllMarks(sort: MarksSort.Title);
+        Assert.Equal(["today", "today", "old", "yesterday"], titles.Select(entry => entry.Assessment!.Id));
+        Assert.Equal(titles.Select(entry => (entry.Key, entry.Assessment!.Id)),
+            new MarksCatalog(catalog.Accounts.Reverse().ToArray()).AllMarks(sort: MarksSort.Title)
+                .Select(entry => (entry.Key, entry.Assessment!.Id)));
+
+        var dated = catalog.AllMarks(sort: MarksSort.Title, grouping: MarksGrouping.Date, today: referenceDate);
+        Assert.Equal([2, 1, 1], dated.GroupBy(entry => entry.GroupKey).Select(group => group.Count()));
+        Assert.Equal(["today", "today", "yesterday", "old"], dated.Select(entry => entry.Assessment!.Id));
+        Assert.All(dated, entry => Assert.NotEmpty(entry.GroupLabel));
+        var childGroups = catalog.AllMarks(grouping: MarksGrouping.Child).GroupBy(entry => entry.GroupKey).ToArray();
+        Assert.Equal(2, childGroups.Length);
+        Assert.All(childGroups, group => Assert.Single(group.Select(entry => entry.Owner.Username).Distinct()));
+        Assert.All(childGroups, group => Assert.Equal("Alex", group.First().GroupLabel));
+        Assert.Equal([false, true, false, false], catalog.AllMarks(grouping: MarksGrouping.Child).Select(entry => entry.IsAlternate));
+
+        var matches = catalog.AllMarks("ALGEBRA", grouping: MarksGrouping.Subject);
+        Assert.Equal(3, matches.Count);
+        Assert.Single(matches.Select(entry => entry.GroupKey).Distinct());
+        Assert.Contains(matches, entry => entry.Assessment!.Id == "old");
+        Assert.Empty(catalog.AllMarks("unmatched", grouping: MarksGrouping.Date));
+        Assert.All(MarksCatalog.Read(store, [first]).AllMarks(grouping: MarksGrouping.Child),
+            entry => Assert.Empty(entry.GroupKey));
+
+        var science = Data(Mark("science") with { SubjectId = "science", Caption = "A title" }).Subjects[0] with
+        {
+            Subject = new() { Id = "science", Name = "Science" }
+        };
+        store.SaveMarks(Url, first.Username, new(new MarksData { Subjects = [science, Data(older, today).Subjects[0]] }, null));
+        catalog = MarksCatalog.Read(store, [first]);
+        Assert.Equal(["today", "old", "science"], catalog.AllMarks(sort: MarksSort.Subject).Select(entry => entry.Assessment!.Id));
+        Assert.Equal(["science", "today", "old"], catalog.AllMarks(sort: MarksSort.Title).Select(entry => entry.Assessment!.Id));
+    }
+
+    [Fact]
+    public async Task ArrangementKeepsSelectionsAndSingleChildFallbackWithoutAcknowledgingMarks()
+    {
+        var store = Store;
+        var first = new Login(Url, "first", ChildName: "First");
+        var second = new Login(Url, "second", ChildName: "Second");
+        store.SaveMarks(Url, first.Username, new(Data(Mark()), null));
+        store.SaveMarks(Url, second.Username, new(Data(Mark()), null));
+        store.SaveMarks(Url, first.Username, new(Data(Mark() with { Caption = "Changed assessment" }), null));
+        var model = new OBK.App.MarksViewModel(store, _ => { }, () => Task.CompletedTask, () => true) { IsRecent = true };
+        await model.LoadAsync([first, second]);
+        model.SelectedEntry = model.Entries.Single(entry => entry.Owner.Username == first.Username);
+        model.Sort = MarksSort.Title;
+        model.Grouping = MarksGrouping.Child;
+        Assert.Equal(2, model.EntriesView.Groups!.Count);
+        Assert.Equal(first.Username, model.SelectedAssessment!.Owner.Username);
+        Assert.Equal(1, MarksCatalog.Read(store, [first]).NewCount);
+        model.Search = "changed";
+        Assert.Single(model.Entries);
+        Assert.Equal(1, MarksCatalog.Read(store, [first]).NewCount);
+        model.Search = "";
+        await model.LoadAsync([first]);
+        Assert.Equal(MarksGrouping.None, model.Grouping);
+        Assert.DoesNotContain(model.GroupOptions, option => option.Value == MarksGrouping.Child);
+        await model.LoadAsync([first, second]);
+        Assert.Equal(MarksGrouping.Child, model.Grouping);
+        model.IsSubjects = true;
+        Assert.Null(model.EntriesView.Groups);
+        Assert.All(model.Entries, entry => Assert.True(entry.IsSubject));
+    }
+
+    [Fact]
     public async Task HeaderCountsAssessmentsInScopeRegardlessOfSearchAndTab()
     {
         var store = Store;
