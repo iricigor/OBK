@@ -892,7 +892,9 @@ manifest.
 The Release workflow builds Windows and Android for the same `1.1.<build ID>`
 version. Android's `versionName` is that version and its integer `versionCode`
 is `<build ID> + 1` (maximum 2,100,000,000), greater than the preview's code 1
-and increasing with Release workflow run numbers. Re-running an unpublished
+and increasing across all release lines. A new normal build uses the greater
+of its Release workflow run number and one above every existing release build
+ID, including drafts and recovery bridges. Re-running an unpublished
 release preserves its version; published commits are skipped rather than
 overwriting historical assets. Keep the Release workflow/run-number lineage
 and package ID `cz.obk.reader` stable. The move from 1.0 to 1.1 does not reset
@@ -1023,18 +1025,76 @@ activation (#38) is independent and retains its existing behavior.
 
 Android Settings exposes the installed display version and **Check for updates**.
 Opening Settings or starting the app never checks for releases; a check contacts
-GitHub only after the user taps the button. The latest stable release must contain
-exactly one `OBK-1.1.<build ID>-android.apk` (or a historical 1.0 APK) and
+GitHub only after the user taps the button. The fixed updater reads the public
+stable release list (100 per page, continuing if no eligible update is found),
+not the legacy latest-release slot. It selects the highest eligible display
+version on the first page containing an eligible update. A release must contain
+exactly one `OBK-<major>.<minor>.<build ID>-android.apk` and
 `ANDROID-SHA256SUMS.txt`, with canonical HTTPS download URLs for that release in
 `iricigor/OBK`. A newer release
 with missing or invalid Android assets is reported as a check failure, not as
-an up-to-date installation. Older/equal, draft and prerelease versions are not offered.
+an up-to-date installation. Older/equal display versions, reused/decreasing
+build IDs, draft and prerelease versions are not offered. Numeric major/minor
+versions are not restricted to an allowed list; leading zeros, suffixes,
+overflow and malformed versions are rejected.
 
 Android readers built before 1.1 only recognize 1.0 release tags and will report
 a check failure for the first 1.1 release. Upgrade those readers by downloading
 the release APK manually and installing it over the existing app with the same
-signing identity; do not uninstall or reset the archive. The 1.1 reader supports
-both 1.0 and 1.1 release assets.
+signing identity; do not uninstall or reset the archive. Alternatively, use the
+temporary recovery bridge below when its recovery window is open.
+
+#### Temporary Android 1.0 recovery window
+
+The **Android recovery bridge** workflow is manually dispatched from reviewed
+`iricigor/OBK` `main` only. It shares the normal release concurrency queue,
+chooses `1.0.<next unused build ID>` across all release lines/drafts, builds
+with the existing permanent release key, verifies the APK, and stages only
+the APK and `ANDROID-SHA256SUMS.txt` in a **draft** release. It does not publish
+or change latest. A retry may replace only that exact marked draft from the
+same commit, never a published/unrelated release.
+
+Recovery drafts contain `<!-- obk-android-recovery-bridge -->` in their notes.
+Do not remove that marker: while such a bridge is latest, normal publishing
+uses `--latest=false` so it cannot silently end the window. Fixed Android
+readers use the release list and can discover subsequent normal builds during
+the window. Unfixed 1.1 Android readers and Windows readers still use latest,
+so their normal update discovery pauses; offer manual normal-release downloads.
+Only one GitHub latest slot exists; this is a temporary recovery, not a way
+to reach every old device indefinitely.
+
+Maintainer rollout (separate approval required; do not run as part of PR setup):
+
+1. Verify the fixed reader locally, approve/merge the PR, and wait for its
+   normal release. Merging does not stage or publish the bridge.
+2. With approval to prepare the production-signed draft, dispatch:
+   `gh workflow run android-recovery.yml --repo iricigor/OBK --ref main`.
+   Record its actual `v1.0.N` tag and source commit; do not copy illustrative
+   build IDs from documentation or reuse an old release tag.
+3. Check the draft APK, checksum, signing identity, display version, and
+   `versionCode = N + 1`. Verify an old 1.0 reader can select/install it
+   in-place without losing accounts/archives. Verify the bridge can select
+   a normal build whose build ID exceeds `N`; a pre-bridge normal release
+   with a lower Android code is deliberately not offered. Prepare that
+   subsequent normal build through an approved main change, not by relabeling
+   old APK bytes. Existing older Android certificate-parser limitations may
+   still require a manual in-place update on some devices.
+4. Agree the window duration and user announcement. With explicit publication
+   approval, and no release publisher in flight, run
+   `gh release edit v1.0.N --repo iricigor/OBK --draft=false --latest`.
+   Keep the marker and all published assets unchanged. Confirm the unauthenticated
+   `/releases/latest` response has the bridge tag and exact legacy-compatible
+   APK/checksum URLs. Ask 1.0 users to check/install, then check again for a
+   subsequent normal build.
+5. After approval to close the window, select and verify the actual desired
+   normal release and run
+   `gh release edit v1.1.M --repo iricigor/OBK --latest` (substitute its real tag).
+   Confirm latest now points there and Windows/unfixed 1.1 discovery resumes.
+   Leave the published bridge intact. Users who missed the window must
+   manually install a newer normal APK over their existing app.
+
+Never uninstall/reset user data, rotate the release signing key, overwrite
+published bytes, or mark the bridge prerelease to work around a failed check.
 
 **Download update** downloads to the app-private `cache/updates` directory using
 the shared updater's SHA-256 verification and 500 MiB limit, including streamed
@@ -1532,9 +1592,11 @@ not published releases. The same validation supports GitHub's merge queue.
 
 After each push to `main` (including a PR merge), **Release** repeats those
 checks and publishes the installer only after they pass. Releases are numbered
-`v1.1.<build ID>`, where the build ID is the **Release** workflow's continuing run
-number (earlier releases used `v0.1.N` and `v1.0.N`). The minor-version bump does
-not reset that run number. The tag targets the exact
+`v1.1.<build ID>`, where the build ID is at least the **Release** workflow's
+continuing run number and exceeds all existing release/draft build IDs
+(earlier releases used `v0.1.N` and `v1.0.N`). A recovery bridge reserves its
+own build ID; the following normal release must use a higher one. The
+minor-version bump does not reset that counter. The tag targets the exact
 validated commit, not whichever commit happens to be latest on `main`.
 Release runs are serialized with a queue of up to 100 pending runs so multiple
 merges do not compete for a version; GitHub does not guarantee dispatch order.

@@ -57,8 +57,25 @@ try {
     $releases += [pscustomobject]@{ tag_name = 'v1.1.47'; target_commitish = 'current'; draft = $true }
     Assert-Rejected 'Multiple releases'
     $releases = @([pscustomobject]@{ tag_name = 'v1.1.48'; target_commitish = 'other'; draft = $true })
-    Assert-Rejected 'already exists for another commit'
-    Write-Output 'Release version tests passed: continuing IDs, reruns, historical resumes, and collision rejection.'
+    Assert-Version '1.1.49' $false
+    $env:GITHUB_RUN_NUMBER = '59'
+    $releases = @(
+        [pscustomobject]@{ tag_name = 'v1.1.58'; target_commitish = 'old'; draft = $false },
+        [pscustomobject]@{
+            tag_name = 'v1.0.59'; target_commitish = 'current'; draft = $true
+            body = '<!-- obk-android-recovery-bridge -->'
+        }
+    )
+    Assert-Version '1.1.60' $false
+    $releases[1].draft = $false
+    Assert-Version '1.1.60' $false
+    $releases += [pscustomobject]@{ tag_name = 'v1.1.60'; target_commitish = 'current'; draft = $false }
+    Assert-Version '1.1.60' $true
+    $releases = @([pscustomobject]@{ tag_name = 'v2.0.90'; target_commitish = 'old'; draft = $false })
+    Assert-Version '1.1.91' $false
+    $releases = @([pscustomobject]@{ tag_name = 'v2.0.2099999999'; target_commitish = 'old'; draft = $false })
+    Assert-Rejected 'version code exceeds'
+    Write-Output 'Release version tests passed: continuing IDs, bridge reservations, reruns, historical resumes, and overflow rejection.'
 }
 finally {
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name, $previous[$name]) }

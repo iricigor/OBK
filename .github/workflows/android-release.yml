@@ -35,8 +35,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           OBK_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
-          if ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/main' -or $env:GITHUB_REPOSITORY -ne 'iricigor/OBK') {
-            throw 'Production Android signing is restricted to pushes to iricigor/OBK main.'
+          $recovery = $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and
+            $env:GITHUB_WORKFLOW_REF -like 'iricigor/OBK/.github/workflows/android-recovery.yml@refs/heads/main'
+          if (($env:GITHUB_EVENT_NAME -ne 'push' -and -not $recovery) -or
+              $env:GITHUB_REF -ne 'refs/heads/main' -or $env:GITHUB_REPOSITORY -ne 'iricigor/OBK') {
+            throw 'Production Android signing requires a main push or the main-only recovery workflow.'
           }
           foreach ($name in @('KEYSTORE_BASE64', 'OBK_ANDROID_KEYSTORE_PASSWORD', 'KEY_ALIAS', 'OBK_ANDROID_KEY_PASSWORD')) {
             if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {

@@ -1,12 +1,13 @@
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('^1\.[01]\.(0|[1-9][0-9]*)$')]
+    [ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')]
     [string]$Version,
     [switch]$SignWindowsRelease,
     [string]$WindowsCertificateThumbprint = $env:SIGNPATH_CERTIFICATE_THUMBPRINT
 )
 
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\release_version_helpers.ps1"
 $installer = ".\dist\OBK-$Version-windows-x64-setup.exe"
 $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 $expected = "$hash  OBK-$Version-windows-x64-setup.exe"
@@ -36,5 +37,10 @@ else {
 # Keep the Windows updater's checksum asset unchanged; Android has its own file.
 gh release upload $tag $installer '.\dist\SHA256SUMS.txt' $apk '.\dist\ANDROID-SHA256SUMS.txt' --repo $env:GITHUB_REPOSITORY --clobber
 if ($LASTEXITCODE -ne 0) { throw 'Cannot upload release assets; release remains draft.' }
-gh release edit $tag --repo $env:GITHUB_REPOSITORY --draft=false --latest
+$latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" 2>$null | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -and $latest.status -ne '404') {
+    throw 'Cannot inspect the latest release; uploaded release remains draft.'
+}
+$latestArgument = if ($latest.body -like "*$AndroidRecoveryMarker*") { '--latest=false' } else { '--latest' }
+gh release edit $tag --repo $env:GITHUB_REPOSITORY --draft=false $latestArgument
 if ($LASTEXITCODE -ne 0) { throw 'Cannot publish release.' }

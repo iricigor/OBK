@@ -4,13 +4,19 @@
 
 ## Install
 
-1. Open the [latest release](https://github.com/iricigor/OBK/releases/latest).
+1. Open [Releases](https://github.com/iricigor/OBK/releases) and choose the newest
+   normal Windows/Android release, not an Android-only recovery bridge.
 2. Download `OBK-<version>-windows-x64-setup.exe`.
 3. Run the installer and start **OBK** from the Start menu. Administrator
    rights and a separate .NET installation are not normally required.
 
 OBK checks for updates while it runs and offers **Update and restart** when a
 newer version is ready.
+
+During a temporary Android 1.0 recovery window, GitHub's **latest** slot is
+reserved for an Android bridge. Windows automatic update discovery pauses
+until that window closes; newer Windows installers remain available manually
+from the normal releases above.
 
 > **Unsigned package:** current Windows releases are not yet code-signed.
 > SmartScreen or Windows may warn that the publisher is unknown. Download only

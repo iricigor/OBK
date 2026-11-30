@@ -5,7 +5,7 @@
 [![Release build](https://github.com/iricigor/OBK/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/iricigor/OBK/actions/workflows/release.yml)
 [![Validation](https://github.com/iricigor/OBK/actions/workflows/validate.yml/badge.svg?event=pull_request)](https://github.com/iricigor/OBK/actions/workflows/validate.yml)
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%2B-0078D4?style=for-the-badge&logo=windows)](https://github.com/iricigor/OBK/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%2B-0078D4?style=for-the-badge&logo=windows)](https://github.com/iricigor/OBK/releases)
 [![Get Android preview](https://img.shields.io/badge/Get-Android%2010%2B%20preview-3DDC84?style=for-the-badge&logo=android)](docs/ANDROID.md)
 
 OBK downloads your children's **Bakaláři Komens** messages and attachments so

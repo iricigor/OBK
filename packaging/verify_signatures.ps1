@@ -4,7 +4,7 @@ param(
     [ValidateNotNullOrEmpty()]
     [string[]]$Files,
     [Parameter(Mandatory)]
-    [ValidatePattern('^1\.[01]\.(0|[1-9][0-9]*)$')]
+    [ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')]
     [string]$Version,
     [Parameter(Mandatory, ParameterSetName = 'Signed')]
     [ValidatePattern('^[A-Fa-f0-9]{40}$')]

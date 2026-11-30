@@ -59,7 +59,7 @@ try {
         -storepass:env OBK_ANDROID_KEYSTORE_PASSWORD -file $certificate
     if ($LASTEXITCODE -ne 0) { throw 'Cannot export test certificate.' }
     $certificateSha256 = (Get-FileHash -LiteralPath $certificate -Algorithm SHA256).Hash
-    foreach ($version in @('1.0.7', '1.1.8')) {
+    foreach ($version in @('1.0.7', '2.0.8')) {
         $parameters.Version = $version
         & $builder @parameters
         $apk = Join-Path $parameters.OutputDirectory "OBK-$version-android.apk"
@@ -71,14 +71,14 @@ try {
             -AndroidSdkDirectory $AndroidSdkDirectory -JavaSdkDirectory $JavaSdkDirectory
     }
     $verification = @{
-        ApkPath = $apk; Version = '1.1.8'; CertificateSha256 = ('0' * 64)
+        ApkPath = $apk; Version = '2.0.8'; CertificateSha256 = ('0' * 64)
         AndroidSdkDirectory = $AndroidSdkDirectory; JavaSdkDirectory = $JavaSdkDirectory
     }
     Assert-Rejected { & $verifier @verification } 'expected release certificate'
     $verification.CertificateSha256 = $certificateSha256
     $verification.Version = '1.0.7'
     Assert-Rejected { & $verifier @verification } 'package identity or release version'
-    $verification.Version = '1.1.8'
+    $verification.Version = '2.0.8'
     $damaged = Join-Path $temporary 'damaged.apk'
     [IO.File]::WriteAllBytes($damaged, [byte[]]@(0, 1, 2, 3))
     $verification.ApkPath = $damaged

@@ -42,7 +42,9 @@ If no browser can open a link, OBK shows an error and leaves the reader usable.
 ## Install a release APK
 
 1. Open the [latest release](https://github.com/iricigor/OBK/releases/latest)
-   on the phone and download `OBK-<version>-android.apk`.
+   on the phone and download `OBK-<version>-android.apk`. During a compatibility
+   recovery window, this may be the explicitly labeled 1.0 recovery bridge;
+   newer normal releases remain on the [Releases page](https://github.com/iricigor/OBK/releases).
 2. Open the downloaded APK. If Android asks, allow installation from that
    browser or file manager for this one installation.
 3. Review the warning and confirm installation.
@@ -56,10 +58,23 @@ Install a newer compatible release APK over the existing release app to keep
 accounts and offline archives. The updater inside OBK verifies checksum,
 package, version, and signing compatibility before opening Android's installer.
 
-For the first **1.1** release, Android readers on **1.0** need the manual APK
-installation above: their older in-app updater only recognizes 1.0 release
-tags. Keep the existing app installed to preserve accounts and offline data.
-The 1.1 reader supports both 1.0 and 1.1 releases.
+Older **1.0** readers only recognize 1.0 release tags. When a 1.1 release is
+latest, they report **Could not check for updates**; retrying does not repair
+that version restriction. During an explicitly announced recovery window,
+**Settings > Check for updates** can instead offer a signed **1.0 recovery
+bridge**. Install it over the existing app, then check again to receive a newer
+normal release when one with a higher build ID is available.
+
+The fixed updater reads the stable release list independently of GitHub's
+single latest-release slot and accepts future numeric major/minor versions.
+It still verifies trusted download URLs, checksums, package identity,
+increasing build IDs and signing compatibility.
+
+The recovery bridge must be published separately; see
+[#125](https://github.com/iricigor/OBK/issues/125). Before the window opens or
+after it closes, older readers need the manual in-place APK installation
+above. Existing unfixed 1.1 readers can also use that manual route during the
+window. Never uninstall or reset the archive merely to update.
 
 ## Install a preview workflow artifact
 
