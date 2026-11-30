@@ -61,6 +61,11 @@ installation above: their older in-app updater only recognizes 1.0 release
 tags. Keep the existing app installed to preserve accounts and offline data.
 The 1.1 reader supports both 1.0 and 1.1 releases.
 
+Recovery work is tracked in [#125](https://github.com/iricigor/OBK/issues/125):
+prepare a temporary 1.0 compatibility bridge and remove the updater's
+major/minor-version whitelist. Until that bridge is explicitly published,
+use the manual in-place update above.
+
 ## Install a preview workflow artifact
 
 Development-signed APKs from [Android preview runs](../.github/workflows/android-build.yml)
