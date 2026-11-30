@@ -1069,6 +1069,91 @@ public sealed class PresentationTests
                             }
                         }
                         Assert.True(heights["Compact"] < heights["Relaxed"]);
+                        var compactPage = (MarksView)main.FindName("MarksPage");
+                        var marksBinding = Assert.IsType<System.Windows.Data.Binding>(
+                            System.Windows.Data.BindingOperations.GetBindingBase(compactPage, FrameworkElement.DataContextProperty));
+                        var previousHeight = main.Height;
+                        var previousWidth = main.Width;
+                        var previousRecent = main.ViewModel.Marks.IsRecent;
+                        var messageColumn = Assert.IsType<ColumnDefinition>(main.FindName("MessageColumn"));
+                        var previousColumn = messageColumn.Width;
+                        var compactScope = new[]
+                        {
+                            new Login("https://layout.example", "one", ChildName: "Fictional pupil with a deliberately long name"),
+                            new Login("https://layout.example", "two", ChildName: "Second pupil"),
+                            new Login("https://layout.example", "three", ChildName: "Third pupil")
+                        };
+                        foreach (var owner in compactScope)
+                            store.SaveMarks(owner.Url, owner.Username, new(new MarksData
+                            {
+                                Subjects = new[] { "English", "Mathematics" }.Select(subject => new SubjectMarks
+                                {
+                                    Subject = new() { Id = subject, Name = subject }, AverageText = "2",
+                                    Marks = [new()
+                                    {
+                                        Id = "assessment", SubjectId = subject, Caption = "Fictional assessment",
+                                        MarkText = "2", Weight = 1, MarkDate = "2026-11-27T12:00:00Z", EditDate = "2026-11-27T12:00:00Z"
+                                    }]
+                                }).ToList()
+                            }, null));
+                        var compactModel = new MarksViewModel(store, error => throw new Exception(error),
+                            () => Task.CompletedTask, () => true);
+                        await compactModel.LoadAsync(compactScope);
+                        try
+                        {
+                            compactPage.DataContext = compactModel;
+                            main.Height = 640;
+                            main.Width = 1000;
+                            messageColumn.Width = new GridLength(340);
+                            await main.ViewModel.Theme.SetListDensityAsync("Relaxed");
+                            foreach (var mode in new[] { "Light", "Dark" })
+                            {
+                                main.ViewModel.Theme.Apply(mode);
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                main.UpdateLayout();
+                                var links = (ItemsControl)compactPage.FindName("ChildOverviewLinks");
+                                var summaries = Within<Button>(links).Where(button => button.DataContext is ChildMarksOverview).ToArray();
+                                Assert.Equal(3, summaries.Length);
+                                Assert.All(summaries, summary =>
+                                {
+                                    Assert.InRange(summary.ActualHeight, 32, 64);
+                                    var header = Assert.IsType<Grid>(Assert.IsType<StackPanel>(summary.Content).Children[0]);
+                                    var name = Assert.IsType<TextBlock>(header.Children[0]);
+                                    var action = Assert.IsType<TextBlock>(header.Children[1]);
+                                    Assert.Equal(SharedStrings.MarksShowOverview, action.Text);
+                                    Assert.Equal(name.TranslatePoint(new Point(), summary).Y, action.TranslatePoint(new Point(), summary).Y, precision: 1);
+                                    Assert.True(action.TranslatePoint(new Point(), summary).X > name.TranslatePoint(new Point(), summary).X);
+                                    Assert.True(action.TranslatePoint(new Point(action.ActualWidth, 0), header).X <= header.ActualWidth);
+                                });
+                                var status = (TextBlock)compactPage.FindName("MarksStatus");
+                                Assert.Equal(Visibility.Collapsed, status.Visibility);
+                                var tabs = (StackPanel)compactPage.FindName("MarksTabs");
+                                var searchBox = (TextBox)compactPage.FindName("MarksSearchBox");
+                                Assert.InRange(tabs.TranslatePoint(new Point(), compactPage).Y -
+                                    searchBox.TranslatePoint(new Point(0, searchBox.ActualHeight), compactPage).Y, 0, 6);
+                                var lastGauge = Within<GradeChartView>(summaries[^1]).Last();
+                                var compactFirstRow = RowContainers(marksList).First();
+                                Assert.InRange(compactFirstRow.TranslatePoint(new Point(), compactPage).Y -
+                                    lastGauge.TranslatePoint(new Point(0, lastGauge.ActualHeight), compactPage).Y, 0, 16);
+                                Assert.True(marksList.ActualHeight >= 4 * compactFirstRow.ActualHeight,
+                                    $"List height {marksList.ActualHeight}, row height {compactFirstRow.ActualHeight}, summaries height {links.ActualHeight}.");
+                                compactModel.Status = "Fictional refresh status";
+                                main.UpdateLayout();
+                                Assert.True(status.IsVisible);
+                                Assert.Equal(compactModel.Status, status.Text);
+                                compactModel.Status = "";
+                            }
+                        }
+                        finally
+                        {
+                            compactPage.SetBinding(FrameworkElement.DataContextProperty, marksBinding);
+                            main.Height = previousHeight;
+                            main.Width = previousWidth;
+                            messageColumn.Width = previousColumn;
+                            await main.ViewModel.Theme.SetListDensityAsync("Compact");
+                            main.UpdateLayout();
+                            main.ViewModel.Marks.IsRecent = previousRecent;
+                        }
                         main.ViewModel.Marks.Grouping = MarksGrouping.Subject;
                         main.ViewModel.Marks.Sort = MarksSort.Title;
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

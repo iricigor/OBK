@@ -137,6 +137,8 @@ Click a child's summary or **Show overview** above the subject list to return
 to that child's overall page. The entry remains available when no numeric
 gauge can be calculated. In **All children**, it shows only that child's
 subjects without changing the account scope or the left-hand list.
+Each compact summary places **Show overview** beside the child's name, keeping
+more room for the list below. Empty status text does not reserve a header row.
 
 Clicking the **Marks** heading above the subject list or selecting **Marks**
 in the sidebar, including while Marks is already active,
