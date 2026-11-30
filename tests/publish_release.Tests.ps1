@@ -10,6 +10,9 @@ $uploadFails = $false
 $published = $false
 $thumbprint = 'd' * 40
 $signatureStatus = 'Valid'
+$latestBody = ''
+$latestFails = $false
+$noLatest = $false
 
 function Get-Item {
     param([string]$LiteralPath, [string]$ErrorAction)
@@ -43,6 +46,17 @@ function Get-Content {
 function gh {
     $calls.Add(($args -join ' '))
     $global:LASTEXITCODE = 0
+    if ($args[0] -eq 'api') {
+        if ($latestFails) {
+            $global:LASTEXITCODE = 1
+            return '{"status":"403"}'
+        }
+        if ($noLatest) {
+            $global:LASTEXITCODE = 1
+            return '{"status":"404"}'
+        }
+        return @{ body = $latestBody } | ConvertTo-Json
+    }
     if ($args[1] -eq 'view') { return @{ isDraft = (-not $published) } | ConvertTo-Json }
     if ($args[1] -eq 'upload' -and $uploadFails) { $global:LASTEXITCODE = 1 }
 }
@@ -62,6 +76,24 @@ if ($upload.Count -ne 1 -or $upload[0] -notlike '*OBK-1.0.7-windows-x64-setup.ex
     throw 'Both platform assets and their checksum files must be uploaded.'
 }
 if ($calls[-1] -notlike 'release edit *--draft=false*') { throw 'Publication must follow upload.' }
+if ($calls[-1] -like '*--latest=false*') { throw 'Normal releases should become latest outside recovery.' }
+
+$calls.Clear()
+$latestBody = '<!-- obk-android-recovery-bridge -->'
+& $publisher -Version $version
+if ($calls[-1] -notlike '*--latest=false') { throw 'An active bridge must retain the latest slot.' }
+$latestBody = ''
+$calls.Clear()
+$latestFails = $true
+Assert-Rejected { & $publisher -Version $version } 'Cannot inspect the latest release'
+if (@($calls | Where-Object { $_ -like 'release edit *' }).Count) {
+    throw 'Failed latest inspection must not displace a recovery bridge.'
+}
+$latestFails = $false
+$noLatest = $true
+& $publisher -Version $version
+if ($calls[-1] -notlike '*--latest') { throw 'The first release may become latest.' }
+$noLatest = $false
 
 $calls.Clear()
 $version = '1.1.47'
@@ -70,6 +102,15 @@ $androidChecksum = "$androidHash  OBK-$version-android.apk"
 $upload = @($calls | Where-Object { $_ -like 'release upload *' })
 if ($upload.Count -ne 1 -or $upload[0] -notlike '*v1.1.47*OBK-1.1.47-windows-x64-setup.exe*OBK-1.1.47-android.apk*') {
     throw 'The 1.1 release must retain its full version in tags and both asset names.'
+}
+$version = '1.0.7'
+$androidChecksum = "$androidHash  OBK-$version-android.apk"
+
+foreach ($futureVersion in @('1.2.59', '2.0.60')) {
+    $version = $futureVersion
+    $androidChecksum = "$androidHash  OBK-$version-android.apk"
+    & $publisher -Version $version -SignWindowsRelease -WindowsCertificateThumbprint $thumbprint
+    if ($calls[-1] -notlike "*v$version*--latest") { throw 'Future numeric versions must publish normally.' }
 }
 $version = '1.0.7'
 $androidChecksum = "$androidHash  OBK-$version-android.apk"

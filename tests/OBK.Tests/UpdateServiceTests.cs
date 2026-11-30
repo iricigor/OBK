@@ -49,6 +49,57 @@ public sealed class UpdateServiceTests
     }
 
     [Theory]
+    [InlineData("v1.2.59", "1.1.58")]
+    [InlineData("v2.0.60", "1.2.59")]
+    [InlineData("v10.12.61", "2.0.60")]
+    [InlineData("v1.1.60", "1.0.59")]
+    public void AndroidVersionTransitionsDoNotRequireAnAllowedReleaseLine(string tag, string installed)
+    {
+        var update = UpdateService.SelectAndroidUpdate(AndroidRelease(tag), Version.Parse(installed))!;
+        Assert.Equal(Version.Parse(tag[1..]), update.Version);
+        Assert.Equal($"OBK-{tag[1..]}-android.apk", update.InstallerName);
+    }
+
+    [Theory]
+    [InlineData("v1.1.58", "1.0.59")]
+    [InlineData("v2.0.59", "1.1.59")]
+    [InlineData("v1.0.60", "1.1.58")]
+    public void AndroidUpdatesCannotDecreaseDisplayVersionOrReuseAnInstalledBuildId(string tag, string installed)
+        => Assert.Null(UpdateService.SelectAndroidUpdate(AndroidRelease(tag), Version.Parse(installed)));
+
+    [Fact]
+    public async Task AndroidBridgeDiscoversNormalReleaseWithoutUsingTheLegacyLatestSlot()
+    {
+        var requests = new List<string>();
+        using var service = new UpdateService(Path.GetTempPath(), new ResponseHandler(request =>
+        {
+            requests.Add(request.RequestUri!.AbsoluteUri);
+            return new HttpResponseMessage
+            {
+                Content = new StringContent(
+                    $"[{AndroidRelease("v1.0.59")},{AndroidRelease("v1.1.60")},{AndroidRelease("v1.1.58")}]")
+            };
+        }));
+        var update = (await service.CheckAndroidAsync(new Version(1, 0, 59)))!;
+        Assert.Equal(new Version(1, 1, 60), update.Version);
+        Assert.Equal([UpdateService.AndroidReleasesUrl], requests);
+    }
+
+    [Fact]
+    public async Task AndroidReleaseDiscoveryContinuesPastAFullPageWithoutAnEligibleUpdate()
+    {
+        using var service = new UpdateService(Path.GetTempPath(), new ResponseHandler(request =>
+            new HttpResponseMessage
+            {
+                Content = new StringContent(request.RequestUri!.Query.Contains("page=2")
+                    ? $"[{AndroidRelease("v1.1.60")}]"
+                    : $"[{string.Join(",", Enumerable.Repeat(AndroidRelease("v1.1.58"), 100))}]")
+            }));
+        var update = (await service.CheckAndroidAsync(new Version(1, 0, 59)))!;
+        Assert.Equal(new Version(1, 1, 60), update.Version);
+    }
+
+    [Theory]
     [InlineData("malformed")]
     [InlineData("missing-apk")]
     [InlineData("missing-checksum")]
@@ -57,7 +108,10 @@ public sealed class UpdateServiceTests
     [InlineData("duplicate")]
     [InlineData("version-overflow")]
     [InlineData("new-minor-version-overflow")]
-    [InlineData("unsupported-minor")]
+    [InlineData("leading-zero")]
+    [InlineData("negative-version")]
+    [InlineData("version-suffix")]
+    [InlineData("major-overflow")]
     public void UnusableNewAndroidReleaseIsAnExplicitFailure(string fault)
     {
         var json = fault switch
@@ -70,7 +124,10 @@ public sealed class UpdateServiceTests
             "duplicate" => AndroidRelease().Replace("]}", $",{{\"name\":\"OBK-1.0.27-android.apk\",\"browser_download_url\":\"{Download}v1.0.27/OBK-1.0.27-android.apk\"}}]}}"),
             "version-overflow" => AndroidRelease("v1.0.2100000000"),
             "new-minor-version-overflow" => AndroidRelease("v1.1.2100000000"),
-            "unsupported-minor" => AndroidRelease("v1.2.47"),
+            "leading-zero" => AndroidRelease("v1.02.47"),
+            "negative-version" => AndroidRelease("v-1.2.47"),
+            "version-suffix" => AndroidRelease("v1.2.47-beta"),
+            "major-overflow" => AndroidRelease("v2147483648.2.47"),
             _ => throw new ArgumentException(fault)
         };
         Assert.Throws<ObkException>(() => UpdateService.SelectAndroidUpdate(json, new Version(1, 0, 1)));
@@ -79,6 +136,7 @@ public sealed class UpdateServiceTests
     [Theory]
     [InlineData("v1.0.27")]
     [InlineData("v1.1.47")]
+    [InlineData("v2.0.59")]
     public async Task AndroidCheckAndDownloadUseAndroidChecksumAndVerifyBytes(string tag)
     {
         var directory = Path.Combine(Path.GetTempPath(), "obk-android-update-" + Guid.NewGuid().ToString("N"));
@@ -92,8 +150,8 @@ public sealed class UpdateServiceTests
                 requests.Add(request.RequestUri!.AbsoluteUri);
                 return new HttpResponseMessage
                 {
-                    Content = request.RequestUri.AbsoluteUri == UpdateService.LatestReleaseUrl
-                        ? new StringContent(AndroidRelease(tag))
+                    Content = request.RequestUri.AbsoluteUri == UpdateService.AndroidReleasesUrl
+                        ? new StringContent($"[{AndroidRelease(tag)}]")
                         : request.RequestUri.AbsolutePath.EndsWith("ANDROID-SHA256SUMS.txt")
                             ? new StringContent($"{hash}  OBK-{tag[1..]}-android.apk") : new ByteArrayContent(bytes)
                 };
@@ -110,6 +168,7 @@ public sealed class UpdateServiceTests
 
     [Theory]
     [InlineData(403)]
+    [InlineData(404)]
     [InlineData(429)]
     [InlineData(500)]
     public async Task AndroidCheckHttpFailuresAreNotReportedAsUpToDate(int status)
@@ -117,6 +176,17 @@ public sealed class UpdateServiceTests
         using var service = new UpdateService(Path.GetTempPath(), new ResponseHandler(_ =>
             new HttpResponseMessage((System.Net.HttpStatusCode)status)));
         await Assert.ThrowsAsync<ObkException>(() => service.CheckAndroidAsync(new Version(1, 0, 1)));
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("{}")]
+    [InlineData("[{}]")]
+    public async Task InvalidAndroidReleaseFeedsAreExplicitFailures(string json)
+    {
+        using var service = new UpdateService(Path.GetTempPath(), new ResponseHandler(_ =>
+            new HttpResponseMessage { Content = new StringContent(json) }));
+        await Assert.ThrowsAsync<ObkException>(() => service.CheckAndroidAsync(new Version(1, 0, 45)));
     }
 
     [Theory]
