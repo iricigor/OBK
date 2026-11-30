@@ -70,11 +70,11 @@ single latest-release slot and accepts future numeric major/minor versions.
 It still verifies trusted download URLs, checksums, package identity,
 increasing build IDs and signing compatibility.
 
-The recovery bridge must be published separately; see
-[#125](https://github.com/iricigor/OBK/issues/125). Before the window opens or
-after it closes, older readers need the manual in-place APK installation
-above. Existing unfixed 1.1 readers can also use that manual route during the
-window. Never uninstall or reset the archive merely to update.
+The **v1.0.60** recovery bridge ran on 30 November 2026 and has closed; see
+[#125](https://github.com/iricigor/OBK/issues/125). Readers still on 1.0 now
+need the manual in-place APK installation above. Readers on v1.0.60 already
+have the fixed updater and receive newer normal releases. Never uninstall or
+reset the archive merely to update.
 
 ## Install a preview workflow artifact
 

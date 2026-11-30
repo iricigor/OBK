@@ -1063,6 +1063,10 @@ so their normal update discovery pauses; offer manual normal-release downloads.
 Only one GitHub latest slot exists; this is a temporary recovery, not a way
 to reach every old device indefinitely.
 
+Recovery history: bridge **v1.0.60** (built from the v1.1.59 commit) was
+latest on 30 November 2026; the window closed the same day by restoring
+v1.1.59 as latest. The procedure below is kept for possible future use.
+
 Maintainer rollout (separate approval required; do not run as part of PR setup):
 
 1. Verify the fixed reader locally, approve/merge the PR, and wait for its
