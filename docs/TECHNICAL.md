@@ -218,7 +218,15 @@ or partial-history notice; only an unavailable history shows a brief notice in
 the tile, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
-Combined all-subject history remains out of scope. `GradeEstimation` interprets
+Child-wide charts (#109) are approved for implementation: reuse these chart
+renderers on each child's overview, with equal weighting of eligible subject
+cumulative weighted averages. Subjects join on their first eligible assessment
+date; daily points use current-period data only. Preserve subject validation,
+label exclusions and partial coverage, and do not force a reconstructed endpoint
+to the school's averages or the existing overall summary. Local maintainer
+verification is required before merging.
+
+`GradeEstimation` interprets
 only minus grades `1-`–`4-` (ASCII hyphen or Unicode minus), using base grade plus
 the configured decimal offset. Default enabled, offset 0.50, bounds 0.01–0.99
 and step 0.01. `GradeScale` and `GradeHistory` share this conversion; points,
