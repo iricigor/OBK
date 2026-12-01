@@ -511,7 +511,7 @@
   <data name="MarksHistoryTarget" xml:space="preserve"><value>Пунктирна лінія: попередня шкільна оцінка {0}.</value></data>
   <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Немає числової попередньої шкільної оцінки; цільова лінія не відображається.</value></data>
   <data name="MarksBarsUnavailable" xml:space="preserve"><value>Стовпці недоступні для шкали оцінювання цього предмета. Ваш вибір графіка збережено.</value></data>
-  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Історія недоступна: школа не надала середню оцінку за шкалою 1–5 для перевірки обчислення.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Не перевірено: школа не надала середню оцінку за шкалою 1–5 для порівняння з цим обчисленням.</value></data>
   <data name="MarksHistoryMismatch" xml:space="preserve"><value>Історія недоступна: обчислена середня оцінка не збігається зі шкільною в межах відображеної точності округлення.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Обчислено OBK з оцінок і ваг; школа не надала цю середню.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Обчислено OBK як сума балів / сума максимальних балів; школа не надала цей відсоток.</value></data>

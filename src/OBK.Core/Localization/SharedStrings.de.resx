@@ -511,7 +511,7 @@
   <data name="MarksHistoryTarget" xml:space="preserve"><value>Gestrichelte Linie: vorläufige Schulnote {0}.</value></data>
   <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Keine numerische vorläufige Schulnote; keine Ziellinie.</value></data>
   <data name="MarksBarsUnavailable" xml:space="preserve"><value>Balken sind für die Notenskala dieses Fachs nicht verfügbar. Ihre Diagrammauswahl bleibt erhalten.</value></data>
-  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zur Prüfung der Berechnung angegeben.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Nicht geprüft: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zum Vergleich mit dieser Berechnung angegeben.</value></data>
   <data name="MarksHistoryMismatch" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Der berechnete Durchschnitt stimmt innerhalb der angezeigten Rundungsgenauigkeit nicht mit dem Schuldurchschnitt überein.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Von OBK aus Noten und Gewichten berechnet; die Schule hat diesen Durchschnitt nicht angegeben.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Von OBK als Gesamtpunkte / maximale Gesamtpunkte berechnet; die Schule hat diesen Prozentwert nicht angegeben.</value></data>

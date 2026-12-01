@@ -65,8 +65,9 @@ public sealed class GradeChartTests
             OtherSubject("empty", ""));
         Assert.True(charts.History.Available);
         Assert.Equal(2, charts.History.OmittedCount);
-        Assert.Equal(2m, Assert.Single(charts.History.Points).Average);
-        Assert.Contains("included subjects: 1; excluded: 5", charts.Coverage);
+        Assert.Equal(2.5m, Assert.Single(charts.History.Points).Average);
+        Assert.Contains("included subjects: 2; excluded: 4", charts.Coverage);
+        Assert.Contains("no-average: " + OBK.Core.Localization.SharedStrings.MarksHistoryUnchecked, charts.Details);
         Assert.Contains("percentage:", charts.Details);
         Assert.Contains("mismatch:", charts.Details);
         Assert.Contains(GradeHistory.For(charts.Subjects.Single(entry => entry.Title == "mismatch").Subject).Explanation, charts.Details);
@@ -410,7 +411,14 @@ public sealed class GradeChartTests
         }
         Assert.True(GradeHistory.For(Subject("", numeric, Mark("unknown", "1-", 1, 3)), GradeEstimation.Disabled).Available);
         foreach (var average in new[] { "", "-", "N", "80%", "5.5" })
-            Assert.Equal(GradeHistoryUnavailable.NoSchoolAverage, GradeHistory.For(Subject(average, numeric)).Unavailable);
+        {
+            var noAverage = GradeHistory.For(Subject(average, numeric));
+            Assert.True(noAverage.Available);
+            Assert.True(noAverage.Unchecked);
+            Assert.Equal(2m, Assert.Single(noAverage.Points).Average);
+            Assert.Contains(OBK.Core.Localization.SharedStrings.MarksHistoryUnchecked, noAverage.Explanation);
+        }
+        Assert.False(GradeHistory.For(Subject("2", numeric)).Unchecked);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2")).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2", numeric with { Weight = 0 })).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2", numeric) with { PointsOnly = true }).Unavailable);

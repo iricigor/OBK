@@ -201,8 +201,10 @@ The history line uses the theme's continuous mark-color gradient by value:
 1.00 green through the intermediate grade colors to 5.00 red. Point markers
 use the same interpolation. Colors remain anchored to 1–5 even when the
 visible grade axis is narrower; flat segments retain their value's color.
-No known weighted grades, a missing school average for complete histories,
-and a complete-history mismatch have explicit explanations rather than a guessed graph.
+No known weighted grades and a complete-history mismatch have explicit
+explanations rather than a guessed graph. When the school provides no 1–5
+average, the calculated history is still shown and its explanation says it was
+not checked against the school.
 The grade axis places 1.00 at the top. Its maximum is the highest reconstructed
 average times 1.20, clamped to 2–5 and extended to include the school's numeric
 provisional grade when necessary (still capped at 5), then rounded upward to the
@@ -223,8 +225,9 @@ equal weighting of eligible subject cumulative weighted averages (not pooled
 assessment weights). Subjects join on their first eligible assessment date;
 same-day points use current-period data only. `ChildGradeCharts` keeps each
 account separate and reuses subject-history validation. Points, percentages and
-other scales are excluded; complete histories without a school average or with
-a mismatch are excluded too. Valid partial histories retain the omitted count.
+other scales are excluded; complete histories that disagree with the school's
+average are excluded too. Subjects without a school average are included and
+listed as not checked. Valid partial histories retain the omitted count.
 The overview lists included/excluded counts, per-subject reasons, the period and
 reconstruction limitations. It does not force the endpoint to the school's
 averages or the existing overall summary, or invent an aggregate provisional

@@ -57,7 +57,8 @@ public sealed class ChildGradeCharts
                 }
             var reason = !compatible ? SharedStrings.MarksChildIncompatible :
                 !history.Available ? history.Explanation :
-                history.OmittedCount > 0 ? history.Brief : SharedStrings.MarksChildIncluded;
+                history.OmittedCount > 0 ? history.Brief :
+                history.Unchecked ? SharedStrings.MarksHistoryUnchecked : SharedStrings.MarksChildIncluded;
             details.Add(subject.Title + ": " + reason);
         }
         Assessments = assessments;

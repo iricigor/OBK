@@ -511,7 +511,7 @@
   <data name="MarksHistoryTarget" xml:space="preserve"><value>Přerušovaná čára: předběžná známka školy {0}.</value></data>
   <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Škola neposkytla číselnou předběžnou známku; cílová čára se nezobrazuje.</value></data>
   <data name="MarksBarsUnavailable" xml:space="preserve"><value>Sloupce nejsou pro stupnici tohoto předmětu dostupné. Volba grafu zůstává zachována.</value></data>
-  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Vývoj není dostupný: škola neposkytla průměr na stupnici 1–5 pro ověření výpočtu.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Neověřeno: škola neposkytla průměr na stupnici 1–5 pro porovnání s tímto výpočtem.</value></data>
   <data name="MarksHistoryMismatch" xml:space="preserve"><value>Vývoj není dostupný: vypočtený průměr neodpovídá průměru školy v rámci zobrazené přesnosti zaokrouhlení.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Vypočteno aplikací OBK ze známek a vah; škola tento průměr neuvádí.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Vypočteno aplikací OBK jako součet bodů / součet maximálních bodů; škola toto procento neuvádí.</value></data>

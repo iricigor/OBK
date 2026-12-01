@@ -4,7 +4,7 @@ namespace OBK.Core;
 
 public sealed record GradeHistoryPoint(DateTime Date, decimal Average);
 
-public enum GradeHistoryUnavailable { None, NoGrades, NoSchoolAverage, Mismatch }
+public enum GradeHistoryUnavailable { None, NoGrades, Mismatch }
 
 public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, GradeHistoryUnavailable Unavailable)
 {
@@ -14,6 +14,7 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
     public bool HasEstimates { get; init; }
     public bool EstimatedTarget { get; init; }
     public string ScopeExplanation { get; init; } = "";
+    public bool Unchecked { get; init; }
     public decimal Maximum => decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
         Target ?? 1), 2, 5) * 10) / 10;
     public string Brief => !Available ? SharedStrings.MarksHistoryUnavailableBrief : OmittedCount > 0
@@ -21,9 +22,8 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
     private string Status => Unavailable switch
     {
         GradeHistoryUnavailable.NoGrades => SharedStrings.MarksHistoryNoGrades,
-        GradeHistoryUnavailable.NoSchoolAverage => SharedStrings.MarksHistoryNoSchoolAverage,
         GradeHistoryUnavailable.Mismatch => SharedStrings.MarksHistoryMismatch,
-        _ => SharedStrings.MarksHistoryReconstructed
+        _ => (Unchecked ? SharedStrings.MarksHistoryUnchecked + " " : "") + SharedStrings.MarksHistoryReconstructed
     };
     public string Explanation => (ScopeExplanation.Length > 0 ? ScopeExplanation + Environment.NewLine : "") +
         (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
@@ -72,8 +72,9 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
         };
         // An incomplete subset cannot be validated against the school's average of all assessments.
         if (omitted > 0) return history;
+        // Without a school average the calculation is still shown, but labeled as unchecked.
         if (GradeScale.ParseAverage(subject.AverageText) is not { } schoolAverage)
-            return Missing(GradeHistoryUnavailable.NoSchoolAverage);
+            return history with { Unchecked = true };
         var text = subject.AverageText!.Trim().Replace(',', '.');
         var separator = text.IndexOf('.');
         var decimals = separator < 0 ? 0 : text.Length - separator - 1;
