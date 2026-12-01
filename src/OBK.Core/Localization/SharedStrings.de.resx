@@ -511,7 +511,7 @@
   <data name="MarksHistoryTarget" xml:space="preserve"><value>Gestrichelte Linie: vorläufige Schulnote {0}.</value></data>
   <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Keine numerische vorläufige Schulnote; keine Ziellinie.</value></data>
   <data name="MarksBarsUnavailable" xml:space="preserve"><value>Balken sind für die Notenskala dieses Fachs nicht verfügbar. Ihre Diagrammauswahl bleibt erhalten.</value></data>
-  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zur Prüfung der Berechnung angegeben.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Nicht geprüft: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zum Vergleich mit dieser Berechnung angegeben.</value></data>
   <data name="MarksHistoryMismatch" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Der berechnete Durchschnitt stimmt innerhalb der angezeigten Rundungsgenauigkeit nicht mit dem Schuldurchschnitt überein.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Von OBK aus Noten und Gewichten berechnet; die Schule hat diesen Durchschnitt nicht angegeben.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Von OBK als Gesamtpunkte / maximale Gesamtpunkte berechnet; die Schule hat diesen Prozentwert nicht angegeben.</value></data>
@@ -572,4 +572,9 @@
   <data name="TranslationLongMessage" xml:space="preserve"><value>Diese Nachricht ist zu lang für einen vorausgefüllten Browserlink. Beim Fortfahren werden der vollständige Betreff und Text in die Zwischenablage kopiert und Google Übersetzer ohne Text geöffnet. Fügen Sie den Text dort ein; wenn Google die Länge ablehnt, fügen Sie selbst kleinere Abschnitte ein. Andere Apps können möglicherweise die Zwischenablage lesen.</value></data>
   <data name="TranslationErrorBrowser" xml:space="preserve"><value>Google Übersetzer konnte nicht im Browser geöffnet werden. Prüfen Sie, ob ein Browser installiert ist, und versuchen Sie es erneut.</value></data>
   <data name="TranslationErrorClipboard" xml:space="preserve"><value>Die Nachricht konnte nicht in die Zwischenablage kopiert werden. Google Übersetzer wurde nicht geöffnet. Versuchen Sie es erneut.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Verlauf: {0} Fächer einbezogen, {1} ausgeschlossen; {2} Bewertungen aus einbezogenen Fächern ausgelassen.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Berechnete Rekonstruktion: Jedes Fach zählt gleich. Innerhalb eines Fachs gelten die Bewertungsgewichte. Ein Fach wird ab seiner ersten geeigneten Bewertung einbezogen. Bewertungen desselben Tages ergeben einen Punkt. Ausschlüsse und wechselnde Fachabdeckung können die Linie beeinflussen. Es zählt nur der geladene aktuelle Zeitraum, nicht der frühere Schulstand; Änderungen, Löschungen und verspätete Einträge lassen sich nicht rekonstruieren. Der Endwert kann von der Gesamtübersicht oder Schulnoten abweichen.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Ausgeschlossen: Punkte, Prozente oder eine inkompatible Notenskala.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Im rekonstruierten Verlauf enthalten.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Rekonstruierter Gesamtdurchschnitt: {0}</value></data>
 </root>

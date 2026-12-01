@@ -14,6 +14,9 @@ public partial class MarksView : UserControl
     }
     public MarksView() => InitializeComponent();
 
+    private void OverviewSizeChanged(object sender, SizeChangedEventArgs e) =>
+        OverviewHeaderScroll.MaxHeight = Math.Max(0, e.NewSize.Height - 120);
+
     private void OpenHistoryInfo(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { ToolTip: ToolTip tooltip } target)

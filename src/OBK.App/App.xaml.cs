@@ -546,6 +546,22 @@ public partial class App : Application
                 window.UpdateLayout();
                 Capture(window, Path.ChangeExtension(path, ".history-dark.png"));
                 await window.ViewModel.Theme.ToggleAsync();
+                var chartOwner = window.ViewModel.Marks.ChildOverviews.First().Owner;
+                window.ViewModel.Marks.ShowOverview(chartOwner);
+                foreach (var dark in new[] { false, true })
+                {
+                    if (dark) await window.ViewModel.Theme.ToggleAsync();
+                    foreach (var bars in new[] { true, false })
+                    {
+                        if (bars) window.ViewModel.Marks.ShowBars = true;
+                        else window.ViewModel.Marks.ShowGraph = true;
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        window.UpdateLayout();
+                        Capture(window, Path.ChangeExtension(path,
+                            ".overview-" + (bars ? "bars" : "history") + (dark ? "-dark" : "") + ".png"));
+                    }
+                }
+                await window.ViewModel.Theme.ToggleAsync();
                 window.ViewModel.Marks.IsRecent = true;
                 window.ViewModel.Marks.SelectedEntry = window.ViewModel.Marks.Entries.First();
                 window.UpdateLayout();

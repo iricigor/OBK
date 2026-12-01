@@ -511,7 +511,7 @@
   <data name="MarksHistoryTarget" xml:space="preserve"><value>Dashed line: school provisional grade {0}.</value></data>
   <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>No numeric school provisional grade; no target line.</value></data>
   <data name="MarksBarsUnavailable" xml:space="preserve"><value>Bars are unavailable for this subject's grading scale. Your chart selection is retained.</value></data>
-  <data name="MarksHistoryNoSchoolAverage" xml:space="preserve"><value>History is unavailable: the school did not provide a 1–5 average against which to validate the calculation.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Not checked: the school did not provide a 1–5 average to compare with this calculation.</value></data>
   <data name="MarksHistoryMismatch" xml:space="preserve"><value>History is unavailable: the calculated average does not match the school's average within its displayed rounding precision.</value></data>
   <data name="MarksCalculated" xml:space="preserve"><value>* Calculated by OBK from grades and weights; the school did not provide this average.</value></data>
   <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Calculated by OBK as total points / total maximum points; the school did not provide this percentage.</value></data>
@@ -572,4 +572,9 @@
   <data name="TranslationLongMessage" xml:space="preserve"><value>This message is too long for a prefilled browser link. Continuing copies the full subject and text to the clipboard and opens Google Translate without the text. Paste it there; if Google rejects its length, paste smaller sections yourself. Other apps may be able to read the clipboard.</value></data>
   <data name="TranslationErrorBrowser" xml:space="preserve"><value>Could not open Google Translate in your browser. Check that a browser is installed and try again.</value></data>
   <data name="TranslationErrorClipboard" xml:space="preserve"><value>Could not copy the message to the clipboard. Google Translate was not opened. Try again.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>History: included subjects: {0}; excluded: {1}; omitted assessments in included subjects: {2}.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Calculated reconstruction: each subject has equal weight. Within each subject, assessment weights apply. A subject joins on its first eligible assessment date. Same-day assessments form one point. Exclusions and changing subject coverage can affect the line. This uses only the loaded current period, not historical school observations; edits, removals and late entries cannot be recovered. The endpoint may differ from the overall summary or school averages.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Excluded: points, percentages or an incompatible grading scale.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Included in reconstructed history.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Reconstructed overall average: {0}</value></data>
 </root>

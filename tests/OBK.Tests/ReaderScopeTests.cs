@@ -153,6 +153,35 @@ public sealed class ReaderScopeTests
     });
 
     [Fact]
+    public Task OverviewAssessmentsOpenWithoutResettingSearchOrLosingDetailsOnReload() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Anna", "Sample school");
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "anna");
+        await SettleAsync(vm);
+        vm.ShowMarksOverviewCommand.Execute(null);
+        var marks = vm.Marks;
+        marks.ShowBars = true;
+        marks.Search = "no matching subject";
+        var charts = Assert.Single(marks.OverviewCharts);
+        var entry = charts.FindAssessment(charts.Bars!.Items[^1].Mark.Id)!;
+        await marks.OpenAsync(entry);
+        Assert.Empty(marks.Entries);
+        Assert.Equal("no matching subject", marks.Search);
+        Assert.Equal(entry.Key, marks.SelectedSubject!.Key);
+        Assert.Equal(entry.Assessment!.Id, marks.SelectedAssessment!.Assessment!.Id);
+        marks.UpdateEstimation();
+        Assert.Equal(entry.Assessment.Id, marks.SelectedAssessment!.Assessment!.Id);
+        marks.RestoreSelection(entry.Key, entry.Assessment.Id);
+        Assert.Equal(entry.Assessment.Id, marks.SelectedAssessment!.Assessment!.Id);
+        marks.ShowOverview();
+        Assert.False(marks.HasSubject);
+        Assert.Empty(marks.Entries);
+        Assert.True(marks.ShowBars);
+    });
+
+    [Fact]
     public Task MarksOverviewRoutesKeepScopePreferencesAndUnreadAssessments() => RunAsync(async (store, directory) =>
     {
         store.SaveAccount(School, "anna", "Same name", "Sample school");
@@ -195,6 +224,9 @@ public sealed class ReaderScopeTests
         Assert.Null(marks.HoveredMarkId);
         Assert.Equal("anna", marks.OverviewAccount!.Username);
         Assert.All(marks.OverviewSubjects, entry => Assert.Equal("anna", entry.Owner.Username));
+        var annaCharts = Assert.Single(marks.OverviewCharts);
+        Assert.Equal("anna", annaCharts.Owner.Username);
+        Assert.All(annaCharts.Assessments, entry => Assert.Equal("anna", entry.Owner.Username));
         Assert.True(vm.ShowingAllChildren);
         Assert.Equal(account, vm.Account);
         Assert.Same(entries, marks.Entries);
@@ -212,11 +244,14 @@ public sealed class ReaderScopeTests
         var tomas = marks.ChildOverviews.Single(child => child.Owner.Username == "tomas");
         marks.OpenOverviewCommand.Execute(tomas);
         Assert.All(marks.OverviewSubjects, entry => Assert.Equal("tomas", entry.Owner.Username));
+        Assert.Equal("tomas", Assert.Single(marks.OverviewCharts).Owner.Username);
+        Assert.Null(marks.OverviewCharts[0].FindAssessment(annaCharts.Bars!.Items[0].Mark.Id));
         var empty = marks.ChildOverviews.Single(child => child.Owner.Username == "empty");
         Assert.Empty(empty.Grades);
         marks.OpenOverviewCommand.Execute(empty);
         Assert.Equal("No marks · Overview", marks.OverviewTitle);
         Assert.Empty(marks.OverviewSubjects);
+        Assert.False(Assert.Single(marks.OverviewCharts).History.Available);
         var text = marks.ChildOverviews.Single(child => child.Owner.Username == "text");
         Assert.Empty(text.Grades);
         marks.OpenOverviewCommand.Execute(text);
@@ -228,6 +263,7 @@ public sealed class ReaderScopeTests
         Assert.Null(marks.OverviewAccount);
         Assert.False(marks.HasSubject);
         Assert.Equal(9, marks.OverviewSubjects.Count);
+        Assert.Equal(4, marks.OverviewCharts.Count);
         Assert.Same(entries, marks.Entries);
         Assert.True(marks.ShowGraph);
         Assert.Equal(unread, marks.NewCount);

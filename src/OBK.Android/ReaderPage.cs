@@ -69,6 +69,7 @@ internal sealed class ReaderPage : ContentPage
     private ObservableCollection<object> listItems = [];
     private Dictionary<string, List<MessageListItem>> groupRows = [];
     internal bool Busy => busy || reloading || CurrentMarks?.Busy == true ||
+        Navigation.NavigationStack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
         Navigation.NavigationStack.OfType<MarksDetailPage>().Any(page => page.Busy);
     internal MarksPage? CurrentMarks => Navigation.NavigationStack.OfType<MarksPage>().LastOrDefault();
     internal IReadOnlyList<Login> MarksScope => ScopeAccounts;

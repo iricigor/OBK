@@ -1217,6 +1217,19 @@ public sealed class PresentationTests
                             Assert.True(marksVm.ShowGraph);
                             Assert.Equal(SharedStrings.MarksChildOverview.Replace("{0}", marksVm.ChildOverviews.Single().Label),
                                 ((TextBlock)marksView.FindName("OverviewHeading")).Text);
+                            var overviewCharts = (ItemsControl)marksView.FindName("ChildWideCharts");
+                            var childChart = Assert.Single(marksVm.OverviewCharts);
+                            var overviewGraph = Within<GradeChartView>(overviewCharts).Single(chart => chart.Mode == GradeChartMode.History);
+                            Assert.Same(childChart.History, overviewGraph.History);
+                            Assert.Same(childChart.Bars, Within<GradeChartView>(overviewCharts)
+                                .Single(chart => chart.Mode == GradeChartMode.Timeline).Grades);
+                            var overviewScroll = (ScrollViewer)marksView.FindName("OverviewSubjectsScroll");
+                            Assert.DoesNotContain(overviewGraph, Within<GradeChartView>(overviewScroll));
+                            Assert.Equal(GradeChart.HistoryHeight, overviewGraph.ActualHeight);
+                            var chartPosition = overviewGraph.TranslatePoint(new Point(), marksView);
+                            overviewScroll.ScrollToEnd();
+                            main.UpdateLayout();
+                            Assert.Equal(chartPosition, overviewGraph.TranslatePoint(new Point(), marksView));
                             marksVm.SelectedEntry = preservedRows.Last();
                             main.UpdateLayout();
                             var navigation = (ListBox)main.FindName("FolderList");

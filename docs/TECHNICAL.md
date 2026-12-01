@@ -201,8 +201,10 @@ The history line uses the theme's continuous mark-color gradient by value:
 1.00 green through the intermediate grade colors to 5.00 red. Point markers
 use the same interpolation. Colors remain anchored to 1–5 even when the
 visible grade axis is narrower; flat segments retain their value's color.
-No known weighted grades, a missing school average for complete histories,
-and a complete-history mismatch have explicit explanations rather than a guessed graph.
+No known weighted grades and a complete-history mismatch have explicit
+explanations rather than a guessed graph. When the school provides no 1–5
+average, the calculated history is still shown and its explanation says it was
+not checked against the school.
 The grade axis places 1.00 at the top. Its maximum is the highest reconstructed
 average times 1.20, clamped to 2–5 and extended to include the school's numeric
 provisional grade when necessary (still capped at 5), then rounded upward to the
@@ -218,7 +220,32 @@ or partial-history notice; only an unavailable history shows a brief notice in
 the tile, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
-Combined all-subject history remains out of scope. `GradeEstimation` interprets
+Child-wide charts reuse these exact renderers on each child's overview, with
+equal weighting of eligible subject cumulative weighted averages (not pooled
+assessment weights). Subjects join on their first eligible assessment date;
+same-day points use current-period data only. `ChildGradeCharts` keeps each
+account separate and reuses subject-history validation. Points, percentages and
+other scales are excluded; complete histories that disagree with the school's
+average are excluded too. Subjects without a school average are included and
+listed as not checked. Valid partial histories retain the omitted count.
+The overview lists included/excluded counts, per-subject reasons, the period and
+reconstruction limitations. It does not force the endpoint to the school's
+averages or the existing overall summary, or invent an aggregate provisional
+target. The existing summary gauges retain their meaning. Bar height remains
+assessment weight; original grades, zero-weight bars and unknown hatching are
+preserved. Bar IDs combine account identity and the subject/assessment key, so
+clicks cannot open another child's assessment with the same server ID.
+
+Windows overview routes and Android's child-summary links open these charts.
+Back from Android subject/assessment details returns to the overview when opened
+there. The common Bars/Graph/Hidden preference remains session-wide, including
+across overview and subject pages. Charts stay outside the subject-list scroll
+region; on short screens their header has its own scroll region. Windows
+All children shows separately labeled child charts, never a combined-child line.
+The Windows fictional `--marks-screenshot` harness also emits
+`.overview-bars.png`, `.overview-history.png` and their `-dark.png` variants.
+
+`GradeEstimation` interprets
 only minus grades `1-`–`4-` (ASCII hyphen or Unicode minus), using base grade plus
 the configured decimal offset. Default enabled, offset 0.50, bounds 0.01–0.99
 and step 0.01. `GradeScale` and `GradeHistory` share this conversion; points,
