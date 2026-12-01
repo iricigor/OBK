@@ -36,6 +36,26 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <DataTemplate x:Key="ChartControls">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <ToggleButton Style="{StaticResource ChartToggle}" Margin="0,0,8,0" IsChecked="{Binding ShowBars}"
+                              AutomationProperties.Name="{x:Static shared:SharedStrings.MarksBars}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M0,8 H3 V16 H0 Z M5,4 H8 V16 H5 Z M10,0 H13 V16 H10 Z" Width="13" Height="16"
+                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/>
+                        <TextBlock Text="{x:Static shared:SharedStrings.MarksBars}"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Style="{StaticResource ChartToggle}" IsChecked="{Binding ShowGraph}"
+                              AutomationProperties.Name="{x:Static shared:SharedStrings.MarksGraph}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M0,0 V16 H16 M3,12 L7,6 L11,9 L16,2" Width="17" Height="17" StrokeThickness="1.5"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/>
+                        <TextBlock Text="{x:Static shared:SharedStrings.MarksGraph}"/>
+                    </StackPanel>
+                </ToggleButton>
+            </StackPanel>
+        </DataTemplate>
         <Style x:Key="MarksRowButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="MinHeight" Value="0"/>
@@ -286,8 +306,13 @@
         </Border>
         <Border Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8">
             <Grid>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="24">
+                <Grid x:Name="OverviewPane" SizeChanged="OverviewSizeChanged">
+                    <Grid.Style><Style TargetType="Grid"><Style.Triggers>
+                        <DataTrigger Binding="{Binding HasSubject}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    </Style.Triggers></Style></Grid.Style>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                    <ScrollViewer x:Name="OverviewHeaderScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="24,24,24,0">
                         <TextBlock x:Name="OverviewHeading" Text="{Binding OverviewTitle}" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock Text="{x:Static shared:SharedStrings.MarksNoSelection}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,16"/>
                         <ItemsControl ItemsSource="{Binding OverviewOverall}" Focusable="False">
@@ -301,7 +326,66 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <ItemsControl ItemsSource="{Binding OverviewSubjects}" Margin="0,4,0,0">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ChartControls}" Margin="0,8,0,0"/>
+                        <ItemsControl x:Name="ChildWideCharts" ItemsSource="{Binding OverviewCharts}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,16">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                        <TextBlock Text="{Binding Period}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock Text="{Binding Coverage}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8"/>
+                                        <TextBlock Text="{Binding HistoryValueLabel}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+                                        <Grid Height="{x:Static core:GradeChart.TimelineHeight}" Margin="0,0,0,8"
+                                              Visibility="{Binding DataContext.ShowBars, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleIf}}">
+                                            <local:GradeChartView Grades="{Binding Bars}" Mode="Timeline"
+                                                                  HoveredId="{Binding DataContext.OverviewHoveredId, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                  Command="{Binding DataContext.OpenOverviewMarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                  IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            <TextBlock Text="{x:Static shared:SharedStrings.MarksBarsUnavailable}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding Bars}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                        <Grid Height="{x:Static core:GradeChart.HistoryHeight}" Margin="0,0,0,8"
+                                              Visibility="{Binding DataContext.ShowGraph, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleIf}}">
+                                            <local:GradeChartView History="{Binding History}" Mode="History"
+                                                                  IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            <TextBlock Text="{Binding History.Brief}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,40,0">
+                                                <TextBlock.Style><Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers><DataTrigger Binding="{Binding History.Available}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                </Style></TextBlock.Style>
+                                            </TextBlock>
+                                            <Button Style="{StaticResource SubtleButton}" Width="28" Height="28" MinHeight="0" Padding="4"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                    AutomationProperties.Name="{x:Static shared:SharedStrings.MarksHistoryInfo}"
+                                                    AutomationProperties.HelpText="{Binding History.Explanation}"
+                                                    GotKeyboardFocus="OpenHistoryInfo" LostKeyboardFocus="CloseHistoryInfo"
+                                                    Click="OpenHistoryInfo" PreviewKeyDown="HistoryInfoKeyDown">
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" FontSize="14"/>
+                                                <Button.ToolTip>
+                                                    <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                        <TextBlock Text="{Binding History.Explanation}" MaxWidth="440" TextWrapping="Wrap"/>
+                                                    </ToolTip>
+                                                </Button.ToolTip>
+                                            </Button>
+                                        </Grid>
+                                        <Expander Header="{x:Static shared:SharedStrings.MarksHistoryInfo}" FontSize="12">
+                                            <TextBlock Text="{Binding History.Explanation}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8"/>
+                                        </Expander>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding OverviewAssessment}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="OverviewSubjectsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding OverviewSubjects}" Margin="24,4,24,24">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Button Style="{StaticResource SubtleButton}" HorizontalContentAlignment="Stretch" Padding="{DynamicResource AssessmentRowPadding}"
@@ -323,8 +407,8 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                </Grid>
                 <Grid Visibility="{Binding HasSubject, Converter={StaticResource VisibleIf}}" Background="{DynamicResource Surface}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
                         <Border Background="{DynamicResource MessageHeaderSurface}" Padding="24">

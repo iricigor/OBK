@@ -218,13 +218,29 @@ or partial-history notice; only an unavailable history shows a brief notice in
 the tile, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
-Child-wide charts (#109) are approved for implementation: reuse these chart
-renderers on each child's overview, with equal weighting of eligible subject
-cumulative weighted averages. Subjects join on their first eligible assessment
-date; daily points use current-period data only. Preserve subject validation,
-label exclusions and partial coverage, and do not force a reconstructed endpoint
-to the school's averages or the existing overall summary. Local maintainer
-verification is required before merging.
+Child-wide charts reuse these exact renderers on each child's overview, with
+equal weighting of eligible subject cumulative weighted averages (not pooled
+assessment weights). Subjects join on their first eligible assessment date;
+same-day points use current-period data only. `ChildGradeCharts` keeps each
+account separate and reuses subject-history validation. Points, percentages and
+other scales are excluded; complete histories without a school average or with
+a mismatch are excluded too. Valid partial histories retain the omitted count.
+The overview lists included/excluded counts, per-subject reasons, the period and
+reconstruction limitations. It does not force the endpoint to the school's
+averages or the existing overall summary, or invent an aggregate provisional
+target. The existing summary gauges retain their meaning. Bar height remains
+assessment weight; original grades, zero-weight bars and unknown hatching are
+preserved. Bar IDs combine account identity and the subject/assessment key, so
+clicks cannot open another child's assessment with the same server ID.
+
+Windows overview routes and Android's child-summary links open these charts.
+Back from Android subject/assessment details returns to the overview when opened
+there. The common Bars/Graph/Hidden preference remains session-wide, including
+across overview and subject pages. Charts stay outside the subject-list scroll
+region; on short screens their header has its own scroll region. Windows
+All children shows separately labeled child charts, never a combined-child line.
+The Windows fictional `--marks-screenshot` harness also emits
+`.overview-bars.png`, `.overview-history.png` and their `-dark.png` variants.
 
 `GradeEstimation` interprets
 only minus grades `1-`–`4-` (ASCII hyphen or Unicode minus), using base grade plus

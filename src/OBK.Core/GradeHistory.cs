@@ -13,6 +13,7 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
     public decimal? Target { get; init; }
     public bool HasEstimates { get; init; }
     public bool EstimatedTarget { get; init; }
+    public string ScopeExplanation { get; init; } = "";
     public decimal Maximum => decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
         Target ?? 1), 2, 5) * 10) / 10;
     public string Brief => !Available ? SharedStrings.MarksHistoryUnavailableBrief : OmittedCount > 0
@@ -24,8 +25,9 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
         GradeHistoryUnavailable.Mismatch => SharedStrings.MarksHistoryMismatch,
         _ => SharedStrings.MarksHistoryReconstructed
     };
-    public string Explanation => (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
-        Status + (HasEstimates ? " " + SharedStrings.MarksEstimatedNotice : "") + (Available ? " " + (Target is { } target
+    public string Explanation => (ScopeExplanation.Length > 0 ? ScopeExplanation + Environment.NewLine : "") +
+        (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
+        Status + (HasEstimates ? " " + SharedStrings.MarksEstimatedNotice : "") + (Available && ScopeExplanation.Length == 0 ? " " + (Target is { } target
             ? Localized.Format(SharedStrings.MarksHistoryTarget, GradeScale.Format(target) + (EstimatedTarget ? "*" : ""))
             : SharedStrings.MarksHistoryTargetUnavailable) : "");
     public string AccessibleName => Available

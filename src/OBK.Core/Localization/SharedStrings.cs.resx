@@ -572,4 +572,9 @@
   <data name="TranslationLongMessage" xml:space="preserve"><value>Zpráva je příliš dlouhá pro předvyplněný odkaz. Pokračováním zkopírujete celý předmět a text do schránky a otevřete Překladač Google bez textu. Vložte jej tam; pokud Google délku odmítne, vložte menší části ručně. Schránku mohou číst jiné aplikace.</value></data>
   <data name="TranslationErrorBrowser" xml:space="preserve"><value>Překladač Google se nepodařilo otevřít v prohlížeči. Ověřte, že je prohlížeč nainstalovaný, a zkuste to znovu.</value></data>
   <data name="TranslationErrorClipboard" xml:space="preserve"><value>Zprávu se nepodařilo zkopírovat do schránky. Překladač Google nebyl otevřen. Zkuste to znovu.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Historie: zahrnuto předmětů: {0}, vynecháno: {1}; vynecháno hodnocení ze zahrnutých předmětů: {2}.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Vypočtená rekonstrukce: každý předmět má stejnou váhu. Uvnitř předmětu se používají váhy hodnocení. Předmět se přidá v den prvního vhodného hodnocení. Hodnocení ze stejného dne tvoří jeden bod. Vynechaná data a změny počtu předmětů mohou ovlivnit křivku. Používá se pouze načtené aktuální období, nikoli historické údaje školy; úpravy, odstranění a pozdní zadání nelze obnovit. Koncová hodnota se může lišit od celkového souhrnu nebo školních průměrů.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Vynecháno: body, procenta nebo neslučitelná stupnice.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Zahrnuto do rekonstruované historie.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Rekonstruovaný celkový průměr: {0}</value></data>
 </root>

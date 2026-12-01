@@ -32,6 +32,7 @@ public sealed class MarksViewModel : ObservableObject
     private bool recent;
     private bool busy;
     private SubjectChartMode chart;
+    private bool detailOutsideList;
 
     public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available,
         Func<GradeEstimationSettings>? estimation = null, ThemeManager? preferences = null)
@@ -51,6 +52,9 @@ public sealed class MarksViewModel : ObservableObject
             .FirstOrDefault(entry => entry.Assessment!.Id == id) is { } assessment ? OpenAsync(assessment) : Task.CompletedTask,
             reportError, _ => !Busy);
         OpenOverviewCommand = new RelayCommand(p => ShowOverview((p as ChildMarksOverview)?.Owner), _ => !Busy);
+        OpenOverviewMarkCommand = new AsyncCommand(p => p is string id &&
+            OverviewCharts.Select(chart => chart.FindAssessment(id)).OfType<MarksEntry>().FirstOrDefault() is { } entry
+                ? OpenAsync(entry) : Task.CompletedTask, reportError, _ => !Busy);
     }
 
     public ICommand RefreshCommand { get; }
@@ -58,6 +62,7 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenAssessmentCommand { get; }
     public ICommand OpenMarkCommand { get; }
     public ICommand OpenOverviewCommand { get; }
+    public ICommand OpenOverviewMarkCommand { get; }
     public ICommand ClearSearchCommand { get; }
     public bool SearchActive => Search.Length > 0;
     public IReadOnlyList<DisplayOption<MarksSort>> SortOptions { get; } =
@@ -122,13 +127,24 @@ public sealed class MarksViewModel : ObservableObject
     public IReadOnlyList<OverallGrade> OverviewOverall => OverviewAccount is { } owner
         ? ChildOverviews.Single(child => Same(child.Owner, owner)).Grades : Overall;
     public IReadOnlyList<MarksEntry> OverviewSubjects { get; private set; } = [];
+    private IReadOnlyList<ChildGradeCharts> childCharts = [];
+    public IReadOnlyList<ChildGradeCharts> OverviewCharts => childCharts
+        .Where(chart => OverviewAccount is null || Same(chart.Owner, OverviewAccount)).ToArray();
+    private string? overviewHoveredId;
+    public string? OverviewHoveredId
+    {
+        get => overviewHoveredId;
+        set { if (Set(ref overviewHoveredId, value)) Notify(nameof(OverviewAssessment)); }
+    }
+    public string OverviewAssessment => OverviewCharts.Select(chart => chart.FindAssessment(OverviewHoveredId ?? ""))
+        .OfType<MarksEntry>().FirstOrDefault() is { } entry ? entry.AccessibleName : "";
     private string? hoveredMarkId;
     public string? HoveredMarkId { get => hoveredMarkId; set => Set(ref hoveredMarkId, value); }
     public bool HasOverall => !IsRecent && Overall.Count > 0;
     public bool Busy { get => busy; private set { if (Set(ref busy, value)) CommandManager.InvalidateRequerySuggested(); } }
     public bool IsRecent { get => recent; set { if (Set(ref recent, value)) { Notify(nameof(IsSubjects)); Notify(nameof(HasOverall)); Apply(); } } }
     public bool IsSubjects { get => !recent; set => IsRecent = !value; }
-    public string Search { get => search; set { if (Set(ref search, value ?? "")) { Notify(nameof(SearchActive)); Apply(); } } }
+    public string Search { get => search; set { if (Set(ref search, value ?? "")) { detailOutsideList = false; Notify(nameof(SearchActive)); Apply(); } } }
     public string Status { get => status; set => Set(ref status, value); }
     public string Notice => catalog.Notice;
     public bool HasNotice => Notice.Length > 0;
@@ -139,7 +155,7 @@ public sealed class MarksViewModel : ObservableObject
     public MarksEntry? SelectedEntry
     {
         get => selectedEntry;
-        set { if (Set(ref selectedEntry, value) && value is not null) Show(value); }
+        set { if (Set(ref selectedEntry, value) && value is not null) { detailOutsideList = false; Show(value); } }
     }
     public MarksEntry? SelectedSubject
     {
@@ -204,6 +220,7 @@ public sealed class MarksViewModel : ObservableObject
 
     private void UpdateOverviews()
     {
+        childCharts = catalog.Accounts.Select(account => new ChildGradeCharts(account, catalog.Estimation.Resolve(account.Owner))).ToArray();
         ChildOverviews = catalog.Accounts.Select(account => new ChildMarksOverview(account.Owner,
             GradeScale.Overall(new MarksCatalog([account], catalog.Estimation)))).ToArray();
         if (OverviewAccount is { } owner)
@@ -220,15 +237,18 @@ public sealed class MarksViewModel : ObservableObject
         Notify(nameof(OverviewTitle));
         Notify(nameof(OverviewOverall));
         Notify(nameof(OverviewSubjects));
+        Notify(nameof(OverviewCharts));
     }
 
     public void ShowOverview(Login? owner = null)
     {
         OverviewAccount = owner is null ? null : ChildOverviews.Single(child => Same(child.Owner, owner)).Owner;
+        detailOutsideList = false;
         SelectedEntry = null;
         SelectedSubject = null;
         SelectedAssessment = null;
         HoveredMarkId = null;
+        OverviewHoveredId = null;
         UpdateOverviewContent();
         Notify(nameof(HasSubject));
         Notify(nameof(HasAssessment));
@@ -248,8 +268,8 @@ public sealed class MarksViewModel : ObservableObject
             (!IsRecent || entry.Assessment?.Id == assessmentId));
         Notify(nameof(SelectedEntry));
         var subject = catalog.Subjects().FirstOrDefault(entry => entry.Key == subjectKey);
-        // Keep a selection only if it still belongs to the filtered list.
-        if (subject is not null && Entries.Any(entry => entry.Key == subject.Key)) Show(subject);
+        // Overview links can explicitly open a subject outside the preserved search results.
+        if (subject is not null && (detailOutsideList || Entries.Any(entry => entry.Key == subject.Key))) Show(subject);
         else { SelectedSubject = null; SelectedAssessment = null; }
         if (subject is not null && SelectedSubject is not null)
             SelectedAssessment = subject.Assessments.FirstOrDefault(entry => entry.Assessment!.Id == assessmentId);
@@ -269,17 +289,20 @@ public sealed class MarksViewModel : ObservableObject
 
     public void RestoreSelection(string? key, string? assessmentId)
     {
-        SelectedEntry = Entries.FirstOrDefault(entry => entry.Key == key && (!IsRecent || entry.Assessment?.Id == assessmentId));
-        if (SelectedEntry is not { } entry) return;
+        selectedEntry = Entries.FirstOrDefault(entry => entry.Key == key && (!IsRecent || entry.Assessment?.Id == assessmentId));
+        Notify(nameof(SelectedEntry));
+        var entry = selectedEntry ?? catalog.Subjects().FirstOrDefault(entry => entry.Key == key);
+        if (entry is null) return;
+        detailOutsideList = selectedEntry is null;
         Show(entry);
-        if (!IsRecent)
-            SelectedAssessment = entry.Assessments.FirstOrDefault(assessment => assessment.Assessment!.Id == assessmentId);
+        SelectedAssessment = entry.Assessments.FirstOrDefault(assessment => assessment.Assessment!.Id == assessmentId);
         Notify(nameof(HasAssessment));
     }
 
     public async Task OpenAsync(MarksEntry entry)
     {
         selectedEntry = Entries.FirstOrDefault(row => row.Key == entry.Key && (!IsRecent || row.Assessment?.Id == entry.Assessment?.Id));
+        detailOutsideList = selectedEntry is null;
         Notify(nameof(SelectedEntry));
         Show(entry);
         if (entry.Assessment is not { } mark) return;

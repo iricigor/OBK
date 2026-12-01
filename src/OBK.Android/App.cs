@@ -107,7 +107,8 @@ public sealed class App : Application
             stack.OfType<AccountsPage>().Any(page => page.Busy) ||
             stack.OfType<AccountPickerPage>().Any(page => page.Busy) ||
             stack.OfType<MarksDetailPage>().Any(page => page.Busy) ||
-            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage)))
+            stack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
+            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage)))
             throw new ObkException(SharedStrings.ErrorLanguageBusy);
         switchingLanguage = true;
         try
@@ -128,6 +129,7 @@ public sealed class App : Application
                     AccountPickerPage => surface.Reader.CreateAccountPickerPage(),
                     MarksPage marks => marks.Rebuild(surface.Reader),
                     MarksDetailPage detail => detail.Rebuild(),
+                    MarksOverviewPage overview => overview.Rebuild(),
                     _ => throw new ObkException(SharedStrings.ErrorLanguageBusy)
                 };
                 await surface.Navigation.PushAsync(replacement, animated: false);

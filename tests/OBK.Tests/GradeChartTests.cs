@@ -16,6 +16,108 @@ public sealed class GradeChartTests
         Subject = new() { Id = "math", Name = "Mathematics" }, Marks = marks.ToList(), AverageText = average
     };
 
+    private static ChildGradeCharts ChildCharts(params SubjectMarks[] subjects) => new(new(
+        new("https://school.example", "anna", ChildName: "Anna"),
+        new() { Data = new() { Subjects = subjects.ToList() }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = [] },
+        null), new());
+
+    private static SubjectMarks OtherSubject(string id, string average, params Mark[] marks) => Subject(average, marks) with
+    {
+        Subject = new() { Id = id, Name = id },
+        Marks = marks.Select(mark => mark with { SubjectId = id }).ToList()
+    };
+
+    [Fact]
+    public void ChildHistoryWeightsSubjectsEquallyAndJoinsOnFirstAssessmentWithOnePointPerCalendarDay()
+    {
+        var charts = ChildCharts(
+            Subject("2.50", Mark("same", "1", 3, 2), Mark("later", "3", 9, 4)) with { TemporaryMark = "1-" },
+            OtherSubject("history", "5.00", Mark("same", "5", 1, 3), Mark("later", "5", 10, 4)));
+        Assert.True(charts.History.Available);
+        Assert.Equal([1m, 3m, 3.75m], charts.History.Points.Select(point => point.Average));
+        Assert.Equal([2, 3, 4], charts.History.Points.Select(point => point.Date.Day));
+        Assert.Equal("3.75*", charts.CalculatedValue);
+        Assert.Null(charts.History.Target);
+        Assert.False(charts.History.HasEstimates);
+        Assert.All(charts.Bars!.Items, item =>
+        {
+            var original = charts.FindAssessment(item.Mark.Id)!;
+            Assert.NotNull(original);
+            Assert.Equal(original.Assessment!.MarkText, item.Mark.MarkText);
+            Assert.Equal(original.Assessment.Weight, item.Mark.Weight);
+        });
+        Assert.Equal(4, charts.Bars.Items.Select(item => item.Mark.Id).Distinct().Count());
+        var layout = GradeChart.Timeline(charts.Bars, 600);
+        Assert.Equal(GradeChart.TimelineHeight, layout.Height);
+        Assert.Contains(layout.Shapes, shape => shape.Text == "×10");
+    }
+
+    [Fact]
+    public void ChildChartsReportIncompatibleUnvalidatedAndPartialSubjectsWithoutInventedConversions()
+    {
+        var charts = ChildCharts(
+            Subject("", Mark("known", "2", 5, 2), Mark("text", "N", 1, 3), Mark("zero", "N", 0, 4),
+                Mark("missing", "1", null, 5)),
+            OtherSubject("percentage", "85 %", Mark("p", "85", 1, 2, true)),
+            OtherSubject("other-scale", "6", Mark("o", "6", 1, 2)),
+            OtherSubject("mismatch", "1.00", Mark("m", "5", 1, 2)),
+            OtherSubject("no-average", "", Mark("n", "3", 1, 2)),
+            OtherSubject("empty", ""));
+        Assert.True(charts.History.Available);
+        Assert.Equal(2, charts.History.OmittedCount);
+        Assert.Equal(2m, Assert.Single(charts.History.Points).Average);
+        Assert.Contains("included subjects: 1; excluded: 5", charts.Coverage);
+        Assert.Contains("percentage:", charts.Details);
+        Assert.Contains("mismatch:", charts.Details);
+        Assert.Contains(GradeHistory.For(charts.Subjects.Single(entry => entry.Title == "mismatch").Subject).Explanation, charts.Details);
+        Assert.DoesNotContain(charts.Bars!.Items, item => item.Mark.SubjectId is "percentage" or "other-scale" or "empty");
+        Assert.Equal(4, charts.Bars.Items.Count(item => item.Mark.SubjectId == "math"));
+        Assert.All(charts.History.Points, point => Assert.InRange(point.Average, 1, 5));
+        Assert.Empty(charts.Subjects[0].Archive.Acknowledged);
+    }
+
+    [Fact]
+    public void ChildChartsKeepOffsetDatesOverridesAndAccountsSeparate()
+    {
+        var subject = Subject("1.50", Mark("same", "1-", 2, 2) with
+        {
+            MarkDate = "2026-11-02T00:30:00+14:00"
+        }, Mark("zero", "5", 0, 3));
+        var owner = new Login("https://school.example", "anna", ChildName: "Same name");
+        var other = owner with { Url = "https://other.example" };
+        var archive = new MarksArchive
+        {
+            Data = new() { Subjects = [subject] }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var first = new ChildGradeCharts(new(owner, archive, null), new());
+        var second = new ChildGradeCharts(new(other, archive with
+        {
+            Data = new() { Subjects = [subject with { AverageText = "1.20" }] }
+        }, null), new(Offset: 0.20m));
+        Assert.Equal(1.5m, Assert.Single(first.History.Points).Average);
+        Assert.Equal(1.2m, Assert.Single(second.History.Points).Average);
+        Assert.Equal(2, first.History.Points[0].Date.Day);
+        Assert.True(first.History.HasEstimates);
+        Assert.Null(first.FindAssessment(second.Bars!.Items[0].Mark.Id));
+        Assert.Null(second.FindAssessment(first.Bars!.Items[0].Mark.Id));
+        var disabled = new ChildGradeCharts(new(owner, archive, null), GradeEstimation.Disabled);
+        Assert.False(disabled.History.Available);
+        Assert.Empty(disabled.History.Points);
+        Assert.Null(disabled.Bars!.Items.Single(item => item.Mark.MarkText == "1-").Grade);
+        Assert.False(disabled.Bars.HasEstimates);
+        Assert.Equal("1-", archive.Data.Subjects[0].Marks[0].MarkText);
+    }
+
+    [Fact]
+    public void ChildChartsWithoutArchivesExplainMissingData()
+    {
+        var charts = new ChildGradeCharts(new(new("https://school.example", "anna"), null, "Download failed"), new());
+        Assert.Null(charts.Bars);
+        Assert.False(charts.History.Available);
+        Assert.Empty(charts.Subjects);
+        Assert.Contains("Download failed", charts.History.Explanation);
+    }
+
     [Theory]
     [InlineData("0.01", "1-", 1.01)]
     [InlineData("0,50", "1−", 1.50)]

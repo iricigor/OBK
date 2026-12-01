@@ -26,6 +26,7 @@ internal sealed class MarksPage : ContentPage
     private Dictionary<string, List<MarksEntry>> groupRows = [];
     private string viewKey = "";
     private bool optionsVisible;
+    private string? scrollAnchor;
     private sealed record GroupHeader(string Key, string Title, int Count, bool Collapsed);
     private readonly CollectionView entries = new() { SelectionMode = SelectionMode.Single };
     private readonly Label status = ReaderTheme.Metadata(new Label { FontSize = 12 });
@@ -79,6 +80,11 @@ internal sealed class MarksPage : ContentPage
         refresh.Clicked += async (_, _) => await PerformAsync(RefreshAsync);
         entries.ItemTemplate = new RowTemplates(new DataTemplate(CreateRow), new DataTemplate(CreateHeader));
         entries.ItemsSource = listItems;
+        entries.Scrolled += (_, args) =>
+        {
+            if (!Busy && args.FirstVisibleItemIndex >= 0 && args.FirstVisibleItemIndex < listItems.Count)
+                scrollAnchor = RowKey(listItems[args.FirstVisibleItemIndex]);
+        };
         entries.EmptyView = empty;
         entries.SelectionChanged += async (_, args) =>
         {
@@ -133,7 +139,9 @@ internal sealed class MarksPage : ContentPage
             }
         };
         var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
-        layout.Add(top);
+        var headerScroll = new ScrollView { Content = top };
+        layout.SizeChanged += (_, _) => headerScroll.MaximumHeightRequest = Math.Max(0, layout.Height - 120);
+        layout.Add(headerScroll);
         layout.Add(entries, 0, 1);
         layout.Add(new VerticalStackLayout { Padding = new Thickness(14, 8), Children = { status } }, 0, 2);
         Content = layout;
@@ -150,6 +158,7 @@ internal sealed class MarksPage : ContentPage
 
     private async Task LoadAsync()
     {
+        var anchor = scrollAnchor;
         var estimation = ReaderPreferences.GradeEstimation;
         catalog = await Task.Run(() => MarksCatalog.Read(session.Store, reader.MarksScope, estimation));
         child.Text = reader.ShowingAllChildren ? AppStrings.ReaderAllChildren :
@@ -158,22 +167,44 @@ internal sealed class MarksPage : ContentPage
         notice.Text = catalog.Notice;
         notice.IsVisible = notice.Text.Length > 0;
         overall.Children.Clear();
-        foreach (var grade in GradeScale.Overall(catalog))
+        foreach (var marksAccount in catalog.Accounts)
         {
-            var row = new VerticalStackLayout
+            var link = ReaderTheme.StartAlignedButton(new Button
             {
-                Spacing = 4,
-                Children =
-                {
-                    ReaderTheme.Metadata(new Label { Text = grade.Text, FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }),
-                    GradeChartView.CompactGauge(grade)
-                }
+                Text = ReaderPage.AccountLabelConverter.Label(marksAccount.Owner) + "  ·  " + SharedStrings.MarksShowOverview,
+                MinimumHeightRequest = 48, LineBreakMode = LineBreakMode.WordWrap
+            });
+            link.Clicked += async (_, _) =>
+            {
+                if (!Busy) await Navigation.PushAsync(new MarksOverviewPage(session, marksAccount.Owner));
             };
-            SemanticProperties.SetDescription(row, grade.Text);
-            overall.Add(row);
+            overall.Add(link);
+            foreach (var grade in GradeScale.Overall(new MarksCatalog([marksAccount], estimation)))
+            {
+                var row = new VerticalStackLayout
+                {
+                    Spacing = 4,
+                    Children =
+                    {
+                        ReaderTheme.Metadata(new Label { Text = grade.Text, FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }),
+                        GradeChartView.CompactGauge(grade)
+                    }
+                };
+                SemanticProperties.SetDescription(row, grade.Text);
+                overall.Add(row);
+            }
         }
         ApplyList();
+        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } restoredRow)
+            Dispatcher.Dispatch(() => entries.ScrollTo(restoredRow, position: ScrollToPosition.Start, animate: false));
     }
+
+    private static string RowKey(object row) => row switch
+    {
+        MarksEntry entry => entry.Key + "\n" + entry.Assessment?.Id,
+        GroupHeader header => "group:" + header.Key,
+        _ => throw new InvalidOperationException()
+    };
 
     private void ApplyList()
     {
