@@ -46,14 +46,33 @@ jobs:
           })
           if ($existing.Count -gt 1) { throw 'Multiple releases point at this commit.' }
           if ($existing.Count -eq 1) {
-            $version = $existing[0].tag_name.Substring(1)
-            $published = (-not $existing[0].draft).ToString().ToLowerInvariant()
+            $release = Get-ObkReleaseByTag $existing[0].tag_name
+            if ($null -eq $release -or $release.target_commitish -cne $env:GITHUB_SHA -or
+                $release.body -like "*$AndroidRecoveryMarker*") {
+              throw 'Cannot verify the existing release for this commit.'
+            }
+            $version = $release.tag_name.Substring(1)
+            $published = (-not $release.draft).ToString().ToLowerInvariant()
           } else {
             # Draft bridges reserve build IDs too; never reuse an Android version code.
             $buildId = Get-ObkNextBuildId -Releases $releases -RunNumber $env:GITHUB_RUN_NUMBER
-            $version = "1.1.$buildId"
-            if ($releases.tag_name -contains "v$version") { throw "Release v$version already exists for another commit." }
-            $published = 'false'
+            while ($true) {
+              $version = "1.1.$buildId"
+              $release = Get-ObkReleaseByTag "v$version"
+              if ($null -ne $release -and $release.target_commitish -ceq $env:GITHUB_SHA -and
+                  $release.body -notlike "*$AndroidRecoveryMarker*") {
+                $published = (-not $release.draft).ToString().ToLowerInvariant()
+                break
+              }
+              if ($null -eq $release) {
+                $tag = Get-ObkGitHubResource "git/ref/tags/v$version"
+                if ($null -eq $tag) {
+                  $published = 'false'
+                  break
+                }
+              }
+              $buildId = Get-ObkNextBuildId -Releases @() -RunNumber ($buildId + 1)
+            }
           }
           "version=$version" >> $env:GITHUB_OUTPUT
           "published=$published" >> $env:GITHUB_OUTPUT

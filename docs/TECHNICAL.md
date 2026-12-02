@@ -1003,6 +1003,19 @@ The move from 1.0 to 1.1 does not reset
 the build ID or Android version code. A future versioning change must preserve
 increasing version codes.
 
+Before building, the workflow verifies the candidate release by exact tag,
+since a bulk release-list response can omit a recently published release.
+An existing release for this commit is resumed using its confirmed draft/
+published state. A candidate reserved by another release, a recovery bridge
+or an existing bare Git tag is skipped in favor of a higher unused build ID.
+Only an explicit HTTP 404 counts as absence; permission, rate-limit and server
+errors stop version selection rather than risking a collision. Published
+assets remain protected by the final publication overwrite guard.
+If an old run selected a conflicting version, use the new main-branch push
+containing this fix to build a fresh release. Rerunning the old workflow still
+uses its old version-selection code, and retrying only its publish job cannot
+change already-built version codes.
+
 Generate the permanent release key locally with JDK 21 `keytool`. The helper
 defaults to `$HOME\.obk-signing\obk-release.keystore`, refuses repository paths
 and existing keystores, and prompts for passwords without displaying them:
