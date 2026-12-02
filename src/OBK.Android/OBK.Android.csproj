@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationTitle>OBK</ApplicationTitle>
-    <ApplicationId>cz.obk.reader</ApplicationId>
+    <ApplicationId>online.igor.iric.obk</ApplicationId>
     <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <SupportedOSPlatformVersion>29.0</SupportedOSPlatformVersion>

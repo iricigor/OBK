@@ -12,9 +12,9 @@ namespace OBK.AndroidApp;
 /// <summary>Local notifications after scheduled checks; OBK has no server, so the phone raises them itself.</summary>
 internal static class CheckNotifier
 {
-    internal const string OpenInboxAction = "cz.obk.reader.OPEN_INBOX";
-    internal const string AccountsExtra = "cz.obk.reader.NOTIFICATION_ACCOUNTS";
-    internal const string FolderExtra = "cz.obk.reader.NOTIFICATION_FOLDER";
+    internal const string OpenInboxAction = "online.igor.iric.obk.OPEN_INBOX";
+    internal const string AccountsExtra = "online.igor.iric.obk.NOTIFICATION_ACCOUNTS";
+    internal const string FolderExtra = "online.igor.iric.obk.NOTIFICATION_FOLDER";
     private const string NewMessagesChannel = "new_messages";
     private const string StatusChannel = "check_status";
     private const int StatusId = 1;

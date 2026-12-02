@@ -40,7 +40,7 @@ try {
     $android = 'http://schemas.android.com/apk/res/android'
     $element = $manifest.DocumentElement
     if ($element.LocalName -cne 'manifest' -or
-        $element.GetAttribute('package') -cne 'cz.obk.reader' -or
+        $element.GetAttribute('package') -cne 'online.igor.iric.obk' -or
         $element.GetAttribute('versionCode', $android) -cne "$versionCode" -or
         $element.GetAttribute('versionName', $android) -cne $Version) {
         throw 'Unexpected Android bundle package identity or release version.'
