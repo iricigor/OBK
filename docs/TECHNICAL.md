@@ -914,6 +914,13 @@ returning to Settings rechecks the state. WorkManager merges the network-state,
 wake-lock, boot-completed and foreground-service permissions it needs into the
 manifest.
 
+### Google Play draft release automation
+
+Planned for #137: after a successful main-branch release, use GitHub OIDC
+and Google Workload Identity Federation to upload the published signed AAB
+and prepare an internal-testing draft. This must not automatically roll out
+to testers or production. Broader Play distribution setup remains in #115.
+
 ### Android release signing
 
 The Release workflow builds Windows and Android for the same `1.1.<build ID>`
