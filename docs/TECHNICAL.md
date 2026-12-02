@@ -916,6 +916,10 @@ manifest.
 
 ### Android release signing
 
+Planned in #130: add a verified signed Android App Bundle alongside the existing
+APK in GitHub releases. Play App Signing enrollment and Play distribution remain
+separate work tracked in #115; generating a bundle does not publish to Google Play.
+
 The Release workflow builds Windows and Android for the same `1.1.<build ID>`
 version. Android's `versionName` is that version and its integer `versionCode`
 is `<build ID> + 1` (maximum 2,100,000,000), greater than the preview's code 1
