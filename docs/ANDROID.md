@@ -39,6 +39,21 @@ These links require an internet connection; they do not send school messages
 or credentials. Never include private message content or passwords in feedback.
 If no browser can open a link, OBK shows an error and leaves the reader usable.
 
+## Google Play updates (planned)
+
+[#134](https://github.com/iricigor/OBK/issues/134) replaces Android's GitHub APK
+updater with Google Play flexible in-app updates. The existing **Settings >
+Check for updates** button will request Play consent, allow reading during
+the download, and offer **Restart to update** when ready, including after
+returning to OBK. Cancellation, unavailable flows and failures must remain
+distinct from Play confirming that no update is available. Android's APK
+installer and installation permission will be removed; Windows stays unchanged.
+
+Play Console setup and rollout remain in
+[#115](https://github.com/iricigor/OBK/issues/115). Verification requires a
+Play-installed internal-test build and a higher version code offered to the
+same tester account, with accounts and local archives preserved after updating.
+
 ## Install a release APK
 
 1. Open the [latest release](https://github.com/iricigor/OBK/releases/latest)
