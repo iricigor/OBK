@@ -28,6 +28,7 @@ jobs:
       - run: .\tests\release_version.Tests.ps1
       - run: .\tests\android_bridge.Tests.ps1
       - run: .\tests\android_signer.Tests.ps1
+      - run: .\tests\google_play.Tests.ps1
 
   school-directory:
     name: Offline school directory tests

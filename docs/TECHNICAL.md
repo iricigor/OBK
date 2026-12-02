@@ -916,10 +916,76 @@ manifest.
 
 ### Google Play draft release automation
 
-Planned for #137: after a successful main-branch release, use GitHub OIDC
-and Google Workload Identity Federation to upload the published signed AAB
-and prepare an internal-testing draft. This must not automatically roll out
-to testers or production. Broader Play distribution setup remains in #115.
+After GitHub publication, the Release workflow downloads that version's
+`OBK-<version>-android.aab` and `ANDROID-AAB-SHA256SUMS.txt`, verifies the
+checksum, then uses `packaging\publish_google_play.ps1` to upload the same
+bytes to `online.igor.iric.obk` and create an **internal-testing draft**.
+It never requests rollout to testers or production. Existing non-draft
+internal releases are retained; each new version replaces the previous draft,
+so manually copy any draft-only release notes you want to keep. The draft
+includes the OBK version and a link to the GitHub release notes.
+
+One-time setup:
+
+1. Create the app and upload its first build manually in Play Console.
+   Complete the applicable account, signing, store and policy requirements.
+2. In a Google Cloud project, enable the Google Play Android Developer API,
+   IAM API, Security Token Service API and IAM Service Account Credentials API.
+   Create a dedicated service account; project-wide Editor/Owner roles are
+   not required for it.
+3. Invite that service-account email in Play Console **Users and permissions**,
+   restricted to OBK, with **View app information (read-only)** and
+   **Release apps to testing tracks**. Do not grant production or administrator
+   permissions. Testing permission covers all testing tracks; this workflow
+   further limits operations to `internal`.
+4. Create an enabled Workload Identity pool and OIDC provider with issuer
+   `https://token.actions.githubusercontent.com` and the default audience.
+   Map `google.subject` to `assertion.sub` and `attribute.repository` to
+   `assertion.repository`. Restrict the provider with this attribute condition:
+   `assertion.repository == 'iricigor/OBK' && assertion.ref == 'refs/heads/main'`.
+5. Grant **Workload Identity User** (`roles/iam.workloadIdentityUser`) on the
+   service account to only the pool identities whose `repository` attribute
+   equals `iricigor/OBK`, using **Grant access using Service Account
+   impersonation**. No service-account JSON key is needed.
+6. Configure these repository **Actions variables**, not secrets:
+
+| Variable | Value |
+| --- | --- |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT` | Dedicated service-account email invited in Play Console |
+| `GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER` | `projects/<project-number>/locations/global/workloadIdentityPools/<pool-id>/providers/<provider-id>` |
+
+The Google job alone gets `id-token: write`. It generates a short-lived access
+token with `https://www.googleapis.com/auth/androidpublisher`, without writing a
+credentials file. The job and script require the main-branch Release workflow;
+PR validation uses only offline mocks and never authenticates to Google.
+Keep the provider restriction and service-account permissions in place.
+
+Missing configuration, authentication errors, checksum/signing/version conflicts,
+or Google API failures fail the job without reverting the published GitHub
+release or silently skipping Play. Re-run the failed job after resolving the
+cause. A full rerun also retries Play for an already-published GitHub version
+without rebuilding or replacing assets. A matching uploaded version is reused
+only when its SHA-256 agrees. An existing release containing that version is
+left unchanged, even if a maintainer has already rolled it out. A newer internal
+version blocks an older rerun instead of downgrading it.
+
+Track changes use a transactional edit; failed or unnecessary edits are
+discarded, with a warning if cleanup fails. An ambiguous network failure during
+commit must be checked in Play Console before retrying. Pending changes are
+not sent for review, and an in-progress review is not cancelled. A conflict or
+unsupported review setting is surfaced as an error, not retried with weaker
+settings. Avoid editing the app in Play Console during the upload, since console
+changes can invalidate an API edit.
+
+Run `.\tests\google_play.Tests.ps1` for focused offline verification. No app
+rebuild is required for this workflow-only change. End-to-end authentication and
+upload require a trusted main-branch push: check the **Google Play
+internal-testing draft** job, then Play Console **Test and release > Testing >
+Internal testing**. Confirm the new release is **Draft**, its version code is
+`<build ID> + 1`, previous rolled-out releases remain intact, and no testers have
+received the draft. Review its notes and manually roll out only when intended.
+Broader tester invitation and Play installation/update verification remain in
+[#115](https://github.com/iricigor/OBK/issues/115).
 
 ### Android release signing
 

@@ -59,6 +59,9 @@ Play Console setup and rollout remain in
 [#115](https://github.com/iricigor/OBK/issues/115). Verification requires a
 Play-installed internal-test build and a higher version code offered to the
 same tester account, with accounts and local archives preserved after updating.
+The release workflow prepares internal-testing **drafts**, not automatic
+rollouts. A maintainer must review and roll out a draft in Play Console before
+testers can receive it; see [Play release automation](TECHNICAL.md#google-play-draft-release-automation).
 
 ## Install a release APK
 
