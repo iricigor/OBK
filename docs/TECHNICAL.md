@@ -971,11 +971,13 @@ version blocks an older rerun instead of downgrading it.
 
 Track changes use a transactional edit; failed or unnecessary edits are
 discarded, with a warning if cleanup fails. An ambiguous network failure during
-commit must be checked in Play Console before retrying. Pending changes are
-not sent for review, and an in-progress review is not cancelled. A conflict or
-unsupported review setting is surfaced as an error, not retried with weaker
-settings. Avoid editing the app in Play Console during the upload, since console
-changes can invalidate an API edit.
+commit must be checked in Play Console before retrying. The app is configured
+to send changes for review automatically, so committing this edit may also send
+other pending Play Console changes for review. The track release remains a
+draft and no rollout is requested. An in-progress review is not cancelled; a
+conflict or unsupported review setting is surfaced as an error, not retried
+with weaker settings. Avoid editing the app in Play Console during the upload,
+since console changes can invalidate an API edit.
 
 Run `.\tests\google_play.Tests.ps1` for focused offline verification. No app
 rebuild is required for this workflow-only change. End-to-end authentication and

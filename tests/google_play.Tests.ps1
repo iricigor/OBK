@@ -35,7 +35,7 @@ function Invoke-RestMethod {
             return [pscustomobject]@{ versionCode = $uploadVersion; sha256 = $uploadHash }
         }
         "Put $base/test-edit/tracks/internal" { return $Body | ConvertFrom-Json }
-        "Post ${base}/test-edit:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW" {
+        "Post ${base}/test-edit:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW" {
             return [pscustomobject]@{ id = 'test-edit' }
         }
         "Delete $base/test-edit" { return }
@@ -80,7 +80,7 @@ try {
     Assert ($body.releases[0].versionCodes.Count -eq 1 -and $body.releases[0].versionCodes[0] -ceq '71') 'Expected the build-ID-plus-one version code array.'
     Assert ($body.releases[0].name -ceq 'OBK 1.1.70') 'Expected the GitHub release version.'
     Assert ($body.releases[0].releaseNotes[0].text -like '*https://github.com/iricigor/OBK/releases/tag/v1.1.70*') 'Draft notes must link to the matching release.'
-    Assert ($calls[-1].Uri -ceq "${base}/test-edit:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW") 'Commit must not send pending changes for review or cancel a review.'
+    Assert ($calls[-1].Uri -ceq "${base}/test-edit:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW") 'Commit must reject changes while a review is in progress.'
     Assert (@($calls | Where-Object Method -EQ 'Delete').Count -eq 0) 'A successful edit must not be discarded.'
 
     Reset-Scenario
@@ -136,7 +136,7 @@ try {
     foreach ($stage in @("Get $base/test-edit/bundles",
         'Post https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/online.igor.iric.obk/edits/test-edit/bundles?uploadType=media',
         "Put $base/test-edit/tracks/internal",
-        "Post ${base}/test-edit:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW")) {
+        "Post ${base}/test-edit:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW")) {
         Reset-Scenario
         $failure = $stage
         Assert-Rejected $run 'Simulated Google API failure'
