@@ -62,7 +62,7 @@ internal static class ScheduledCheck
 }
 
 /// <summary>Runs one scheduled check. The fixed Java name keeps work enqueued by earlier installations runnable.</summary>
-[Register("cz/obk/reader/ScheduledCheckWorker")]
+[Register("online/igor/iric/obk/ScheduledCheckWorker")]
 public sealed class ScheduledCheckWorker(Context context, WorkerParameters parameters) : Worker(context, parameters)
 {
     public override ListenableWorker.Result DoWork()

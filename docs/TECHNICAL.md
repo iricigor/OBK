@@ -765,8 +765,8 @@ Resolve the activity and launch it explicitly:
 
 ```powershell
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
-$activity = (& $adb -s <serial> shell cmd package resolve-activity --brief cz.obk.reader | Select-Object -Last 1).Trim()
-& $adb -s <serial> shell am force-stop cz.obk.reader
+$activity = (& $adb -s <serial> shell cmd package resolve-activity --brief online.igor.iric.obk | Select-Object -Last 1).Trim()
+& $adb -s <serial> shell am force-stop online.igor.iric.obk
 & $adb -s <serial> shell am start -n $activity --ez obk_verification true
 & $adb -s <serial> logcat -d -s OBK.Verify
 ```
@@ -838,7 +838,7 @@ resetting its enqueue time. App start re-ensures the schedule; Off cancels it.
 An in-flight download may finish, but no subsequent child is started once checks
 are disabled. Android may postpone runs, for example in Doze or battery saver,
 and may stop a run after about ten minutes, so timing is best-effort. The worker
-(`cz.obk.reader.ScheduledCheckWorker`) opens the same encrypted database as the
+(`online.igor.iric.obk.ScheduledCheckWorker`) opens the same encrypted database as the
 app (never the verification database) and does nothing when it is missing. For
 every child with a saved password, it downloads messages and attachments
 exactly like **Refresh**, through the same endpoints; children without a saved
@@ -924,7 +924,9 @@ of its Release workflow run number and one above every existing release build
 ID, including drafts and recovery bridges. Re-running an unpublished
 release preserves its version; published commits are skipped rather than
 overwriting historical assets. Keep the Release workflow/run-number lineage
-and package ID `cz.obk.reader` stable. The move from 1.0 to 1.1 does not reset
+and package ID `online.igor.iric.obk` stable. The change from `cz.obk.reader`
+requires a fresh installation but does not reset the version sequence.
+The move from 1.0 to 1.1 does not reset
 the build ID or Android version code. A future versioning change must preserve
 increasing version codes.
 

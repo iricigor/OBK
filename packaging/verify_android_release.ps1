@@ -32,7 +32,7 @@ try {
     Assert-AndroidReleaseSigner -SignatureOutput $signature -CertificateSha256 $CertificateSha256
     $manifest = & $aapt dump badging $ApkPath
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the Android release manifest.' }
-    $package = @($manifest | Select-String "^package: name='cz\.obk\.reader' versionCode='$versionCode' versionName='$([regex]::Escape($Version))'(?: |$)")
+    $package = @($manifest | Select-String -CaseSensitive "^package: name='online\.igor\.iric\.obk' versionCode='$versionCode' versionName='$([regex]::Escape($Version))'(?: |$)")
     if ($package.Count -ne 1) { throw 'Unexpected Android package identity or release version.' }
     if (@($manifest | Select-String "^minSdkVersion:'29'$").Count -ne 1) {
         throw 'The release APK must support Android 10 (API 29).'

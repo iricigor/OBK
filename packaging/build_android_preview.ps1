@@ -15,7 +15,7 @@ dotnet build "$root\src\OBK.Android\OBK.Android.csproj" -c Debug `
     "-p:AndroidSdkDirectory=$AndroidSdkDirectory" "-p:JavaSdkDirectory=$JavaSdkDirectory" `
     --nologo --verbosity minimal
 if ($LASTEXITCODE -ne 0) { throw 'Android preview build failed.' }
-$source = "$root\src\OBK.Android\bin\Debug\net10.0-android\cz.obk.reader-Signed.apk"
+$source = "$root\src\OBK.Android\bin\Debug\net10.0-android\online.igor.iric.obk-Signed.apk"
 if (-not (Test-Path -LiteralPath $source)) { throw 'The signed Android preview APK was not produced.' }
 New-Item -ItemType Directory -Path "$root\dist" -Force | Out-Null
 $destination = "$root\dist\OBK-android-preview.apk"

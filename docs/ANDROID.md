@@ -54,7 +54,15 @@ If no browser can open a link, OBK shows an error and leaves the reader usable.
 > an unknown-app warning. Download only from the official repository; do not
 > grant installation access to untrusted download sources generally.
 
-Install a newer compatible release APK over the existing release app to keep
+**Switching from v1.1.63 or earlier:** The new Android package
+(`online.igor.iric.obk`) installs alongside the old one (`cz.obk.reader`).
+Download the new APK directly rather than using the old app's updater. In the
+new app, choose **Scan from PC** and sign in for each account, sync, then
+reapply your settings. Your old local archive and read status are not copied.
+Keep the old app until you no longer need its archive; turn off its scheduled
+checks to avoid duplicate notifications.
+
+After the switch, install a newer compatible release APK over the existing release app to keep
 accounts and offline archives. The updater inside OBK verifies checksum,
 package, version, and signing compatibility before opening Android's installer.
 

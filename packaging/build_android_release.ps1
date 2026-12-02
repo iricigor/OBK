@@ -54,10 +54,10 @@ try {
         "-p:AndroidSigningStorePass=file:$storePasswordFile" "-p:AndroidSigningKeyPass=file:$keyPasswordFile" `
         "-p:PublishDir=$temporary\publish\" --nologo --verbosity minimal
     if ($LASTEXITCODE -ne 0) { throw 'Android release build/signing failed.' }
-    $source = Join-Path $temporary 'publish\cz.obk.reader-Signed.apk'
+    $source = Join-Path $temporary 'publish\online.igor.iric.obk-Signed.apk'
     & "$PSScriptRoot\verify_android_release.ps1" -ApkPath $source -Version $Version `
         -CertificateSha256 $certificateSha256 -AndroidSdkDirectory $AndroidSdkDirectory -JavaSdkDirectory $JavaSdkDirectory
-    $bundle = Join-Path $temporary 'publish\cz.obk.reader-Signed.aab'
+    $bundle = Join-Path $temporary 'publish\online.igor.iric.obk-Signed.aab'
     & "$PSScriptRoot\verify_android_bundle.ps1" -AabPath $bundle -Version $Version `
         -CertificatePath $certificate -BundletoolPath $BundletoolPath -JavaSdkDirectory $JavaSdkDirectory
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
