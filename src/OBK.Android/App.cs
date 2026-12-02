@@ -53,6 +53,7 @@ public sealed class App : Application
             var failure = await ApplySavedLanguageAsync();
             var surface = BuildNavigation();
             window.Page = surface.Shell;
+            (Platform.CurrentActivity as MainActivity)?.ShowUpdatePrompt();
             try { ScheduledCheck.Schedule(ReaderPreferences.ScheduledChecks); }
             catch (ObkException error)
             {
@@ -135,6 +136,7 @@ public sealed class App : Application
                 await surface.Navigation.PushAsync(replacement, animated: false);
             }
             source.Window!.Page = surface.Shell;
+            (Platform.CurrentActivity as MainActivity)?.ShowUpdatePrompt();
         }
         finally { switchingLanguage = false; }
     }

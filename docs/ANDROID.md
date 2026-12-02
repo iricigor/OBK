@@ -39,15 +39,21 @@ These links require an internet connection; they do not send school messages
 or credentials. Never include private message content or passwords in feedback.
 If no browser can open a link, OBK shows an error and leaves the reader usable.
 
-## Google Play updates (planned)
+## Google Play updates
 
-[#134](https://github.com/iricigor/OBK/issues/134) replaces Android's GitHub APK
-updater with Google Play flexible in-app updates. The existing **Settings >
-Check for updates** button will request Play consent, allow reading during
-the download, and offer **Restart to update** when ready, including after
-returning to OBK. Cancellation, unavailable flows and failures must remain
-distinct from Play confirming that no update is available. Android's APK
-installer and installation permission will be removed; Windows stays unchanged.
+In **Settings > App updates**, tap **Check for updates** to ask Google Play
+whether it offers an update to your account and device. If a flexible update
+is eligible, Play asks for consent. You can decline or keep reading while it
+downloads. Once downloaded, **Restart to update** appears in Settings and in
+an app-wide message; tap it when ready. Returning to OBK recovers a pending
+installation prompt, including after the app was closed.
+
+**You're up to date** means Play explicitly confirmed that no update is
+available. Cancellation, an unavailable Play flow and check/download/install
+failures have separate messages. A sideloaded or otherwise ineligible install
+may not support Play's flow. OBK does not detect the installation source,
+download APKs from GitHub, request permission to install unknown apps, or
+fall back to another installer. Manual APK installation remains possible.
 
 Play Console setup and rollout remain in
 [#115](https://github.com/iricigor/OBK/issues/115). Verification requires a
@@ -77,9 +83,11 @@ reapply your settings. Your old local archive and read status are not copied.
 Keep the old app until you no longer need its archive; turn off its scheduled
 checks to avoid duplicate notifications.
 
-After the switch, install a newer compatible release APK over the existing release app to keep
-accounts and offline archives. The updater inside OBK verifies checksum,
-package, version, and signing compatibility before opening Android's installer.
+After the switch, manually install a newer compatible release APK over the
+existing release app to keep accounts and offline archives. Android enforces
+package, version-code and signing compatibility. The in-app update button
+uses Google Play, not GitHub APK releases. Play App Signing may use a different
+signing key from GitHub APKs; do not assume these channels can update each other.
 
 Release assets also include `OBK-<version>-android.aab` and its separate
 `ANDROID-AAB-SHA256SUMS.txt`. The AAB is for Play Console upload, not direct
@@ -94,7 +102,7 @@ that version restriction. During an explicitly announced recovery window,
 bridge**. Install it over the existing app, then check again to receive a newer
 normal release when one with a higher build ID is available.
 
-The fixed updater reads the stable release list independently of GitHub's
+Those older readers' fixed updater reads the stable release list independently of GitHub's
 single latest-release slot and accepts future numeric major/minor versions.
 It still verifies trusted download URLs, checksums, package identity,
 increasing build IDs and signing compatibility.
@@ -102,8 +110,8 @@ increasing build IDs and signing compatibility.
 The **v1.0.60** recovery bridge ran on 30 November 2026 and has closed; see
 [#125](https://github.com/iricigor/OBK/issues/125). Readers still on 1.0 now
 need the manual in-place APK installation above. Readers on v1.0.60 already
-have the fixed updater and receive newer normal releases. Never uninstall or
-reset the archive merely to update.
+have the legacy fixed updater. That does not migrate `cz.obk.reader` to the new
+package ID. Never uninstall or reset the archive merely to update.
 
 ## Install a preview workflow artifact
 

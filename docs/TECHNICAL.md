@@ -1090,30 +1090,67 @@ requires allowing installation from the download source. The manual in-app
 Android updater is described below. Windows SignPath
 activation (#38) is independent and retains its existing behavior.
 
-### Manual Android updates
+### Google Play Android updates
 
 Android Settings exposes the installed display version and **Check for updates**.
-Opening Settings or starting the app never checks for releases; a check contacts
-GitHub only after the user taps the button. The fixed updater reads the public
-stable release list (100 per page, continuing if no eligible update is found),
-not the legacy latest-release slot. It selects the highest eligible display
-version on the first page containing an eligible update. A release must contain
-exactly one `OBK-<major>.<minor>.<build ID>-android.apk` and
-`ANDROID-SHA256SUMS.txt`, with canonical HTTPS download URLs for that release in
-`iricigor/OBK`. A newer release
-with missing or invalid Android assets is reported as a check failure, not as
-an up-to-date installation. Older/equal display versions, reused/decreasing
-build IDs, draft and prerelease versions are not offered. Numeric major/minor
-versions are not restricted to an allowed list; leading zeros, suffixes,
-overflow and malformed versions are rejected.
+The button uses Google's `com.google.android.play:app-update:2.1.0` through the
+Microsoft-maintained `Xamarin.Google.Android.Play.App.Update` binding. Binding
+version 2.1.0.16 is pinned to match MAUI 10.0.110's AndroidX dependencies; newer
+bindings of the same Java API currently introduce incompatible AndroidX versions.
 
-Android readers built before 1.1 only recognize 1.0 release tags and will report
-a check failure for the first 1.1 release. Upgrade those readers by downloading
-the release APK manually and installing it over the existing app with the same
-signing identity; do not uninstall or reset the archive. Alternatively, use the
-temporary recovery bridge below when its recovery window is open.
+`PlayUpdateManager` coordinates an activity-owned client, with focused fake-client
+tests independent of Android. A tap queries fresh `AppUpdateInfo`; only an explicit
+`UPDATE_NOT_AVAILABLE` response shows **You're up to date**. An eligible flexible
+update immediately opens Play consent through `startUpdateFlow`, whose task
+returns the consent result. Unknown availability, a disallowed flexible flow,
+missing Play/ownership/API support, cancellation, and check/download/install
+failures are not reported as no update. Expected native failures are logged
+without school data and surfaced as localized status text.
+
+The install-state listener is registered before consent and unregistered when
+the activity is destroyed. Downloads belong to Play, not Settings: users can
+navigate and read while downloading. On `DOWNLOADED`, Settings and an indefinite
+native snackbar offer **Restart to update**. Only this explicit action calls
+`completeUpdate`; opening the app or returning to it never accepts consent or
+completes installation automatically. `OnResume` queries Play to recover pending
+downloads/install prompts, even after process recreation. Fresh listener events
+take precedence over older check/consent results. A failed completion keeps the
+downloaded update available for retry. Language switching is blocked only during
+short check/consent/completion operations, not throughout the background download.
+
+Android no longer has a GitHub update client, APK installer/provider, or
+`REQUEST_INSTALL_PACKAGES` permission. There is no installer-source detection or
+GitHub fallback. GitHub APKs can still be downloaded and installed manually with
+a compatible signing identity/version code; Play App Signing compatibility must
+not be assumed. Windows retains its existing GitHub update behavior.
+
+#### Internal-track verification
+
+Play Console setup, tester enrollment and rollout belong to #115. Before closing
+#134, use the [Google testing prerequisites](https://developer.android.com/guide/playcore/in-app-updates/test):
+
+1. Install a Play internal-track build containing this feature as an opted-in
+   tester. Use `online.igor.iric.obk` and the same Play account throughout.
+2. Record non-sensitive account/archive availability, then roll out a higher
+   version code with the same application ID and compatible Play signing.
+   Wait until Play offers it to that tester.
+3. Tap **Check for updates**. Decline once and confirm cancellation is distinct
+   from up-to-date. Check again, accept, leave Settings and keep reading.
+4. Once downloaded, confirm **Restart to update** appears. Background/foreground
+   OBK and close/reopen it to confirm recovery without automatic installation.
+5. Restart explicitly. Confirm the new installed version, existing sign-in,
+   local archive and read status. Also verify offline/check failure and
+   unavailable-flow outcomes on an ineligible test installation; no APK installer
+   or unknown-source permission prompt may appear.
+
+A debug APK or fake-client test cannot establish Play eligibility or real
+end-to-end installation. Do not publish an unreviewed branch, replace the
+production signing key or uninstall/reset user data for testing.
 
 #### Temporary Android 1.0 recovery window
+
+The following describes the legacy GitHub updater in older readers, not the
+current Google Play update button. It does not migrate between package IDs.
 
 The **Android recovery bridge** workflow is manually dispatched from reviewed
 `iricigor/OBK` `main` only. It shares the normal release concurrency queue,
@@ -1168,47 +1205,6 @@ Maintainer rollout (separate approval required; do not run as part of PR setup):
 
 Never uninstall/reset user data, rotate the release signing key, overwrite
 published bytes, or mark the bridge prerelease to work around a failed check.
-
-**Download update** downloads to the app-private `cache/updates` directory using
-the shared updater's SHA-256 verification and 500 MiB limit, including streamed
-responses without a content length. Partial files are removed after failures or
-cancellation. A verified cached APK can be reused, but its checksum is checked
-again when retrying. The Android package manager must parse the expected package
-identity, display version, increasing version code (`build ID + 1`) and the same
-current APK signing certificate(s) as the installed application. Signing-key
-rotation is not supported by this updater; a differently signed preview/release
-is rejected without suggesting data-destructive uninstallation.
-
-APK archive inspection requests both `GET_SIGNING_CERTIFICATES` and the legacy
-`GET_SIGNATURES` flag on all supported Android versions. Some Android parsers
-(including Android 10 and the initial Android 13 implementation) collect archive
-certificates only with the legacy flag; the same exact signer checks still apply.
-
-The app declares `REQUEST_INSTALL_PACKAGES`. Before installer handoff, it explains
-the per-source permission, opens Android's source settings only with consent,
-and rechecks permission on return. A non-exported FileProvider grants read-only
-access to the APK in `cache/updates`; it does not expose account data. Android's
-installer requires the user's confirmation and enforces APK signature verification.
-OBK does not report success merely because the installer opened: cancellation or
-an unchanged installed version leaves **Install update** available. Updating
-normally replaces the running process; the next launch shows the installed version.
-If the installer returns without installing the update, Settings offers optional
-guidance that Samsung Auto Blocker may be preventing the installation. With consent,
-OBK opens Android Security settings, falling back to the main Settings screen and
-then written navigation instructions; it does not change security settings or
-attempt to diagnose the installer's result.
-Checks/downloads can be cancelled, navigating away cancels network work, and
-language switching is blocked during an update action.
-
-Before merge, verify on Android 10+ in both themes and languages: manual check,
-offline/error recovery, cancelled download, incompatible-preview rejection,
-installation-source permission denial, installer cancellation and the Auto Blocker
-recovery prompt (including Settings fallback), and successful compatible update
-with accounts/offline data preserved. The live latest-release endpoint cannot see
-unpublished draft assets. Pre-merge production-key verification
-must therefore include manual installation of staged signed APKs; full in-app
-update verification between published compatible versions follows publication.
-Do not publish an unreviewed branch or replace the production signing key for testing.
 
 ### Transferring an account from Windows to Android
 

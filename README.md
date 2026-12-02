@@ -103,7 +103,8 @@ confirmation is available in the Windows window.
 - Messages and attachments travel directly between the app and the school's
   Bakaláři server over HTTPS. OBK does not send school data to its developer,
   GitHub, or an OBK cloud service.
-- Update checks connect to GitHub Releases, separately from school traffic.
+- Windows update checks connect to GitHub Releases; Android in-app updates use
+  Google Play, separately from school traffic.
 - Only when you confirm **Translate**, the message subject and plain text are
   sent to Google Translate through your browser. The text may appear in browser
   history. Long messages instead offer an explicit copy-and-open action for

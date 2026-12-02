@@ -13,7 +13,6 @@ public sealed record AvailableUpdate(Version Version, Uri InstallerUrl, Uri Chec
 public sealed class UpdateService : IDisposable
 {
     public const string LatestReleaseUrl = "https://api.github.com/repos/iricigor/OBK/releases/latest";
-    public const string AndroidReleasesUrl = "https://api.github.com/repos/iricigor/OBK/releases?per_page=100";
     private const string DownloadPrefix = "https://github.com/iricigor/OBK/releases/download/";
     private const long MaxInstallerBytes = 500L * 1024 * 1024;
     private readonly HttpClient http;
@@ -89,60 +88,15 @@ public sealed class UpdateService : IDisposable
         return null;
     }
 
-    public static AvailableUpdate? SelectAndroidUpdate(string json, Version installed)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(json);
-            var root = document.RootElement;
-            if (root.GetProperty("draft").GetBoolean() || root.GetProperty("prerelease").GetBoolean()) return null;
-            var tag = root.GetProperty("tag_name").GetString();
-            if (!Regex.IsMatch(tag ?? "", @"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$") ||
-                !TryParseVersion(tag, out var version) || version.Build >= 2100000000)
-                throw new ObkException(SharedStrings.ErrorUpdateCheckFailed);
-            if (version <= installed || version.Build <= installed.Build) return null;
-            var name = $"OBK-{version.Major}.{version.Minor}.{version.Build}-android.apk";
-            var assets = root.GetProperty("assets").EnumerateArray().ToArray();
-            Uri Asset(string assetName)
-            {
-                var matches = assets.Where(asset => asset.GetProperty("name").GetString() == assetName).ToArray();
-                var expected = $"{DownloadPrefix}{tag}/{assetName}";
-                if (matches.Length != 1 || matches[0].GetProperty("browser_download_url").GetString() != expected)
-                    throw new ObkException(SharedStrings.ErrorUpdateCheckFailed);
-                return new Uri(expected);
-            }
-            return new AvailableUpdate(version, Asset(name), Asset("ANDROID-SHA256SUMS.txt"), name);
-        }
-        catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException)
-        {
-            throw new ObkException(SharedStrings.ErrorUpdateCheckFailed, error);
-        }
-    }
-
     public async Task<AvailableUpdate?> CheckAsync(Version installed, CancellationToken cancel = default)
-        => await CheckReleaseAsync(installed, android: false, cancel).ConfigureAwait(false);
-
-    public async Task<AvailableUpdate?> CheckAndroidAsync(Version installed, CancellationToken cancel = default)
-        => await CheckReleaseAsync(installed, android: true, cancel).ConfigureAwait(false);
-
-    private async Task<AvailableUpdate?> CheckReleaseAsync(Version installed, bool android, CancellationToken cancel)
     {
         try
         {
-            for (var page = 1; ; page++)
-            {
-                var url = android ? AndroidReleasesUrl + (page == 1 ? "" : $"&page={page}") : LatestReleaseUrl;
-                using var response = await http.GetAsync(url, cancel).ConfigureAwait(false);
-                if (!android && response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
-                response.EnsureSuccessStatusCode();
-                var json = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
-                if (!android) return SelectUpdate(json, installed);
-                using var document = JsonDocument.Parse(json);
-                var releases = document.RootElement.EnumerateArray().ToArray();
-                var update = releases.Select(release => SelectAndroidUpdate(release.GetRawText(), installed))
-                    .OfType<AvailableUpdate>().OrderByDescending(candidate => candidate.Version).FirstOrDefault();
-                if (update is not null || releases.Length < 100) return update;
-            }
+            using var response = await http.GetAsync(LatestReleaseUrl, cancel).ConfigureAwait(false);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
+            return SelectUpdate(json, installed);
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or HttpRequestException or
             TaskCanceledException && !cancel.IsCancellationRequested)
