@@ -102,3 +102,54 @@ jobs:
         shell: pwsh
         run: |
           .\packaging\publish_release.ps1 -Version $env:APP_VERSION -SignWindowsRelease:($env:SIGN_RELEASE -eq 'true')
+  google-play:
+    name: Google Play internal-testing draft
+    needs: [version, publish]
+    if: >-
+      ${{ !cancelled() && needs.version.result == 'success' &&
+          (needs.publish.result == 'success' || needs.version.outputs.published == 'true') &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          github.repository == 'iricigor/OBK' }}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Require keyless Google Play configuration
+        env:
+          SERVICE_ACCOUNT: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          IDENTITY_PROVIDER: ${{ vars.GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SERVICE_ACCOUNT) -or
+              [string]::IsNullOrWhiteSpace($env:IDENTITY_PROVIDER)) {
+            throw 'Configure GOOGLE_PLAY_SERVICE_ACCOUNT and GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER repository variables. See docs/TECHNICAL.md.'
+          }
+      - name: Download the published AAB and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release download "v$env:APP_VERSION" --repo $env:GITHUB_REPOSITORY --dir .\dist `
+            --pattern "OBK-$env:APP_VERSION-android.aab" --pattern 'ANDROID-AAB-SHA256SUMS.txt'
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot download the published Android App Bundle and checksum.' }
+      - name: Authenticate to Google Play without a service-account key
+        id: google-auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Upload AAB and prepare an internal-testing draft
+        env:
+          GOOGLE_PLAY_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
+          APP_VERSION: ${{ needs.version.outputs.version }}
+        run: .\packaging\publish_google_play.ps1 -Version $env:APP_VERSION
