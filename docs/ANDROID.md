@@ -10,6 +10,15 @@ notifications in **Settings > Scheduled checks**.
 
 ![Android message list in light mode](images/android-light-messages.png)
 
+**Signing in from a Windows PC:** On the sign-in or **Add child** screen, choose
+**Get OBK for Windows** for the official download link and transfer instructions.
+You can copy the link without internet access. If the account is already saved
+on the PC, choose **Scan from PC** instead. Enter the three words from the PC,
+review the imported details, and decide whether to remember the password before
+signing in. Dismissing the tip leaves scanning, the guide, and manual sign-in
+available. **Settings > Windows companion** also lets you scan, open the guide,
+or restore the tip.
+
 ## Marks
 
 Choose **Marks** in the drawer.

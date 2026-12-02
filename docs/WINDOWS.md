@@ -2,6 +2,12 @@
 
 [Back to README](../README.md#install)
 
+To use a saved Windows sign-in on your phone, open **Settings > Accounts >
+Transfer to Android** on the PC. On Android choose **Scan from PC** on the
+sign-in screen or under **Settings > Windows companion**. Scan the QR code,
+enter the three words shown on the PC, and review the details before signing in.
+This transfers one account's sign-in; it does not sync archives or pair devices.
+
 ## Install
 
 1. Open [Releases](https://github.com/iricigor/OBK/releases) and choose the newest

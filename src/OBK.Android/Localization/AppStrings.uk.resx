@@ -636,4 +636,20 @@
   <data name="NotificationListAnd" xml:space="preserve">
     <value>{0} і {1}</value>
   </data>
+  <data name="CompanionSection" xml:space="preserve"><value>Застосунок для Windows</value></data>
+  <data name="CompanionTitle" xml:space="preserve"><value>Користуєтеся комп’ютером із Windows?</value></data>
+  <data name="CompanionHint" xml:space="preserve"><value>Перенесіть збережені дані для входу з OBK на комп’ютері на цей телефон за допомогою QR-коду.</value></data>
+  <data name="CompanionHide" xml:space="preserve"><value>Приховати підказку про Windows</value></data>
+  <data name="CompanionShowTip" xml:space="preserve"><value>Показувати підказку на екрані входу</value></data>
+  <data name="CompanionManual" xml:space="preserve"><value>Або увійдіть за допомогою шкільних облікових даних</value></data>
+  <data name="CompanionGet" xml:space="preserve"><value>Отримати OBK для Windows</value></data>
+  <data name="CompanionSteps" xml:space="preserve"><value>1. На комп’ютері відкрийте офіційну сторінку випуску за посиланням нижче та встановіть OBK за допомогою інсталятора для Windows x64.
+
+2. Увійдіть на комп’ютері та збережіть пароль. Відкрийте Параметри → Облікові записи → Перенести в Android.
+
+3. На телефоні виберіть сканування з ПК. Відскануйте код, введіть три слова з екрана комп’ютера й перевірте дані перед входом.</value></data>
+  <data name="CompanionCopy" xml:space="preserve"><value>Копіювати посилання</value></data>
+  <data name="CompanionOpen" xml:space="preserve"><value>Відкрити сторінку завантаження</value></data>
+  <data name="CompanionCopied" xml:space="preserve"><value>Посилання на завантаження скопійовано.</value></data>
+  <data name="CompanionCopyFailed" xml:space="preserve"><value>Не вдалося скопіювати посилання. Введіть наведену вище адресу на комп’ютері.</value></data>
 </root>

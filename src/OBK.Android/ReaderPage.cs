@@ -480,7 +480,7 @@ internal sealed class ReaderPage : ContentPage
             date + " " + synced.ToString(SharedStrings.DateTimeFormat, LanguageSettings.Culture));
     }
 
-    internal SettingsPage CreateSettingsPage() => new(KnownAccounts);
+    internal SettingsPage CreateSettingsPage() => new(KnownAccounts, () => OpenSignInAsync(null, startScanner: true));
     internal Task OpenSettingsAsync() => Navigation.PushAsync(CreateSettingsPage());
 
     internal void SelectFolder(int index)
@@ -914,13 +914,15 @@ internal sealed class ReaderPage : ContentPage
 
     private static string AccountKey(Login login) => login.Url + "\n" + login.Username;
 
-    private async Task OpenSignInAsync(Login? login = null)
+    private async Task OpenSignInAsync(Login? login = null, bool startScanner = false)
     {
         if (session is null || busy) return;
-        await Navigation.PushAsync(new SignInPage(session, login, async saved =>
+        var page = new SignInPage(session, login, async saved =>
         {
             await RunAsync(() => ReloadAsync(saved));
-        }));
+        });
+        await Navigation.PushAsync(page);
+        if (startScanner) await page.ScanAsync();
     }
 
     internal async Task AccountActionsAsync()
@@ -931,7 +933,7 @@ internal sealed class ReaderPage : ContentPage
 
     internal AccountsPage CreateAccountsPage() => new(
         session ?? throw new ObkException(AppStrings.ErrorArchiveNotOpen),
-        OpenSignInAsync, () => RunAsync(() => ReloadAsync()));
+        login => OpenSignInAsync(login), () => RunAsync(() => ReloadAsync()));
 
     private async Task RefreshAsync()
     {

@@ -633,4 +633,20 @@
   <data name="NotificationListAnd" xml:space="preserve">
     <value>{0} a {1}</value>
   </data>
+  <data name="CompanionSection" xml:space="preserve"><value>Aplikace pro Windows</value></data>
+  <data name="CompanionTitle" xml:space="preserve"><value>Používáte počítač s Windows?</value></data>
+  <data name="CompanionHint" xml:space="preserve"><value>Z OBK na počítači můžete přenést uložené přihlašovací údaje do tohoto telefonu pomocí QR kódu.</value></data>
+  <data name="CompanionHide" xml:space="preserve"><value>Skrýt tip pro Windows</value></data>
+  <data name="CompanionShowTip" xml:space="preserve"><value>Zobrazovat tip při přihlašování</value></data>
+  <data name="CompanionManual" xml:space="preserve"><value>Nebo se přihlaste školními údaji</value></data>
+  <data name="CompanionGet" xml:space="preserve"><value>Získat OBK pro Windows</value></data>
+  <data name="CompanionSteps" xml:space="preserve"><value>1. Na počítači otevřete níže uvedenou oficiální stránku vydání a spusťte instalaci ze souboru pro Windows x64.
+
+2. Na počítači se přihlaste a uložte heslo. Otevřete Nastavení → Účty → Přenést do Androidu.
+
+3. Na telefonu zvolte skenování z počítače. Naskenujte kód, zadejte tři slova zobrazená na počítači a před přihlášením zkontrolujte údaje.</value></data>
+  <data name="CompanionCopy" xml:space="preserve"><value>Kopírovat odkaz</value></data>
+  <data name="CompanionOpen" xml:space="preserve"><value>Otevřít stránku pro stažení</value></data>
+  <data name="CompanionCopied" xml:space="preserve"><value>Odkaz ke stažení byl zkopírován.</value></data>
+  <data name="CompanionCopyFailed" xml:space="preserve"><value>Odkaz se nepodařilo zkopírovat. Zadejte uvedenou adresu na počítači.</value></data>
 </root>

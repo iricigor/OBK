@@ -688,4 +688,20 @@
     <value>{0} and {1}</value>
     <comment>Joins child names. {0} = all names but the last, separated by commas; {1} = the last name.</comment>
   </data>
+  <data name="CompanionSection" xml:space="preserve"><value>Windows companion</value></data>
+  <data name="CompanionTitle" xml:space="preserve"><value>Already using a Windows PC?</value></data>
+  <data name="CompanionHint" xml:space="preserve"><value>Use OBK on your PC to transfer a saved sign-in to this phone by QR code.</value></data>
+  <data name="CompanionHide" xml:space="preserve"><value>Hide the Windows tip</value></data>
+  <data name="CompanionShowTip" xml:space="preserve"><value>Show the tip on the sign-in screen</value></data>
+  <data name="CompanionManual" xml:space="preserve"><value>Or sign in with your school details</value></data>
+  <data name="CompanionGet" xml:space="preserve"><value>Get OBK for Windows</value></data>
+  <data name="CompanionSteps" xml:space="preserve"><value>1. On your PC, open the official release page below and install the Windows x64 setup file.
+
+2. Sign in on the PC and save your password. Open Settings → Accounts → Transfer to Android.
+
+3. On this phone, choose Scan from PC. Scan the code, enter the three words shown on the PC, then review the details before signing in.</value></data>
+  <data name="CompanionCopy" xml:space="preserve"><value>Copy link</value></data>
+  <data name="CompanionOpen" xml:space="preserve"><value>Open download page</value></data>
+  <data name="CompanionCopied" xml:space="preserve"><value>Download link copied.</value></data>
+  <data name="CompanionCopyFailed" xml:space="preserve"><value>Could not copy the link. Enter the address above on your PC.</value></data>
 </root>

@@ -31,6 +31,7 @@ internal sealed class SignInPage : ContentPage
     private readonly Label backgroundHint = ReaderTheme.Metadata(new Label { Text = SharedStrings.DownloadBackgroundHint, IsVisible = false });
     private readonly Label keepOpen = ReaderTheme.Metadata(new Label { Text = SharedStrings.DownloadKeepOpen, IsVisible = false });
     private readonly Button scan = new() { Text = AppStrings.SignInScanFromPc };
+    private readonly View companion;
     private readonly VerticalStackLayout downloadPanel;
     private readonly VerticalStackLayout addressFields;
     private bool busy;
@@ -91,7 +92,8 @@ internal sealed class SignInPage : ContentPage
             ReaderTheme.Apply(schoolResults);
         };
         submit.Clicked += async (_, _) => await SignInAsync();
-        scan.Clicked += async (_, _) => { if (!busy) await TransferScanPage.OpenAsync(this, Import); };
+        scan.Clicked += async (_, _) => await ScanAsync();
+        companion = CompanionPrompt();
         background.Clicked += async (_, _) =>
         {
             if (download?.State.MessagesReady != true) return;
@@ -122,7 +124,7 @@ internal sealed class SignInPage : ContentPage
                 Children =
                 {
                     new Label { Text = AppStrings.SignInHeading, FontSize = 20, FontAttributes = FontAttributes.Bold },
-                    scan, ReaderTheme.Metadata(new Label { Text = AppStrings.SignInScanHint }),
+                    companion, ReaderTheme.Metadata(new Label { Text = AppStrings.CompanionManual }),
                     schoolSearch, schoolStatus, schoolResults,
                     manualAddress, addressFields,
                     Field(AppStrings.SignInUsernameLabel, username),
@@ -151,6 +153,51 @@ internal sealed class SignInPage : ContentPage
         layout.Add(downloadPanel, 0, 1);
         Content = layout;
         ReaderTheme.Apply(this);
+    }
+
+    internal async Task ScanAsync()
+    {
+        if (busy || !scan.IsEnabled) return;
+        scan.IsEnabled = false;
+        try { await TransferScanPage.OpenAsync(this, Import); }
+        finally { scan.IsEnabled = true; }
+    }
+
+    private View CompanionPrompt()
+    {
+        var title = new Label { Text = AppStrings.CompanionTitle, FontSize = 17, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center };
+        SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level2);
+        var dismiss = ReaderTheme.Subtle(new Button { Text = "×", MinimumWidthRequest = 48, MinimumHeightRequest = 48 });
+        SemanticProperties.SetDescription(dismiss, AppStrings.CompanionHide);
+        var header = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
+        header.Add(title);
+        header.Add(dismiss, 1);
+        var hint = new Label { Text = AppStrings.CompanionHint };
+        var body = new VerticalStackLayout { Spacing = 6, Children = { header, hint, scan, CompanionGuide.Link(this) } };
+        var card = ReaderTheme.Panel(body, 14);
+        void Present(bool expanded)
+        {
+            header.IsVisible = hint.IsVisible = expanded;
+            card.Padding = expanded ? 14 : 0;
+            card.StrokeThickness = expanded ? 1 : 0;
+            card.SetAppThemeColor(BackgroundColorProperty, expanded ? ReaderTheme.RelatedSurface : Colors.Transparent,
+                expanded ? ReaderTheme.DarkRelatedSurface : Colors.Transparent);
+            if (expanded) ReaderTheme.Primary(scan);
+            else
+            {
+                scan.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.Surface, ReaderTheme.DarkSurface);
+                scan.SetAppThemeColor(Button.TextColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+                scan.BorderWidth = 1;
+            }
+        }
+        Present(ReaderPreferences.ShowCompanionTip);
+        dismiss.Clicked += (_, _) =>
+        {
+            ReaderPreferences.ShowCompanionTip = false;
+            Present(false);
+            scan.Focus();
+        };
+        return card;
     }
 
     internal SignInPage Rebuild(Func<Login, Task> saved)
@@ -206,7 +253,7 @@ internal sealed class SignInPage : ContentPage
         download = null;
         ShowStatus(AppStrings.StatusSigningIn);
         submit.IsEnabled = false;
-        scan.IsEnabled = false;
+        companion.IsEnabled = false;
         NavigationPage.SetHasBackButton(this, false);
         progress.IsRunning = progress.IsVisible = ReaderTheme.AnimationsEnabled;
         manualAddress.IsEnabled = false;
@@ -239,7 +286,7 @@ internal sealed class SignInPage : ContentPage
             busy = false;
             session.DownloadChanged -= DownloadChanged;
             submit.IsEnabled = true;
-            scan.IsEnabled = true;
+            companion.IsEnabled = true;
             NavigationPage.SetHasBackButton(this, true);
             progress.IsRunning = false;
             progress.IsVisible = false;

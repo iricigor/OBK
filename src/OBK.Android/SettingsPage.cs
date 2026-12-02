@@ -30,7 +30,9 @@ internal sealed class SettingsPage : ContentPage
     private sealed record GradeRow(Login? Owner, Grid View, Switch? Toggle, HorizontalStackLayout Controls,
         Entry Offset, Button Decrease, Button Increase);
 
-    public SettingsPage(IReadOnlyList<Login>? accounts = null)
+    private readonly CheckBox companionTip = new() { MinimumHeightRequest = 48, MinimumWidthRequest = 48 };
+
+    public SettingsPage(IReadOnlyList<Login> accounts, Func<Task> scanAccount)
     {
         LanguageToolbar.Add(this);
         Title = AppStrings.SettingsPageTitle;
@@ -147,7 +149,7 @@ internal sealed class SettingsPage : ContentPage
                         RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density),
                     translationSection,
                     Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View),
-                    GradeSettings(accounts ?? []),
+                    GradeSettings(accounts),
                     Section(AppStrings.SettingsSectionChecks,
                         RowTitle(SharedStrings.RefreshInterval, AppStrings.SettingsChecksDescription), refreshInterval,
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
@@ -156,11 +158,35 @@ internal sealed class SettingsPage : ContentPage
                     Section(AppStrings.UpdateHeading,
                         new Label { Text = Localized.Format(AppStrings.UpdateInstalledVersion, AppInfo.Current.VersionString), FontSize = 15, FontAttributes = FontAttributes.Bold },
                         updateStatus, updateProgress, checkUpdate, installUpdate),
+                    CompanionSection(scanAccount),
                     Section(AppStrings.SettingsSectionAbout, repository)
                 }
             }
         };
         ReaderTheme.Apply(this);
+    }
+
+    private View CompanionSection(Func<Task> scanAccount)
+    {
+        var scan = new Button { Text = AppStrings.SignInScanFromPc, LineBreakMode = LineBreakMode.WordWrap };
+        scan.Clicked += async (_, _) =>
+        {
+            if (Busy) return;
+            scan.IsEnabled = false;
+            try { await scanAccount(); }
+            finally { scan.IsEnabled = true; }
+        };
+        SemanticProperties.SetDescription(companionTip, AppStrings.CompanionShowTip);
+        companionTip.IsChecked = ReaderPreferences.ShowCompanionTip;
+        companionTip.CheckedChanged += (_, args) => ReaderPreferences.ShowCompanionTip = args.Value;
+        var tipLabel = new Label { Text = AppStrings.CompanionShowTip, VerticalOptions = LayoutOptions.Center };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => companionTip.IsChecked = !companionTip.IsChecked;
+        tipLabel.GestureRecognizers.Add(tap);
+        var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], ColumnSpacing = 8 };
+        row.Add(companionTip);
+        row.Add(tipLabel, 1);
+        return Section(AppStrings.CompanionSection, new Label { Text = AppStrings.CompanionHint }, scan, CompanionGuide.Link(this), row);
     }
 
     private View GradeSettings(IReadOnlyList<Login> accounts)
@@ -449,6 +475,7 @@ internal sealed class SettingsPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        companionTip.IsChecked = ReaderPreferences.ShowCompanionTip;
         UpdateChecks();
         if (updates is not null) updates.Changed -= UpdateAppUpdates;
         updates = (Platform.CurrentActivity as MainActivity)?.Updates;

@@ -636,4 +636,20 @@
   <data name="NotificationListAnd" xml:space="preserve">
     <value>{0} und {1}</value>
   </data>
+  <data name="CompanionSection" xml:space="preserve"><value>Windows-App</value></data>
+  <data name="CompanionTitle" xml:space="preserve"><value>Nutzen Sie einen Windows-PC?</value></data>
+  <data name="CompanionHint" xml:space="preserve"><value>Übertragen Sie mit OBK auf dem PC gespeicherte Anmeldedaten per QR-Code auf dieses Smartphone.</value></data>
+  <data name="CompanionHide" xml:space="preserve"><value>Windows-Tipp ausblenden</value></data>
+  <data name="CompanionShowTip" xml:space="preserve"><value>Tipp bei der Anmeldung anzeigen</value></data>
+  <data name="CompanionManual" xml:space="preserve"><value>Oder mit den Zugangsdaten der Schule anmelden</value></data>
+  <data name="CompanionGet" xml:space="preserve"><value>OBK für Windows beziehen</value></data>
+  <data name="CompanionSteps" xml:space="preserve"><value>1. Öffnen Sie auf dem PC die unten verlinkte offizielle Downloadseite und installieren Sie OBK mit der Setup-Datei für Windows x64.
+
+2. Melden Sie sich auf dem PC an und speichern Sie Ihr Passwort. Öffnen Sie Einstellungen → Konten → Auf Android übertragen.
+
+3. Wählen Sie auf diesem Smartphone die Option zum Scannen vom PC. Scannen Sie den Code, geben Sie die drei Wörter vom PC ein und prüfen Sie die Angaben vor der Anmeldung.</value></data>
+  <data name="CompanionCopy" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="CompanionOpen" xml:space="preserve"><value>Downloadseite öffnen</value></data>
+  <data name="CompanionCopied" xml:space="preserve"><value>Downloadlink kopiert.</value></data>
+  <data name="CompanionCopyFailed" xml:space="preserve"><value>Der Link konnte nicht kopiert werden. Geben Sie die Adresse oben auf Ihrem PC ein.</value></data>
 </root>
