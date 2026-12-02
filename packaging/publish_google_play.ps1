@@ -76,9 +76,9 @@ try {
     $body = @{ track = 'internal'; releases = @($retained) + @($draft) } | ConvertTo-Json -Depth 20 -Compress
     $null = Invoke-RestMethod -Method Put -Uri "$editUri/tracks/internal" -Headers $headers `
         -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 60
-    # Do not submit pending changes for review or cancel a review already in progress.
+    # Do not commit while a review is already in progress.
     $null = Invoke-RestMethod -Method Post `
-        -Uri "${editUri}:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW" `
+        -Uri "${editUri}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW" `
         -Headers $headers -TimeoutSec 60
     $committed = $true
     Write-Output "Created Google Play internal-testing draft for OBK $Version (version code $versionCode). No rollout requested."
