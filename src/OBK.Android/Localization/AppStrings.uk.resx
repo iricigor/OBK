@@ -32,9 +32,6 @@
   <data name="ErrorEnterUsernameAndPassword" xml:space="preserve">
     <value>Введіть ім’я користувача та пароль школи.</value>
   </data>
-  <data name="ErrorInvalidAttachmentContentType" xml:space="preserve">
-    <value>Вкладення має неприпустимий тип вмісту.</value>
-  </data>
   <data name="ErrorInvalidEncryptedFormat" xml:space="preserve">
     <value>Локальні дані Android мають некоректний зашифрований формат.</value>
   </data>
@@ -112,10 +109,6 @@
   <data name="MessageOpenAttachment" xml:space="preserve">
     <value>Відкрити вкладення</value>
     <comment>Button that opens an attachment in another app.</comment>
-  </data>
-  <data name="MessageOpenAttachmentChooserTitle" xml:space="preserve">
-    <value>Відкрити вкладення</value>
-    <comment>Title of the Android app chooser shown when opening an attachment.</comment>
   </data>
   <data name="MessagePageTitle" xml:space="preserve">
     <value>Повідомлення</value>
@@ -396,6 +389,10 @@
     <value>Ім’я користувача</value>
     <comment>Field label.</comment>
   </data>
+  <data name="SignInSchoolUrlPlaceholder" xml:space="preserve">
+    <value>https://vasha-shkola.bakalari.cz</value>
+    <comment>Field placeholder showing a school address. Keep a valid web address: ASCII letters and hyphens only; translate only the school-name part.</comment>
+  </data>
   <data name="SignInUsernamePlaceholder" xml:space="preserve">
     <value>Ім’я користувача Komens</value>
     <comment>Field placeholder. Komens is the school messaging system name.</comment>
@@ -451,26 +448,20 @@
   </data>
   <data name="UpdateHeading" xml:space="preserve"><value>Оновлення застосунку</value></data>
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Установлена версія: {0}</value></data>
-  <data name="UpdateManualNotice" xml:space="preserve"><value>Перевірка GitHub виконується лише після натискання «Перевірити оновлення». Для завантаження та встановлення потрібне ваше підтвердження.</value></data>
+  <data name="UpdateManualNotice" xml:space="preserve"><value>Перевірте оновлення, які пропонує вам Google Play. Під час завантаження підтвердженого оновлення можна продовжувати читати.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Перевірити оновлення</value></data>
-  <data name="UpdateChecking" xml:space="preserve"><value>Перевірка GitHub Releases...</value></data>
-  <data name="UpdateCurrent" xml:space="preserve"><value>Новішого стабільного випуску для Android немає.</value></data>
-  <data name="UpdateAvailable" xml:space="preserve"><value>Доступний випуск {0}. Завантажте його, щоб оновити OBK без видалення.</value></data>
-  <data name="UpdateDownload" xml:space="preserve"><value>Завантажити оновлення</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Завантаження та перевірка оновлення...</value></data>
-  <data name="UpdateReady" xml:space="preserve"><value>Оновлення перевірено. Підтвердьте встановлення в Android.</value></data>
-  <data name="UpdateInstall" xml:space="preserve"><value>Установити оновлення</value></data>
-  <data name="UpdateNotInstalled" xml:space="preserve"><value>Оновлення не встановлено. Натисніть «Установити оновлення», щоб повторити спробу; автономні дані не змінено.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Перевірка Google Play...</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>У вас актуальна версія. Google Play не пропонує оновлень для цього облікового запису й пристрою.</value></data>
+  <data name="UpdateConsent" xml:space="preserve"><value>Підтвердьте або відхиліть оновлення в Google Play.</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Google Play завантажує оновлення. Можна продовжувати читати.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Оновлення завантажено. Перезапустіть OBK, коли будете готові встановити його.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Перезапустити й оновити</value></data>
+  <data name="UpdateInstalling" xml:space="preserve"><value>Google Play встановлює оновлення й перезапускає OBK...</value></data>
   <data name="UpdateCancelled" xml:space="preserve"><value>Оновлення скасовано. Можете спробувати ще раз.</value></data>
-  <data name="UpdateFailedTitle" xml:space="preserve"><value>Не вдалося оновити OBK</value></data>
-  <data name="UpdateInvalidInstalledVersion" xml:space="preserve"><value>Установлена версія застосунку некоректна. Зверніться по допомогу, перш ніж оновлювати.</value></data>
-  <data name="UpdateInvalidPackage" xml:space="preserve"><value>APK не є очікуваним новішим пакетом OBK. Його не передано інсталятору.</value></data>
-  <data name="UpdateIncompatibleSigner" xml:space="preserve"><value>Цей APK підписано іншим ключем, тому ним неможливо оновити це встановлення. Не видаляйте OBK: це призведе до втрати локальних даних. Використовуйте APK, підписаний тим самим ключем; попередні збірки не можна оновити до стабільних збірок без перевстановлення.</value></data>
-  <data name="UpdateInstallerUnavailable" xml:space="preserve"><value>Android не вдалося відкрити встановлення оновлення. Перевірте обмеження встановлення на цьому пристрої та спробуйте ще раз.</value></data>
-  <data name="UpdatePermissionTitle" xml:space="preserve"><value>Дозволити оновлення з OBK</value></data>
-  <data name="UpdatePermissionExplanation" xml:space="preserve"><value>У параметрах Android дозвольте встановлення з OBK, а потім поверніться сюди. Android попросить підтвердити це оновлення. OBK не може встановлювати його непомітно.</value></data>
-  <data name="UpdateOpenSettings" xml:space="preserve"><value>Відкрити параметри Android</value></data>
-  <data name="UpdatePermissionDenied" xml:space="preserve"><value>Встановлення з OBK не дозволено. Натисніть «Установити оновлення», щоб повторити спробу, і дозвольте це джерело в параметрах Android.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Google Play зараз не може запропонувати оновлення в застосунку для цього встановлення, облікового запису чи пристрою. Перевірте OBK у Play Маркеті. OBK не завантажуватиме APK.</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Не вдалося перевірити оновлення в Google Play. Перевірте з’єднання й повторіть спробу.</value></data>
+  <data name="UpdateDownloadFailed" xml:space="preserve"><value>Google Play не зміг почати або завантажити оновлення. Перевірте з’єднання та вільне місце й знову перевірте оновлення.</value></data>
+  <data name="UpdateInstallFailed" xml:space="preserve"><value>Google Play не зміг завершити оновлення. Спробуйте «Перезапустити й оновити» ще раз або перевірте OBK у Play Маркеті. Не видаляйте OBK.</value></data>
   <data name="ReaderAllChildren" xml:space="preserve">
     <value>Усі діти</value>
   </data>
@@ -562,7 +553,7 @@
     <value>Перевіряти нові повідомлення</value>
   </data>
   <data name="SettingsChecksDescription" xml:space="preserve">
-    <value>Щогодини, навіть коли OBK закрито</value>
+    <value>Перевіряти всіх дітей у фоновому режимі, навіть коли OBK закрито. Вимкнено зупиняє автоматичні перевірки.</value>
   </data>
   <data name="SettingsNotifications" xml:space="preserve">
     <value>Сповіщення про нові повідомлення</value>
@@ -614,6 +605,9 @@
   </data>
   <data name="NotificationArrival" xml:space="preserve">
     <value>{0} · {1}</value>
+  </data>
+  <data name="NotificationArrivalFrom" xml:space="preserve">
+    <value>{0} · {1}: {2}</value>
   </data>
   <data name="NotificationMoreOne" xml:space="preserve">
     <value>ще {0}</value>

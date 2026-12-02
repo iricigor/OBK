@@ -7,7 +7,7 @@ namespace OBK.AndroidApp;
 public sealed class App : Application
 {
     private bool switchingLanguage;
-    private static bool inboxRequested;
+    private static NotificationDestination? notificationRequested;
     private static string LanguagePath => Path.Combine(FileSystem.AppDataDirectory, "language.json");
     internal const string AppearancePreference = "reader_appearance";
     public App()
@@ -53,7 +53,12 @@ public sealed class App : Application
             var failure = await ApplySavedLanguageAsync();
             var surface = BuildNavigation();
             window.Page = surface.Shell;
-            if (ReaderPreferences.ScheduledChecks) ScheduledCheck.Schedule(true);
+            (Platform.CurrentActivity as MainActivity)?.ShowUpdatePrompt();
+            try { ScheduledCheck.Schedule(ReaderPreferences.ScheduledChecks); }
+            catch (ObkException error)
+            {
+                await surface.Reader.DisplayAlertAsync(AppStrings.ReaderOperationFailedAlertTitle, error.Message, AppStrings.AlertOkButton);
+            }
             if (failure is not null)
                 await surface.Reader.DisplayAlertAsync(AppStrings.ReaderOperationFailedAlertTitle, failure, AppStrings.AlertOkButton);
         };
@@ -77,17 +82,17 @@ public sealed class App : Application
     private ReaderPage? CurrentReader =>
         Windows.FirstOrDefault()?.Page is FlyoutPage { Detail: NavigationPage { RootPage: ReaderPage reader } } ? reader : null;
 
-    /// <summary>Remembers a tapped check notification; the reader shows Inbox for all children once it is ready.</summary>
-    internal static void RequestInbox() => inboxRequested = true;
+    /// <summary>Remembers a tapped check notification until the offline reader is ready.</summary>
+    internal static void RequestNotification(NotificationDestination destination) => notificationRequested = destination;
 
-    internal static bool TakeInboxRequest()
+    internal static NotificationDestination? TakeNotificationRequest()
     {
-        var requested = inboxRequested;
-        inboxRequested = false;
+        var requested = notificationRequested;
+        notificationRequested = null;
         return requested;
     }
 
-    internal Task ShowRequestedInboxAsync() => CurrentReader?.ShowInboxAsync() ?? Task.CompletedTask;
+    internal Task ShowRequestedNotificationAsync() => CurrentReader?.ShowNotificationAsync() ?? Task.CompletedTask;
 
     /// <summary>A scheduled check saved new messages; a running reader shows them without contacting the school.</summary>
     internal Task ArchivesChangedAsync() => CurrentReader?.ReloadFromStoreAsync() ?? Task.CompletedTask;
@@ -102,7 +107,9 @@ public sealed class App : Application
             stack.OfType<SettingsPage>().Any(page => page.Busy) ||
             stack.OfType<AccountsPage>().Any(page => page.Busy) ||
             stack.OfType<AccountPickerPage>().Any(page => page.Busy) ||
-            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage)))
+            stack.OfType<MarksDetailPage>().Any(page => page.Busy) ||
+            stack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
+            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage)))
             throw new ObkException(SharedStrings.ErrorLanguageBusy);
         switchingLanguage = true;
         try
@@ -121,11 +128,15 @@ public sealed class App : Application
                     SettingsPage => surface.Reader.CreateSettingsPage(),
                     AccountsPage => surface.Reader.CreateAccountsPage(),
                     AccountPickerPage => surface.Reader.CreateAccountPickerPage(),
+                    MarksPage marks => marks.Rebuild(surface.Reader),
+                    MarksDetailPage detail => detail.Rebuild(),
+                    MarksOverviewPage overview => overview.Rebuild(),
                     _ => throw new ObkException(SharedStrings.ErrorLanguageBusy)
                 };
                 await surface.Navigation.PushAsync(replacement, animated: false);
             }
             source.Window!.Page = surface.Shell;
+            (Platform.CurrentActivity as MainActivity)?.ShowUpdatePrompt();
         }
         finally { switchingLanguage = false; }
     }
@@ -163,10 +174,30 @@ public sealed class App : Application
             await reader.AddAccountAsync();
         };
         var folders = new VerticalStackLayout { Spacing = 0 };
-        var folderButtons = new List<Button>();
-        var folderBadges = new List<Grid>();
-        foreach (var index in Enumerable.Range(0, reader.FolderLabels.Count))
+        var marks = ReaderTheme.StartAlignedButton(new Button
         {
+            Text = SharedStrings.MarksTitle,
+            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Left, 12)
+        });
+        marks.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
+            ImageSource.FromFile("marks.png"), ImageSource.FromFile("marks_dark.png"));
+        marks.Clicked += async (_, _) =>
+        {
+            flyout.IsPresented = false;
+            await reader.OpenMarksAsync();
+        };
+        static BoxView NavigationDivider()
+        {
+            var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(0, 12), InputTransparent = true };
+            AutomationProperties.SetIsInAccessibleTree(divider, false);
+            return divider;
+        }
+        var folderButtons = new Button[reader.FolderLabels.Count];
+        var folderBadges = new Grid[reader.FolderLabels.Count];
+        // Reorder the drawer only; reader indices still drive selection, badges and refresh destinations.
+        foreach (var index in new[] { 1, 0, 2, 3 })
+        {
+            if (index == 0) folders.Add(NavigationDivider());
             var button = ReaderTheme.StartAlignedButton(new Button
             {
                 Text = reader.FolderLabels[index],
@@ -175,16 +206,20 @@ public sealed class App : Application
             button.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
                 ImageSource.FromFile($"{ReaderPage.FolderIcons[index]}.png"),
                 ImageSource.FromFile($"{ReaderPage.FolderIcons[index]}_dark.png"));
-            button.Clicked += (_, _) =>
+            button.Clicked += async (_, _) =>
             {
+                if (reader.Busy) return;
                 reader.SelectFolder(index);
                 flyout.IsPresented = false;
+                await navigation.PopToRootAsync();
             };
             var badge = new Grid { InputTransparent = true, HorizontalOptions = LayoutOptions.End };
             folders.Add(new Grid { Children = { button, badge } });
-            folderButtons.Add(button);
-            folderBadges.Add(badge);
+            folderButtons[index] = button;
+            folderBadges[index] = badge;
         }
+        folders.Add(NavigationDivider());
+        folders.Add(marks);
         flyout.IsPresentedChanged += (_, _) =>
         {
             if (!flyout.IsPresented) return;
@@ -194,28 +229,35 @@ public sealed class App : Application
             if (reader.KnownAccounts.Count > 1)
                 children.Add(ReaderTheme.AllChildrenChoice(reader.KnownAccounts, reader.ShowingAllChildren, reader.NewCountAll, async (_, _) =>
                 {
+                    if (reader.Busy) return;
                     flyout.IsPresented = false;
                     await reader.SelectAllChildrenAsync();
+                    if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
                 }));
             foreach (var login in reader.KnownAccounts)
                 children.Add(ReaderTheme.AccountChoice(login, reader.KnownAccounts, reader.ActiveAccount, async (_, _) =>
                 {
+                    if (reader.Busy) return;
                     flyout.IsPresented = false;
                     await reader.SelectAccountAsync(login);
+                    if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
                 }, compact: true, newCount: reader.NewCount(login)));
             children.IsEnabled = reader.AccountsAvailable;
-            for (var index = 0; index < folderButtons.Count; index++)
+            marks.IsEnabled = reader.AccountsAvailable;
+            marks.FontAttributes = reader.CurrentMarks is not null ? FontAttributes.Bold : FontAttributes.None;
+            for (var index = 0; index < folderButtons.Length; index++)
             {
                 var button = folderButtons[index];
                 var count = reader.FolderNewCount(index);
                 folderBadges[index].Children.Clear();
                 folderBadges[index].Add(ReaderTheme.Badge(count));
                 button.IsEnabled = !reader.Busy;
-                button.FontAttributes = index == reader.FolderIndex ? FontAttributes.Bold : FontAttributes.None;
+                var selectedFolder = reader.CurrentMarks is null && index == reader.FolderIndex;
+                button.FontAttributes = selectedFolder ? FontAttributes.Bold : FontAttributes.None;
                 button.SetAppThemeColor(Button.BackgroundColorProperty,
-                    index == reader.FolderIndex ? ReaderTheme.Selection : Colors.Transparent,
-                    index == reader.FolderIndex ? ReaderTheme.DarkSelection : Colors.Transparent);
-                var description = index == reader.FolderIndex ?
+                    selectedFolder ? ReaderTheme.Selection : Colors.Transparent,
+                    selectedFolder ? ReaderTheme.DarkSelection : Colors.Transparent);
+                var description = selectedFolder ?
                     Localized.Format(AppStrings.ReaderSelectedFolder, reader.FolderLabels[index]) : reader.FolderLabels[index];
                 SemanticProperties.SetDescription(button, count > 0
                     ? description + ", " + Localized.Format(AppStrings.ReaderNewCount, count) : description);

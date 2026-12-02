@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sign in on Windows, download messages, manage saved passwords and transfer a fictional example account to Android.">
+    <title>Windows sign-in and accounts · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Windows topics"><a href="windows-accounts.html" aria-current="page">Sign-in and accounts</a><a href="windows-messages.html">Messages and folders</a><a href="windows-marks.html">Marks</a><a href="windows-settings.html">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#accounts">Previously used accounts</a><a href="#school">Choose a school</a><a href="#credentials">Sign in</a><a href="#downloads">Downloads</a><a href="#manage">Rename and passwords</a><a href="#transfer">Transfer to Android</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Sign-in and accounts on Windows</h1>
+            <p class="intro">Sign in once to download an archive, then read it without signing in on every launch. Add another child without replacing the first child's archive.</p>
+
+            <h2 id="accounts">Open a previously used account</h2>
+            <p>Choose <strong>Add child</strong> to open the sign-in window. Previously used accounts appear above school search. Choosing one restores its school, username and optional child name. Its password is filled only if you explicitly saved it.</p>
+            <p><strong>Read offline</strong> opens the chosen account's existing archive without a school request. <strong>Sign in and sync</strong> contacts the school. Closing the window leaves the reader's active account unchanged.</p>
+            <details data-screen="windows-sign-in-accounts"><summary>Previously used accounts: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-sign-in-accounts-light.png"><img src="images/windows-sign-in-accounts-light.png" alt="Windows sign-in account chooser with fictional children, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-sign-in-accounts-dark.png"><img src="images/windows-sign-in-accounts-dark.png" alt="Windows sign-in account chooser with fictional children, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="school">Choose the school before entering credentials</h2>
+            <p>Search by school name, town or school address. Narrow the search until at most six schools match, then select the correct result. Verify the selected-school summary before entering a password. Search uses the bundled directory; no school sign-in happens during searching.</p>
+            <p>If there is no matching school, choose <strong>Enter school address manually</strong>, enter its HTTPS Bakaláři address and use the confirmation button. Confirm the address with your school if unsure. The example below intentionally searches for a fictional address, so it has no directory match.</p>
+            <details data-screen="windows-sign-in-school"><summary>School search with no fictional match: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-sign-in-school-light.png"><img src="images/windows-sign-in-school-light.png" alt="Windows school search showing no result for a fictional address, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-sign-in-school-dark.png"><img src="images/windows-sign-in-school-dark.png" alt="Windows school search showing no result for a fictional address, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <details data-screen="windows-sign-in-manual"><summary>Manual school address: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-sign-in-manual-light.png"><img src="images/windows-sign-in-manual-light.png" alt="Windows manual fictional school address entry, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-sign-in-manual-dark.png"><img src="images/windows-sign-in-manual-dark.png" alt="Windows manual fictional school address entry, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="credentials">Sign in and optionally save a password</h2>
+            <ol>
+                <li>Enter the school's Komens username and password.</li>
+                <li>Optionally enter a child name; otherwise OBK shows the school/account label.</li>
+                <li>Choose whether to <strong>Remember credentials on this Windows account</strong>. It is off by default. Without a saved password, future refreshes may ask again.</li>
+                <li>Choose <strong>Sign in and sync</strong>. Wait for the download, or read the displayed error and correct the school address or credentials.</li>
+            </ol>
+            <p>Changing the selected school clears the account fields to prevent accidental reuse. A school must support mobile API access for OBK to connect. OBK cannot send replies, excuses or confirmations.</p>
+            <details data-screen="windows-sign-in-credentials"><summary>Credential form: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-sign-in-credentials-light.png"><img src="images/windows-sign-in-credentials-light.png" alt="Windows credential form for a fictional school and child, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-sign-in-credentials-dark.png"><img src="images/windows-sign-in-credentials-dark.png" alt="Windows credential form for a fictional school and child, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="downloads">Wait for messages, then choose how to download files</h2>
+            <p><strong>Login successful</strong> means authentication succeeded, not that the archive is finished. Keep the sign-in window open while messages download. After messages are saved and attachment downloads begin, choose <strong>Download attachments in background</strong> to enter the reader, or wait for all files.</p>
+            <details data-screen="windows-download-sign-in"><summary>Attachment handoff in sign-in: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-download-sign-in-light.png"><img src="images/windows-download-sign-in-light.png" alt="Windows real sign-in download controls paused at one of seventeen fictional files, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-download-sign-in-dark.png"><img src="images/windows-download-sign-in-dark.png" alt="Windows real sign-in download controls paused at one of seventeen fictional files, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <p>The reader's bottom download strip shows progress and offers download details. Search and reading remain usable, but changing accounts waits for the operation to finish. Only committed files can be opened. Keep OBK running; closing it interrupts the download. If files fail after the messages were saved, the messages remain readable and missing attachments are reported separately. Refresh retries missing files and reuses completed ones.</p>
+            <details data-screen="windows-download-reader"><summary>Reading during downloads: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-download-reader-light.png"><img src="images/windows-download-reader-light.png" alt="Windows reader with real download progress and cached versus pending fictional attachments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-download-reader-dark.png"><img src="images/windows-download-reader-dark.png" alt="Windows reader with real download progress and cached versus pending fictional attachments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="manage">Rename a child or change saved-password status</h2>
+            <p>Open <a href="windows-settings.html#accounts"><strong>Settings &gt; Accounts</strong></a>. <strong>Rename</strong> changes the optional local child label; an empty name uses the school label. It does not change the school's records or the active child.</p>
+            <details data-screen="windows-account-rename"><summary>Rename dialog: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-account-rename-light.png"><img src="images/windows-account-rename-light.png" alt="Windows Rename child dialog for a fictional account, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-account-rename-dark.png"><img src="images/windows-account-rename-dark.png" alt="Windows Rename child dialog for a fictional account, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <p><strong>Save password</strong> or <strong>Change password</strong> verifies the entered password by signing in once before saving it. This stores an existing school password; it does not change that password at school. If verification fails, nothing new is saved. <strong>Clear password</strong> removes the saved password but keeps the account and archive. No account/archive deletion action is offered here.</p>
+            <details data-screen="windows-account-password"><summary>Saved-password dialog: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-account-password-light.png"><img src="images/windows-account-password-light.png" alt="Windows password verification dialog for fictional Anna, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-account-password-dark.png"><img src="images/windows-account-password-dark.png" alt="Windows password verification dialog for fictional Anna, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <p>Passwords, message payloads and attachments in the archive are protected for the current Windows user. Another Windows account cannot simply copy and decrypt that archive. This is not protection from other software already running as the same Windows user. Account indexes and synchronization metadata are not a fully encrypted database.</p>
+
+            <h2 id="transfer">Transfer a saved account to Android</h2>
+            <ol>
+                <li>Save the account's password, then choose <strong>Settings &gt; Accounts &gt; Transfer to Android</strong>.</li>
+                <li>On the phone, choose <a href="android-accounts.html#scan"><strong>Scan from PC</strong></a> and allow camera access when asked.</li>
+                <li>Scan the QR code and enter the three words displayed on Windows.</li>
+                <li>Review the imported school and account on Android, then explicitly sign in to download its archive.</li>
+            </ol>
+            <p>The encrypted QR transfer works without a cloud service. It transfers credentials, not messages, attachments, settings or local read state. The QR is obscured after 15 seconds; choose <strong>Show new code</strong> to generate another. The words remain until you close the transfer window. Treat real codes and words as sensitive: do not put them in feedback or share screenshots of them.</p>
+            <details data-screen="windows-transfer"><summary>Transfer window with a fictional account only: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-transfer-light.png"><img src="images/windows-transfer-light.png" alt="Windows QR transfer window containing only an isolated fictional account, light theme" loading="lazy"></a><figcaption>Light · fictional code</figcaption></figure>
+                <figure><a href="images/windows-transfer-dark.png"><img src="images/windows-transfer-dark.png" alt="Windows QR transfer window containing only an isolated fictional account, dark theme" loading="lazy"></a><figcaption>Dark · fictional code</figcaption></figure>
+            </div></details>
+            <footer class="page-footer"><p><a href="windows.html">Windows start</a> · <a href="windows-messages.html">Read downloaded messages</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

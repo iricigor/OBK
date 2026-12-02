@@ -16,7 +16,7 @@
     <value>Tento účet již není uložen.</value>
   </data>
   <data name="ErrorApiAccessRejected" xml:space="preserve">
-    <value>Přístup k API byl zamítnut (HTTP {0}). Účet nebo token nemusí mít přístup ke Komens.</value>
+    <value>Přístup k API byl zamítnut (HTTP {0}). Účet nebo token nemusí mít přístup k požadovanému modulu.</value>
     <comment>{0} = HTTP status code.</comment>
   </data>
   <data name="ErrorApiRequestFailed" xml:space="preserve">
@@ -442,4 +442,139 @@
   <data name="DownloadWait" xml:space="preserve">
     <value>Počkejte na stažení zpráv. Jakmile se začnou stahovat přílohy, můžete zvolit čtení na pozadí.</value>
   </data>
+  <data name="ErrorMarksInvalid" xml:space="preserve">
+    <value>Odpověď se známkami je neúplná nebo neplatná. Předchozí offline snímek byl zachován.</value>
+  </data>
+  <data name="ErrorMarksCapabilitiesInvalid" xml:space="preserve">
+    <value>Nelze načíst oprávnění účtu ke známkám nebo informace o pololetí.</value>
+  </data>
+  <data name="ErrorMarksUnavailable" xml:space="preserve">
+    <value>Známky nejsou pro tento účet dostupné. Dříve stažené známky zůstávají dostupné offline.</value>
+  </data>
+  <data name="ErrorMarksNotDownloaded" xml:space="preserve">
+    <value>Pro tento účet nebyly staženy žádné známky. Nejprve se přihlaste a obnovte známky.</value>
+  </data>
+  <data name="ErrorMarksChanged" xml:space="preserve">
+    <value>Toto hodnocení bylo během obnovení změněno nebo odstraněno. Pro místní potvrzení otevřete aktuální hodnocení.</value>
+  </data>
+  <data name="MarksTitle" xml:space="preserve"><value>Známky</value></data>
+  <data name="MarksSubjects" xml:space="preserve"><value>Předměty</value></data>
+  <data name="MarksRecent" xml:space="preserve"><value>Všechny známky</value></data>
+  <data name="MarksAssessmentTitle" xml:space="preserve"><value>Název hodnocení</value></data>
+  <data name="MarksSubject" xml:space="preserve"><value>Předmět</value></data>
+  <data name="MarksArrangementInvalid" xml:space="preserve"><value>Uložené řazení nebo seskupení známek je neplatné.</value></data>
+  <data name="MarksSearch" xml:space="preserve"><value>Hledat předměty nebo hodnocení</value></data>
+  <data name="MarksAverage" xml:space="preserve"><value>Průměr předmětu</value></data>
+  <data name="MarksAssessments" xml:space="preserve"><value>Hodnocení · od nejnovějších</value></data>
+  <data name="MarksAssessment" xml:space="preserve"><value>Hodnocení</value></data>
+  <data name="MarksCountOne" xml:space="preserve"><value>{0} hodnocení</value></data>
+  <data name="MarksCountFew" xml:space="preserve"><value>{0} hodnocení</value></data>
+  <data name="MarksCountMany" xml:space="preserve"><value>{0} hodnocení</value></data>
+  <data name="MarksNew" xml:space="preserve"><value>Nové nebo změněné</value></data>
+  <data name="MarksNoData" xml:space="preserve"><value>Žádné známky nejsou stažené. Obnovte známky pro uložení offline snímku.</value></data>
+  <data name="MarksNoAccounts" xml:space="preserve"><value>Před stažením známek přidejte dítě.</value></data>
+  <data name="MarksEmpty" xml:space="preserve"><value>V aktuálním období serveru nejsou žádná hodnocení.</value></data>
+  <data name="MarksNoMatches" xml:space="preserve"><value>Žádné odpovídající předměty nebo hodnocení. Zkuste jiné hledání.</value></data>
+  <data name="MarksNoSelection" xml:space="preserve"><value>Vyberte předmět nebo hodnocení.</value></data>
+  <data name="MarksPeriod" xml:space="preserve"><value>Období: {0} – {1}</value></data>
+  <data name="MarksCurrentPeriod" xml:space="preserve"><value>Aktuální období poskytované školou</value></data>
+  <data name="MarksWeight" xml:space="preserve"><value>Váha: {0}</value></data>
+  <data name="MarksWeightMissing" xml:space="preserve"><value>Váha nebyla uvedena</value></data>
+  <data name="MarksPoints" xml:space="preserve"><value>Bodové hodnocení</value></data>
+  <data name="MarksDate" xml:space="preserve"><value>Hodnoceno: {0}</value></data>
+  <data name="MarksEdited" xml:space="preserve"><value>Upraveno: {0}</value></data>
+  <data name="MarksTeacher" xml:space="preserve"><value>ID učitele: {0}</value></data>
+  <data name="MarksTopic" xml:space="preserve"><value>Téma: {0}</value></data>
+  <data name="MarksProvisional" xml:space="preserve"><value>Předběžná známka: {0}</value></data>
+  <data name="MarksLimit" xml:space="preserve"><value>Průměry poskytuje škola, nejde o předpověď vysvědčení. Označení nových/změněných známek je místní; otevření známky ji ve škole nepotvrdí.</value></data>
+  <data name="MarksRefreshing" xml:space="preserve"><value>{0}: obnovování známek</value></data>
+  <data name="MarksRefreshSummary" xml:space="preserve"><value>Známky obnoveny pro {0} z {1} účtů.</value></data>
+  <data name="MarksPassword" xml:space="preserve"><value>Heslo pro {0} (pouze pro toto obnovení)</value></data>
+  <data name="MarksSynced" xml:space="preserve"><value>Snímek uložen: {0}</value></data>
+  <data name="MarksOverview" xml:space="preserve"><value>Přehled</value></data>
+  <data name="MarksShowOverview" xml:space="preserve"><value>Zobrazit přehled</value></data>
+  <data name="MarksChildOverview" xml:space="preserve"><value>{0} · Přehled</value></data>
+  <data name="MarksOverall" xml:space="preserve"><value>Celkový průměr (vypočteno): {0}</value></data>
+  <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · celkový průměr (vypočteno): {1}</value></data>
+  <data name="MarksGaugeName" xml:space="preserve"><value>Průměr předmětu {0}, pásmo známky {1}</value></data>
+  <data name="MarksTimelineName" xml:space="preserve"><value>Časová osa hodnocení ({0}); výška sloupce odpovídá váze</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Sloupce</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graf</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Vyberte pro zobrazení grafu; opětovným výběrem ho skryjete. Najednou se zobrazuje pouze jeden graf.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Vývoj průměru</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Informace o vývoji průměru</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Částečný vývoj: vynecháno {0} hodnocení.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Vývoj není dostupný.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Rekonstrukce z aktuálních známek a vah podle data hodnocení. Lepší průměr stoupá. Úpravy, odstranění a pozdě zadané známky mohou změnit dřívější body.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Vývoj není dostupný: nejsou k dispozici započítávané známky na stupnici 1–5.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Částečný vývoj. Počet vynechaných hodnocení: {0} (neznámá či nepodporovaná známka/váha). Tento výběr se může lišit od průměru školy.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Přerušovaná čára: předběžná známka školy {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Škola neposkytla číselnou předběžnou známku; cílová čára se nezobrazuje.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Sloupce nejsou pro stupnici tohoto předmětu dostupné. Volba grafu zůstává zachována.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Neověřeno: škola neposkytla průměr na stupnici 1–5 pro porovnání s tímto výpočtem.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Vývoj není dostupný: vypočtený průměr neodpovídá průměru školy v rámci zobrazené přesnosti zaokrouhlení.</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Vypočteno aplikací OBK ze známek a vah; škola tento průměr neuvádí.</value></data>
+  <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Vypočteno aplikací OBK jako součet bodů / součet maximálních bodů; škola toto procento neuvádí.</value></data>
+  <data name="MarksPercentGaugeName" xml:space="preserve"><value>Procento bodů {0}</value></data>
+  <data name="RefreshInterval" xml:space="preserve"><value>Interval automatického obnovování</value></data>
+  <data name="RefreshOff" xml:space="preserve"><value>Vypnuto</value></data>
+  <data name="Refresh15Minutes" xml:space="preserve"><value>15 minut</value></data>
+  <data name="Refresh30Minutes" xml:space="preserve"><value>30 minut</value></data>
+  <data name="Refresh1Hour" xml:space="preserve"><value>1 hodina</value></data>
+  <data name="Refresh4Hours" xml:space="preserve"><value>4 hodiny</value></data>
+  <data name="Refresh24Hours" xml:space="preserve"><value>24 hodin</value></data>
+  <data name="ErrorRefreshInterval" xml:space="preserve"><value>Interval obnovování je neplatný. Vyberte některý z intervalů v Nastavení.</value></data>
+  <data name="HelpMenuName" xml:space="preserve">
+    <value>Nápověda a zpětná vazba</value>
+  </data>
+  <data name="HelpMenuHint" xml:space="preserve">
+    <value>Otevře nabídku s odkazy na nápovědu a zpětnou vazbu.</value>
+  </data>
+  <data name="HelpGetHelp" xml:space="preserve">
+    <value>Získat nápovědu</value>
+  </data>
+  <data name="HelpWindowsGuide" xml:space="preserve">
+    <value>Uživatelská příručka pro Windows</value>
+  </data>
+  <data name="HelpAndroidGuide" xml:space="preserve">
+    <value>Uživatelská příručka pro Android</value>
+  </data>
+  <data name="HelpFeedback" xml:space="preserve">
+    <value>Zpětná vazba / problém</value>
+  </data>
+  <data name="HelpFeedbackDescription" xml:space="preserve">
+    <value>Otevře GitHub v prohlížeči</value>
+  </data>
+  <data name="HelpBrowserFailed" xml:space="preserve">
+    <value>Externí prohlížeč se nepodařilo otevřít. Zkontrolujte, zda je nainstalovaný prohlížeč, a zkuste to znovu.</value>
+  </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Odhad známek</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Odhadovat známky s mínusem</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Nastavit pro každé dítě zvlášť</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Vypnuto: společné nastavení pro všechny děti na tomto zařízení. Zapnuto: samostatné nastavení každého dítěte, na začátku převzaté ze společného. Po vypnutí zůstane nastavení dětí uložené.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Dítě, jehož známky chcete nastavit</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Přírůstek pro známku s mínusem</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0,01–0,99, krok 0,01. Výchozí: 0,50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Platí pro 1− až 4−; ostatní upravené známky nejsou podporovány.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Snížit přírůstek o 0,01</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Zvýšit přírůstek o 0,01</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Neplatné nastavení odhadu známek. Zadejte přírůstek od 0,01 do 0,99 s nejvýše dvěma desetinnými místy.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Známky s mínusem používají váš nastavený odhad, nikoli číselnou hodnotu od školy. Původní známky a školní průměry se nemění.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Odhadnutá číselná hodnota: {0}*. Používá nastavený přírůstek pro mínus, nikoli hodnotu od školy.</value></data>
+  <data name="TranslationAction" xml:space="preserve"><value>Přeložit</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Povolit překlad zpráv</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Zobrazit tlačítko Přeložit pro otevření zprávy v Překladači Google po potvrzení. Jazyk rozhraní se tím nezmění.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Přeložit v prohlížeči?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>Předmět a text zprávy se odešlou Překladači Google. Je nutné připojení k internetu. Text se může objevit v historii prohlížeče. Strojový překlad může být nepřesný. Původní zpráva zůstane beze změny. Tuto funkci můžete vypnout v Nastavení.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Cílový jazyk</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Otevřít Překladač Google</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Kopírovat text a otevřít překladač</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>Zpráva je příliš dlouhá pro předvyplněný odkaz. Pokračováním zkopírujete celý předmět a text do schránky a otevřete Překladač Google bez textu. Vložte jej tam; pokud Google délku odmítne, vložte menší části ručně. Schránku mohou číst jiné aplikace.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Překladač Google se nepodařilo otevřít v prohlížeči. Ověřte, že je prohlížeč nainstalovaný, a zkuste to znovu.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Zprávu se nepodařilo zkopírovat do schránky. Překladač Google nebyl otevřen. Zkuste to znovu.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Historie: zahrnuto předmětů: {0}, vynecháno: {1}; vynecháno hodnocení ze zahrnutých předmětů: {2}.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Vypočtená rekonstrukce: každý předmět má stejnou váhu. Uvnitř předmětu se používají váhy hodnocení. Předmět se přidá v den prvního vhodného hodnocení. Hodnocení ze stejného dne tvoří jeden bod. Vynechaná data a změny počtu předmětů mohou ovlivnit křivku. Používá se pouze načtené aktuální období, nikoli historické údaje školy; úpravy, odstranění a pozdní zadání nelze obnovit. Koncová hodnota se může lišit od celkového souhrnu nebo školních průměrů.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Vynecháno: body, procenta nebo neslučitelná stupnice.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Zahrnuto do rekonstruované historie.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Rekonstruovaný celkový průměr: {0}</value></data>
 </root>

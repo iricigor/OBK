@@ -8,27 +8,29 @@ internal sealed class SettingsPage : ContentPage
 {
     private static readonly AppTheme[] Themes = [AppTheme.Unspecified, AppTheme.Light, AppTheme.Dark];
     private readonly Button checkUpdate = new() { Text = AppStrings.UpdateCheck };
-    private readonly Button installUpdate = ReaderTheme.Primary(new Button { Text = AppStrings.UpdateDownload, IsVisible = false });
-    private readonly Button cancelUpdate = ReaderTheme.Subtle(new Button { Text = AppStrings.ReaderAccountsSheetCancel, IsVisible = false });
+    private readonly Button installUpdate = ReaderTheme.Primary(new Button { Text = AppStrings.UpdateInstall, IsVisible = false });
     private readonly Label updateStatus = ReaderTheme.Metadata(new Label { Text = AppStrings.UpdateManualNotice });
     private readonly ActivityIndicator updateProgress = new() { IsVisible = false };
-    private readonly SwitchRow checks = CreateSwitchRow(AppStrings.SettingsChecks, AppStrings.SettingsChecksDescription);
+    private readonly Picker refreshInterval = new() { Title = SharedStrings.RefreshInterval, MinimumHeightRequest = 48 };
     private readonly SwitchRow alwaysRefreshAllChildren =
         CreateSwitchRow(AppStrings.SettingsAlwaysRefreshAllChildren, AppStrings.SettingsAlwaysRefreshAllChildrenDescription);
     private readonly SwitchRow notifications = CreateSwitchRow(AppStrings.SettingsNotifications, AppStrings.SettingsNotificationsDescription);
     private readonly SwitchRow emptyNotifications =
         CreateSwitchRow(AppStrings.SettingsEmptyNotifications, AppStrings.SettingsEmptyNotificationsDescription);
+    private readonly SwitchRow translation =
+        CreateSwitchRow(SharedStrings.TranslationSettings, SharedStrings.TranslationSettingsDescription);
     private readonly VerticalStackLayout notificationsBlocked = new() { Spacing = 8, IsVisible = false };
-    private AvailableUpdate? availableUpdate;
-    private CancellationTokenSource? updateCancellation;
+    private PlayUpdateManager? updates;
     private bool notificationsDenied;
     private bool requestingNotifications;
     private bool updatingSwitches;
-    internal bool Busy => updateCancellation is not null || requestingNotifications;
+    internal bool Busy => updates?.Busy == true || requestingNotifications;
 
     private sealed record SwitchRow(Grid View, Label Title, Label Description, Switch Toggle);
+    private sealed record GradeRow(Login? Owner, Grid View, Switch? Toggle, HorizontalStackLayout Controls,
+        Entry Offset, Button Decrease, Button Increase);
 
-    public SettingsPage()
+    public SettingsPage(IReadOnlyList<Login>? accounts = null)
     {
         LanguageToolbar.Add(this);
         Title = AppStrings.SettingsPageTitle;
@@ -51,6 +53,10 @@ internal sealed class SettingsPage : ContentPage
         alwaysRefreshAllChildren.Toggle.IsToggled = ReaderPreferences.AlwaysRefreshAllChildren;
         alwaysRefreshAllChildren.Toggle.Toggled += (_, args) =>
             ReaderPreferences.AlwaysRefreshAllChildren = args.Value;
+        translation.Toggle.IsToggled = ReaderPreferences.MessageTranslationEnabled;
+        translation.Toggle.Toggled += (_, args) => ReaderPreferences.MessageTranslationEnabled = args.Value;
+        var translationSection = Section(SharedStrings.TranslationAction, translation.View);
+        translationSection.IsVisible = MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
         var repository = ReaderTheme.StartAlignedButton(new Button
         {
             Text = SharedStrings.RepositoryLink,
@@ -76,52 +82,27 @@ internal sealed class SettingsPage : ContentPage
             }
             finally { repository.IsEnabled = true; }
         };
-        checkUpdate.Clicked += async (_, _) => await PerformUpdateAsync(async cancel =>
+        checkUpdate.Clicked += async (_, _) =>
         {
-            availableUpdate = null;
-            installUpdate.IsVisible = false;
-            SetUpdateStatus(AppStrings.UpdateChecking);
-            var installed = AndroidUpdateInstaller.InstalledVersion;
-            availableUpdate = await Task.Run(async () =>
-            {
-                using var service = CreateUpdateService();
-                return await service.CheckAndroidAsync(installed, cancel);
-            }, cancel);
-            SetUpdateStatus(availableUpdate is null ? AppStrings.UpdateCurrent :
-                Localized.Format(AppStrings.UpdateAvailable, UpdateService.Display(availableUpdate.Version)));
-            installUpdate.Text = AppStrings.UpdateDownload;
-            installUpdate.IsVisible = availableUpdate is not null;
-        });
-        installUpdate.Clicked += async (_, _) => await PerformUpdateAsync(async cancel =>
+            if (!requestingNotifications && updates is not null) await updates.CheckAsync();
+        };
+        installUpdate.Clicked += async (_, _) =>
         {
-            if (availableUpdate is not { } update) return;
-            SetUpdateStatus(AppStrings.UpdateDownloading);
-            var path = await Task.Run(async () =>
-            {
-                using var service = CreateUpdateService();
-                return await service.DownloadAsync(update, cancel);
-            }, cancel);
-            cancel.ThrowIfCancellationRequested();
-            AndroidUpdateInstaller.Validate(path, update);
-            installUpdate.Text = AppStrings.UpdateInstall;
-            SetUpdateStatus(AppStrings.UpdateReady);
-            cancelUpdate.IsVisible = false;
-            var installed = await AndroidUpdateInstaller.InstallAsync(path, update, () =>
-                DisplayAlertAsync(AppStrings.UpdatePermissionTitle, AppStrings.UpdatePermissionExplanation,
-                    AppStrings.UpdateOpenSettings, AppStrings.ReaderAccountsSheetCancel));
-            SetUpdateStatus(installed ? AppStrings.UpdateCurrent : AppStrings.UpdateNotInstalled);
-            installUpdate.IsVisible = !installed;
-        });
-        cancelUpdate.Clicked += (_, _) => updateCancellation?.Cancel();
+            if (!requestingNotifications && updates is not null) await updates.CompleteAsync();
+        };
+        checkUpdate.LineBreakMode = installUpdate.LineBreakMode = LineBreakMode.WordWrap;
         checkUpdate.CornerRadius = 20;
         checkUpdate.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
-        checks.Toggle.Toggled += (_, args) =>
+        refreshInterval.ItemsSource = RefreshIntervals.Minutes.Select(RefreshIntervals.Label).ToArray();
+        SemanticProperties.SetDescription(refreshInterval, SharedStrings.RefreshInterval);
+        refreshInterval.SelectedIndexChanged += (_, _) =>
         {
-            if (updatingSwitches || args.Value == ReaderPreferences.ScheduledChecks) return;
-            // Turning checks off also saves both notification switches as off; turning them on again leaves those off.
-            ReaderPreferences.ScheduledChecks = args.Value;
-            if (!args.Value) notificationsDenied = false;
-            ScheduledCheck.Schedule(args.Value);
+            if (updatingSwitches || refreshInterval.SelectedIndex < 0) return;
+            var minutes = RefreshIntervals.Minutes[refreshInterval.SelectedIndex];
+            if (minutes == ReaderPreferences.EffectiveRefreshIntervalMinutes) return;
+            ReaderPreferences.SetRefreshInterval(minutes);
+            if (minutes == 0) notificationsDenied = false;
+            ScheduledCheck.Schedule(ReaderPreferences.ScheduledChecks);
             UpdateChecks();
         };
         notifications.Toggle.Toggled += async (_, args) =>
@@ -164,19 +145,157 @@ internal sealed class SettingsPage : ContentPage
                         RowTitle(AppStrings.SettingsReadingSize, AppStrings.SettingsReadingSizeDescription), readingSize,
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
                         RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density),
+                    translationSection,
                     Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View),
+                    GradeSettings(accounts ?? []),
                     Section(AppStrings.SettingsSectionChecks,
-                        checks.View, new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
+                        RowTitle(SharedStrings.RefreshInterval, AppStrings.SettingsChecksDescription), refreshInterval,
+                        new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
                         notifications.View, notificationsBlocked, new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
                         emptyNotifications.View, ReaderTheme.Metadata(new Label { Text = AppStrings.SettingsChecksNote, FontSize = 12 })),
                     Section(AppStrings.UpdateHeading,
                         new Label { Text = Localized.Format(AppStrings.UpdateInstalledVersion, AppInfo.Current.VersionString), FontSize = 15, FontAttributes = FontAttributes.Bold },
-                        updateStatus, updateProgress, checkUpdate, installUpdate, cancelUpdate),
+                        updateStatus, updateProgress, checkUpdate, installUpdate),
                     Section(AppStrings.SettingsSectionAbout, repository)
                 }
             }
         };
         ReaderTheme.Apply(this);
+    }
+
+    private View GradeSettings(IReadOnlyList<Login> accounts)
+    {
+        var master = CreateSwitchRow(SharedStrings.GradeEstimationEnabled, "");
+        var perChild = CreateSwitchRow(SharedStrings.GradeEstimationPerChild, "");
+        ToolTipProperties.SetText(master.Toggle, SharedStrings.MarksEstimatedNotice);
+        SemanticProperties.SetHint(master.Toggle, SharedStrings.MarksEstimatedNotice);
+        ToolTipProperties.SetText(perChild.Toggle, SharedStrings.GradeEstimationPerChildDescription);
+        SemanticProperties.SetHint(perChild.Toggle, SharedStrings.GradeEstimationPerChildDescription);
+        var rowHost = new VerticalStackLayout { Spacing = 4 };
+        var error = new Label { FontSize = 12, IsVisible = false };
+        var settings = ReaderPreferences.GradeEstimation;
+        if (settings.PerChild && accounts.Any(owner => !settings.Children.ContainsKey(GradeEstimationSettings.ChildKey(owner))))
+        {
+            settings = settings.WithPerChild(true, accounts);
+            ReaderPreferences.GradeEstimation = settings;
+        }
+        var updating = false;
+        bool? shownPerChild = null;
+        var rows = new List<GradeRow>();
+        GradeEstimation Value(Login? owner) => owner is not null ? settings.Child(owner) : settings.Shared;
+        GradeRow CreateRow(Login? owner)
+        {
+            var name = owner is not null ? ReaderPage.AccountLabelConverter.Label(owner) : SharedStrings.GradeEstimationOffset;
+            var label = new Label { Text = name, FontSize = 15, MaxLines = owner is null ? 2 : 1,
+                LineBreakMode = owner is null ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation,
+                VerticalOptions = LayoutOptions.Center };
+            ToolTipProperties.SetText(label, owner?.SchoolName is { } school ? name + "\n" + school : name);
+            var toggle = owner is not null ? new Switch { VerticalOptions = LayoutOptions.Center, ThumbColor = Colors.White } : null;
+            if (toggle is not null)
+            {
+                toggle.SetAppThemeColor(Switch.OnColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+                SemanticProperties.SetDescription(toggle, name);
+            }
+            var offset = new Entry { Keyboard = Keyboard.Numeric, WidthRequest = 48, MinimumHeightRequest = 48,
+                HorizontalTextAlignment = TextAlignment.Center };
+            SemanticProperties.SetDescription(offset, owner is not null ? name + ": " + SharedStrings.GradeEstimationOffset : name);
+            var decrease = new Button { Text = "-", MinimumWidthRequest = 48, WidthRequest = 48, MinimumHeightRequest = 48, Padding = 0 };
+            var increase = new Button { Text = "+", MinimumWidthRequest = 48, WidthRequest = 48, MinimumHeightRequest = 48, Padding = 0 };
+            SemanticProperties.SetDescription(decrease, name + ": " + SharedStrings.GradeEstimationDecrease);
+            SemanticProperties.SetDescription(increase, name + ": " + SharedStrings.GradeEstimationIncrease);
+            var controls = new HorizontalStackLayout { Spacing = 0, Children = { decrease, offset, increase } };
+            var row = new Grid
+            {
+                ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)],
+                ColumnSpacing = 4, MinimumHeightRequest = 48
+            };
+            row.Add(label);
+            if (toggle is not null) row.Add(toggle, 1);
+            row.Add(controls, 2);
+            void Commit()
+            {
+                if (updating || !offset.IsEnabled) return;
+                try { Save(settings.WithValue(owner, Value(owner) with { Offset = GradeEstimation.ParseOffset(offset.Text ?? "") })); }
+                catch (ObkException failure) { error.Text = failure.Message; error.IsVisible = true; }
+            }
+            offset.Completed += (_, _) => Commit();
+            offset.Unfocused += (_, _) => Commit();
+            decrease.Clicked += (_, _) => Save(settings.WithValue(owner, Value(owner) with { Offset = Value(owner).Offset - 0.01m }));
+            increase.Clicked += (_, _) => Save(settings.WithValue(owner, Value(owner) with { Offset = Value(owner).Offset + 0.01m }));
+            if (toggle is not null)
+                toggle.Toggled += (_, args) =>
+                {
+                    if (!updating && toggle.IsEnabled)
+                        Save(settings.WithValue(owner, Value(owner) with { Enabled = args.Value }));
+                };
+            return new(owner, ReaderTheme.Apply(row), toggle, controls, offset, decrease, increase);
+        }
+        rows.Add(CreateRow(null));
+        rows.AddRange(accounts.Select(CreateRow));
+        void Update()
+        {
+            updating = true;
+            try
+            {
+                var enabled = settings.Shared.Enabled;
+                master.Toggle.IsToggled = enabled;
+                perChild.Toggle.IsToggled = settings.PerChild;
+                SetAvailable(perChild, enabled, "", "");
+                SemanticProperties.SetHint(perChild.Toggle, SharedStrings.GradeEstimationPerChildDescription);
+                foreach (var row in rows)
+                {
+                    var value = Value(row.Owner);
+                    var canEdit = enabled && (row.Owner is null || value.Enabled);
+                    if (row.Toggle is { } toggle)
+                    {
+                        toggle.IsToggled = value.Enabled;
+                        toggle.IsEnabled = enabled;
+                        toggle.Opacity = enabled ? 1 : 0.5;
+                    }
+                    row.Controls.Opacity = canEdit ? 1 : 0.4;
+                    row.Offset.Text = GradeScale.Format(value.Offset);
+                    row.Offset.IsEnabled = canEdit;
+                    row.Decrease.IsEnabled = canEdit && value.Offset > 0.01m;
+                    row.Increase.IsEnabled = canEdit && value.Offset < 0.99m;
+                    var help = SharedStrings.GradeEstimationRange + "\n" +
+                        Localized.Format(SharedStrings.GradeEstimationPreview, GradeScale.Format(1 + value.Offset));
+                    ToolTipProperties.SetText(row.Offset, help);
+                    SemanticProperties.SetHint(row.Offset, help);
+                }
+                if (shownPerChild != settings.PerChild)
+                {
+                    shownPerChild = settings.PerChild;
+                    rowHost.Children.Clear();
+                    foreach (var row in rows.Where(row => settings.PerChild == (row.Owner is not null))) rowHost.Add(row.View);
+                    if (settings.PerChild && accounts.Count == 0)
+                        rowHost.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksNoAccounts, FontSize = 12 }));
+                }
+            }
+            finally { updating = false; }
+        }
+        void Save(GradeEstimationSettings next)
+        {
+            try
+            {
+                ReaderPreferences.GradeEstimation = next;
+                settings = next;
+                error.IsVisible = false;
+                Update();
+            }
+            catch (ObkException failure) { error.Text = failure.Message; error.IsVisible = true; }
+        }
+        perChild.Toggle.Toggled += (_, args) =>
+        {
+            if (!updating && perChild.Toggle.IsEnabled) Save(settings.WithPerChild(args.Value, accounts));
+        };
+        master.Toggle.Toggled += (_, args) =>
+        {
+            if (!updating) Save(settings.WithValue(null, settings.Shared with { Enabled = args.Value }));
+        };
+        Update();
+        return Section(SharedStrings.GradeEstimationTitle, master.View,
+            new VerticalStackLayout { Margin = new Thickness(8, 0, 0, 0), Spacing = 4,
+                Children = { perChild.View, rowHost, error } });
     }
 
     private static VerticalStackLayout RowTitle(string title, string description) => new()
@@ -259,7 +378,7 @@ internal sealed class SettingsPage : ContentPage
         var checking = ReaderPreferences.ScheduledChecks;
         var notifying = ReaderPreferences.CheckNotifications && allowed;
         updatingSwitches = true;
-        checks.Toggle.IsToggled = checking;
+        refreshInterval.SelectedIndex = RefreshIntervals.Minutes.ToList().IndexOf(ReaderPreferences.EffectiveRefreshIntervalMinutes);
         notifications.Toggle.IsToggled = notifying;
         emptyNotifications.Toggle.IsToggled = notifying && ReaderPreferences.EmptyCheckNotifications;
         updatingSwitches = false;
@@ -313,40 +432,28 @@ internal sealed class SettingsPage : ContentPage
             throw new ObkException(AppStrings.ErrorNoAppForLink);
     }
 
-    private static UpdateService CreateUpdateService() => new(Path.Combine(FileSystem.CacheDirectory, "updates"));
-
-    private void SetUpdateStatus(string text)
+    private void UpdateAppUpdates()
     {
-        updateStatus.Text = text;
-        SemanticScreenReader.Default.Announce(text);
-    }
-
-    private async Task PerformUpdateAsync(Func<CancellationToken, Task> action)
-    {
-        if (Busy) return;
-        using var cancellation = new CancellationTokenSource();
-        updateCancellation = cancellation;
-        checkUpdate.IsEnabled = installUpdate.IsEnabled = false;
-        cancelUpdate.IsVisible = updateProgress.IsVisible = updateProgress.IsRunning = true;
-        try { await action(cancellation.Token); }
-        catch (OperationCanceledException) { SetUpdateStatus(AppStrings.UpdateCancelled); }
-        catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
+        var text = updates is null ? AppStrings.UpdateUnavailable : PlayUpdateClient.Text(updates.State);
+        if (updateStatus.Text != text)
         {
-            SetUpdateStatus(error.Message);
-            await DisplayAlertAsync(AppStrings.UpdateFailedTitle, error.Message, AppStrings.AlertOkButton);
+            updateStatus.Text = text;
+            SemanticScreenReader.Default.Announce(text);
         }
-        finally
-        {
-            updateCancellation = null;
-            checkUpdate.IsEnabled = installUpdate.IsEnabled = true;
-            cancelUpdate.IsVisible = updateProgress.IsVisible = updateProgress.IsRunning = false;
-        }
+        checkUpdate.IsEnabled = !requestingNotifications && updates?.CanCheck == true;
+        installUpdate.IsVisible = updates?.CanRestart == true;
+        updateProgress.IsVisible = updateProgress.IsRunning = updates?.Busy == true ||
+            updates?.State is PlayUpdateState.Downloading or PlayUpdateState.Installing;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
         UpdateChecks();
+        if (updates is not null) updates.Changed -= UpdateAppUpdates;
+        updates = (Platform.CurrentActivity as MainActivity)?.Updates;
+        if (updates is not null) updates.Changed += UpdateAppUpdates;
+        UpdateAppUpdates();
         // Returning from Android settings resumes the window without a new Appearing event.
         if (Window is not { } window) return;
         window.Resumed -= WindowResumed;
@@ -357,7 +464,8 @@ internal sealed class SettingsPage : ContentPage
     {
         base.OnDisappearing();
         if (Window is { } window) window.Resumed -= WindowResumed;
-        updateCancellation?.Cancel();
+        if (updates is not null) updates.Changed -= UpdateAppUpdates;
+        updates = null;
     }
 
 }

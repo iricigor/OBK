@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Use Android subject averages, recent marks and assessment details while keeping school and local acknowledgement separate.">
+    <title>Android marks · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Android topics"><a href="android-accounts.html">Sign-in and accounts</a><a href="android-messages.html">Messages and folders</a><a href="android-marks.html" aria-current="page">Marks</a><a href="android-settings.html">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#subjects">Subjects</a><a href="#recent">Recent marks</a><a href="#subject">Subject details</a><a href="#assessment">Assessment details</a><a href="#refresh">Refresh and limits</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Marks on Android</h1>
+            <p class="intro">Choose Marks in the drawer. The school's assessment grades are separate from Komens messages.</p>
+
+            <h2 id="subjects">Browse subjects</h2>
+            <p>Use the child button at the top to choose one child or <strong>All children</strong>. <strong>Subjects</strong> lists averages supplied by the school and assessment counts. Search matches subjects, children, captions, topics and grade/points text. Missing averages and textual grades are not guessed or converted.</p>
+            <details data-screen="android-marks-subjects"><summary>Subjects: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-marks-subjects-light.png"><img src="images/android-marks-subjects-light.png" alt="Android Subjects list with fictional weighted, points-based and empty subjects, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-marks-subjects-dark.png"><img src="images/android-marks-subjects-dark.png" alt="Android Subjects list with fictional weighted, points-based and empty subjects, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="recent">Browse recent assessments</h2>
+            <p>Choose <strong>Recent marks</strong> to list individual assessments, newest first. The second line identifies child/subject and the date, weight or points-based status. A local dot marks a new or changed assessment after the initial baseline. Reading-size and Compact/Relaxed settings apply to both views.</p>
+            <details data-screen="android-marks-recent"><summary>Recent marks: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-marks-recent-light.png"><img src="images/android-marks-recent-light.png" alt="Android Recent marks with fictional weighted grades and points assessments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-marks-recent-dark.png"><img src="images/android-marks-recent-dark.png" alt="Android Recent marks with fictional weighted grades and points assessments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="subject">Open a subject</h2>
+            <p>Tap <strong>Show overview</strong> beside a child's summary to see that child's all-subject <strong>Bars</strong> and <strong>Graph</strong>. Each child stays separate, even in All children scope. These reuse the subject charts: bar height shows weight, colour shows grade, and tapping a bar opens its assessment. Back returns to the overview without resetting the list or chart mode. The graph gives every eligible subject equal weight after calculating its cumulative weighted average; a subject joins on its first eligible assessment date and same-day assessments form one point. Coverage and the information control explain excluded subjects and omitted assessments. Points, percentages, incompatible scales and subjects whose complete history disagrees with the school average are excluded; subjects without a school average are included and marked as not checked. The calculated endpoint may differ from the existing summary gauge. The chart preference is shared with subject pages and is hidden initially.</p>
+            <p><a href="android-settings.html#grade-estimation">Grade estimation settings</a> count supported minus grades using your configured offset (default: 1− = 1.50). The same settings apply to weighted averages, grade colours and history for the owning child. Estimated bar labels have an asterisk and explanation; original school grades and averages remain unchanged. Disable estimation to treat minus grades as unsupported again.</p>
+            <p>Tap a subject for its average, assessments, reported period, notes/provisional grade if present and saved snapshot time. Scroll for lower information. Opening the subject does not acknowledge every assessment. Back returns to the list.</p>
+            <p><strong>Bars</strong> and <strong>Graph</strong> are hidden initially. Tap Bars for the assessment timeline (bar height shows weight), or Graph for cumulative weighted average history below the buttons. Selecting one hides the other; tap the active button again to hide it. The selection is retained when switching subjects or children, including subjects without chart data.</p>
+            <p>The history graph places <strong>1.00 at the top</strong>, so improving averages rise. Its lower bound adds 20% to the highest plotted average, with a minimum of 2 and a maximum of 5, extending to include a numeric school provisional grade when necessary and rounding upward to the next 0.1. At a maximum of 3.00 or less, horizontal guides also show half grades. Both charts start at the first assessment's month start, with pale vertical month guides and no invented earlier grades. A dashed horizontal line marks the provisional grade when available. Same-day grades are grouped and zero-weight assessments excluded. Unknown grades/weights are skipped; a brief notice shows the omitted count. Tap the information icon beside Average history for the full explanation. Partial history may differ from the school average; complete history must agree within its displayed rounding precision when the school provides an average; otherwise it is shown as not checked. This is a reconstruction from the latest assessments, not saved historical school values: edits, removals and late entries can change it.</p>
+            <details data-screen="android-marks-subject"><summary>Subject details: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-marks-subject-light.png"><img src="images/android-marks-subject-light.png" alt="Android fictional Mathematics subject with its average and three assessments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-marks-subject-dark.png"><img src="images/android-marks-subject-dark.png" alt="Android fictional Mathematics subject with its average and three assessments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="assessment">Expand an assessment</h2>
+            <p>Tap an individual assessment, either in subject details or Recent marks. Its expanded panel shows supplied dates, weight or points information, assessment type, topic and teacher ID. A teacher ID is not a verified teacher name.</p>
+            <p>Opening clears that version's <strong>New or changed</strong> marker locally. It never confirms the assessment at school. A later content change becomes new again. The first saved snapshot is a baseline, not a set of new grades.</p>
+            <details data-screen="android-marks-assessment"><summary>Expanded assessment: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-marks-assessment-light.png"><img src="images/android-marks-assessment-light.png" alt="Android expanded fictional Linear equations assessment with weight and metadata, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-marks-assessment-dark.png"><img src="images/android-marks-assessment-dark.png" alt="Android expanded fictional Linear equations assessment with weight and metadata, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="refresh">Refresh marks separately from Komens</h2>
+            <p>Use the refresh icon on Marks. Message refresh, first sign-in and scheduled background checks download Komens only, even when Marks is open. Marks refresh follows the selected child scope and <strong>Always refresh all children</strong>. If a password is missing, it is requested for that refresh without being saved. Cancellation, denied marks access or failure is reported and retains the last successful snapshot; other children can still succeed.</p>
+            <details data-screen="android-marks-password"><summary>Refresh-only password: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-marks-password-light.png"><img src="images/android-marks-password-light.png" alt="Android refresh-only password page for a fictional child, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-marks-password-dark.png"><img src="images/android-marks-password-dark.png" alt="Android refresh-only password page for a fictional child, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <div class="notice"><p><strong>This is the current period exposed by the school, not full grade history.</strong> There is no historical school-year/semester selector, prediction or report-card download. Subject and child-wide graphs reconstruct only the loaded current period; edits, removals and late entries cannot be recovered as historical school values. Existing successful snapshots remain available offline. Points-based results, original grade text and school-supplied averages stay distinct.</p></div>
+            <footer class="page-footer"><p><a href="android.html">Android start</a> · <a href="android-settings.html">Appearance and refresh settings</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

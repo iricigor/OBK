@@ -15,6 +15,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     private string listDensity = "Relaxed";
     private bool? allChildren;
     private bool alwaysRefreshAllChildren;
+    private int refreshIntervalMinutes;
+    private bool messageTranslationEnabled = true;
+    private readonly SemaphoreSlim saveGate = new(1, 1);
     public string Theme => theme;
     public string ReadingSize => readingSize;
     public bool IsSmallText => readingSize == "Small";
@@ -30,6 +33,13 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     /// <summary>The remembered reader scope: true for All children, false for one child, null until chosen.</summary>
     public bool? AllChildren => allChildren;
     public bool AlwaysRefreshAllChildren => alwaysRefreshAllChildren;
+    public int RefreshIntervalMinutes => refreshIntervalMinutes;
+    public GradeEstimationSettings GradeEstimation { get; private set; } = new();
+    public MarksSort MarksSort { get; private set; } = MarksSort.Date;
+    public MarksGrouping MarksGrouping { get; private set; } = MarksGrouping.None;
+    public bool MessageTranslationEnabled => messageTranslationEnabled;
+    public bool TranslationAvailable => MessageTranslation.IsAvailable(messageTranslationEnabled, LanguageSettings.Code);
+    public bool TranslationSettingVisible => MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
 
     public async Task InitializeAsync()
     {
@@ -47,12 +57,25 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
                 throw new ObkException(AppStrings.ThemeErrorRead);
             }
         });
+        RefreshIntervals.Validate(loaded.RefreshIntervalMinutes);
+        (loaded.GradeEstimation ?? new()).Validate();
+        if (!Enum.IsDefined(loaded.MarksSort) || !Enum.IsDefined(loaded.MarksGrouping))
+            throw new ObkException(AppStrings.ThemeErrorInvalid);
+        MarksSort = loaded.MarksSort;
+        MarksGrouping = loaded.MarksGrouping;
+        GradeEstimation = loaded.GradeEstimation ?? new();
+        Notify(nameof(GradeEstimation));
         ApplyScale(loaded.ReadingSize is "Small" or "Large" ? loaded.ReadingSize : "Medium");
         ApplyDensity(loaded.ListDensity == "Compact" ? "Compact" : "Relaxed");
         Apply(loaded.Theme);
         allChildren = loaded.AllChildren;
         alwaysRefreshAllChildren = loaded.AlwaysRefreshAllChildren;
         Notify(nameof(AlwaysRefreshAllChildren));
+        refreshIntervalMinutes = loaded.RefreshIntervalMinutes;
+        Notify(nameof(RefreshIntervalMinutes));
+        messageTranslationEnabled = loaded.MessageTranslationEnabled;
+        Notify(nameof(MessageTranslationEnabled));
+        Notify(nameof(TranslationAvailable));
     }
 
     public async Task ToggleAsync() => await SetAsync(IsDark ? "Light" : "Dark");
@@ -98,29 +121,70 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
 
     private async Task SaveAsync()
     {
-        var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren);
-        await Task.Run(() =>
+        await saveGate.WaitAsync();
+        try
         {
-            var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
+            var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren,
+                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled, MarksSort, MarksGrouping);
+            await Task.Run(() =>
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
-                File.WriteAllText(temporary, JsonSerializer.Serialize(settings));
-                File.Move(temporary, settingsPath, overwrite: true);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-                throw new ObkException(AppStrings.ThemeErrorSave);
-            }
-            finally
-            {
-                try { if (File.Exists(temporary)) File.Delete(temporary); }
+                var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
+                    File.WriteAllText(temporary, JsonSerializer.Serialize(settings));
+                    File.Move(temporary, settingsPath, overwrite: true);
+                }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                 {
-                    throw new ObkException(AppStrings.ThemeErrorCleanup);
+                    throw new ObkException(AppStrings.ThemeErrorSave);
                 }
-            }
-        });
+                finally
+                {
+                    try { if (File.Exists(temporary)) File.Delete(temporary); }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                    {
+                        throw new ObkException(AppStrings.ThemeErrorCleanup);
+                    }
+                }
+            });
+        }
+        finally { saveGate.Release(); }
+    }
+
+    public async Task SetRefreshIntervalAsync(int minutes)
+    {
+        RefreshIntervals.Validate(minutes);
+        if (refreshIntervalMinutes == minutes) return;
+        refreshIntervalMinutes = minutes;
+        Notify(nameof(RefreshIntervalMinutes));
+        await SaveAsync();
+    }
+
+    public async Task SetGradeEstimationAsync(GradeEstimationSettings selected)
+    {
+        selected.Validate();
+        GradeEstimation = selected;
+        Notify(nameof(GradeEstimation));
+        await SaveAsync();
+    }
+
+    public async Task SetMessageTranslationEnabledAsync(bool enabled)
+    {
+        if (messageTranslationEnabled == enabled) return;
+        messageTranslationEnabled = enabled;
+        Notify(nameof(MessageTranslationEnabled));
+        Notify(nameof(TranslationAvailable));
+        await SaveAsync();
+    }
+
+    public async Task SetMarksArrangementAsync(MarksSort sort, MarksGrouping grouping)
+    {
+        if (!Enum.IsDefined(sort) || !Enum.IsDefined(grouping)) throw new ObkException(AppStrings.ThemeErrorInvalid);
+        if (MarksSort == sort && MarksGrouping == grouping) return;
+        MarksSort = sort;
+        MarksGrouping = grouping;
+        await SaveAsync();
     }
 
     public void Apply(string selected)
@@ -166,6 +230,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         resources["ListRowPadding"] = compact ? new Thickness(12, 4, 12, 4) : new Thickness(12, 8, 12, 8);
         resources["ListLineGap"] = compact ? new Thickness(0) : new Thickness(0, 2, 0, 0);
         resources["ListBadgeMargin"] = compact ? new Thickness(8, 0, 0, 0) : new Thickness(8, 2, 0, 0);
+        resources["AssessmentRowPadding"] = compact ? new Thickness(0, 4, 0, 4) : new Thickness(0, 12, 0, 12);
+        resources["AssessmentLineGap"] = compact ? new Thickness(0, 1, 0, 0) : new Thickness(0, 4, 0, 0);
+        resources["AssessmentValueSize"] = compact ? 17.0 : 22.0;
         listDensity = selected;
         Notify(nameof(ListDensity));
         Notify(nameof(IsCompactList));
@@ -173,5 +240,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     }
 
     private sealed record ThemeSettings(string Theme, string? ReadingSize = null, string? ListDensity = null,
-        bool? AllChildren = null, bool AlwaysRefreshAllChildren = false);
+        bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0,
+        GradeEstimationSettings? GradeEstimation = null, bool MessageTranslationEnabled = true,
+        MarksSort MarksSort = MarksSort.Date, MarksGrouping MarksGrouping = MarksGrouping.None);
 }

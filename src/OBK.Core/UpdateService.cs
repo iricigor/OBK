@@ -88,43 +88,7 @@ public sealed class UpdateService : IDisposable
         return null;
     }
 
-    public static AvailableUpdate? SelectAndroidUpdate(string json, Version installed)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(json);
-            var root = document.RootElement;
-            if (root.GetProperty("draft").GetBoolean() || root.GetProperty("prerelease").GetBoolean()) return null;
-            var tag = root.GetProperty("tag_name").GetString();
-            if (!Regex.IsMatch(tag ?? "", @"^v1\.0\.(0|[1-9]\d*)$") ||
-                !TryParseVersion(tag, out var version) || version.Build >= 2100000000)
-                throw new ObkException(SharedStrings.ErrorUpdateCheckFailed);
-            if (version <= installed) return null;
-            var name = $"OBK-1.0.{version.Build}-android.apk";
-            var assets = root.GetProperty("assets").EnumerateArray().ToArray();
-            Uri Asset(string assetName)
-            {
-                var matches = assets.Where(asset => asset.GetProperty("name").GetString() == assetName).ToArray();
-                var expected = $"{DownloadPrefix}{tag}/{assetName}";
-                if (matches.Length != 1 || matches[0].GetProperty("browser_download_url").GetString() != expected)
-                    throw new ObkException(SharedStrings.ErrorUpdateCheckFailed);
-                return new Uri(expected);
-            }
-            return new AvailableUpdate(version, Asset(name), Asset("ANDROID-SHA256SUMS.txt"), name);
-        }
-        catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException)
-        {
-            throw new ObkException(SharedStrings.ErrorUpdateCheckFailed, error);
-        }
-    }
-
     public async Task<AvailableUpdate?> CheckAsync(Version installed, CancellationToken cancel = default)
-        => await CheckReleaseAsync(installed, android: false, cancel).ConfigureAwait(false);
-
-    public async Task<AvailableUpdate?> CheckAndroidAsync(Version installed, CancellationToken cancel = default)
-        => await CheckReleaseAsync(installed, android: true, cancel).ConfigureAwait(false);
-
-    private async Task<AvailableUpdate?> CheckReleaseAsync(Version installed, bool android, CancellationToken cancel)
     {
         try
         {
@@ -132,9 +96,10 @@ public sealed class UpdateService : IDisposable
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
             response.EnsureSuccessStatusCode();
             var json = await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false);
-            return android ? SelectAndroidUpdate(json, installed) : SelectUpdate(json, installed);
+            return SelectUpdate(json, installed);
         }
-        catch (Exception error) when (error is HttpRequestException or TaskCanceledException && !cancel.IsCancellationRequested)
+        catch (Exception error) when (error is JsonException or InvalidOperationException or HttpRequestException or
+            TaskCanceledException && !cancel.IsCancellationRequested)
         {
             throw new ObkException(SharedStrings.ErrorUpdateCheckFailed, error);
         }

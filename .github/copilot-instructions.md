@@ -5,6 +5,12 @@ to implement something as approval to skip brainstorming or user verification.
 
 ## Deferred ideas
 
+Deferred ideas are ideas we have decided **not** to pursue for now, for example
+because of blockers, cost or unresolved prerequisites. Work we intend to do
+with a clear plan, just later (such as "add as next task"), is not a deferred
+idea: open a GitHub issue for it instead and do not add it to
+`DEFERRED_IDEAS.md`.
+
 When the user asks to defer or record an idea for later, add it to the repository
 root `DEFERRED_IDEAS.md`, creating the document if it does not exist. Update an
 existing entry for the same idea rather than creating a duplicate.

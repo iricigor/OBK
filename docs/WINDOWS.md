@@ -4,7 +4,8 @@
 
 ## Install
 
-1. Open the [latest release](https://github.com/iricigor/OBK/releases/latest).
+1. Open [Releases](https://github.com/iricigor/OBK/releases) and choose the newest
+   normal Windows/Android release, not an Android-only recovery bridge.
 2. Download `OBK-<version>-windows-x64-setup.exe`.
 3. Run the installer and start **OBK** from the Start menu. Administrator
    rights and a separate .NET installation are not normally required.
@@ -12,12 +13,63 @@
 OBK checks for updates while it runs and offers **Update and restart** when a
 newer version is ready.
 
+During a temporary Android 1.0 recovery window, GitHub's **latest** slot is
+reserved for an Android bridge. Windows automatic update discovery pauses
+until that window closes; newer Windows installers remain available manually
+from the normal releases above.
+
 > **Unsigned package:** current Windows releases are not yet code-signed.
 > SmartScreen or Windows may warn that the publisher is unknown. Download only
 > from the official repository's Releases page, and check the published
 > checksums and signing status before approving installation.
 
 ![OBK on Windows in light mode](images/obk-main.png)
+
+## Marks
+
+Choose **Marks** in navigation.
+Choose **Subjects** or **All marks**, filter by child, and open an assessment
+for details. Refresh marks separately from messages; successful snapshots are
+available offline. See [marks behavior and limitations](features/MARKS.md).
+
+In **Settings > Grade estimation**, minus grades are estimated by default:
+`1- = 1.50`. Adjust the offset from 0.01 to 0.99 using the field or **− / +**
+controls in one compact row. **Configure per child** is off by default;
+turn it on to see one row per child with its name, switch and offset controls.
+Turning it off retains their settings and uses the shared values again.
+The top-level estimation switch disables estimation for every child and all
+subordinate controls without discarding their saved settings.
+Original grades and school averages remain unchanged.
+
+## Refresh
+
+The icon-and-label **Refresh** button is on the
+right side of the application title bar, before the existing language and
+theme controls. Neither the message nor subject list has a separate Refresh
+button. Select a message folder to refresh messages, or **Marks** to refresh
+marks, for the selected child or **All children** scope. The icon spins and
+the label changes while syncing; Refresh is disabled while another operation
+is busy. Refresh results and errors remain in the status bar.
+
+Message counts are at the top-right of the folder header, beside its title;
+search shows matching and total messages. New-message and All children details
+remain below the title. The total saved assessments for the selected child
+scope appears at the top-right beside the Marks title, without a child-name or
+current-period subtitle. Searching or switching Marks tabs does not change
+that total.
+
+## Help and feedback
+
+Select **?** at the bottom right of the main window, beside the version
+indicator. The menu opens above the button: **Get help** opens the
+[Windows user guide](https://iricigor.github.io/OBK/windows.html), and
+**Submit feedback / issue** opens GitHub's new-issue page in your external
+browser. The button also works with Tab and Enter or Space; use the arrow
+keys to choose an action and Escape to dismiss the menu.
+
+These links require an internet connection; they do not send school messages
+or credentials. Never include private message content or passwords in feedback.
+Browser-launch failures appear in OBK's status bar.
 
 ## Preview and source builds
 

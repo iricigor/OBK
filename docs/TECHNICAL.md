@@ -4,7 +4,147 @@ Developer, maintainer, and security details for OBK (Offline Bakaláři Komens).
 For an overview and installation, see the [README](../README.md). Potential
 future work and its prerequisites are recorded in [Deferred ideas](../DEFERRED_IDEAS.md).
 
+## GitHub Pages user guide
+
+The guide is a dependency-free static HTML/CSS site in `docs\user-guide`.
+The overview and stable Windows/Android start pages link to platform topics
+for sign-in/accounts, all message folders, marks, and settings/help.
+`coverage.html` is the reviewed-screen inventory entry point;
+`captures.json` records the implementation base and individual capture/topic
+mapping. Each gallery has actual light/dark native captures using isolated
+fictional data. No app build or site-generation step is needed to preview it.
+
+Stable public destinations:
+
+- Overview: <https://iricigor.github.io/OBK/>
+- Windows start: <https://iricigor.github.io/OBK/windows.html>
+- Android start: <https://iricigor.github.io/OBK/android.html>
+
+Keep these destinations when adding further guide pages: the app's
+help menus use the platform URLs. Use relative paths for guide navigation and
+assets so they work under the `/OBK/` Pages prefix. Links to source documents
+outside the published guide must use their GitHub URLs.
+
+Run the focused checks from the repository root with Python 3.10 or later:
+
+```powershell
+python -m unittest discover -s .\tools -p "test_check_user_guide.py"
+python .\tools\check_user_guide.py
+```
+
+Preview locally:
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1 --directory .\docs
+```
+
+Open <http://127.0.0.1:8765/user-guide/>. Navigate to both platform pages, check
+a narrow phone-sized viewport and keyboard navigation, and switch the browser
+or OS light/dark preference. The site follows that preference without scripts,
+external fonts, or analytics. The local preview also exercises navigation from
+a subdirectory rather than only the server root.
+
+In repository **Settings > Pages**, set **Source** to **GitHub Actions**.
+The `User guide` workflow validates required routes, local pages/assets,
+fragments, page metadata, the required screen inventory, accessible image
+references, native PNG integrity and distinct light/dark pairs on
+guide-related PRs. Assets not listed in the capture inventory are rejected. It uploads only
+`docs\user-guide`, and deploys only after a matching push to `main` (or a manual
+run selected on `main`). PRs and manual runs on other branches cannot publish.
+The deploy job alone has `pages: write` and `id-token: write`; action versions
+are pinned to commit hashes. No deployment secret is required.
+
+Selecting GitHub Actions as the source does not itself publish a site. The
+first publication needs the workflow on `main` and a successful deployment.
+After deployment, verify the workflow's URL and all three public routes before
+treating live publication as complete. The checker does not fetch external
+URLs, so release and source-document links also need a manual review.
+
 ## Documentation screenshots
+
+For focused translation verification without opening a browser or modifying
+real accounts, use the same native harness with an isolated output directory:
+
+```powershell
+dotnet run --project .\tools\GuideCapture\GuideCapture.csproj -c Release `
+  -p:LocalBuild=false -- <output-directory> --translation
+```
+
+This captures the actual message action, short/long consent dialogs and Settings
+in both themes using fictional data.
+
+`MessageTranslation` is the shared, network-free translation policy. It renders
+only the subject/body through the existing inert HTML parser and percent-encodes
+the complete plain text. Prefilled Google Translate URLs are limited to 1,900
+encoded characters, including query overhead; longer payloads use an empty
+translator URL and require explicit clipboard consent, never truncation.
+The website query parameters are a convention, not a guaranteed API.
+The shared consent workflow copies only a confirmed long request and aborts
+before launch if copying fails. No API key, HTTP translation client, browser
+automation, translation cache or school-side write is involved.
+
+Windows stores `MessageTranslationEnabled` in the existing appearance JSON;
+Android stores `message_translation_enabled` in app-private preferences.
+Both default to true when absent. Czech hides the controls without rewriting
+the saved preference. Windows uses a `Floater` containing a native button in
+the `FlowDocument`; Android uses a centered responsive grid above the label.
+Consent is required on every invocation. Android verification launches can add
+`--ez obk_verification_translation true` alongside `obk_verification` to include
+a fictional long-message fallback fixture; this hook is Debug-only.
+
+The full guide's source baseline and capture methods are recorded in
+`docs\user-guide\captures.json`. Reproduce its Windows pairs with the
+repository's capture-only harness:
+
+```powershell
+dotnet run --project .\tools\GuideCapture\GuideCapture.csproj -c Release `
+  -p:LocalBuild=false -- .\docs\user-guide\images
+```
+
+This renders the existing WPF controls, prompts and menus using a temporary
+DPAPI archive, then deletes that archive. It reuses the gated initial-download
+driver and marks fixture. The update-menu fixture performs real checksum
+validation over non-executable in-memory bytes and never runs an installer.
+It does not modify the user's accounts, appearance file or archive.
+
+For Android, use a dedicated emulator and an isolated Debug package as in
+[Android preview](#android-preview), with `ApplicationId=cz.obk.guide.capture`
+and `EmbedAssembliesIntoApk=true`. After installation, launch the resolved
+activity with:
+
+```powershell
+& $adb -s <serial> shell am start -n $activity `
+  --ez obk_verification true --ez obk_verification_guide true `
+  --ez obk_verification_guide_dark false --ez obk_verification_saved_password true
+```
+
+The opt-in guide fixture adds fictional Sent/Excuses examples to the isolated
+verification archive and selects the actual Light theme; set
+`obk_verification_guide_dark` to `true` for Dark. Navigate the real pages and
+menus, wait for them to finish appearing, then capture without PowerShell
+binary-redirection ambiguity:
+
+```powershell
+& $adb -s <serial> shell screencap -p /sdcard/obk-guide.png
+& $adb -s <serial> pull /sdcard/obk-guide.png .\docs\user-guide\images\<capture-id>-light.png
+```
+
+For the unlock-page image, also pass `--ez obk_verification_guide_unlock true`.
+It opens the real unlock page with a generated fictional code; this
+capture-only callback refuses account import. Wait for **Enter words** before
+capturing. For download states, instead add
+`--ez obk_verification_initial_download true`, enter a fictional password,
+and use the existing gated download fixture. For the scanner, explicitly
+choose **Scan from PC** and grant camera access on the dedicated emulator.
+All guide launch hooks are Debug-only and require `obk_verification`; Release
+builds do not contain them.
+
+Keep the inventory, topic galleries and PNG pairs consistent. Run the guide
+checker after replacing captures and visually review every pair, including
+folder identity, theme, unclipped task controls and absence of private data.
+System-owned file/share/permission/installer dialogs are not OBK screen
+captures. Stop the dedicated emulator when capture work is finished; do not
+replace or uninstall a user's existing reader package.
 
 `docs\images\obk-main.png` is rendered from fictional sample data, without
 contacting any school. The Windows and Android light/dark examples in
@@ -18,6 +158,118 @@ dotnet build .\src\OBK.App\OBK.App.csproj -c Release -p:LocalBuild=false
 ```
 
 The command uses a temporary archive that is deleted afterwards.
+
+Use `--marks-screenshot <path.png>` instead to capture fictional marks in
+Subjects, All marks, dark mode and both list densities. The additional
+captures use `.recent.png`, `.dark.png`, `.compact.png` and
+`.compact-subjects.png` suffixes. All marks arrangement captures use
+`.grouped.png` and `.grouped-dark.png`. Chart-state captures additionally use
+`.bars.png`, `.history-partial.png`, `.history-unavailable.png`, `.history.png` and
+`.history-dark.png`; the fixture includes a numeric-only subject whose weighted
+history validates, a modified-grade subject with partial history, and an empty subject.
+This also uses a temporary encrypted
+archive and never contacts a school.
+
+All marks arrangement uses the shared `MarksArrangement` helper and the same
+date buckets as Messages. Child groups are keyed by school/account identity,
+not editable names, so equally named children remain separate. Search is
+applied before grouping and counts reflect the filtered rows. Windows saves
+`MarksSort`/`MarksGrouping` in `appearance.json`; Android uses separate
+`marks_sort`/`marks_grouping` preferences. Neither changes Messages preferences.
+
+### Subject history charts
+
+The Windows and Android subject view uses separate Bars and Graph
+buttons. Both visualizations start hidden; selecting one hides the other,
+and selecting the active button again hides it. Selection is retained across
+subjects and children for the reader session, including unavailable subjects.
+The existing average gauges
+and assessment details remain available.
+
+History reconstructs cumulative weighted averages from current assessments,
+grouped by their calendar assessment date (in the timestamp's own offset, not
+UTC or edit date), excluding zero-weight assessments. Unknown/unsupported grades
+and weights are omitted and their count is labeled; partial histories can differ
+from the school average. Complete histories require their final average to
+match the school average within half a unit of its displayed precision
+(for example, 0.005 for two decimals). Prefix averages retain full decimal
+precision; only labels are rounded to two decimals. Same-day contributions
+form one point, and dates are spaced proportionally to elapsed days.
+Both graph and bar timelines start at the first assessment's calendar month
+start, with a vertical guide and no synthetic earlier grades.
+The history line uses the theme's continuous mark-color gradient by value:
+1.00 green through the intermediate grade colors to 5.00 red. Point markers
+use the same interpolation. Colors remain anchored to 1–5 even when the
+visible grade axis is narrower; flat segments retain their value's color.
+No known weighted grades and a complete-history mismatch have explicit
+explanations rather than a guessed graph. When the school provides no 1–5
+average, the calculated history is still shown and its explanation says it was
+not checked against the school.
+The grade axis places 1.00 at the top. Its maximum is the highest reconstructed
+average times 1.20, clamped to 2–5 and extended to include the school's numeric
+provisional grade when necessary (still capped at 5), then rounded upward to the
+next 0.1. When that maximum is at most 3.00, horizontal guides use 0.50 intervals;
+otherwise they use whole grades. A dashed horizontal line
+marks that provisional grade; missing or unsupported targets are labeled and
+not invented. Pale vertical lines mark calendar month starts.
+Detailed explanations are available from the information icon in the graph's
+top-right corner: hover, keyboard focus or click on Windows; tap for a native
+information dialog on Android. Bars and Graph share one fixed tile height, so
+switching between them does not move the assessments. The graph has no heading
+or partial-history notice; only an unavailable history shows a brief notice in
+the tile, and accessible graph summaries retain the full detail.
+Edits and late entries affect this
+reconstruction; it is not a record of past school-displayed values.
+Child-wide charts reuse these exact renderers on each child's overview, with
+equal weighting of eligible subject cumulative weighted averages (not pooled
+assessment weights). Subjects join on their first eligible assessment date;
+same-day points use current-period data only. `ChildGradeCharts` keeps each
+account separate and reuses subject-history validation. Points, percentages and
+other scales are excluded; complete histories that disagree with the school's
+average are excluded too. Subjects without a school average are included and
+listed as not checked. Valid partial histories retain the omitted count.
+The overview lists included/excluded counts, per-subject reasons, the period and
+reconstruction limitations. It does not force the endpoint to the school's
+averages or the existing overall summary, or invent an aggregate provisional
+target. The existing summary gauges retain their meaning. Bar height remains
+assessment weight; original grades, zero-weight bars and unknown hatching are
+preserved. Bar IDs combine account identity and the subject/assessment key, so
+clicks cannot open another child's assessment with the same server ID.
+
+Windows overview routes and Android's child-summary links open these charts.
+Back from Android subject/assessment details returns to the overview when opened
+there. The common Bars/Graph/Hidden preference remains session-wide, including
+across overview and subject pages. Charts stay outside the subject-list scroll
+region; on short screens their header has its own scroll region. Windows
+All children shows separately labeled child charts, never a combined-child line.
+The Windows fictional `--marks-screenshot` harness also emits
+`.overview-bars.png`, `.overview-history.png` and their `-dark.png` variants.
+
+`GradeEstimation` interprets
+only minus grades `1-`–`4-` (ASCII hyphen or Unicode minus), using base grade plus
+the configured decimal offset. Default enabled, offset 0.50, bounds 0.01–0.99
+and step 0.01. `GradeScale` and `GradeHistory` share this conversion; points,
+plus grades, other scales and unsupported text stay distinct. Calculated
+averages ignore zero-weight assessments, including unsupported text.
+
+`GradeEstimationSettings` holds device-wide shared values, a default-off
+per-child mode, and overrides keyed by SHA-256 of length-prefixed school URL
+and username. No child/account text is stored in these preferences. Enabling
+per-child mode copies shared values for children without overrides; disabling
+keeps overrides but resolves all children to shared settings. Renaming a child
+does not change its key. `Shared.Enabled` is the master gate, including in
+per-child mode: `Resolve` requires both master and child enablement while
+retaining the child's saved offset and switch. Both native Settings pages
+show the master first, then the mode switch and a compact shared editor or all
+child rows. Subordinate controls are disabled while the master is off.
+Settings are stored in Windows `appearance.json`
+and Android `grade_estimation` preferences JSON, with defaults for older installs
+and explicit validation of offsets and saved data. Platform views pass effective
+settings into `MarksCatalog`; school text and authoritative averages remain unchanged.
+Modified provisional grades use the same configured offset for the history
+target line and carry an asterisk in its explanation.
+Estimated bars, subject notices, assessment details and history information
+distinguish configured numeric estimates from school data.
 
 ## School directory maintenance
 
@@ -115,17 +367,23 @@ disable checks yet; only HTTPS assets from this repository's releases are used.
 
 ## Application icon
 
-The **Bold box** icon represents messages kept locally: a flat blue tile, solid
-white archive box, separated lid, and a large envelope emblem.
+The **Layered bookmark** icon represents saved school information and offline
+reading: a blue rear page, off-white front page and a left-offset teal bookmark.
+It follows the approved mockup variant 1 in #102, with no enclosing Windows tile or glow.
+The front page has a thin gray-blue outline for separation from light backgrounds;
+the same outlined artwork is used in both themes and by the Windows shell.
 `tools\make_app_icon.py` generates both `src\OBK.App\Assets\OBK.ico` for the Windows
 executable, windows, and installer, and
 `src\OBK.Android\Resources\AppIcon\obk.png` for the Android launcher and splash.
-Both platforms use the same geometry and the interface's blue accent (`#0F6CBD`).
+Both platforms use the same authored geometry and blue/teal palette.
 Windows includes 16, 20, 24, 32, 40, 48, 64, 128, and 256 px frames; frames up to
-32 px use pixel-aligned shapes and a single blue V on the white box, omitting the
-inset envelope panel to keep the title-bar and taskbar icon clear. Larger frames
-retain the detailed emblem. The 512 px Android image leaves
-space around the box so circular launcher masks do not clip the white artwork.
+32 px use pixel-aligned pages, solid colors and a visible bookmark notch for
+title-bar and taskbar clarity. Larger frames use gently slanted pages and
+restrained shading. The 512 px Android image centers 288 px artwork so it fits
+the central 72 dp circular mask of Android's 108 dp adaptive foreground.
+MAUI supplies an opaque navy (`#163A5F`) launcher background; the Windows
+background remains transparent. The Pillow generator is the editable source;
+the generated concept sheet is not used as a raster source.
 
 Regenerate and check both assets with Pillow installed:
 
@@ -160,6 +418,28 @@ Message discovery, navigation, attachments, and reading-size behavior remain
 unchanged. Attachments stay below related messages and above the body, on
 their own neutral-shaded surface. This band is hidden when there are no files;
 file cards and attachment actions are unchanged.
+
+## Automatic refresh intervals
+
+Both platforms offer Off, 15 minutes, 30 minutes, 1 hour, 4 hours, and 24 hours.
+The shared `RefreshIntervals` helper validates the preset values and supplies
+localized labels.
+
+Windows saves `RefreshIntervalMinutes` in `appearance.json`; older files
+default to Off. A window-owned dispatcher timer follows the saved interval and
+is stopped on close, including window replacement during language changes.
+Changing the interval restarts the timer without restarting the app. Checks run
+only while OBK is open, including minimized, and use the selected child scope
+and **Always refresh all children** setting. Automatic and manual refresh share
+a guard acquired before the first asynchronous store read; automatic checks
+skip busy operations and report missing passwords without opening sign-in.
+Manual refresh retains its sign-in prompts. Off stops future timer ticks;
+an already running refresh may finish.
+
+Android persists `refresh_interval_minutes` separately from its existing
+`scheduled_checks` enable preference. Enabled older installations retain the
+1-hour interval and disabled installations stay Off. Android's approximate
+background scheduling and notification behavior are described below.
 
 ## Initial sign-in downloads
 
@@ -302,8 +582,10 @@ features or implementing the separately tracked language controls.
 The reader uses an integrated search bar above the list: the hamburger opens
 a 280-dp navigation drawer headed **OBK / Offline Bakalari Komens** with a compact
 **Children** section (**All children** first when more than one account exists)
-and **Add child**, then **Inbox**, **Noticeboard**, **Sent**, and **Excuses**,
-followed by **Manage accounts** and **Settings**. Child and folder rows show
+and **Add child**, then **Noticeboard**, a divider, **Inbox**, **Sent**, and **Excuses**,
+another divider, and **Marks**, followed by **Manage accounts** and **Settings**.
+The dividers and spacing separate notices and marks from the three message folders
+without adding selectable destinations. Child and folder rows show
 blue new-message counts. The active folder is highlighted and announced in the drawer;
 selecting a folder or child closes it. Account rows show a 40-dp avatar, name, school
 where available, and active status. The 56-dp header avatar overlaps the left end
@@ -428,9 +710,18 @@ language switching rebuilds this page while retaining the navigation stack.
 Message HTML is parsed into native text rather than loaded into a browser.
 Links open only on an explicit tap. Attachment opening/sharing creates a
 decrypted file in the app-private `attachment-view` cache; these copies are
-deleted on the next app start. Recipient apps and deliberately saved/shared
-copies are outside OBK's control. No Windows `Zone.Identifier` stream is
-created on Android; Windows exports retain that protection.
+deleted on the next app start. **Open** sends Android an `ACTION_VIEW` intent
+for that single file through OBK's dedicated attachment `FileProvider`, with a
+temporary read grant; if no installed app handles it, OBK shows a localized
+error. **Share** uses the system share sheet with the same MIME type. The
+MIME type comes from the filename extension when it is on OBK's openable list
+(which also controls whether **Open** is shown); otherwise OBK uses the
+server's normalized type (parameters such as `charset` removed). It falls back
+to `application/octet-stream` when that type is missing, invalid, generic, or
+risky (HTML, SVG/XML, scripts, APK, executables). Recipient apps and
+deliberately saved/shared copies are outside OBK's control. No Windows
+`Zone.Identifier` stream is created on Android; Windows exports retain that
+protection.
 
 Install the .NET 10 SDK, then the Android workload and its dependencies:
 
@@ -460,25 +751,50 @@ For a connected device, select its serial explicitly:
 ```
 
 Verify school search/sign-in, multiple children, refresh, process restart and
-offline reading, folders/search, attachment opening/sharing, missing-password
+offline reading, folders/search, attachment opening/sharing (a PDF opens in a
+PDF-capable app, and an unsupported type shows an error without crashing),
+missing-password
 and network errors, system Back, dark theme, and enlarged system text.
 Enter real credentials only on the device, never in issue comments or chat.
 
 For developer-only visual verification, the Debug APK accepts the
 `obk_verification` Boolean launch extra. It uses a separate
-`verification.sqlite3` database with fictional accounts/messages, runs actual
+`verification.sqlite3` database with fictional accounts/messages/marks, runs actual
 Keystore nonce/tamper and archive/attachment checks, and blocks school access.
 Resolve the activity and launch it explicitly:
 
 ```powershell
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
-$activity = (& $adb -s <serial> shell cmd package resolve-activity --brief cz.obk.reader | Select-Object -Last 1).Trim()
-& $adb -s <serial> shell am force-stop cz.obk.reader
+$activity = (& $adb -s <serial> shell cmd package resolve-activity --brief online.igor.iric.obk | Select-Object -Last 1).Trim()
+& $adb -s <serial> shell am force-stop online.igor.iric.obk
 & $adb -s <serial> shell am start -n $activity --ez obk_verification true
 & $adb -s <serial> logcat -d -s OBK.Verify
 ```
 
 The verification fixture and launch handling are excluded from Release builds.
+The marks fixture includes a weighted subject, points-based assessment and empty
+subject. Explicit assessment acknowledgement survives repeated verification
+launches. Marks refresh is blocked in this mode and must leave the snapshot
+intact.
+
+On a shared emulator, build an isolated Debug package rather than replacing
+an existing reader installation:
+
+```powershell
+dotnet build .\src\OBK.Android\OBK.Android.csproj `
+  "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" `
+  -p:ApplicationId=cz.obk.marks.preview
+& $adb -s <serial> install --no-incremental -r `
+  .\src\OBK.Android\bin\Debug\net10.0-android\cz.obk.marks.preview-Signed.apk
+$activity = (& $adb -s <serial> shell cmd package resolve-activity --brief cz.obk.marks.preview | Select-Object -Last 1).Trim()
+& $adb -s <serial> shell am start -n $activity --ez obk_verification true
+```
+
+Attachment and update provider authorities follow `${applicationId}`, matching
+the runtime package name so preview and release packages can coexist. Do not
+uninstall the user's existing reader or capture private-school data for visual
+verification.
+
 To verify the initial download flow without school traffic, also pass
 `--ez obk_verification_initial_download true`. This resets only the dedicated
 fictional `verification-login.sqlite3` database and opens a prefilled example
@@ -506,19 +822,23 @@ preview signing. No signing key or password belongs in Git.
 
 ### Android scheduled checks and notifications
 
-**Settings > Scheduled checks** offers three nested switches, all off by default:
-**Check for new messages** (every hour, also while OBK is closed),
-**New-message notifications** (needs scheduled checks), and **Also notify when
-nothing is new** (needs notifications). Turning a switch off also turns off,
-and saves off, every switch below it, which is greyed out until its parent is
-on again. The choices are non-sensitive app preferences.
+**Settings > Scheduled checks** offers an **Automatic refresh interval** picker:
+Off, 15 minutes, 30 minutes, 1 hour, 4 hours, or 24 hours. It replaces the
+check-enable switch and retains its saved enabled/disabled state; existing enabled
+checks default to 1 hour. **New-message notifications** needs scheduled checks;
+**Also notify when nothing is new** needs notifications. Off disables and saves
+both notification options as off. They remain off when checks are enabled again.
+Turning notifications off also disables empty-check notifications. Disabled
+options are greyed out until their parent is on again.
 
-Checks use WorkManager unique periodic work (`obk_scheduled_check`) every hour,
-requiring any network connection. Turning checks on schedules the work, app
-start re-ensures it without resetting an existing schedule, and turning checks
-off cancels it. Android may postpone runs, for example in Doze or battery saver,
+Checks use WorkManager unique periodic work (`obk_scheduled_check`) with the
+saved interval, requiring any network connection. `ExistingPeriodicWorkPolicy.Update`
+applies interval changes without duplicating jobs, interrupting running work, or
+resetting its enqueue time. App start re-ensures the schedule; Off cancels it.
+An in-flight download may finish, but no subsequent child is started once checks
+are disabled. Android may postpone runs, for example in Doze or battery saver,
 and may stop a run after about ten minutes, so timing is best-effort. The worker
-(`cz.obk.reader.ScheduledCheckWorker`) opens the same encrypted database as the
+(`online.igor.iric.obk.ScheduledCheckWorker`) opens the same encrypted database as the
 app (never the verification database) and does nothing when it is missing. For
 every child with a saved password, it downloads messages and attachments
 exactly like **Refresh**, through the same endpoints; children without a saved
@@ -538,16 +858,53 @@ load, and announces nothing. A running app reloads its archives from the device
 after a check that changed them.
 
 With notifications on, a check with arrivals posts one summary for all children
-on the **New messages** channel. It has a plural-aware title and up to five
-`Child · Subject` lines, newest first; when more arrived, the last line reads
-`+N more`. Children that could not be checked follow (sign-in needed or check
-failed). Each summary has its own ID, so earlier ones remain. With **Also notify
+on the **New messages** channel. A single arrival is titled `Child · Sender`
+(only the child when no sender is supplied) with its subject as text. Several
+arrivals have a plural-aware title and up to five `Child · Sender: Subject` lines
+(`Child · Subject` without a sender), newest first; when more arrived, the last
+line reads `+N more`. Children that could not be checked follow (sign-in needed
+or check failed). The notification time is the newest arrival's sent time. Each
+summary has its own ID, so earlier ones remain. With **Also notify
 when nothing is new**, a check without arrivals instead posts a status on the
 low-importance **Check status** channel, replacing the previous status. Texts use
-the saved interface language. Lines contain message subjects; lock screens set to
-hide sensitive content show only the title. Tapping a notification opens Inbox,
-in **All children** when there are several children, from the offline archives
-without network access. Notifications are local; OBK has no push service.
+the saved interface language. Titles and lines contain child names, senders, and
+subjects; lock screens set to hide sensitive content show only the plural-aware
+count title, without an avatar.
+
+The monochrome OBK small/status-bar icon stays unchanged. Arrival notifications
+also show a large icon rendered from the reader's existing initials, account
+palette, and overlapping-avatar layout: the child's avatar for one child with
+arrivals, or the all-children identity for multiple children with arrivals.
+Children whose check failed do not affect that choice. Colors follow Android's
+notification light/dark mode; status-only notifications keep the neutral icon.
+
+Tapping an arrival notification opens only its affected accounts, in Inbox if
+any arrival was in Inbox, otherwise Noticeboard. This includes arrivals omitted
+from the five-line summary. A temporary reader scope supports a subset of several
+children, with their names in the summary and their avatars in the child selector.
+Explicitly choosing a child or **All children** leaves that temporary scope;
+notification navigation does not overwrite the saved child preference. Status
+notifications, and older notifications without a destination, open all-children
+Inbox. Navigation reloads the device's offline archives without network access.
+
+Each notification has its own immutable pending intent, keyed by notification
+ID, so a newer check cannot replace an older card's destination. Its payload
+contains the folder and SHA-256 account identities derived from school URL and
+username, never passwords or child names; renaming children or duplicate names
+cannot redirect a tap. Accounts since removed are excluded rather than widening
+an arrival notification to unrelated children. Cold starts and taps while OBK
+is running use the same destination; opening Recents does not replay a tap.
+Notifications are local; OBK has no push service.
+
+For manual verification, enable scheduled checks and notifications, then check
+one child's Inbox arrivals, Noticeboard-only arrivals, and arrivals for two of
+three saved children. Expect one card per run with the matching single/group
+avatar, and a tap to open exactly the affected scope in the first arrival folder.
+Post a later card and tap the older one to verify its destination is unchanged.
+Repeat with OBK backgrounded and after stopping its process, with duplicate or
+renamed child labels, in Android light/dark mode, and with lock-screen sensitive
+content hidden. Check that status-only cards remain neutral and open all-children
+Inbox, and that explicit child selection exits the temporary scope.
 
 Android 13 and later require the `POST_NOTIFICATIONS` permission, which OBK
 requests only when the user turns on **New-message notifications**. If it is
@@ -559,13 +916,18 @@ manifest.
 
 ### Android release signing
 
-The Release workflow builds Windows and Android for the same `1.0.<build ID>`
+The Release workflow builds Windows and Android for the same `1.1.<build ID>`
 version. Android's `versionName` is that version and its integer `versionCode`
 is `<build ID> + 1` (maximum 2,100,000,000), greater than the preview's code 1
-and increasing with Release workflow run numbers. Re-running an unpublished
+and increasing across all release lines. A new normal build uses the greater
+of its Release workflow run number and one above every existing release build
+ID, including drafts and recovery bridges. Re-running an unpublished
 release preserves its version; published commits are skipped rather than
 overwriting historical assets. Keep the Release workflow/run-number lineage
-and package ID `cz.obk.reader` stable. A future versioning change must preserve
+and package ID `online.igor.iric.obk` stable. The change from `cz.obk.reader`
+requires a fresh installation but does not reset the version sequence.
+The move from 1.0 to 1.1 does not reset
+the build ID or Android version code. A future versioning change must preserve
 increasing version codes.
 
 Generate the permanent release key locally with JDK 21 `keytool`. The helper
@@ -621,8 +983,12 @@ The reusable Android release workflow accepts secrets only from the release
 caller and restricts production signing to pushes to this repository's `main`.
 It rejects missing/empty secrets and invalid base64 before building. The key
 is decoded only into a unique runner temporary directory and removed in a
-`finally` block. Passwords use the Android SDK's `env:` references, not literal
-command-line properties. Do not enable diagnostic MSBuild logging or binary
+`finally` block. Passwords are read from environment variables, then written
+without a BOM or newline into temporary files for the Android SDK's `file:`
+references; AAB signing does not support `env:` references. Password values
+are never passed as literal command-line properties. The password files are
+removed with the temporary publish directory, including after failure.
+Do not enable diagnostic MSBuild logging or binary
 logs on signing builds; do not upload temporary directories or `bin`/`obj`.
 Cancellation may bypass cleanup, so production keys are used only on disposable
 GitHub-hosted runners, not persistent self-hosted machines.
@@ -638,14 +1004,37 @@ version code, minimum API 29, and absence of the debuggable flag. The signer
 parser accepts the certificate digest reported by older numbered-signer output or
 build-tools 37's per-signature-scheme output; all reported schemes/signers must
 use the same expected certificate. Unknown digest formats are errors.
-Only after all checks pass does it produce `dist\OBK-<version>-android.apk` and
-`dist\ANDROID-SHA256SUMS.txt`. Its temporary publish directory is removed.
+The same publish invocation builds an Android App Bundle with the same package,
+version, and permanent signing key. `packaging\verify_android_bundle.ps1` uses
+JDK `jarsigner -verify -strict`, trusting only the exported public release
+certificate, to reject invalid signatures, unexpected signers, and unsigned
+entries. It then uses Google's bundletool to validate the bundle structure
+and inspect the base manifest for the same identity/version, minimum API 29,
+and non-debuggable application. Bundletool 1.18.3 is downloaded from Google's
+GitHub release into a temporary directory and checked against a pinned SHA-256
+before execution. This adds a network dependency on that release download;
+download or verification failure stops the build rather than skipping checks.
+The signing tests reuse this verified download through `-BundletoolPath`.
+
+Only after both formats pass verification does the builder produce:
+
+| Output | Purpose |
+| --- | --- |
+| `dist\OBK-<version>-android.apk` | Direct installation and existing APK updater |
+| `dist\ANDROID-SHA256SUMS.txt` | Unchanged single-entry APK checksum |
+| `dist\OBK-<version>-android.aab` | Bundle for eventual Play Console upload |
+| `dist\ANDROID-AAB-SHA256SUMS.txt` | Separate single-entry AAB checksum |
+
+Its temporary publish directory is removed.
 Existing Debug-only fictional verification data and launch handling are
 excluded by compilation; signing tests inspect the compiled Release assembly.
 
-The publisher waits for both platform builds, checks both downloaded artifact
-checksums, uploads the APK and `ANDROID-SHA256SUMS.txt` alongside the installer
-and its unchanged `SHA256SUMS.txt`, then publishes the draft. Missing/invalid
+The publisher waits for both platform builds, checks the installer, APK, and
+AAB checksums, uploads both Android packages and their separate checksum files
+alongside the installer and its unchanged `SHA256SUMS.txt`, then publishes the
+draft. Missing AABs or mismatched AAB checksums block publication just like APK
+failures. Recovery staging still uploads only the APK and its unchanged checksum;
+the shared Android build artifact includes both formats. Missing/invalid
 secrets, signing/verification failures, or failed uploads leave the release
 unpublished; never bypass a signing failure with a preview APK. Changing secrets
 alone does not trigger a release. Configure them before merging this change.
@@ -658,19 +1047,32 @@ $env:JAVA_HOME = "$env:LOCALAPPDATA\Microsoft\jdk-21"
 try {
   $env:OBK_ANDROID_KEYSTORE_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Keystore password' -AsSecureString)).Password
   $env:OBK_ANDROID_KEY_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Key password' -AsSecureString)).Password
-  .\packaging\build_android_release.ps1 -Version 1.0.7 `
+  .\packaging\build_android_release.ps1 -Version 1.1.47 `
     -KeystorePath "$HOME\.obk-signing\obk-release.keystore" -KeyAlias obk
 } finally {
   Remove-Item Env:\OBK_ANDROID_KEYSTORE_PASSWORD, Env:\OBK_ANDROID_KEY_PASSWORD -ErrorAction SilentlyContinue
 }
 ```
 
-Choose an appropriate newer version for an update; example `1.0.7` is not a
+Choose an appropriate newer version for an update; example `1.1.47` is not a
 version reservation. PR Android checks run `tests\android_release.Tests.ps1`
-with a disposable test key, never production secrets. The tests build two
-consecutive Release versions and check signatures, versions, checksums, fixture
-exclusion, missing passwords, incorrect alias/password, signer mismatch,
-version mismatch, and invalid APK rejection. Test APKs are not published.
+with a disposable test key, never production secrets. The tests build both formats
+for two consecutive build IDs across a major-version transition and check signatures,
+versions, checksums, fixture exclusion, missing passwords, incorrect alias/password, signer mismatch,
+version mismatch, invalid APK/AAB rejection, and unsigned AAB entries.
+Test packages are not published.
+
+An AAB is not directly installable on a phone. To prepare a first Play release,
+download the AAB and `ANDROID-AAB-SHA256SUMS.txt` from the same GitHub release,
+compare the SHA-256, and upload the bundle manually to the intended internal
+testing track after completing Play setup. Both outputs currently use the
+existing release key; adding a separate Play upload key is not part of this flow.
+Before enrollment, provide the existing app signing key to Play App Signing
+if GitHub-to-Play update compatibility is required; matching an upload key alone
+is insufficient. Bundle verification does not establish Play policy acceptance,
+complete signing enrollment, configure API credentials, or publish to Google Play.
+These steps, including the Play-build updater policy, remain tracked in
+[#115](https://github.com/iricigor/OBK/issues/115).
 
 Before merge, the user must verify a release-signed APK on Android 10+ and
 install a newer APK over it, checking account/offline data preservation and
@@ -688,45 +1090,121 @@ requires allowing installation from the download source. The manual in-app
 Android updater is described below. Windows SignPath
 activation (#38) is independent and retains its existing behavior.
 
-### Manual Android updates
+### Google Play Android updates
 
 Android Settings exposes the installed display version and **Check for updates**.
-Opening Settings or starting the app never checks for releases; a check contacts
-GitHub only after the user taps the button. The latest stable release must contain
-exactly one `OBK-1.0.<build ID>-android.apk` and `ANDROID-SHA256SUMS.txt`, with
-canonical HTTPS download URLs for that release in `iricigor/OBK`. A newer release
-with missing or invalid Android assets is reported as a check failure, not as
-an up-to-date installation. Older/equal, draft and prerelease versions are not offered.
+The button uses Google's `com.google.android.play:app-update:2.1.0` through the
+Microsoft-maintained `Xamarin.Google.Android.Play.App.Update` binding. Binding
+version 2.1.0.16 is pinned to match MAUI 10.0.110's AndroidX dependencies; newer
+bindings of the same Java API currently introduce incompatible AndroidX versions.
 
-**Download update** downloads to the app-private `cache/updates` directory using
-the shared updater's SHA-256 verification and 500 MiB limit, including streamed
-responses without a content length. Partial files are removed after failures or
-cancellation. A verified cached APK can be reused, but its checksum is checked
-again when retrying. The Android package manager must parse the expected package
-identity, display version, increasing version code (`build ID + 1`) and the same
-current APK signing certificate(s) as the installed application. Signing-key
-rotation is not supported by this updater; a differently signed preview/release
-is rejected without suggesting data-destructive uninstallation.
+`PlayUpdateManager` coordinates an activity-owned client, with focused fake-client
+tests independent of Android. A tap queries fresh `AppUpdateInfo`; only an explicit
+`UPDATE_NOT_AVAILABLE` response shows **You're up to date**. An eligible flexible
+update immediately opens Play consent through `startUpdateFlow`, whose task
+returns the consent result. Unknown availability, a disallowed flexible flow,
+missing Play/ownership/API support, cancellation, and check/download/install
+failures are not reported as no update. Expected native failures are logged
+without school data and surfaced as localized status text.
 
-The app declares `REQUEST_INSTALL_PACKAGES`. Before installer handoff, it explains
-the per-source permission, opens Android's source settings only with consent,
-and rechecks permission on return. A non-exported FileProvider grants read-only
-access to the APK in `cache/updates`; it does not expose account data. Android's
-installer requires the user's confirmation and enforces APK signature verification.
-OBK does not report success merely because the installer opened: cancellation or
-an unchanged installed version leaves **Install update** available. Updating
-normally replaces the running process; the next launch shows the installed version.
-Checks/downloads can be cancelled, navigating away cancels network work, and
-language switching is blocked during an update action.
+The install-state listener is registered before consent and unregistered when
+the activity is destroyed. Downloads belong to Play, not Settings: users can
+navigate and read while downloading. On `DOWNLOADED`, Settings and an indefinite
+native snackbar offer **Restart to update**. Only this explicit action calls
+`completeUpdate`; opening the app or returning to it never accepts consent or
+completes installation automatically. `OnResume` queries Play to recover pending
+downloads/install prompts, even after process recreation. Fresh listener events
+take precedence over older check/consent results. A failed completion keeps the
+downloaded update available for retry. Language switching is blocked only during
+short check/consent/completion operations, not throughout the background download.
 
-Before merge, verify on Android 10+ in both themes and languages: manual check,
-offline/error recovery, cancelled download, incompatible-preview rejection,
-installation-source permission denial, installer cancellation and successful
-compatible update with accounts/offline data preserved. The live latest-release
-endpoint cannot see unpublished draft assets. Pre-merge production-key verification
-must therefore include manual installation of staged signed APKs; full in-app
-update verification between published compatible versions follows publication.
-Do not publish an unreviewed branch or replace the production signing key for testing.
+Android no longer has a GitHub update client, APK installer/provider, or
+`REQUEST_INSTALL_PACKAGES` permission. There is no installer-source detection or
+GitHub fallback. GitHub APKs can still be downloaded and installed manually with
+a compatible signing identity/version code; Play App Signing compatibility must
+not be assumed. Windows retains its existing GitHub update behavior.
+
+#### Internal-track verification
+
+Play Console setup, tester enrollment and rollout belong to #115. Before closing
+#134, use the [Google testing prerequisites](https://developer.android.com/guide/playcore/in-app-updates/test):
+
+1. Install a Play internal-track build containing this feature as an opted-in
+   tester. Use `online.igor.iric.obk` and the same Play account throughout.
+2. Record non-sensitive account/archive availability, then roll out a higher
+   version code with the same application ID and compatible Play signing.
+   Wait until Play offers it to that tester.
+3. Tap **Check for updates**. Decline once and confirm cancellation is distinct
+   from up-to-date. Check again, accept, leave Settings and keep reading.
+4. Once downloaded, confirm **Restart to update** appears. Background/foreground
+   OBK and close/reopen it to confirm recovery without automatic installation.
+5. Restart explicitly. Confirm the new installed version, existing sign-in,
+   local archive and read status. Also verify offline/check failure and
+   unavailable-flow outcomes on an ineligible test installation; no APK installer
+   or unknown-source permission prompt may appear.
+
+A debug APK or fake-client test cannot establish Play eligibility or real
+end-to-end installation. Do not publish an unreviewed branch, replace the
+production signing key or uninstall/reset user data for testing.
+
+#### Temporary Android 1.0 recovery window
+
+The following describes the legacy GitHub updater in older readers, not the
+current Google Play update button. It does not migrate between package IDs.
+
+The **Android recovery bridge** workflow is manually dispatched from reviewed
+`iricigor/OBK` `main` only. It shares the normal release concurrency queue,
+chooses `1.0.<next unused build ID>` across all release lines/drafts, builds
+with the existing permanent release key, verifies the APK, and stages only
+the APK and `ANDROID-SHA256SUMS.txt` in a **draft** release. It does not publish
+or change latest. A retry may replace only that exact marked draft from the
+same commit, never a published/unrelated release.
+
+Recovery drafts contain `<!-- obk-android-recovery-bridge -->` in their notes.
+Do not remove that marker: while such a bridge is latest, normal publishing
+uses `--latest=false` so it cannot silently end the window. Fixed Android
+readers use the release list and can discover subsequent normal builds during
+the window. Unfixed 1.1 Android readers and Windows readers still use latest,
+so their normal update discovery pauses; offer manual normal-release downloads.
+Only one GitHub latest slot exists; this is a temporary recovery, not a way
+to reach every old device indefinitely.
+
+Recovery history: bridge **v1.0.60** (built from the v1.1.59 commit) was
+latest on 30 November 2026; the window closed the same day by restoring
+v1.1.59 as latest. The procedure below is kept for possible future use.
+
+Maintainer rollout (separate approval required; do not run as part of PR setup):
+
+1. Verify the fixed reader locally, approve/merge the PR, and wait for its
+   normal release. Merging does not stage or publish the bridge.
+2. With approval to prepare the production-signed draft, dispatch:
+   `gh workflow run android-recovery.yml --repo iricigor/OBK --ref main`.
+   Record its actual `v1.0.N` tag and source commit; do not copy illustrative
+   build IDs from documentation or reuse an old release tag.
+3. Check the draft APK, checksum, signing identity, display version, and
+   `versionCode = N + 1`. Verify an old 1.0 reader can select/install it
+   in-place without losing accounts/archives. Verify the bridge can select
+   a normal build whose build ID exceeds `N`; a pre-bridge normal release
+   with a lower Android code is deliberately not offered. Prepare that
+   subsequent normal build through an approved main change, not by relabeling
+   old APK bytes. Existing older Android certificate-parser limitations may
+   still require a manual in-place update on some devices.
+4. Agree the window duration and user announcement. With explicit publication
+   approval, and no release publisher in flight, run
+   `gh release edit v1.0.N --repo iricigor/OBK --draft=false --latest`.
+   Keep the marker and all published assets unchanged. Confirm the unauthenticated
+   `/releases/latest` response has the bridge tag and exact legacy-compatible
+   APK/checksum URLs. Ask 1.0 users to check/install, then check again for a
+   subsequent normal build.
+5. After approval to close the window, select and verify the actual desired
+   normal release and run
+   `gh release edit v1.1.M --repo iricigor/OBK --latest` (substitute its real tag).
+   Confirm latest now points there and Windows/unfixed 1.1 discovery resumes.
+   Leave the published bridge intact. Users who missed the window must
+   manually install a newer normal APK over their existing app.
+
+Never uninstall/reset user data, rotate the release signing key, overwrite
+published bytes, or mark the bridge prerelease to work around a failed check.
 
 ### Transferring an account from Windows to Android
 
@@ -996,6 +1474,9 @@ Drag the dividers to resize the sidebar, list, and reading pane. Dragging the
 sidebar narrower than about 140 pixels, or using the arrow button at its bottom,
 switches it to icons only (names in tooltips); the arrow expands it again. The layout
 adapts down to an 880-pixel-wide window while retaining all three columns.
+Decorative dividers and spacing separate **Noticeboard** above the
+**Inbox / Sent / Excuses** group and **Marks** below it in both expanded and
+icon-only navigation, in either theme.
 The Sent folder is for reading previously sent messages, not composing or
 sending new ones.
 
@@ -1004,7 +1485,8 @@ message text, login controls, menus, and window chrome. **Settings > Appearance*
 offers the same choice; both stay in sync. The choice is saved
 per Windows account in `%LOCALAPPDATA%\OBK\appearance.json` and restored on
 startup. It contains only the theme, reading size, list density,
-**All children** scope choice, and **Always refresh all children** preference,
+**All children** scope choice, **Always refresh all children**, refresh interval,
+and grade-estimation preferences (shared and hashed child overrides),
 not credentials or archive data. Older settings files default the new preference
 to off.
 
@@ -1016,6 +1498,9 @@ reading pane with Windows 11-style sections that start collapsed:
   (Compact, Relaxed) for row spacing. Medium and Relaxed match the original look.
 - **Refresh**: **Always refresh all children**, off by default. When enabled,
   manual refresh updates every known child even in a single-child view.
+- **Grade estimation**: default-enabled minus-grade estimation with a 0.50
+  offset, editable from 0.01 to 0.99 in 0.01 increments, and a conversion preview.
+  Optional per-child mode starts off and retains child overrides when disabled.
 - **Accounts**: each known child or school, with **Rename** for the optional
   child name (empty shows the school name), and **Save password**, or
   **Change password** and **Clear password** when one is saved. Saving or
@@ -1139,7 +1624,7 @@ retrieval still need independent verification.
 
 ## Windows installer and releases
 
-Download `OBK-1.0.N-windows-x64-setup.exe` from this repository's
+Download `OBK-1.1.N-windows-x64-setup.exe` from this repository's
 [GitHub Releases](https://github.com/iricigor/OBK/releases). The installer bundles
 the self-contained 64-bit .NET/WPF app, SQLite, an inert HTML parser, and
 dependency licenses. Windows 10 or later is required; users do not need Python,
@@ -1155,7 +1640,7 @@ Verify the download's origin and compare its SHA-256 hash with the
 release's `SHA256SUMS.txt` before deciding whether to run it:
 
 ```powershell
-Get-FileHash .\OBK-1.0.0-windows-x64-setup.exe -Algorithm SHA256
+Get-FileHash .\OBK-1.1.0-windows-x64-setup.exe -Algorithm SHA256
 ```
 
 Reinstalling a newer version upgrades the same application directory and removes
@@ -1171,13 +1656,16 @@ Pull requests targeting `main` run **Validation** on Windows: .NET mocked API,
 cache-format compatibility, DPAPI and attachment tests,
 an installer build, and silent install/start/uninstall verification. The
 `windows-installer` workflow artifact contains the installer and its checksum
-for manual verification; PR artifacts use placeholder version `1.0.0` and are
+for manual verification; PR artifacts use placeholder version `1.1.0` and are
 not published releases. The same validation supports GitHub's merge queue.
 
 After each push to `main` (including a PR merge), **Release** repeats those
 checks and publishes the installer only after they pass. Releases are numbered
-`v1.0.<build ID>`, where the build ID is the **Release** workflow's run number
-(earlier releases used `v0.1.N`; `1.0` versions supersede them for updates). The tag targets the exact
+`v1.1.<build ID>`, where the build ID is at least the **Release** workflow's
+continuing run number and exceeds all existing release/draft build IDs
+(earlier releases used `v0.1.N` and `v1.0.N`). A recovery bridge reserves its
+own build ID; the following normal release must use a higher one. The
+minor-version bump does not reset that counter. The tag targets the exact
 validated commit, not whichever commit happens to be latest on `main`.
 Release runs are serialized with a queue of up to 100 pending runs so multiple
 merges do not compete for a version; GitHub does not guarantee dispatch order.
@@ -1234,8 +1722,8 @@ To build an installer, install the .NET 10 SDK and Inno Setup 6
 
 ```powershell
 dotnet test .\tests\OBK.Tests\OBK.Tests.csproj -c Release
-.\packaging\build_installer.ps1 -Version 1.0.0
-.\packaging\verify_installer.ps1 -Installer .\dist\OBK-1.0.0-windows-x64-setup.exe
+.\packaging\build_installer.ps1 -Version 1.1.0
+.\packaging\verify_installer.ps1 -Installer .\dist\OBK-1.1.0-windows-x64-setup.exe
 ```
 
 For a non-default compiler location, pass `-Iscc "C:\path\to\ISCC.exe"` to the

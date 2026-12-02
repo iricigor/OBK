@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Navigate every Android Komens folder, search offline messages, and open or share downloaded attachments safely.">
+    <title>Android messages · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Android topics"><a href="android-accounts.html">Sign-in and accounts</a><a href="android-messages.html" aria-current="page">Messages and folders</a><a href="android-marks.html">Marks</a><a href="android-settings.html">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#drawer">Navigation drawer</a><a href="#picker">Choose a child</a><a href="#inbox">Inbox</a><a href="#noticeboard">Noticeboard</a><a href="#sent">Sent</a><a href="#excuses">Excuses</a><a href="#search">Search and grouping</a><a href="#message">Message and files</a><a href="#refresh">Refresh</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Messages on Android</h1>
+            <p class="intro">Use the drawer to choose a folder and tap a message to open it. Back returns to the list.</p>
+
+            <h2 id="drawer">Open the navigation drawer</h2>
+            <p>Tap the menu button at the top left. Choose a child or <strong>All children</strong>, add a child, choose a message folder, or open Marks, Manage accounts or Settings. Selecting a child/folder closes the drawer. Blue counts indicate locally new received messages and notices.</p>
+            <p>The drawer shows <strong>Noticeboard</strong>, then <strong>Inbox, Sent and Excuses</strong> together, then <strong>Marks</strong>. Subtle dividers and spacing separate the three groups in both themes. Scroll the drawer if needed to reach all destinations.</p>
+            <details data-screen="android-drawer"><summary>Navigation drawer: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-drawer-light.png"><img src="images/android-drawer-light.png" alt="Android drawer with fictional children, every folder, Marks and Settings, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-drawer-dark.png"><img src="images/android-drawer-dark.png" alt="Android drawer with fictional children, every folder, Marks and Settings, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="picker">Choose a child from the avatar</h2>
+            <p>The avatar overlapping the search field opens <strong>Choose a child or account</strong>. Select All children or an account row to return to the list in that scope. This chooser has no password-management actions; use <a href="android-accounts.html#manage">Manage accounts</a> for those. With multiple children, All children is the default and the chosen scope is remembered.</p>
+            <details data-screen="android-account-picker"><summary>Child/account chooser: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-account-picker-light.png"><img src="images/android-account-picker-light.png" alt="Android account chooser with fictional Anna, Tomas and All children, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-account-picker-dark.png"><img src="images/android-account-picker-dark.png" alt="Android account chooser with fictional Anna, Tomas and All children, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="inbox">Inbox: received messages</h2>
+            <p>Inbox lists received Komens messages, including evaluations that do not yet have a separate folder. In All children, each row has the child's avatar and <strong>Child · Sender</strong>. A paperclip means attachments are referenced.</p>
+            <p>A dot, bold subject and blue date mean the message has not been opened <em>on this device</em>. Tapping it clears that local marker. Existing cached messages become the first-load baseline; only later arrivals are new. This does not mark a message read or confirmed at school and does not synchronize the marker with your PC.</p>
+            <details data-screen="android-inbox"><summary>Inbox: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-inbox-light.png"><img src="images/android-inbox-light.png" alt="Android Inbox with messages owned by two fictional children, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-inbox-dark.png"><img src="images/android-inbox-dark.png" alt="Android Inbox with messages owned by two fictional children, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="noticeboard">Noticeboard: school notices</h2>
+            <p>Select <strong>Noticeboard</strong> for school/teacher notices. Its local new-message counts follow the selected child scope. Notices do not show Possibly related links.</p>
+            <details data-screen="android-noticeboard"><summary>Noticeboard: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-noticeboard-light.png"><img src="images/android-noticeboard-light.png" alt="Android Noticeboard containing fictional school-library notices, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-noticeboard-dark.png"><img src="images/android-noticeboard-dark.png" alt="Android Noticeboard containing fictional school-library notices, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="sent">Sent: the sent-message archive</h2>
+            <p>Select <strong>Sent</strong> to read previously sent messages and their recipients. It is not a compose screen. Sent messages never have local new-message markers. Send new messages or replies in Bakaláři, not OBK.</p>
+            <details data-screen="android-sent"><summary>Sent: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-sent-light.png"><img src="images/android-sent-light.png" alt="Android Sent folder containing fictional replies, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-sent-dark.png"><img src="images/android-sent-dark.png" alt="Android Sent folder containing fictional replies, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="excuses">Excuses: previously submitted absences</h2>
+            <p>Select <strong>Excuses</strong> for sent items the school identifies as excuses. They are separated from Sent by message type, not by guessing from the subject. They are never locally new. This folder does not submit a new excuse.</p>
+            <details data-screen="android-excuses"><summary>Excuses: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-excuses-light.png"><img src="images/android-excuses-light.png" alt="Android Excuses folder containing fictional absences, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-excuses-dark.png"><img src="images/android-excuses-dark.png" alt="Android Excuses folder containing fictional absences, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="search">Search, sort and group downloaded messages</h2>
+            <p>Tap the search field and type. Results update after a short delay within the current folder/scope, matching subject, rendered body, sender/recipient and localized dates without case or accent sensitivity. Each word must match. Use the clear control to erase the query; the back arrow or system Back closes search.</p>
+            <p>The sliders control opens <strong>Group and sort options</strong>. Group by None, Date, Sender, Subject or, in All children, Child; sort by Date, Sender or Subject. Tap a group heading to collapse it. Refresh preserves collapsed groups; changing folder, scope, search or arrangement expands them. Group/sort choices are saved. The default grouping is Date.</p>
+            <details data-screen="android-search"><summary>Search with arrangement options: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-search-light.png"><img src="images/android-search-light.png" alt="Android fictional trip search with grouping and sorting controls, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-search-dark.png"><img src="images/android-search-dark.png" alt="Android fictional trip search with grouping and sorting controls, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="message">Read, open files or share them</h2>
+            <p>Tap a message to open its subject, sender, date, attachments and body. HTML becomes native text; scripts and remote images are not loaded. Explicitly tapping a web/email link opens an external app. <strong>Possibly related</strong> links, when present, suggest other Inbox/Sent messages belonging to the same child. They are heuristic, not verified thread links. Tap the info control for that explanation.</p>
+            <p>In a non-Czech interface, a centered <strong>Translate</strong> button appears above the body. Choose a target language (your interface language is listed first), then confirm the privacy notice. Google Translate opens in your external browser with only the rendered subject and body. Attachments and account details are excluded; the original message is unchanged.</p>
+            <p>The notice explains that Google receives the text, browser history may contain it and machine translation may be inaccurate. For long messages, <strong>Copy text and open Translate</strong> copies the entire text for manual pasting, in smaller sections if needed; other apps may read the clipboard. Cancelling either dialog sends/copies nothing. Disable the button in <a href="android-settings.html#translation">Settings &gt; Translate</a> if you understand Czech messages.</p>
+            <p>A downloaded file offers <strong>Open</strong> when its type is supported and <strong>Share</strong> to use Android's share sheet. Open requires an installed app that can handle the file; if none exists, OBK reports an error. A paperclip alone does not prove the file has finished downloading. Refresh retries missing files.</p>
+            <div class="notice"><p><strong>Opening or sharing exports a decrypted file.</strong> OBK grants the chosen app temporary access to that file and clears its own attachment-view cache on the next app start. Other apps and any copies you deliberately save/share are outside OBK's control. Only open or share files you trust.</p></div>
+            <details data-screen="android-message"><summary>Message with attachment actions: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-message-light.png"><img src="images/android-message-light.png" alt="Android fictional trip message with cached attachment and explicit link, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-message-dark.png"><img src="images/android-message-dark.png" alt="Android fictional trip message with cached attachment and explicit link, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="refresh">Refresh without losing the offline archive</h2>
+            <p>The refresh icon updates the selected child, or all children in All children. <a href="android-settings.html#refresh">Always refresh all children</a> overrides the single-child scope. Saved-password accounts refresh in sequence; missing passwords and per-child failures are reported. A failed refresh keeps the successful cached archive. Marks have <a href="android-marks.html#refresh">their own refresh</a>.</p>
+            <p>The initial Komens download covers the current September–August school year. Incremental refresh starts from each folder's newest saved message timestamp and merges overlapping IDs. It may miss backdated arrivals, older edits and server deletions. Offline reading shows only saved messages and completed attachments, not a live or complete historical mirror.</p>
+            <footer class="page-footer"><p><a href="android.html">Android start</a> · <a href="android-accounts.html#downloads">Download handoff</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

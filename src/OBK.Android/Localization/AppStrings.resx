@@ -32,9 +32,6 @@
   <data name="ErrorEnterUsernameAndPassword" xml:space="preserve">
     <value>Enter your school username and password.</value>
   </data>
-  <data name="ErrorInvalidAttachmentContentType" xml:space="preserve">
-    <value>The attachment has an invalid content type.</value>
-  </data>
   <data name="ErrorInvalidEncryptedFormat" xml:space="preserve">
     <value>Local Android data has an invalid encrypted format.</value>
   </data>
@@ -112,10 +109,6 @@
   <data name="MessageOpenAttachment" xml:space="preserve">
     <value>Open attachment</value>
     <comment>Button that opens an attachment in another app.</comment>
-  </data>
-  <data name="MessageOpenAttachmentChooserTitle" xml:space="preserve">
-    <value>Open attachment</value>
-    <comment>Title of the Android app chooser shown when opening an attachment.</comment>
   </data>
   <data name="MessagePageTitle" xml:space="preserve">
     <value>Message</value>
@@ -397,6 +390,10 @@
     <value>Username</value>
     <comment>Field label.</comment>
   </data>
+  <data name="SignInSchoolUrlPlaceholder" xml:space="preserve">
+    <value>https://your-school.bakalari.cz</value>
+    <comment>Field placeholder showing a school address. Keep a valid web address: ASCII letters and hyphens only; translate only the school-name part.</comment>
+  </data>
   <data name="SignInUsernamePlaceholder" xml:space="preserve">
     <value>Komens username</value>
     <comment>Field placeholder. Komens is the school messaging system name.</comment>
@@ -453,26 +450,20 @@
   </data>
   <data name="UpdateHeading" xml:space="preserve"><value>App updates</value></data>
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Installed version: {0}</value></data>
-  <data name="UpdateManualNotice" xml:space="preserve"><value>Checks GitHub only when you tap Check for updates. Downloads and installation need your confirmation.</value></data>
+  <data name="UpdateManualNotice" xml:space="preserve"><value>Check for updates offered to you by Google Play. You can keep reading while an approved update downloads.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Check for updates</value></data>
-  <data name="UpdateChecking" xml:space="preserve"><value>Checking GitHub Releases...</value></data>
-  <data name="UpdateCurrent" xml:space="preserve"><value>No newer stable Android release is available.</value></data>
-  <data name="UpdateAvailable" xml:space="preserve"><value>{0} is available. Download it to update without uninstalling OBK.</value></data>
-  <data name="UpdateDownload" xml:space="preserve"><value>Download update</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Downloading and verifying the update...</value></data>
-  <data name="UpdateReady" xml:space="preserve"><value>Update verified. Confirm installation in Android.</value></data>
-  <data name="UpdateInstall" xml:space="preserve"><value>Install update</value></data>
-  <data name="UpdateNotInstalled" xml:space="preserve"><value>The update was not installed. Tap Install update to try again; your offline data is unchanged.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Checking Google Play...</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>You're up to date. Google Play offers no update for this account and device.</value></data>
+  <data name="UpdateConsent" xml:space="preserve"><value>Confirm or decline the update in Google Play.</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Google Play is downloading the update. You can keep reading.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Update downloaded. Restart OBK when you're ready to install it.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Restart to update</value></data>
+  <data name="UpdateInstalling" xml:space="preserve"><value>Google Play is installing the update and restarting OBK...</value></data>
   <data name="UpdateCancelled" xml:space="preserve"><value>Update cancelled. You can try again.</value></data>
-  <data name="UpdateFailedTitle" xml:space="preserve"><value>Could not update OBK</value></data>
-  <data name="UpdateInvalidInstalledVersion" xml:space="preserve"><value>The installed app version is invalid. Get help before updating.</value></data>
-  <data name="UpdateInvalidPackage" xml:space="preserve"><value>The APK is not the expected newer OBK package. It was not sent to the installer.</value></data>
-  <data name="UpdateIncompatibleSigner" xml:space="preserve"><value>This APK is signed with a different key and cannot update this installation. Do not uninstall OBK: that would delete local data. Use an APK signed with the same key; preview builds cannot update to release builds in place.</value></data>
-  <data name="UpdateInstallerUnavailable" xml:space="preserve"><value>Android could not open update installation. Check this device's installation restrictions and try again.</value></data>
-  <data name="UpdatePermissionTitle" xml:space="preserve"><value>Allow updates from OBK</value></data>
-  <data name="UpdatePermissionExplanation" xml:space="preserve"><value>In Android settings, allow installation from OBK, then return here. Android will ask you to confirm this update. OBK cannot install silently.</value></data>
-  <data name="UpdateOpenSettings" xml:space="preserve"><value>Open Android settings</value></data>
-  <data name="UpdatePermissionDenied" xml:space="preserve"><value>Installation from OBK is not allowed. Tap Install update to try again and allow this source in Android settings.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Google Play can't offer an in-app update for this installation, account or device right now. Check OBK in the Play Store. No APK will be downloaded by OBK.</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Couldn't check Google Play for updates. Check your connection and try again.</value></data>
+  <data name="UpdateDownloadFailed" xml:space="preserve"><value>Google Play couldn't start or download the update. Check your connection and available storage, then check for updates again.</value></data>
+  <data name="UpdateInstallFailed" xml:space="preserve"><value>Google Play couldn't finish the update. Try Restart to update again, or check OBK in the Play Store. Don't uninstall OBK.</value></data>
   <data name="ReaderAllChildren" xml:space="preserve">
     <value>All children</value>
     <comment>Account scope that shows messages of every child together.</comment>
@@ -583,14 +574,14 @@
   </data>
   <data name="SettingsSectionChecks" xml:space="preserve">
     <value>Scheduled checks</value>
-    <comment>Settings section for hourly background checks and their notifications.</comment>
+    <comment>Settings section for periodic background checks and their notifications.</comment>
   </data>
   <data name="SettingsChecks" xml:space="preserve">
     <value>Check for new messages</value>
-    <comment>Switch that turns hourly background checks on.</comment>
+    <comment>Legacy label for enabling background checks.</comment>
   </data>
   <data name="SettingsChecksDescription" xml:space="preserve">
-    <value>Every hour, also while OBK is closed</value>
+    <value>Check all children in the background, also while OBK is closed. Off disables automatic checks.</value>
   </data>
   <data name="SettingsNotifications" xml:space="preserve">
     <value>New-message notifications</value>
@@ -656,6 +647,10 @@
   <data name="NotificationArrival" xml:space="preserve">
     <value>{0} · {1}</value>
     <comment>Notification line for one new message. {0} = child name; {1} = message subject.</comment>
+  </data>
+  <data name="NotificationArrivalFrom" xml:space="preserve">
+    <value>{0} · {1}: {2}</value>
+    <comment>Notification line for one new message. {0} = child name; {1} = sender name; {2} = message subject.</comment>
   </data>
   <data name="NotificationMoreOne" xml:space="preserve">
     <value>+{0} more</value>

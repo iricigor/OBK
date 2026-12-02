@@ -5,7 +5,7 @@
 [![Release build](https://github.com/iricigor/OBK/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/iricigor/OBK/actions/workflows/release.yml)
 [![Validation](https://github.com/iricigor/OBK/actions/workflows/validate.yml/badge.svg?event=pull_request)](https://github.com/iricigor/OBK/actions/workflows/validate.yml)
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%2B-0078D4?style=for-the-badge&logo=windows)](https://github.com/iricigor/OBK/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%2B-0078D4?style=for-the-badge&logo=windows)](https://github.com/iricigor/OBK/releases)
 [![Get Android preview](https://img.shields.io/badge/Get-Android%2010%2B%20preview-3DDC84?style=for-the-badge&logo=android)](docs/ANDROID.md)
 
 OBK downloads your children's **Bakaláři Komens** messages and attachments so
@@ -30,7 +30,8 @@ you can read, search, and organize them offline on Windows or Android.
 
 - [**All children and folders in one place**](docs/features/ACCOUNTS.md) –
   switch between children and schools, refresh the selected child or all children, and browse
-  Inbox, Noticeboard, Sent, and Excuses. Android can also check hourly and
+  Inbox, Noticeboard, Sent, and Excuses. Both apps offer configurable automatic
+  refresh; Android can also check in the background and
   notify you about new messages.
 - [**Fast offline reading and organization**](docs/features/ORGANIZE.md) –
   search by subject, text, sender, or date; group and sort messages; follow
@@ -59,6 +60,10 @@ preview and deleting its local archive.
 
 ## Getting started
 
+The [user guide](https://iricigor.github.io/OBK/) provides an overview and
+Windows/Android walkthroughs for sign-in, every message folder, marks,
+accounts, settings and updates, with fictional-data light/dark screenshots.
+
 1. On first start, search for your child's school (or enter its Bakaláři
    address), then sign in with your Komens username and password.
 2. Optionally name the child and remember the password so **Refresh** can
@@ -68,6 +73,10 @@ preview and deleting its local archive.
    **All children** to update every child. **Settings > Refresh > Always refresh
    all children** overrides this choice and is off by default.
 
+Automatic refresh can be set to **Off, 15 minutes, 30 minutes, 1 hour, 4 hours,
+or 24 hours** in Settings. Windows checks only while running; Android background
+timing is approximate. Both require remembered passwords.
+
 Both apps confirm **Login successful** as soon as authentication succeeds.
 Messages finish downloading on the sign-in screen. Once attachments start,
 **Download attachments in background** opens the reader with completed/total
@@ -76,7 +85,10 @@ suspending it can interrupt downloads. Pending files are not available offline.
 
 OBK downloads the current school year (September–August). The interface
 language defaults to a supported system language and can be changed in the app;
-school messages are never translated.
+school messages remain in their original language. In a non-Czech interface,
+**Translate** opens Google Translate in your browser after confirmation.
+Disable the default-enabled button in **Settings > Translate** if you do not
+need it. The button and setting are hidden in the Czech interface.
 
 On Android, you can avoid typing a saved Windows password by using **Settings >
 Accounts > Transfer to Android** on Windows and **Scan from PC** on the phone.
@@ -91,7 +103,13 @@ confirmation is available in the Windows window.
 - Messages and attachments travel directly between the app and the school's
   Bakaláři server over HTTPS. OBK does not send school data to its developer,
   GitHub, or an OBK cloud service.
-- Update checks connect to GitHub Releases, separately from school traffic.
+- Windows update checks connect to GitHub Releases; Android in-app updates use
+  Google Play, separately from school traffic.
+- Only when you confirm **Translate**, the message subject and plain text are
+  sent to Google Translate through your browser. The text may appear in browser
+  history. Long messages instead offer an explicit copy-and-open action for
+  manual pasting; other apps may be able to read the clipboard. Translation is
+  never automatic and does not change the original archive.
 - OBK uses the same interface as the official Bakaláři mobile app. It is not
   an official Bakaláři product, and individual schools can disable that access.
 

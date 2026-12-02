@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Set Android appearance, background checks and notifications, update without losing the archive, and open help.">
+    <title>Android settings and help · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Android topics"><a href="android-accounts.html">Sign-in and accounts</a><a href="android-messages.html">Messages and folders</a><a href="android-marks.html">Marks</a><a href="android-settings.html" aria-current="page">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#appearance">Appearance and reading</a><a href="#refresh">Refresh scope</a><a href="#checks">Scheduled checks</a><a href="#updates">Updates and About</a><a href="#help">Help and feedback</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Android settings and help</h1>
+            <p class="intro">Open Settings in the navigation drawer. Scroll through its sections; Back returns to the reader.</p>
+
+            <h2 id="appearance">Appearance and reading comfort</h2>
+            <p><strong>Appearance</strong> offers System, Light or Dark. System follows the phone's preference; an explicit theme overrides it. <strong>Reading</strong> offers Small/Medium/Large text and Compact/Relaxed density. Settings apply immediately to messages, message headers and marks, and are remembered. Medium/Relaxed are defaults. Android system font scaling still applies.</p>
+            <details data-screen="android-settings-appearance"><summary>Appearance and Reading: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-settings-appearance-light.png"><img src="images/android-settings-appearance-light.png" alt="Android Settings with appearance, reading-size and density controls, light theme" loading="lazy"></a><figcaption>Light · top of Settings</figcaption></figure>
+                <figure><a href="images/android-settings-appearance-dark.png"><img src="images/android-settings-appearance-dark.png" alt="Android Settings with appearance, reading-size and density controls, dark theme" loading="lazy"></a><figcaption>Dark · top of Settings</figcaption></figure>
+            </div></details>
+
+            <h2 id="translation">Optional message translation</h2>
+            <p><strong>Translate &gt; Enable message translation</strong> is on by default in a non-Czech interface. Turn it off to hide the action above message text, without changing your interface language. The setting and action are hidden in Czech; your saved preference is retained. Each message requires confirmation before sending its subject and text to Google through your browser. See <a href="android-messages.html#message">translation and clipboard privacy</a>.</p>
+
+            <h2 id="refresh">Manual refresh scope</h2>
+            <p><strong>Always refresh all children</strong> is off by default. Enable it to refresh every known account even when viewing one child. It applies to manual message and marks refresh, not the background scheduler: scheduled checks already use all known children.</p>
+
+            <h2 id="grade-estimation">Grade estimation</h2>
+            <p><strong>Estimate minus grades</strong> is enabled by default and is the master switch. Turning it off disables estimation for every child and all controls beneath it, while retaining saved settings. The offset starts at <strong>0.50</strong>, so <strong>1− = 1.50</strong>. Type a value or use the compact − / value / + controls to change it in 0.01 steps within 0.01–0.99. The field's tooltip/help explains the range and conversion. Only 1− through 4− are supported; plus grades and other text stay unsupported. School grades and averages are unchanged, and estimated values are identified with an explanation.</p>
+            <p><strong>Configure per child</strong> starts off: all children use shared settings on this device. With the master enabled, turn it on to show one row per child: name, estimation switch, and − / value / + controls. Each child is configured independently. Child settings initially copy the shared settings. Turning per-child mode off keeps those overrides but uses the shared settings again; turning the master back on restores the saved child choices. Settings are remembered locally, not synchronized between devices.</p>
+
+            <h2 id="checks">Scheduled checks and notifications</h2>
+            <p>Choose an interval: Off, 15 minutes, 30 minutes, 1 hour, 4 hours or 24 hours. Background checks need remembered passwords and check Komens messages for all known children, not marks. Android controls timing, so the interval is approximate; battery restrictions or system scheduling can delay a check.</p>
+            <p>Turn on notifications if you want new-message notices. Android notification permission is requested when you enable them, not at first sign-in. If permission is denied or system notifications are disabled, use the Settings explanation/link to review Android's notification settings. The empty-check notification option is unavailable until scheduled checks and new-message notifications are enabled.</p>
+            <p>Tapping a message notification opens its owning child's offline folder. A failed check does not replace its saved archive. Turning the interval Off stops future scheduled work; it is not a guarantee that an already-running operation instantly ends.</p>
+            <details data-screen="android-settings-checks"><summary>Refresh and scheduled-check controls: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-settings-checks-light.png"><img src="images/android-settings-checks-light.png" alt="Android refresh scope and scheduled checks with dependent notification controls, light theme" loading="lazy"></a><figcaption>Light · middle of Settings</figcaption></figure>
+                <figure><a href="images/android-settings-checks-dark.png"><img src="images/android-settings-checks-dark.png" alt="Android refresh scope and scheduled checks with dependent notification controls, dark theme" loading="lazy"></a><figcaption>Dark · middle of Settings</figcaption></figure>
+            </div></details>
+
+            <h2 id="updates">App updates and About</h2>
+            <p><strong>App updates</strong> shows the installed version. Choose <strong>Check for updates</strong> to ask Google Play whether it offers an update to your account and device. If eligible, Play asks for consent; decline or keep reading while it downloads. Once ready, choose <strong>Restart to update</strong> in Settings or the app-wide message. Returning to OBK restores a pending install prompt.</p>
+            <p><strong>You're up to date</strong> appears only when Play confirms no update. Cancellation, unavailable Play updates, and check/download/install failures have separate messages. OBK never falls back to downloading an APK or asks to install unknown apps. The About repository button opens GitHub in an external browser. External checks/links require connectivity; they do not upload school messages.</p>
+            <div class="notice"><p><strong>Do not uninstall merely to update.</strong> Uninstalling deletes the local archive and encryption key. Install a compatible release over the existing app. Development previews signed with a different key may not be compatible. Use the <a href="https://github.com/iricigor/OBK/releases/latest">official release</a> and read the <a href="https://github.com/iricigor/OBK/blob/main/docs/ANDROID.md">signing/install notes</a> before switching packages. Android preview APKs are development-signed and may show unknown-app warnings.</p></div>
+            <details data-screen="android-settings-updates"><summary>App updates and About: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-settings-updates-light.png"><img src="images/android-settings-updates-light.png" alt="Android installed-version, update controls and About repository link, light theme" loading="lazy"></a><figcaption>Light · bottom of Settings</figcaption></figure>
+                <figure><a href="images/android-settings-updates-dark.png"><img src="images/android-settings-updates-dark.png" alt="Android installed-version, update controls and About repository link, dark theme" loading="lazy"></a><figcaption>Dark · bottom of Settings</figcaption></figure>
+            </div></details>
+
+            <h2 id="help">Help and feedback from the reader</h2>
+            <p>Tap <strong>?</strong> at the bottom right beside the language control. The menu opens above OBK's bottom bar, not in Android's system navigation bar. <strong>Get help</strong> opens the Android start guide; <strong>Submit feedback / issue</strong> opens GitHub's new-issue form. Tap outside or press Back to close the menu.</p>
+            <p>The 48 dp help target leaves search width unchanged. A missing browser produces an error and leaves the reader usable. Reports should include Android/OBK versions, steps and errors, never passwords, private messages, real QR transfer codes or personal school screenshots. The language control changes interface text, not downloaded messages.</p>
+            <details data-screen="android-help"><summary>Help menu: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-help-light.png"><img src="images/android-help-light.png" alt="Android upward-opening Get help and Submit feedback menu above the app bottom bar, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-help-dark.png"><img src="images/android-help-dark.png" alt="Android upward-opening Get help and Submit feedback menu above the app bottom bar, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <footer class="page-footer"><p><a href="android.html">Android start</a> · <a href="https://github.com/iricigor/OBK/issues/new">Create a GitHub issue</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

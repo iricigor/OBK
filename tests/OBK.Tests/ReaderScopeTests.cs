@@ -37,8 +37,8 @@ public sealed class ReaderScopeTests
     }
 
     private static MainViewModel Reader(LocalStore store, string directory, Action<bool, Login?>? openLogin = null,
-        Action<AttachmentRow, string>? export = null) =>
-        new(store, new ThemeManager(Path.Combine(directory, "appearance.json")), openLogin ?? ((_, _) => { }),
+        Action<AttachmentRow, string>? export = null, ThemeManager? theme = null) =>
+        new(store, theme ?? new ThemeManager(Path.Combine(directory, "appearance.json")), openLogin ?? ((_, _) => { }),
             (row, action) => { export?.Invoke(row, action); return Task.CompletedTask; }, _ => Task.CompletedTask);
 
     private static async Task SettleAsync(MainViewModel vm)
@@ -97,6 +97,204 @@ public sealed class ReaderScopeTests
     }
 
     [Fact]
+    public Task MarksViewsKeepChildScopeAndAcknowledgeOnlyExplicitAssessmentOpens() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Anna", "Sample school");
+        store.SaveAccount(School, "tomas", "Tomáš", "Sample school");
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "anna");
+        await SettleAsync(vm);
+        vm.SelectedFolder = Folder(vm, "marks");
+        await SettleAsync(vm);
+        Assert.True(vm.ShowMarks);
+        Assert.False(vm.ShowMessages);
+        Assert.Equal(8, vm.Marks.Entries.Count);
+        Assert.Equal(16, Folder(vm, "marks").NewCount);
+
+        var math = vm.Marks.Entries.Single(entry => entry.Owner.Username == "anna" && entry.Subject.Subject.Id == "math");
+        await vm.Marks.OpenAsync(math);
+        Assert.Equal(16, vm.Marks.NewCount);
+        var newMark = math.Assessments.Single(entry => entry.Assessment!.Id == "new");
+        await vm.Marks.OpenAsync(newMark);
+        Assert.Equal("anna", vm.Marks.SelectedEntry!.Owner.Username);
+        Assert.Equal(15, vm.Marks.NewCount);
+        Assert.Equal(15, Folder(vm, "marks").NewCount);
+        Assert.False(store.LoadMarks(School, "anna")!.IsNew(newMark.Assessment!));
+        Assert.True(store.LoadMarks(School, "tomas")!.IsNew(newMark.Assessment!));
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        Assert.False(store.LoadMarks(School, "anna")!.IsNew(newMark.Assessment!));
+
+        await vm.SelectAccountAsync(Child(vm, "tomas"));
+        await SettleAsync(vm);
+        Assert.Equal(4, vm.Marks.Entries.Count);
+        Assert.All(vm.Marks.Entries, entry => Assert.Equal("tomas", entry.Owner.Username));
+        vm.Marks.IsRecent = true;
+        vm.Marks.Search = "listening";
+        Assert.Equal("85/100", Assert.Single(vm.Marks.Entries).Value);
+        await vm.Marks.OpenAsync(Assert.Single(vm.Marks.Entries));
+        var state = vm.CaptureState();
+        var restored = Reader(store, directory, theme: vm.Theme);
+        await restored.RestoreStateAsync(state);
+        Assert.True(restored.ShowMarks);
+        Assert.True(restored.Marks.IsRecent);
+        Assert.Equal("listening", restored.Marks.Search);
+        Assert.Single(restored.Marks.Entries);
+        Assert.Equal("tomas", restored.Marks.SelectedSubject!.Owner.Username);
+        Assert.Equal("points", restored.Marks.SelectedAssessment!.Assessment!.Id);
+        Assert.False(restored.Marks.SelectedAssessment.IsNew);
+        restored.Marks.Search = "no such assessment";
+        Assert.True(restored.Marks.Empty);
+        Assert.False(restored.Marks.HasSubject);
+        restored.SelectedFolder = Folder(restored, "received");
+        await SettleAsync(restored);
+        Assert.True(restored.ShowMessages);
+        Assert.False(restored.ShowMarks);
+    });
+
+    [Fact]
+    public Task OverviewAssessmentsOpenWithoutResettingSearchOrLosingDetailsOnReload() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Anna", "Sample school");
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "anna");
+        await SettleAsync(vm);
+        vm.ShowMarksOverviewCommand.Execute(null);
+        var marks = vm.Marks;
+        marks.ShowBars = true;
+        marks.Search = "no matching subject";
+        var charts = Assert.Single(marks.OverviewCharts);
+        var entry = charts.FindAssessment(charts.Bars!.Items[^1].Mark.Id)!;
+        await marks.OpenAsync(entry);
+        Assert.Empty(marks.Entries);
+        Assert.Equal("no matching subject", marks.Search);
+        Assert.Equal(entry.Key, marks.SelectedSubject!.Key);
+        Assert.Equal(entry.Assessment!.Id, marks.SelectedAssessment!.Assessment!.Id);
+        marks.UpdateEstimation();
+        Assert.Equal(entry.Assessment.Id, marks.SelectedAssessment!.Assessment!.Id);
+        marks.RestoreSelection(entry.Key, entry.Assessment.Id);
+        Assert.Equal(entry.Assessment.Id, marks.SelectedAssessment!.Assessment!.Id);
+        marks.ShowOverview();
+        Assert.False(marks.HasSubject);
+        Assert.Empty(marks.Entries);
+        Assert.True(marks.ShowBars);
+    });
+
+    [Fact]
+    public Task MarksOverviewRoutesKeepScopePreferencesAndUnreadAssessments() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Same name", "Sample school");
+        store.SaveAccount(School, "tomas", "Same name", "Sample school");
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        store.SaveAccount(School, "empty", "No marks", "Sample school");
+        store.SaveAccount(School, "text", "Text grades", "Sample school");
+        var date = Year.Start.ToString("O");
+        store.SaveMarks(School, "text", new(new MarksData
+        {
+            Subjects = [new()
+            {
+                Subject = new() { Id = "art", Name = "Art" },
+                Marks = [new()
+                {
+                    Id = "text", SubjectId = "art", MarkText = "Excellent", Weight = 1,
+                    MarkDate = date, EditDate = date
+                }]
+            }]
+        }, null));
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "anna");
+        await SettleAsync(vm);
+        vm.ShowMarksOverviewCommand.Execute(null);
+        var marks = vm.Marks;
+        Assert.True(vm.ShowingAllChildren);
+        var account = vm.Account;
+        var unread = marks.NewCount;
+        marks.Search = "2";
+        marks.ShowGraph = true;
+        var entries = marks.Entries;
+        marks.SelectedEntry = entries.First();
+        marks.HoveredMarkId = "new";
+        var anna = marks.ChildOverviews.Single(child => child.Owner.Username == "anna");
+        marks.OpenOverviewCommand.Execute(anna);
+        Assert.False(marks.HasSubject);
+        Assert.Null(marks.SelectedEntry);
+        Assert.False(marks.HasAssessment);
+        Assert.Null(marks.History);
+        Assert.Null(marks.HoveredMarkId);
+        Assert.Equal("anna", marks.OverviewAccount!.Username);
+        Assert.All(marks.OverviewSubjects, entry => Assert.Equal("anna", entry.Owner.Username));
+        var annaCharts = Assert.Single(marks.OverviewCharts);
+        Assert.Equal("anna", annaCharts.Owner.Username);
+        Assert.All(annaCharts.Assessments, entry => Assert.Equal("anna", entry.Owner.Username));
+        Assert.True(vm.ShowingAllChildren);
+        Assert.Equal(account, vm.Account);
+        Assert.Same(entries, marks.Entries);
+        Assert.Equal("2", marks.Search);
+        Assert.True(marks.ShowGraph);
+        Assert.Equal(unread, marks.NewCount);
+
+        var restored = Reader(store, directory, theme: vm.Theme);
+        await restored.RestoreStateAsync(vm.CaptureState());
+        Assert.False(restored.Marks.HasSubject);
+        Assert.Equal("anna", restored.Marks.OverviewAccount!.Username);
+        Assert.True(restored.Marks.ShowGraph);
+        Assert.Equal("2", restored.Marks.Search);
+
+        var tomas = marks.ChildOverviews.Single(child => child.Owner.Username == "tomas");
+        marks.OpenOverviewCommand.Execute(tomas);
+        Assert.All(marks.OverviewSubjects, entry => Assert.Equal("tomas", entry.Owner.Username));
+        Assert.Equal("tomas", Assert.Single(marks.OverviewCharts).Owner.Username);
+        Assert.Null(marks.OverviewCharts[0].FindAssessment(annaCharts.Bars!.Items[0].Mark.Id));
+        var empty = marks.ChildOverviews.Single(child => child.Owner.Username == "empty");
+        Assert.Empty(empty.Grades);
+        marks.OpenOverviewCommand.Execute(empty);
+        Assert.Equal("No marks · Overview", marks.OverviewTitle);
+        Assert.Empty(marks.OverviewSubjects);
+        Assert.False(Assert.Single(marks.OverviewCharts).History.Available);
+        var text = marks.ChildOverviews.Single(child => child.Owner.Username == "text");
+        Assert.Empty(text.Grades);
+        marks.OpenOverviewCommand.Execute(text);
+        Assert.Equal("Art", Assert.Single(marks.OverviewSubjects).Title);
+        Assert.Empty(marks.OverviewOverall);
+
+        marks.SelectedEntry = entries.First();
+        vm.ShowMarksOverviewCommand.Execute(null);
+        Assert.Null(marks.OverviewAccount);
+        Assert.False(marks.HasSubject);
+        Assert.Equal(9, marks.OverviewSubjects.Count);
+        Assert.Equal(4, marks.OverviewCharts.Count);
+        Assert.Same(entries, marks.Entries);
+        Assert.True(marks.ShowGraph);
+        Assert.Equal(unread, marks.NewCount);
+        vm.SelectedFolder = Folder(vm, "received");
+        await SettleAsync(vm);
+        vm.SettingsOpen = true;
+        vm.ShowMarksOverviewCommand.Execute(null);
+        Assert.True(vm.ShowMarks);
+        Assert.False(vm.SettingsOpen);
+        Assert.False(marks.HasSubject);
+
+        marks.OpenOverviewCommand.Execute(tomas);
+        await vm.SelectAccountAsync(Child(vm, "anna"));
+        await SettleAsync(vm);
+        Assert.Null(marks.OverviewAccount);
+        marks.IsRecent = true;
+        marks.Search = "";
+        marks.SelectedEntry = marks.Entries.First();
+        var recent = marks.Entries;
+        var remaining = marks.NewCount;
+        vm.ShowMarksOverviewCommand.Execute(null);
+        Assert.False(vm.ShowingAllChildren);
+        Assert.Same(recent, marks.Entries);
+        Assert.True(marks.IsRecent);
+        Assert.False(marks.HasAssessment);
+        Assert.False(marks.HasSubject);
+        Assert.All(marks.OverviewSubjects, entry => Assert.Equal("anna", entry.Owner.Username));
+        Assert.Equal(remaining, marks.NewCount);
+    });
+
+    [Fact]
     public Task AllChildrenMergesArchivesCountsNewMessagesAndOnlyExplicitSelectionOpensThem() => RunAsync(async (store, directory) =>
     {
         await Task.Run(() =>
@@ -127,7 +325,7 @@ public sealed class ReaderScopeTests
         Assert.Equal([2, 1], vm.Accounts.Select(row => row.NewCount));
         Assert.Equal(3, vm.AllChildrenEntry!.NewCount);
         Assert.Equal("All children, new: 3", vm.AllChildrenEntry!.AccessibleName);
-        Assert.Equal([1, 2, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
+        Assert.Equal([1, 2, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal("Inbox, new: 2", Folder(vm, "received").AccessibleName);
         Assert.Equal("New: 2", Folder(vm, "received").NewCountName);
         Assert.Equal("Sent", Folder(vm, "sent").AccessibleName);
@@ -137,6 +335,8 @@ public sealed class ReaderScopeTests
 
         Assert.Equal(["t1", "a2", "a1"], vm.Messages.Select(row => row.Message.Id));
         Assert.Equal("3 messages · 2 new · All children", vm.FolderCaption);
+        Assert.Equal("3 messages", vm.FolderCount);
+        Assert.Equal("2 new · All children", vm.FolderDetails);
         var trip = vm.SelectedMessage!;
         Assert.Equal("t1", trip.Message.Id);
         Assert.True(trip.IsNew, "Opening a folder selects its newest message without marking it opened.");
@@ -171,6 +371,8 @@ public sealed class ReaderScopeTests
         await SettleAsync(vm);
         Assert.Equal("an1", Assert.Single(vm.Messages).Message.Id);
         Assert.Equal("1 of 2 messages match · All children", vm.FolderCaption);
+        Assert.Equal("1 of 2 messages match", vm.FolderCount);
+        Assert.Equal("All children", vm.FolderDetails);
         vm.SearchText = "";
         await SettleAsync(vm);
         Assert.True(Row(vm, "anna", "an2").IsNew);
@@ -207,8 +409,10 @@ public sealed class ReaderScopeTests
         Assert.All(vm.Messages, row => Assert.False(row.ShowOwner));
         Assert.Equal("Jana Malá", Row(vm, "anna", "a1").PersonLine);
         Assert.Equal("2 messages", vm.FolderCaption);
+        Assert.Equal("2 messages", vm.FolderCount);
+        Assert.Empty(vm.FolderDetails);
         Assert.DoesNotContain("Child:", vm.Metadata);
-        Assert.Equal([1, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
+        Assert.Equal([1, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal([1, 0], vm.Accounts.Select(row => row.NewCount));
         Assert.Equal("OBK - Offline Komens - Anna", vm.WindowTitle);
         Assert.StartsWith("Offline archive ready • Synced (5 messages, 0 attachments)", vm.Status);
@@ -251,7 +455,26 @@ public sealed class ReaderScopeTests
         await vm.SelectAccountAsync(Child(vm, "tomas"));
         if (allChildren) await vm.SelectAllChildrenAsync();
         await vm.Theme.SetAlwaysRefreshAllChildrenAsync(alwaysRefreshAll);
+        vm.SelectedFolder = Folder(vm, "marks");
+        await SettleAsync(vm);
+        vm.RequestMarksPassword = _ => throw new InvalidOperationException("Automatic refresh must not request marks credentials.");
 
+        var automatic = vm.RefreshAllAsync(automatic: true);
+        Assert.True(vm.IsSyncing, "The refresh guard is acquired before the first asynchronous store read.");
+        await vm.RefreshAllAsync(automatic: true);
+        await vm.RefreshAllAsync();
+        await automatic;
+        await SettleAsync(vm);
+        Assert.Empty(prompts);
+        Assert.Contains("Tomáš", vm.Status);
+        if (allChildren || alwaysRefreshAll) Assert.Contains("Anna", vm.Status);
+        else Assert.DoesNotContain("Anna", vm.Status);
+        Assert.False(vm.IsSyncing);
+        Assert.False(vm.GoodStatus);
+        Assert.True(vm.ShowMarks);
+
+        vm.SelectedFolder = Folder(vm, "received");
+        await SettleAsync(vm);
         await vm.RefreshAllAsync();
         await SettleAsync(vm);
 

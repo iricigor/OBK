@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Add Android accounts, sign in or scan credentials from Windows, manage saved passwords and monitor first downloads.">
+    <title>Android sign-in and accounts · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Android topics"><a href="android-accounts.html" aria-current="page">Sign-in and accounts</a><a href="android-messages.html">Messages and folders</a><a href="android-marks.html">Marks</a><a href="android-settings.html">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#school">Find a school</a><a href="#credentials">Credentials</a><a href="#downloads">Downloads</a><a href="#manage">Manage accounts</a><a href="#forget">Forget a password</a><a href="#scan">Scan from PC</a><a href="#unlock">Unlock the transfer</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Sign-in and accounts on Android</h1>
+            <p class="intro">Add a child manually or scan a saved Windows account. Each account keeps its own offline archive.</p>
+
+            <h2 id="school">Find the school or enter its address</h2>
+            <p>Choose <strong>Add child</strong> in the drawer or Manage accounts. Search by school name, town or school-specific address; narrow the search until at most six matches appear, then select the right school. If it is missing, choose <strong>Enter school address manually</strong> and enter the school's HTTPS Bakaláři address. Check the destination before signing in.</p>
+            <details data-screen="android-sign-in-school"><summary>Add child and school search: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-sign-in-school-light.png"><img src="images/android-sign-in-school-light.png" alt="Android Add child form with school search and Scan from PC, light theme" loading="lazy"></a><figcaption>Light · scroll for lower fields</figcaption></figure>
+                <figure><a href="images/android-sign-in-school-dark.png"><img src="images/android-sign-in-school-dark.png" alt="Android Add child form with school search and Scan from PC, dark theme" loading="lazy"></a><figcaption>Dark · scroll for lower fields</figcaption></figure>
+            </div></details>
+            <details data-screen="android-sign-in-manual"><summary>Manual school address: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-sign-in-manual-light.png"><img src="images/android-sign-in-manual-light.png" alt="Android manual fictional school address entry, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-sign-in-manual-dark.png"><img src="images/android-sign-in-manual-dark.png" alt="Android manual fictional school address entry, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="credentials">Enter credentials and download</h2>
+            <ol>
+                <li>Enter your Komens username and password. Scroll the form if the keyboard or smaller screen hides lower fields.</li>
+                <li>Optionally name the child and choose whether to remember the password for later refreshes.</li>
+                <li>Choose <strong>Sign in and download</strong>. If it fails, read the displayed error and correct the address/credentials or check whether the school permits mobile API access.</li>
+            </ol>
+            <p>Without a saved password, OBK keeps the account and offline data, but a later refresh can ask you to sign in again. API access tokens stay in memory. OBK is read-only: it cannot send messages, excuses or confirmations.</p>
+            <details data-screen="android-sign-in-credentials"><summary>Credential fields for a fictional account: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-sign-in-credentials-light.png"><img src="images/android-sign-in-credentials-light.png" alt="Android scrolled credential form for a fictional account, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-sign-in-credentials-dark.png"><img src="images/android-sign-in-credentials-dark.png" alt="Android scrolled credential form for a fictional account, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="downloads">Messages first, files afterwards</h2>
+            <p><strong>Login successful</strong> confirms authentication, not completion. Wait for messages to finish on the sign-in page. Once messages are saved and attachments begin, choose <strong>Download attachments in background</strong> to enter the reader, or stay until files finish.</p>
+            <details data-screen="android-download-sign-in"><summary>Sign-in attachment handoff: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-download-sign-in-light.png"><img src="images/android-download-sign-in-light.png" alt="Android real download handoff paused on fictional attachments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-download-sign-in-dark.png"><img src="images/android-download-sign-in-dark.png" alt="Android real download handoff paused on fictional attachments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <p>The reader's download strip and details show progress while you read/search. Only completed files are available offline. Keep OBK open: Android suspension or closing the app can interrupt downloads. If a file fails, already saved messages and completed files remain; refresh retries missing files. Account changes wait while the initial download is active.</p>
+            <details data-screen="android-download-reader"><summary>Reading during downloads: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-download-reader-light.png"><img src="images/android-download-reader-light.png" alt="Android reader with a live fictional attachment download strip, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-download-reader-dark.png"><img src="images/android-download-reader-dark.png" alt="Android reader with a live fictional attachment download strip, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="manage">Manage known accounts</h2>
+            <p>Open <strong>Manage accounts</strong> in the drawer. Each row shows the child, school, username, active status and whether its password is saved. <strong>Sign in</strong> opens that account's existing form. <strong>Add child</strong> stays at the bottom of the page. This page does not delete accounts or archives; selecting reading scope belongs to the <a href="android-messages.html#picker">child chooser</a>.</p>
+            <details data-screen="android-accounts"><summary>Manage accounts: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-accounts-light.png"><img src="images/android-accounts-light.png" alt="Android Manage accounts for fictional saved and unsaved passwords, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-accounts-dark.png"><img src="images/android-accounts-dark.png" alt="Android Manage accounts for fictional saved and unsaved passwords, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="forget">Forget a saved password without deleting messages</h2>
+            <p>Choose <strong>Forget password</strong> for an account that has one saved, then confirm. Cancel leaves it unchanged. Forgetting removes that password only; the account, messages and files stay available offline. The next synchronization may need a password again.</p>
+            <details data-screen="android-account-forget"><summary>Password-forgetting confirmation: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-account-forget-light.png"><img src="images/android-account-forget-light.png" alt="Android confirmation before forgetting a fictional saved password, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-account-forget-dark.png"><img src="images/android-account-forget-dark.png" alt="Android confirmation before forgetting a fictional saved password, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <p>The archive is app-private and protected through Android Keystore. Some indexes/metadata are not encrypted. Device backup is disabled; uninstalling deletes the app's local archive and encryption key. There is no cloud account/archive synchronization.</p>
+
+            <h2 id="scan">Scan a Windows account</h2>
+            <p>In Windows OBK, open <a href="windows-accounts.html#transfer"><strong>Settings &gt; Accounts &gt; Transfer to Android</strong></a> for an account with a saved password. On the Android sign-in page choose <strong>Scan from PC</strong>. Camera permission is requested at this point, not during ordinary manual sign-in. If denied, scanning cannot proceed; manual sign-in still works.</p>
+            <p>Point the camera at Windows' encrypted QR code. The scanner accepts OBK transfer codes, not an arbitrary QR login. If the PC has obscured the code, choose Show new code there. Back leaves scanning.</p>
+            <details data-screen="android-scan"><summary>QR scanner: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-scan-light.png"><img src="images/android-scan-light.png" alt="Android OBK QR scanner on an isolated emulator with no school data, light theme" loading="lazy"></a><figcaption>Light · emulator camera</figcaption></figure>
+                <figure><a href="images/android-scan-dark.png"><img src="images/android-scan-dark.png" alt="Android OBK QR scanner on an isolated emulator with no school data, dark theme" loading="lazy"></a><figcaption>Dark · emulator camera</figcaption></figure>
+            </div></details>
+
+            <h2 id="unlock">Enter the three words and review the imported form</h2>
+            <p>After scanning, enter the three words still shown on the PC and choose <strong>Unlock</strong>. Wrong words produce an error rather than saving credentials. Successful decryption returns to a prefilled sign-in form; review it and explicitly sign in to download the Android archive.</p>
+            <p>The transfer itself works offline and does not import Windows messages, attachments or local new-state markers. Real QR codes and unlock words are sensitive. The screenshots use an isolated fictional transfer; never use them as a real account code.</p>
+            <details data-screen="android-unlock"><summary>Transfer unlock page: light and dark screenshots</summary><div class="screenshots phone">
+                <figure><a href="images/android-unlock-light.png"><img src="images/android-unlock-light.png" alt="Android transfer unlock page with an empty three-word field for a fictional transfer, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/android-unlock-dark.png"><img src="images/android-unlock-dark.png" alt="Android transfer unlock page with an empty three-word field for a fictional transfer, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+            <footer class="page-footer"><p><a href="android.html">Android start</a> · <a href="android-messages.html">Read downloaded messages</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

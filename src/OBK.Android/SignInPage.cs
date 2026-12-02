@@ -8,7 +8,7 @@ internal sealed class SignInPage : ContentPage
 {
     private readonly ReaderSession session;
     private readonly Func<Login, Task> saved;
-    private readonly Entry url = new() { Placeholder = "https://your-school.bakalari.cz", Keyboard = Keyboard.Url };
+    private readonly Entry url = new() { Placeholder = AppStrings.SignInSchoolUrlPlaceholder, Keyboard = Keyboard.Url };
     private readonly Entry username = new() { Placeholder = AppStrings.SignInUsernamePlaceholder, IsTextPredictionEnabled = false };
     private readonly Entry password = new() { Placeholder = AppStrings.SignInPasswordPlaceholder, IsPassword = true, IsTextPredictionEnabled = false };
     private readonly Entry child = new() { Placeholder = AppStrings.SignInChildPlaceholder };

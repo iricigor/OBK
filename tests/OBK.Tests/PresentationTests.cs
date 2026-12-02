@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Documents;
@@ -228,7 +229,7 @@ public sealed class PresentationTests
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "excuses");
                     await WaitForFolderAsync();
                     Assert.Equal("sent-excuse", Assert.Single(vm.Messages).Message.Id);
-                    Assert.Equal(["noticeboard", "received", "sent", "excuses"], vm.Navigation.Select(f => f.Key));
+                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"], vm.Navigation.Select(f => f.Key));
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "noticeboard");
                     await WaitForFolderAsync();
                     Assert.Null(vm.SelectedMessage);
@@ -325,10 +326,15 @@ public sealed class PresentationTests
                     await theme.ToggleAsync();
                     Assert.Equal(Colors.White, ((SolidColorBrush)surface.Background).Color);
                     var settingsPath = Path.Combine(directory, "appearance.json");
+                    Assert.True(theme.MessageTranslationEnabled);
+                    await theme.SetMessageTranslationEnabledAsync(false);
                     Assert.False(theme.AlwaysRefreshAllChildren);
+                    Assert.Equal(0, theme.RefreshIntervalMinutes);
+                    await theme.SetRefreshIntervalAsync(240);
                     await theme.SetAlwaysRefreshAllChildrenAsync(true);
                     await theme.SetReadingSizeAsync("Large");
                     await theme.SetListDensityAsync("Compact");
+                    await theme.SetMarksArrangementAsync(MarksSort.Title, MarksGrouping.Child);
                     Assert.Equal(16.0, (double)application.Resources["ReaderBodySize"]);
                     Assert.Equal(new Thickness(12, 4, 12, 4), (Thickness)application.Resources["ListRowPadding"]);
                     var restored = new ThemeManager(settingsPath);
@@ -339,21 +345,65 @@ public sealed class PresentationTests
                             Source = restored, Mode = System.Windows.Data.BindingMode.OneWay
                         });
                     await restored.InitializeAsync();
+                    Assert.Equal(MarksSort.Title, restored.MarksSort);
+                    Assert.Equal(MarksGrouping.Child, restored.MarksGrouping);
+                    Assert.False(restored.MessageTranslationEnabled);
+                    Assert.False(restored.TranslationAvailable);
+                    await restored.SetMessageTranslationEnabledAsync(true);
+                    LanguageSettings.Apply("cs");
+                    Assert.True(restored.MessageTranslationEnabled);
+                    Assert.False(restored.TranslationAvailable);
+                    Assert.False(restored.TranslationSettingVisible);
+                    LanguageSettings.Apply("en");
+                    Assert.True(restored.TranslationAvailable);
                     Assert.True(restored.IsLargeText && restored.IsCompactList && restored.IsLight);
                     Assert.False(restored.AllChildren);
                     Assert.True(restored.AlwaysRefreshAllChildren);
+                    Assert.Equal(240, restored.RefreshIntervalMinutes);
+                    Assert.True(restored.GradeEstimation.Shared.Enabled);
+                    Assert.False(restored.GradeEstimation.PerChild);
+                    var gradeOwner = new Login("https://school.example", "grade-child");
+                    await theme.SetGradeEstimationAsync(theme.GradeEstimation.WithPerChild(true, [gradeOwner])
+                        .WithValue(gradeOwner, new(false, 0.25m)));
+                    await restored.InitializeAsync();
+                    Assert.Equal(new GradeEstimation(false, 0.25m), restored.GradeEstimation.Resolve(gradeOwner));
+                    Assert.False(restored.MessageTranslationEnabled);
+                    await restored.SetMessageTranslationEnabledAsync(true);
+                    await theme.InitializeAsync();
+                    Assert.Equal(new GradeEstimation(false, 0.25m), theme.GradeEstimation.Resolve(gradeOwner));
+                    Assert.True(theme.MessageTranslationEnabled);
+                    await theme.SetGradeEstimationAsync(theme.GradeEstimation.WithPerChild(false, []));
+                    await restored.InitializeAsync();
+                    Assert.True(restored.GradeEstimation.Resolve(gradeOwner).Enabled);
+                    Assert.Equal(0.25m, restored.GradeEstimation.Child(gradeOwner).Offset);
+                    await Task.WhenAll(theme.SetRefreshIntervalAsync(15), theme.SetRefreshIntervalAsync(60), theme.SetRefreshIntervalAsync(1440));
+                    await restored.InitializeAsync();
+                    Assert.Equal(1440, restored.RefreshIntervalMinutes);
                     Assert.True(refreshSetting.IsChecked);
                     await restored.SetAlwaysRefreshAllChildrenAsync(false);
                     await theme.InitializeAsync();
                     Assert.False(theme.AlwaysRefreshAllChildren);
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
                     await restored.InitializeAsync();
+                    Assert.Equal(MarksSort.Date, restored.MarksSort);
+                    Assert.Equal(MarksGrouping.None, restored.MarksGrouping);
+                    await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"MarksSort\":999}");
+                    await Assert.ThrowsAsync<ObkException>(() => restored.InitializeAsync());
+                    await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
+                    await restored.InitializeAsync();
                     Assert.True(restored.IsMediumText && restored.IsRelaxedList);
+                    Assert.True(restored.MessageTranslationEnabled);
                     Assert.Null(restored.AllChildren);
                     Assert.False(restored.AlwaysRefreshAllChildren);
+                    Assert.Equal(0, restored.RefreshIntervalMinutes);
+                    Assert.Equal(0.50m, restored.GradeEstimation.Shared.Offset);
+                    Assert.False(restored.GradeEstimation.PerChild);
                     Assert.False(refreshSetting.IsChecked);
                     Assert.Equal(14.0, (double)application.Resources["ReaderBodySize"]);
                     await Assert.ThrowsAsync<ObkException>(() => restored.SetReadingSizeAsync("huge"));
+                    await Assert.ThrowsAsync<ObkException>(() => restored.SetRefreshIntervalAsync(5));
+                    await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"RefreshIntervalMinutes\":5}");
+                    await Assert.ThrowsAsync<ObkException>(() => restored.InitializeAsync());
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"invalid\"}");
                     await Assert.ThrowsAsync<ObkException>(() => theme.InitializeAsync());
                     window.Close();
@@ -365,11 +415,242 @@ public sealed class PresentationTests
                     application.Resources["VisibleIf"] = new BooleanVisibilityConverter();
                     application.Resources["AnyTrue"] = new AnyTrueConverter();
                     application.Resources["ThemeBrush"] = new ThemeBrushConverter();
-                    var main = new MainWindow(store, showLogin: false, enableUpdates: false);
+                    var wrapReader = new RichTextBox
+                    {
+                        IsReadOnly = true, IsDocumentEnabled = true, BorderThickness = new Thickness(0),
+                        Padding = new Thickness(0), VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
+                    };
+                    var wrapWindow = new Window { Width = 450, Height = 280, Content = wrapReader };
+                    try
+                    {
+                        var longBody = string.Join(" ", Enumerable.Repeat("Fictional school trip arrangements.", 12));
+                        MessageDocument.SetParts(wrapReader, [new(longBody, false, false, false, false)]);
+                        MessageDocument.SetTranslationCommand(wrapReader, new RelayCommand(_ => { }));
+                        MessageDocument.SetShowTranslation(wrapReader, true);
+                        wrapWindow.Show();
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        wrapWindow.UpdateLayout();
+                        var paragraph = Assert.IsType<Paragraph>(wrapReader.Document.Blocks.FirstBlock);
+                        var floater = Assert.IsType<Floater>(paragraph.Inlines.FirstInline);
+                        var action = Assert.IsType<Button>(Assert.IsType<BlockUIContainer>(floater.Blocks.FirstBlock).Child);
+                        Assert.Equal(HorizontalAlignment.Right, floater.HorizontalAlignment);
+                        Assert.Equal(SharedStrings.TranslationAction, AutomationProperties.GetName(action));
+                        Assert.True(action.Focus());
+                        var buttonPosition = action.TranslatePoint(new Point(0, 0), wrapReader);
+                        var run = Assert.IsType<Run>(paragraph.Inlines.LastInline);
+                        var rectangles = Enumerable.Range(0, longBody.Length)
+                            .Select(index => run.ContentStart.GetPositionAtOffset(index)!.GetCharacterRect(LogicalDirection.Forward))
+                            .Where(rect => !rect.IsEmpty).ToArray();
+                        var beside = rectangles.Where(rect => rect.Top < buttonPosition.Y + action.ActualHeight).ToArray();
+                        var below = rectangles.Where(rect => rect.Top >= buttonPosition.Y + action.ActualHeight + 10).ToArray();
+                        Assert.NotEmpty(beside);
+                        Assert.NotEmpty(below);
+                        Assert.All(beside, rect => Assert.True(rect.Right <= buttonPosition.X, "Text must not overlap the floated action."));
+                        Assert.Contains(below, rect => rect.Right > buttonPosition.X + 20);
+                        var consent = new TranslationWindow(wrapWindow, "Dobrý den");
+                        Assert.NotNull(consent.Request);
+                        Assert.Contains("tl=en", consent.Request.Destination.Query);
+                        Assert.False(((Button)consent.FindName("OpenButton")).IsDefault);
+                        Assert.Equal(Visibility.Collapsed, ((TextBlock)consent.FindName("LongMessageNotice")).Visibility);
+                        var target = (ComboBox)consent.FindName("TargetLanguage");
+                        target.SelectedValue = "uk";
+                        Assert.Contains("tl=uk", consent.Request.Destination.Query);
+                        var longConsent = new TranslationWindow(wrapWindow, new string('ě', 400));
+                        Assert.True(longConsent.Request!.RequiresCopy);
+                        Assert.Equal(Visibility.Visible, ((TextBlock)longConsent.FindName("LongMessageNotice")).Visibility);
+                        Assert.Equal(SharedStrings.TranslationCopyOpen, ((TextBlock)longConsent.FindName("OpenLabel")).Text);
+                        MessageDocument.SetShowTranslation(wrapReader, false);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        Assert.IsType<Run>(Assert.IsType<Paragraph>(wrapReader.Document.Blocks.FirstBlock).Inlines.FirstInline);
+                        Assert.Contains(longBody, new TextRange(wrapReader.Document.ContentStart, wrapReader.Document.ContentEnd).Text);
+                    }
+                    finally { wrapWindow.Close(); }
+                    // Native popups clamp to the monitor, so keep the geometry fixture on screen.
+                    var workArea = SystemParameters.WorkArea;
+                    var main = new MainWindow(store, showLogin: false, enableUpdates: false)
+                    {
+                        Left = workArea.Left, Top = workArea.Top,
+                        Width = Math.Min(1000, workArea.Width), Height = Math.Min(700, workArea.Height)
+                    };
                     try
                     {
                         main.Show();
                         await main.InitializeAsync();
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        var gradeSection = (Expander)main.FindName("GradeEstimationSection");
+                        var gradeRows = (ItemsControl)main.FindName("GradeSettingsRows");
+                        var gradePerChild = (CheckBox)main.FindName("GradePerChildSwitch");
+                        TextBox GradeBox(GradeEstimationRow row) =>
+                            Assert.Single(Within<TextBox>(gradeRows), box => ReferenceEquals(box.DataContext, row));
+                        main.ViewModel.OpenSettingsCommand.Execute(null);
+                        Assert.False(gradeSection.IsExpanded);
+                        gradeSection.IsExpanded = true;
+                        Assert.True(main.ViewModel.GradeEnabled);
+                        main.UpdateLayout();
+                        var sharedRow = Assert.Single(main.ViewModel.GradeRows);
+                        var sharedBox = GradeBox(sharedRow);
+                        Assert.Equal("0.50", sharedBox.Text);
+                        Assert.Equal(28, sharedBox.ActualHeight);
+                        Assert.InRange(((StackPanel)sharedBox.Parent).ActualWidth, 120, 132);
+                        async Task FinishGradeCommandAsync(ICommand command)
+                        {
+                            for (var attempt = 0; attempt < 100 && !command.CanExecute(null); attempt++)
+                                await Task.Delay(20);
+                            Assert.True(command.CanExecute(null));
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        }
+                        main.ViewModel.ToggleGradePerChildCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradePerChildCommand);
+                        Assert.True(main.ViewModel.GradePerChild);
+                        Assert.Equal(main.ViewModel.Accounts.Count, gradeRows.Items.Count);
+                        Assert.True(gradeRows.Items.Count >= 2);
+                        var firstRow = main.ViewModel.GradeRows[0];
+                        var otherRow = main.ViewModel.GradeRows[1];
+                        var gradeOffsetBox = GradeBox(firstRow);
+                        foreach (var row in main.ViewModel.GradeRows)
+                            Assert.Contains(Within<TextBlock>(gradeRows), text => text.Text == row.Name);
+                        await Assert.ThrowsAsync<ObkException>(() => firstRow.CommitOffsetAsync("1.00"));
+                        Assert.True(firstRow.HasError);
+                        Assert.False(otherRow.HasError);
+                        Assert.True(gradeOffsetBox.Focus());
+                        gradeOffsetBox.SetCurrentValue(TextBox.TextProperty, "0,01");
+                        Assert.True(GradeBox(otherRow).Focus());
+                        for (var attempt = 0; attempt < 100 &&
+                            main.ViewModel.Theme.GradeEstimation.Child(firstRow.Owner!).Offset != 0.01m; attempt++)
+                            await Task.Delay(20);
+                        Assert.Equal(0.01m, main.ViewModel.Theme.GradeEstimation.Child(firstRow.Owner!).Offset);
+                        Assert.False(firstRow.HasError);
+                        Assert.False(firstRow.DecreaseCommand.CanExecute(null));
+                        firstRow.IncreaseCommand.Execute(null);
+                        await FinishGradeCommandAsync(firstRow.IncreaseCommand);
+                        Assert.Equal("0.02", gradeOffsetBox.Text);
+                        Assert.Same(firstRow, main.ViewModel.GradeRows[0]);
+                        Assert.Same(gradeOffsetBox, GradeBox(firstRow));
+                        Assert.Equal("0.50", GradeBox(otherRow).Text);
+                        await firstRow.CommitOffsetAsync("0.99");
+                        Assert.False(firstRow.IncreaseCommand.CanExecute(null));
+                        otherRow.ToggleCommand.Execute(null);
+                        await FinishGradeCommandAsync(otherRow.ToggleCommand);
+                        Assert.False(GradeBox(otherRow).IsEnabled);
+                        Assert.True(gradeOffsetBox.IsEnabled);
+                        main.ViewModel.ToggleGradeEstimationCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradeEstimationCommand);
+                        Assert.False(gradeOffsetBox.IsEnabled);
+                        Assert.False(gradePerChild.IsEnabled);
+                        Assert.True(main.ViewModel.GradePerChild);
+                        Assert.False(main.ViewModel.ToggleGradePerChildCommand.CanExecute(null));
+                        Assert.All(main.ViewModel.GradeRows, row =>
+                        {
+                            Assert.False(row.ToggleCommand.CanExecute(null));
+                            Assert.False(row.IncreaseCommand.CanExecute(null));
+                            Assert.False(main.ViewModel.Theme.GradeEstimation.Resolve(row.Owner!).Enabled);
+                        });
+                        main.ViewModel.ToggleGradeEstimationCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradeEstimationCommand);
+                        Assert.True(gradeOffsetBox.IsEnabled);
+                        Assert.False(GradeBox(otherRow).IsEnabled);
+                        Assert.Equal("0.99", gradeOffsetBox.Text);
+                        main.ViewModel.ToggleGradePerChildCommand.Execute(null);
+                        await FinishGradeCommandAsync(main.ViewModel.ToggleGradePerChildCommand);
+                        Assert.Same(sharedRow, Assert.Single(main.ViewModel.GradeRows));
+                        Assert.True(GradeBox(sharedRow).IsEnabled);
+                        Assert.Equal("0.50", GradeBox(sharedRow).Text);
+                        Assert.Equal(0.99m, main.ViewModel.Theme.GradeEstimation.Child(firstRow.Owner!).Offset);
+                        await main.ViewModel.Theme.SetGradeEstimationAsync(new());
+                        main.ViewModel.CloseSettingsCommand.Execute(null);
+                        gradeSection.IsExpanded = false;
+                        async Task AssertTitleBarRefreshAsync(MainWindow window, bool checkSync = false)
+                        {
+                            var button = (Button)window.FindName("SyncButton");
+                            var label = (TextBlock)window.FindName("SyncLabel");
+                            var title = (TextBlock)window.FindName("ApplicationTitle");
+                            var language = (Button)window.FindName("LanguageButton");
+                            var actions = Assert.IsType<StackPanel>(button.Parent);
+                            Assert.Same(window.ViewModel.RefreshCommand, button.Command);
+                            Assert.True(System.Windows.Shell.WindowChrome.GetIsHitTestVisibleInChrome(actions));
+                            Assert.Equal(actions.Children.IndexOf(button) + 1, actions.Children.IndexOf(language));
+                            Assert.Single(Within<Button>(window), candidate => candidate.Command == window.ViewModel.RefreshCommand);
+                            Assert.DoesNotContain(Within<Button>((MarksView)window.FindName("MarksPage")),
+                                candidate => candidate.Command == window.ViewModel.Marks.RefreshCommand);
+                            Assert.Equal(OBK.App.Localization.AppStrings.MainRefresh, label.Text);
+                            Assert.Equal(label.Text, AutomationProperties.GetName(button));
+                            var width = window.Width;
+                            window.Width = window.MinWidth;
+                            window.UpdateLayout();
+                            var position = button.TranslatePoint(new Point(), window);
+                            Assert.InRange(position.Y, 0, 40 - button.ActualHeight);
+                            Assert.True(title.TranslatePoint(new Point(title.ActualWidth, 0), window).X < position.X);
+                            Assert.True(position.X + button.ActualWidth <= language.TranslatePoint(new Point(), window).X);
+                            Assert.True(label.ActualWidth >= label.DesiredSize.Width);
+                            Assert.True(button.Focus());
+                            Assert.True(button.IsKeyboardFocused);
+                            if (checkSync)
+                            {
+                                var folder = window.ViewModel.SelectedFolder;
+                                window.ViewModel.SelectedFolder = window.ViewModel.Navigation.Single(item => item.Key == "marks");
+                                await window.ViewModel.FolderReady;
+                                var requestPassword = window.ViewModel.RequestMarksPassword;
+                                var password = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+                                window.ViewModel.RequestMarksPassword = _ => password.Task;
+                                var refresh = window.ViewModel.RefreshAllAsync();
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                Assert.False(button.IsEnabled);
+                                Assert.Equal(OBK.App.Localization.AppStrings.MainRefreshing, label.Text);
+                                Assert.Equal(label.Text, AutomationProperties.GetName(button));
+                                Assert.True(((TextBlock)window.FindName("SyncIcon")).RenderTransform.HasAnimatedProperties);
+                                password.SetResult(null);
+                                await refresh;
+                                window.ViewModel.RequestMarksPassword = requestPassword;
+                                window.ViewModel.SelectedFolder = folder;
+                                await window.ViewModel.FolderReady;
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                Assert.True(button.IsEnabled);
+                                Assert.Equal(OBK.App.Localization.AppStrings.MainRefresh, label.Text);
+                                await Task.Delay(50);
+                                Assert.Equal(0, ((RotateTransform)((TextBlock)window.FindName("SyncIcon")).RenderTransform).Angle);
+                            }
+                            window.Width = width;
+                            window.UpdateLayout();
+                        }
+                        await AssertTitleBarRefreshAsync(main, checkSync: true);
+                        var listTitle = (TextBlock)main.FindName("ListTitle");
+                        var folderCount = (TextBlock)main.FindName("FolderCountText");
+                        var listCaption = (TextBlock)main.FindName("ListCaption");
+                        Assert.Same(listTitle.Parent, folderCount.Parent);
+                        Assert.Equal(main.ViewModel.FolderCount, folderCount.Text);
+                        Assert.Equal(main.ViewModel.FolderDetails, listCaption.Text);
+                        Assert.True(folderCount.TranslatePoint(new Point(), main).X > listTitle.TranslatePoint(new Point(), main).X);
+                        Assert.Equal(listTitle.TranslatePoint(new Point(0, listTitle.ActualHeight / 2), main).Y,
+                            folderCount.TranslatePoint(new Point(0, folderCount.ActualHeight / 2), main).Y, precision: 1);
+                        var intervalBox = (ComboBox)main.FindName("RefreshIntervalBox");
+                        var automaticTimer = (DispatcherTimer)typeof(MainWindow)
+                            .GetField("automaticRefresh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                            .GetValue(main)!;
+                        Assert.Equal(0, intervalBox.SelectedValue);
+                        Assert.False(automaticTimer.IsEnabled);
+                        foreach (var minutes in new[] { 15, 30, 60, 240, 1440 })
+                        {
+                            await main.ViewModel.Theme.SetRefreshIntervalAsync(minutes);
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.Equal(minutes, intervalBox.SelectedValue);
+                            Assert.Equal(TimeSpan.FromMinutes(minutes), automaticTimer.Interval);
+                            Assert.True(automaticTimer.IsEnabled);
+                        }
+                        Assert.Empty(store.RememberedLogins());
+                        var tickCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                        void RefreshCompleted(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+                        {
+                            if (args.PropertyName == nameof(MainViewModel.IsSyncing) && !main.ViewModel.IsSyncing)
+                                tickCompleted.TrySetResult();
+                        }
+                        main.ViewModel.PropertyChanged += RefreshCompleted;
+                        automaticTimer.Interval = TimeSpan.FromMilliseconds(50);
+                        await tickCompleted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                        main.ViewModel.PropertyChanged -= RefreshCompleted;
+                        Assert.Contains("Sign in needed", main.ViewModel.Status);
+                        intervalBox.SelectedValue = 0;
+                        Assert.Equal(0, main.ViewModel.Theme.RefreshIntervalMinutes);
+                        Assert.False(automaticTimer.IsEnabled);
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         void AssertRepositoryLink()
                         {
@@ -387,6 +668,47 @@ public sealed class PresentationTests
                             main.ViewModel.CloseSettingsCommand.Execute(null);
                         }
                         AssertRepositoryLink();
+                        async Task AssertHelpMenuAsync()
+                        {
+                            await main.ViewModel.FolderReady;
+                            await main.ViewModel.MessageReady;
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            var button = (Button)main.FindName("HelpButton");
+                            var status = (TextBlock)main.FindName("Status");
+                            var version = (TextBlock)main.FindName("UpdateText");
+                            var statusBounds = status.TransformToAncestor(main).TransformBounds(new Rect(status.RenderSize));
+                            Assert.True(status.ActualWidth > 0);
+                            Assert.True(button.TransformToAncestor(main).Transform(new Point()).X >
+                                version.TransformToAncestor(main).Transform(new Point(version.ActualWidth, 0)).X);
+                            Assert.Equal(SharedStrings.HelpMenuName, AutomationProperties.GetName(button));
+                            Assert.True(button.Focus());
+                            ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            var menu = button.ContextMenu;
+                            Assert.True(menu.IsOpen);
+                            Assert.True(menu.IsKeyboardFocusWithin);
+                            var actions = menu.Items.OfType<MenuItem>().ToArray();
+                            Assert.Equal([HelpLinks.WindowsGuide, HelpLinks.Feedback], actions.Select(item => item.Tag));
+                            Assert.Equal([SharedStrings.HelpGetHelp, SharedStrings.HelpFeedback],
+                                actions.Select(AutomationProperties.GetName));
+                            Assert.True(menu.PointToScreen(new Point(0, menu.ActualHeight)).Y <=
+                                button.PointToScreen(new Point()).Y);
+                            Assert.InRange(menu.PointToScreen(new Point(menu.ActualWidth, 0)).X -
+                                button.PointToScreen(new Point(button.ActualWidth, 0)).X, -2, 2);
+                            Assert.Equal(((SolidColorBrush)main.FindResource("Surface")).Color,
+                                ((SolidColorBrush)menu.Background).Color);
+                            var background = ((SolidColorBrush)menu.Background).Color;
+                            foreach (var text in Within<TextBlock>(menu).Where(text => text.FontFamily.Source == "Segoe UI"))
+                                Assert.True(Contrast(((SolidColorBrush)text.Foreground).Color, background) >= 4.5);
+                            menu.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(menu),
+                                Environment.TickCount, Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent });
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.False(menu.IsOpen);
+                            Assert.True(button.IsKeyboardFocused);
+                            Assert.Equal(statusBounds, status.TransformToAncestor(main).TransformBounds(new Rect(status.RenderSize)));
+                        }
+                        await AssertHelpMenuAsync();
 
                         // Two children open together by default: badges, owner avatars, and opening only by user action.
                         await Task.Run(() =>
@@ -430,6 +752,68 @@ public sealed class PresentationTests
                                 foreach (var nested in Within<T>(child)) yield return nested;
                             }
                         }
+                        var originalNavigationExpanded = main.ViewModel.NavigationExpanded;
+                        var originalTheme = main.ViewModel.Theme.IsDark;
+                        foreach (var dark in new[] { false, true })
+                        foreach (var expanded in new[] { true, false })
+                        {
+                            main.ViewModel.Theme.Apply(dark ? "Dark" : "Light");
+                            main.ViewModel.NavigationExpanded = expanded;
+                            main.UpdateLayout();
+                            var navigationRows = Within<ListBoxItem>(folderList).ToArray();
+                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"],
+                                navigationRows.Select(row => ((FolderRow)row.DataContext).Key));
+                            var dividers = Within<Border>(folderList)
+                                .Where(border => border.Name == "NavigationDivider" && border.IsVisible).ToArray();
+                            Assert.Equal(2, dividers.Length);
+                            foreach (var divider in dividers)
+                            {
+                                Assert.False(divider.Focusable);
+                                Assert.False(divider.IsHitTestVisible);
+                                Assert.True(divider.ActualWidth > 12);
+                                Assert.Equal(((SolidColorBrush)main.FindResource("Stroke")).Color,
+                                    ((SolidColorBrush)divider.Background).Color);
+                                var hit = main.InputHitTest(divider.TranslatePoint(
+                                    new Point(divider.ActualWidth / 2, divider.ActualHeight / 2), main));
+                                Assert.DoesNotContain(navigationRows,
+                                    row => hit is DependencyObject source && row.IsAncestorOf(source));
+                            }
+                            for (var index = 1; index < navigationRows.Length; index++)
+                            {
+                                var gap = navigationRows[index].TranslatePoint(new Point(), folderList).Y -
+                                    navigationRows[index - 1].TranslatePoint(
+                                        new Point(0, navigationRows[index - 1].ActualHeight), folderList).Y;
+                                if (index is 1 or 4) Assert.True(gap >= 24, "Distinct navigation groups need breathing room.");
+                                else Assert.InRange(gap, 0, 4);
+                            }
+                            Assert.Same(main.ViewModel.SelectedFolder, folderList.SelectedItem);
+                            Assert.Equal(36, inbox.ActualHeight);
+                        }
+                        main.ViewModel.NavigationExpanded = originalNavigationExpanded;
+                        main.ViewModel.Theme.Apply(originalTheme ? "Dark" : "Light");
+                        main.UpdateLayout();
+                        foreach (var (from, to, key) in new[]
+                        {
+                            ("noticeboard", "received", Key.Down),
+                            ("excuses", "marks", Key.Down),
+                            ("marks", "excuses", Key.Up)
+                        })
+                        {
+                            folderList.SelectedItem = main.ViewModel.Navigation.Single(folder => folder.Key == from);
+                            await main.ViewModel.FolderReady;
+                            main.UpdateLayout();
+                            var row = Item(folderList, folderList.SelectedItem);
+                            Assert.True(row.Focus());
+                            row.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(row),
+                                Environment.TickCount, key) { RoutedEvent = Keyboard.KeyDownEvent });
+                            Assert.Equal(to, main.ViewModel.SelectedFolder!.Key);
+                            await main.ViewModel.FolderReady;
+                        }
+                        folderList.SelectedItem = main.ViewModel.Navigation.Single(folder => folder.Key == "received");
+                        await main.ViewModel.FolderReady;
+                        await main.ViewModel.MessageReady;
+                        main.UpdateLayout();
+                        fresher = NewRow("fresher");
                         var freshRow = (MessageRow)fresher.DataContext;
                         var date = Within<TextBlock>(fresher).Single(text => text.Text == freshRow.ShortSent);
                         Assert.Equal(((SolidColorBrush)main.FindResource("Accent")).Color, ((SolidColorBrush)date.Foreground).Color);
@@ -589,6 +973,7 @@ public sealed class PresentationTests
                         {
                             main.ViewModel.Theme.Apply(mode);
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            await AssertHelpMenuAsync();
                             main.UpdateLayout();
                             var rows = RowContainers(messageList).ToArray();
                             Assert.Equal(2, rows.Length);
@@ -629,10 +1014,396 @@ public sealed class PresentationTests
                             Assert.Equal(accent.Color, ((SolidColorBrush)chrome.BorderBrush).Color);
                             Assert.True(Contrast(accent.Color, ((SolidColorBrush)band.Background).Color) >= 3);
                         }
+                        var previousDensity = main.ViewModel.Theme.ListDensity;
+                        var previousReadingSize = main.ViewModel.Theme.ReadingSize;
+                        await main.ViewModel.Theme.SetReadingSizeAsync("Medium");
+                        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+                        await main.ViewModel.ActivateAccountAsync("https://school.example", "reader-shades");
+                        var marksList = (ListBox)((MarksView)main.FindName("MarksPage")).FindName("MarksList");
+                        var heights = new Dictionary<string, double>();
+                        foreach (var density in new[] { "Relaxed", "Compact" })
+                        {
+                            await main.ViewModel.Theme.SetListDensityAsync(density);
+                            main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "received");
+                            await main.ViewModel.FolderReady;
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            var messageHeight = RowContainers(messageList).First().ActualHeight;
+                            main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "marks");
+                            await main.ViewModel.FolderReady;
+                            Assert.Equal(9, main.ViewModel.Marks.TotalCount);
+                            var marksPage = (MarksView)main.FindName("MarksPage");
+                            var marksTitle = (TextBlock)marksPage.FindName("MarksTitleText");
+                            var marksTitleLink = (Button)marksPage.FindName("MarksTitleLink");
+                            var marksCount = (TextBlock)marksPage.FindName("MarksCountText");
+                            main.UpdateLayout();
+                            var marksSearch = (TextBox)marksPage.FindName("MarksSearchBox");
+                            var messageSearch = (TextBox)main.FindName("SearchBox");
+                            Assert.Equal(messageSearch.Padding, marksSearch.Padding);
+                            Assert.Equal(messageSearch.ActualHeight, marksSearch.ActualHeight, precision: 1);
+                            Assert.Equal("9 assessments", marksCount.Text);
+                            Assert.Same(marksTitleLink.Parent, marksCount.Parent);
+                            Assert.True(marksCount.TranslatePoint(new Point(), main).X > marksTitle.TranslatePoint(new Point(), main).X);
+                            Assert.Equal(marksTitle.TranslatePoint(new Point(0, marksTitle.ActualHeight / 2), main).Y,
+                                marksCount.TranslatePoint(new Point(0, marksCount.ActualHeight / 2), main).Y, precision: 1);
+                            foreach (var recent in new[] { false, true })
+                            {
+                                main.ViewModel.Marks.IsRecent = recent;
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                main.UpdateLayout();
+                                var rows = RowContainers(marksList).ToArray();
+                                Assert.NotEmpty(rows);
+                                Assert.All(rows, row => Assert.Equal(messageHeight, row.ActualHeight, precision: 1));
+                                Assert.All(rows, row => Assert.DoesNotContain(Within<Border>(row), avatar => avatar.Width == 24 && avatar.IsVisible));
+                                Assert.All(rows, row => Assert.DoesNotContain(Within<TextBlock>(row), text => text.Text == SharedStrings.MarksNew));
+                                var striped = rows.First(row => ((MarksEntry)row.DataContext).IsAlternate);
+                                Assert.Equal(((SolidColorBrush)main.FindResource("ListAlternateSurface")).Color,
+                                    ((SolidColorBrush)striped.Background).Color);
+                                main.ViewModel.Marks.SelectedEntry = (MarksEntry)rows[0].DataContext;
+                                main.UpdateLayout();
+                                var chrome = (Border)rows[0].Template.FindName("Chrome", rows[0]);
+                                Assert.Equal(((SolidColorBrush)main.FindResource("Selection")).Color, ((SolidColorBrush)chrome.Background).Color);
+                                Assert.Contains(Within<TextBlock>(rows[0]), text => text.Text == ((MarksEntry)rows[0].DataContext).Value &&
+                                    text.FontSize == (double)application.Resources["ListSubjectSize"]);
+                                heights[density] = rows[0].ActualHeight;
+                            }
+                        }
+                        Assert.True(heights["Compact"] < heights["Relaxed"]);
+                        var compactPage = (MarksView)main.FindName("MarksPage");
+                        var marksBinding = Assert.IsType<System.Windows.Data.Binding>(
+                            System.Windows.Data.BindingOperations.GetBindingBase(compactPage, FrameworkElement.DataContextProperty));
+                        var previousHeight = main.Height;
+                        var previousWidth = main.Width;
+                        var previousRecent = main.ViewModel.Marks.IsRecent;
+                        var messageColumn = Assert.IsType<ColumnDefinition>(main.FindName("MessageColumn"));
+                        var previousColumn = messageColumn.Width;
+                        var compactScope = new[]
+                        {
+                            new Login("https://layout.example", "one", ChildName: "Fictional pupil with a deliberately long name"),
+                            new Login("https://layout.example", "two", ChildName: "Second pupil"),
+                            new Login("https://layout.example", "three", ChildName: "Third pupil")
+                        };
+                        foreach (var owner in compactScope)
+                            store.SaveMarks(owner.Url, owner.Username, new(new MarksData
+                            {
+                                Subjects = new[] { "English", "Mathematics" }.Select(subject => new SubjectMarks
+                                {
+                                    Subject = new() { Id = subject, Name = subject }, AverageText = "2",
+                                    Marks = [new()
+                                    {
+                                        Id = "assessment", SubjectId = subject, Caption = "Fictional assessment",
+                                        MarkText = "2", Weight = 1, MarkDate = "2026-11-27T12:00:00Z", EditDate = "2026-11-27T12:00:00Z"
+                                    }]
+                                }).ToList()
+                            }, null));
+                        var compactModel = new MarksViewModel(store, error => throw new Exception(error),
+                            () => Task.CompletedTask, () => true);
+                        await compactModel.LoadAsync(compactScope);
+                        try
+                        {
+                            compactPage.DataContext = compactModel;
+                            main.Height = 640;
+                            main.Width = 1000;
+                            messageColumn.Width = new GridLength(340);
+                            await main.ViewModel.Theme.SetListDensityAsync("Relaxed");
+                            foreach (var mode in new[] { "Light", "Dark" })
+                            {
+                                main.ViewModel.Theme.Apply(mode);
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                main.UpdateLayout();
+                                var links = (ItemsControl)compactPage.FindName("ChildOverviewLinks");
+                                var summaries = Within<Button>(links).Where(button => button.DataContext is ChildMarksOverview).ToArray();
+                                Assert.Equal(3, summaries.Length);
+                                Assert.All(summaries, summary =>
+                                {
+                                    Assert.InRange(summary.ActualHeight, 32, 64);
+                                    var header = Assert.IsType<Grid>(Assert.IsType<StackPanel>(summary.Content).Children[0]);
+                                    var name = Assert.IsType<TextBlock>(header.Children[0]);
+                                    var action = Assert.IsType<TextBlock>(header.Children[1]);
+                                    Assert.Equal(SharedStrings.MarksShowOverview, action.Text);
+                                    Assert.Equal(name.TranslatePoint(new Point(), summary).Y, action.TranslatePoint(new Point(), summary).Y, precision: 1);
+                                    Assert.True(action.TranslatePoint(new Point(), summary).X > name.TranslatePoint(new Point(), summary).X);
+                                    Assert.True(action.TranslatePoint(new Point(action.ActualWidth, 0), header).X <= header.ActualWidth);
+                                });
+                                var status = (TextBlock)compactPage.FindName("MarksStatus");
+                                Assert.Equal(Visibility.Collapsed, status.Visibility);
+                                var tabs = (StackPanel)compactPage.FindName("MarksTabs");
+                                var searchBox = (TextBox)compactPage.FindName("MarksSearchBox");
+                                Assert.InRange(tabs.TranslatePoint(new Point(), compactPage).Y -
+                                    searchBox.TranslatePoint(new Point(0, searchBox.ActualHeight), compactPage).Y, 0, 6);
+                                var lastGauge = Within<GradeChartView>(summaries[^1]).Last();
+                                var compactFirstRow = RowContainers(marksList).First();
+                                Assert.InRange(compactFirstRow.TranslatePoint(new Point(), compactPage).Y -
+                                    lastGauge.TranslatePoint(new Point(0, lastGauge.ActualHeight), compactPage).Y, 0, 16);
+                                Assert.True(marksList.ActualHeight >= 4 * compactFirstRow.ActualHeight,
+                                    $"List height {marksList.ActualHeight}, row height {compactFirstRow.ActualHeight}, summaries height {links.ActualHeight}.");
+                                compactModel.Status = "Fictional refresh status";
+                                main.UpdateLayout();
+                                Assert.True(status.IsVisible);
+                                Assert.Equal(compactModel.Status, status.Text);
+                                compactModel.Status = "";
+                            }
+                        }
+                        finally
+                        {
+                            compactPage.SetBinding(FrameworkElement.DataContextProperty, marksBinding);
+                            main.Height = previousHeight;
+                            main.Width = previousWidth;
+                            messageColumn.Width = previousColumn;
+                            await main.ViewModel.Theme.SetListDensityAsync("Compact");
+                            main.UpdateLayout();
+                            main.ViewModel.Marks.IsRecent = previousRecent;
+                        }
+                        main.ViewModel.Marks.Grouping = MarksGrouping.Subject;
+                        main.ViewModel.Marks.Sort = MarksSort.Title;
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        var groupedHeaders = Within<ToggleButton>(marksList).Where(toggle => toggle.Name == "GroupHeader").ToArray();
+                        Assert.NotEmpty(groupedHeaders);
+                        Assert.All(groupedHeaders, header => Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(header))));
+                        var groupHeader = groupedHeaders[0];
+                        var groupItems = (ItemsPresenter)((GroupItem)groupHeader.TemplatedParent).Template.FindName("GroupItems", (GroupItem)groupHeader.TemplatedParent);
+                        var selectedBeforeCollapse = main.ViewModel.Marks.SelectedAssessment;
+                        groupHeader.IsChecked = false;
+                        main.UpdateLayout();
+                        Assert.Equal(Visibility.Collapsed, groupItems.Visibility);
+                        Assert.Same(selectedBeforeCollapse, main.ViewModel.Marks.SelectedAssessment);
+                        groupHeader.IsChecked = true;
+                        main.UpdateLayout();
+                        Assert.Equal(Visibility.Visible, groupItems.Visibility);
+                        main.ViewModel.Marks.Grouping = MarksGrouping.None;
+                        main.ViewModel.Marks.Sort = MarksSort.Date;
+                        var marksView = (MarksView)main.FindName("MarksPage");
+                        var barsToggle = (ToggleButton)marksView.FindName("BarsToggle");
+                        var graphToggle = (ToggleButton)marksView.FindName("GraphToggle");
+                        var barsChart = (GradeChartView)marksView.FindName("AssessmentBars");
+                        var historyChart = (GradeChartView)marksView.FindName("AverageHistory");
+                        var assessmentsScroll = (ScrollViewer)marksView.FindName("AssessmentsScroll");
+                        Assert.DoesNotContain(barsChart, Within<GradeChartView>(assessmentsScroll));
+                        Assert.DoesNotContain(historyChart, Within<GradeChartView>(assessmentsScroll));
+                        Assert.DoesNotContain(barsToggle, Within<ToggleButton>(assessmentsScroll));
+                        Assert.DoesNotContain(graphToggle, Within<ToggleButton>(assessmentsScroll));
+                        var marksVm = main.ViewModel.Marks;
+                        marksVm.IsRecent = false;
+                        marksVm.ShowGraph = true;
+                        marksVm.Search = "2";
+                        var preservedRows = marksVm.Entries;
+                        var unreadBeforeOverview = marksVm.NewCount;
+                        marksView.Height = 320;
+                        foreach (var mode in new[] { "Light", "Dark" })
+                        {
+                            main.ViewModel.Theme.Apply(mode);
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            var listScroll = Within<ScrollViewer>(marksList).First();
+                            Assert.True(listScroll.ScrollableHeight > 0);
+                            listScroll.ScrollToVerticalOffset(listScroll.ScrollableHeight);
+                            main.UpdateLayout();
+                            var offset = listScroll.VerticalOffset;
+                            var links = (ItemsControl)marksView.FindName("ChildOverviewLinks");
+                            var summary = Within<Button>(links).Single();
+                            Assert.True(summary.Focus());
+                            Assert.True(summary.IsKeyboardFocused);
+                            var summaryPeer = new ButtonAutomationPeer(summary);
+                            Assert.Contains(SharedStrings.MarksShowOverview, summaryPeer.GetName());
+                            ((IInvokeProvider)summaryPeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(listScroll.VerticalOffset, offset);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.Equal(SharedStrings.MarksChildOverview.Replace("{0}", marksVm.ChildOverviews.Single().Label),
+                                ((TextBlock)marksView.FindName("OverviewHeading")).Text);
+                            var overviewCharts = (ItemsControl)marksView.FindName("ChildWideCharts");
+                            var childChart = Assert.Single(marksVm.OverviewCharts);
+                            var overviewGraph = Within<GradeChartView>(overviewCharts).Single(chart => chart.Mode == GradeChartMode.History);
+                            Assert.Same(childChart.History, overviewGraph.History);
+                            Assert.Same(childChart.Bars, Within<GradeChartView>(overviewCharts)
+                                .Single(chart => chart.Mode == GradeChartMode.Timeline).Grades);
+                            var overviewScroll = (ScrollViewer)marksView.FindName("OverviewSubjectsScroll");
+                            Assert.DoesNotContain(overviewGraph, Within<GradeChartView>(overviewScroll));
+                            Assert.Equal(GradeChart.HistoryHeight, overviewGraph.ActualHeight);
+                            var chartPosition = overviewGraph.TranslatePoint(new Point(), marksView);
+                            overviewScroll.ScrollToEnd();
+                            main.UpdateLayout();
+                            Assert.Equal(chartPosition, overviewGraph.TranslatePoint(new Point(), marksView));
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            main.UpdateLayout();
+                            var navigation = (ListBox)main.FindName("FolderList");
+                            var marksLink = Within<Button>(navigation).Single(button => button.IsVisible &&
+                                button.Command == main.ViewModel.ShowMarksOverviewCommand);
+                            Assert.True(marksLink.Focus());
+                            var marksPeer = new ButtonAutomationPeer(marksLink);
+                            Assert.Equal(SharedStrings.MarksTitle, marksPeer.GetName());
+                            ((IInvokeProvider)marksPeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.Null(marksVm.OverviewAccount);
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(offset, listScroll.VerticalOffset);
+                            Assert.Equal("2", marksVm.Search);
+                            Assert.True(marksVm.ShowGraph);
+                            marksVm.SelectedEntry = preservedRows.Last();
+                            main.UpdateLayout();
+                            var titleLink = (Button)marksView.FindName("MarksTitleLink");
+                            Assert.True(titleLink.Focus());
+                            Assert.True(titleLink.IsKeyboardFocused);
+                            var titlePeer = new ButtonAutomationPeer(titleLink);
+                            Assert.Equal(SharedStrings.MarksTitle, titlePeer.GetName());
+                            Assert.Equal(SharedStrings.MarksShowOverview, titlePeer.GetHelpText());
+                            Assert.Contains((TextBlock)marksView.FindName("MarksTitleText"), Within<TextBlock>(titleLink));
+                            ((IInvokeProvider)titlePeer.GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.Null(marksVm.OverviewAccount);
+                            Assert.False(marksVm.HasSubject);
+                            Assert.Equal(offset, listScroll.VerticalOffset);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            Assert.Equal("2", marksVm.Search);
+                            Assert.True(marksVm.ShowGraph);
+                        }
+                        marksView.Height = double.NaN;
+                        marksVm.Search = "";
+                        marksVm.PropertyChanged += (_, _) => Assert.False(marksVm.ShowBars && marksVm.ShowGraph);
+                        var originalWidth = main.Width;
+                        foreach (var mode in new[] { "Light", "Dark" })
+                        {
+                            marksVm.ShowBars = false;
+                            marksVm.ShowGraph = false;
+                            main.ViewModel.Theme.Apply(mode);
+                            AssertHistoryColors(main);
+                            main.Width = mode == "Light" ? 880 : originalWidth;
+                            marksVm.IsRecent = false;
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math-history");
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.False(barsChart.IsVisible);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.False(barsToggle.IsChecked);
+                            Assert.False(graphToggle.IsChecked);
+                            var hiddenViewport = assessmentsScroll.ViewportHeight;
+                            Assert.True(barsToggle.Focus());
+                            Assert.True(barsToggle.IsKeyboardFocused);
+                            var barsPeer = new ToggleButtonAutomationPeer(barsToggle);
+                            var graphPeer = new ToggleButtonAutomationPeer(graphToggle);
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(barsChart.IsVisible);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.True(barsToggle.IsChecked);
+                            Assert.True(assessmentsScroll.ViewportHeight < hiddenViewport);
+                            Assert.True(assessmentsScroll.ScrollableHeight > 0);
+                            Assert.Equal(GradeChart.TimelineHeight, barsChart.ActualHeight);
+                            var barsViewport = assessmentsScroll.ViewportHeight;
+                            var barsPosition = barsChart.TranslatePoint(new Point(), marksView);
+                            assessmentsScroll.ScrollToEnd();
+                            main.UpdateLayout();
+                            Assert.True(assessmentsScroll.VerticalOffset > 0);
+                            Assert.Equal(barsPosition, barsChart.TranslatePoint(new Point(), marksView));
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.False(barsChart.IsVisible);
+                            Assert.True(historyChart.IsVisible);
+                            Assert.False(barsToggle.IsChecked);
+                            Assert.True(graphToggle.IsChecked);
+                            Assert.Equal(GradeChart.HistoryHeight, historyChart.ActualHeight);
+                            Assert.Equal(barsViewport, assessmentsScroll.ViewportHeight, precision: 1);
+                            var historyPosition = historyChart.TranslatePoint(new Point(), marksView);
+                            assessmentsScroll.ScrollToTop();
+                            main.UpdateLayout();
+                            Assert.Equal(historyPosition, historyChart.TranslatePoint(new Point(), marksView));
+                            Assert.True(assessmentsScroll.TranslatePoint(new Point(), marksView).Y >=
+                                historyPosition.Y + historyChart.ActualHeight);
+                            Assert.True(historyChart.ActualWidth > 92);
+                            Assert.True(marksVm.History!.Available);
+                            Assert.Equal(3, marksVm.History.Points.Count);
+                            Assert.Equal(marksVm.History.AccessibleName,
+                                UIElementAutomationPeer.CreatePeerForElement(historyChart).GetName());
+                            var historyInfo = (Button)marksView.FindName("HistoryInfo");
+                            Assert.Equal(marksVm.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
+                            Assert.DoesNotContain(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == marksVm.History.Explanation);
+                            Assert.True(historyInfo.Focus());
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            var tooltip = Assert.IsType<ToolTip>(historyInfo.ToolTip);
+                            Assert.True(tooltip.IsOpen);
+                            Assert.Equal(marksVm.History.Explanation, Assert.IsType<TextBlock>(tooltip.Content).Text);
+                            historyInfo.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                                PresentationSource.FromVisual(historyInfo), 0, System.Windows.Input.Key.Escape)
+                                { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                            Assert.False(tooltip.IsOpen);
+                            ((IInvokeProvider)new ButtonAutomationPeer(historyInfo).GetPattern(PatternInterface.Invoke)).Invoke();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.True(tooltip.IsOpen);
+                            Assert.True(graphToggle.Focus());
+                            Assert.False(tooltip.IsOpen);
+                            Assert.True(Contrast(((SolidColorBrush)graphToggle.Foreground).Color,
+                                ((SolidColorBrush)graphToggle.Background).Color) >= 4.5);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.False(historyChart.IsVisible);
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            await marksVm.OpenAsync(marksVm.SelectedSubject!.Assessments[0]);
+                            Assert.True(marksVm.ShowBars);
+                            var readerState = main.ViewModel.CaptureState();
+                            await main.ViewModel.RestoreStateAsync(readerState);
+                            Assert.True(marksVm.ShowBars);
+                            Assert.False(marksVm.ShowGraph);
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math");
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowBars);
+                            Assert.False(marksVm.ShowGraph);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.True(historyChart.IsVisible);
+                            Assert.Equal(1, marksVm.History!.OmittedCount);
+                            Assert.DoesNotContain(Within<TextBlock>(marksView), text => text.IsVisible &&
+                                (text.Text == marksVm.History.Brief || text.Text == SharedStrings.MarksHistoryTitle));
+                            Assert.Equal(marksVm.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "science");
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.False(historyChart.IsVisible);
+                            Assert.True(barsToggle.IsEnabled);
+                            Assert.True(graphToggle.IsEnabled);
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(marksVm.BarsUnavailable);
+                            Assert.Contains(Within<TextBlock>(marksView), text => text.IsVisible && text.Text == SharedStrings.MarksBarsUnavailable);
+                            await main.ViewModel.SelectAllChildrenAsync();
+                            marksVm.SelectedEntry = marksVm.Entries.First(entry => entry.Subject.Subject.Id == "math-history");
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowBars);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            var child = main.ViewModel.Accounts.First(account => account.Login.Username != marksVm.SelectedSubject!.Owner.Username);
+                            await main.ViewModel.SelectAccountAsync(child);
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "math-history");
+                            main.UpdateLayout();
+                            Assert.True(marksVm.ShowGraph);
+                            Assert.True(historyChart.IsVisible);
+                        }
+                        main.Width = originalWidth;
+                        await main.ViewModel.SelectAllChildrenAsync();
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.Contains(RowContainers(marksList).SelectMany(Within<Border>), avatar => avatar.Width == 24 && avatar.IsVisible);
+                        await main.ViewModel.SelectAccountAsync(main.ViewModel.Accounts.Single(account => account.Login.Username == "reader-shades"));
+                        main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "received");
+                        await main.ViewModel.FolderReady;
+                        main.ViewModel.SelectedMessage = main.ViewModel.Messages.Single(row => row.Message.Id == "original");
+                        await main.ViewModel.MessageReady;
+                        await main.ViewModel.Theme.SetListDensityAsync(previousDensity);
+                        await main.ViewModel.Theme.SetReadingSizeAsync(previousReadingSize);
                         main.Width = 880;
                         main.Height = 620;
                         await main.ViewModel.Theme.SetReadingSizeAsync("Large");
                         main.UpdateLayout();
+                        await AssertHelpMenuAsync();
                         Assert.Equal(header.ActualWidth, band.ActualWidth);
                         Assert.True(band.ActualHeight > 0);
                         main.ViewModel.OpenRelatedCommand.Execute(Assert.Single(main.ViewModel.Related));
@@ -684,6 +1455,7 @@ public sealed class PresentationTests
                                     Assert.Equal(0, DwmGetWindowAttribute(new WindowInteropHelper(next).Handle, 14, out var cloaked, sizeof(int)));
                                     Assert.True(cloaked == 0, "The rebuilt window must be revealed after rendering.");
                                     Assert.False(current.IsVisible, "The previous window must close only after the replacement is revealed.");
+                                    await AssertTitleBarRefreshAsync(next);
                                     return next;
                                 }
                                 await Task.Delay(10);
@@ -694,6 +1466,7 @@ public sealed class PresentationTests
                         main.ViewModel.OpenSettingsCommand.Execute(null);
                         ((Expander)main.FindName("RefreshSection")).IsExpanded = true;
                         await appearance.SetAlwaysRefreshAllChildrenAsync(true);
+                        await appearance.SetRefreshIntervalAsync(60);
                         foreach (var name in new[] { "Messages", "FolderList" })
                         {
                             var list = (ListBox)main.FindName(name);
@@ -705,13 +1478,23 @@ public sealed class PresentationTests
                             list.IsEnabled = true;
                         }
                         main = await ClickLanguageAsync(main);
+                        Assert.False(automaticTimer.IsEnabled, "The old window must not keep a duplicate refresh timer.");
+                        var replacementTimer = (DispatcherTimer)typeof(MainWindow)
+                            .GetField("automaticRefresh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                            .GetValue(main)!;
+                        Assert.True(replacementTimer.IsEnabled);
+                        Assert.Equal(TimeSpan.FromHours(1), replacementTimer.Interval);
+                        Assert.Equal(60, ((ComboBox)main.FindName("RefreshIntervalBox")).SelectedValue);
                         Assert.Equal("cs", LanguageSettings.Code);
+                        Assert.Equal(Visibility.Collapsed, ((Expander)main.FindName("TranslationSection")).Visibility);
+                        Assert.False(MessageDocument.GetShowTranslation((RichTextBox)main.FindName("ContentReader")));
                         Assert.Equal("CS", ((TextBlock)main.FindName("LanguageCodeText")).Text);
                         Assert.True(main.ViewModel.SettingsOpen);
                         Assert.True(((Expander)main.FindName("RefreshSection")).IsExpanded);
                         Assert.True(main.ViewModel.Theme.AlwaysRefreshAllChildren);
                         AssertRepositoryLink();
                         Assert.Equal("Odeslané", main.ViewModel.FolderTitle);
+                        await AssertHelpMenuAsync();
                         Assert.Equal("test", main.Account!.Username);
                         Assert.Equal("sent Sep", main.ViewModel.SearchText);
                         Assert.Equal(MessageSort.Sender, main.ViewModel.Sort);
@@ -727,8 +1510,11 @@ public sealed class PresentationTests
                         Assert.Equal("listopad 2025", MessageInsights.DateGroup(new DateTimeOffset(2025, 11, 1, 12, 0, 0, TimeSpan.Zero), new DateTime(2026, 11, 22)));
                         main = await ClickLanguageAsync(main);
                         Assert.Equal("uk", LanguageSettings.Code);
+                        Assert.Equal(Visibility.Visible, ((Expander)main.FindName("TranslationSection")).Visibility);
+                        Assert.True(MessageDocument.GetShowTranslation((RichTextBox)main.FindName("ContentReader")));
                         Assert.Equal("UK", ((TextBlock)main.FindName("LanguageCodeText")).Text);
                         AssertRepositoryLink();
+                        await AssertHelpMenuAsync();
                         Assert.Equal("sent-old", main.ViewModel.SelectedMessage!.Message.Id);
                         Assert.Equal("20 листопада 2026 р. 14:09",
                             new DateTime(2026, 11, 20, 14, 9, 0).ToString(SharedStrings.DateLongFormat, LanguageSettings.Culture));
@@ -737,6 +1523,7 @@ public sealed class PresentationTests
                         Assert.Equal("de", LanguageSettings.Code);
                         Assert.Equal("DE", ((TextBlock)main.FindName("LanguageCodeText")).Text);
                         AssertRepositoryLink();
+                        await AssertHelpMenuAsync();
                         Assert.Equal("sent-old", main.ViewModel.SelectedMessage!.Message.Id);
                         Assert.Equal("20. November 2026 14:09",
                             new DateTime(2026, 11, 20, 14, 9, 0).ToString(SharedStrings.DateLongFormat, LanguageSettings.Culture));
@@ -748,7 +1535,14 @@ public sealed class PresentationTests
                         Assert.Equal("sent-old", main.ViewModel.SelectedMessage!.Message.Id);
                         Assert.Equal("1.5 MB", AttachmentRow.FormatSize(1572864));
                     }
-                    finally { main.Close(); }
+                    finally
+                    {
+                        var closingTimer = (DispatcherTimer)typeof(MainWindow)
+                            .GetField("automaticRefresh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                            .GetValue(main)!;
+                        main.Close();
+                        Assert.False(closingTimer.IsEnabled);
+                    }
                     completion.SetResult();
                 }
                 catch (Exception error)
@@ -774,6 +1568,52 @@ public sealed class PresentationTests
         thread.Start();
         await completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
         thread.Join();
+    }
+
+    private static void AssertHistoryColors(FrameworkElement host)
+    {
+        foreach (var width in new[] { 220, 600 })
+        foreach (var values in new decimal[][] { [1, 5], [5, 1], [1.25m, 1.75m], [2.5m, 2.5m], [1], [5] })
+        {
+            var history = new GradeHistory(values.Select((value, index) =>
+                new GradeHistoryPoint(new DateTime(2026, 11, 2 + index * 10), value)).ToArray(), GradeHistoryUnavailable.None);
+            var chart = new GradeChartView { Mode = GradeChartMode.History, History = history };
+            for (var grade = 1; grade <= 5; grade++)
+                chart.Resources["Grade" + grade] = host.FindResource("Grade" + grade);
+            chart.Measure(new Size(width, GradeChart.HistoryHeight));
+            chart.Arrange(new Rect(0, 0, width, GradeChart.HistoryHeight));
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, (int)GradeChart.HistoryHeight,
+                96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(chart);
+            var pixels = new byte[width * (int)GradeChart.HistoryHeight * 4];
+            bitmap.CopyPixels(pixels, width * 4, 0);
+            void AssertColor(double x, double y, decimal value)
+            {
+                var (grade, fraction) = GradeChart.ColorBlend(value);
+                var a = ((SolidColorBrush)host.FindResource("Grade" + grade)).Color;
+                var b = ((SolidColorBrush)host.FindResource("Grade" + (grade + 1))).Color;
+                var offset = ((int)y * width + (int)x) * 4;
+                Assert.Equal(255, pixels[offset + 3]);
+                foreach (var (actual, first, second) in new[]
+                {
+                    (pixels[offset], a.B, b.B), (pixels[offset + 1], a.G, b.G), (pixels[offset + 2], a.R, b.R)
+                })
+                    Assert.InRange(Math.Abs(actual - (first + (second - first) * fraction)), 0, 5);
+            }
+            var layout = GradeChart.History(history, width);
+            foreach (var dot in layout.Shapes.Where(shape => shape.Ink == ChartInk.GradeValue))
+                AssertColor(dot.X + 3, dot.Y + 3, dot.GradeValue);
+            foreach (var line in layout.Shapes.Where(shape => shape.Ink == ChartInk.Gradient))
+            {
+                foreach (var fraction in new[] { 0.25, 0.5, 0.75 })
+                {
+                    var y = line.Y + line.Height * fraction;
+                    // Sample at the pixel center, since the brush is mapped to drawing coordinates.
+                    var value = 1 + (decimal)(((int)y + 0.5 - line.GradientTop) / line.GradientHeight * 4);
+                    AssertColor(line.X + line.Width * fraction, y, value);
+                }
+            }
+        }
     }
 
     private static double Contrast(Color foreground, Color background)

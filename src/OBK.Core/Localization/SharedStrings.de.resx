@@ -16,7 +16,7 @@
     <value>Dieses Konto ist nicht mehr gespeichert.</value>
   </data>
   <data name="ErrorApiAccessRejected" xml:space="preserve">
-    <value>API-Zugriff abgelehnt (HTTP {0}). Das Konto oder Token hat möglicherweise keinen Komens-Zugriff.</value>
+    <value>API-Zugriff abgelehnt (HTTP {0}). Das Konto oder Token hat möglicherweise keinen Zugriff auf das angeforderte Modul.</value>
     <comment>{0} = HTTP status code.</comment>
   </data>
   <data name="ErrorApiRequestFailed" xml:space="preserve">
@@ -442,4 +442,139 @@
   <data name="DownloadWait" xml:space="preserve">
     <value>Warten, bis die Nachrichten heruntergeladen sind. Sobald die Anhänge starten, können Sie das Lesen im Hintergrund wählen.</value>
   </data>
+  <data name="ErrorMarksInvalid" xml:space="preserve">
+    <value>Die Notenantwort ist unvollständig oder ungültig. Der vorherige Offline-Datenstand wurde beibehalten.</value>
+  </data>
+  <data name="ErrorMarksCapabilitiesInvalid" xml:space="preserve">
+    <value>Die Notenberechtigungen des Kontos oder die Halbjahresinformationen können nicht gelesen werden.</value>
+  </data>
+  <data name="ErrorMarksUnavailable" xml:space="preserve">
+    <value>Noten sind für dieses Konto nicht verfügbar. Bereits heruntergeladene Noten bleiben offline verfügbar.</value>
+  </data>
+  <data name="ErrorMarksNotDownloaded" xml:space="preserve">
+    <value>Für dieses Konto wurden noch keine Noten heruntergeladen. Melden Sie sich an und aktualisieren Sie zuerst die Noten.</value>
+  </data>
+  <data name="ErrorMarksChanged" xml:space="preserve">
+    <value>Diese Bewertung wurde während der Aktualisierung geändert oder entfernt. Öffnen Sie die aktuelle Bewertung, um sie lokal zu bestätigen.</value>
+  </data>
+  <data name="MarksTitle" xml:space="preserve"><value>Noten</value></data>
+  <data name="MarksSubjects" xml:space="preserve"><value>Fächer</value></data>
+  <data name="MarksRecent" xml:space="preserve"><value>Alle Noten</value></data>
+  <data name="MarksAssessmentTitle" xml:space="preserve"><value>Bewertungstitel</value></data>
+  <data name="MarksSubject" xml:space="preserve"><value>Fach</value></data>
+  <data name="MarksArrangementInvalid" xml:space="preserve"><value>Die gespeicherte Sortierung oder Gruppierung der Noten ist ungültig.</value></data>
+  <data name="MarksSearch" xml:space="preserve"><value>Fächer oder Bewertungen suchen</value></data>
+  <data name="MarksAverage" xml:space="preserve"><value>Fachdurchschnitt</value></data>
+  <data name="MarksAssessments" xml:space="preserve"><value>Bewertungen · neueste zuerst</value></data>
+  <data name="MarksAssessment" xml:space="preserve"><value>Bewertung</value></data>
+  <data name="MarksCountOne" xml:space="preserve"><value>{0} Bewertung</value></data>
+  <data name="MarksCountFew" xml:space="preserve"><value>{0} Bewertungen</value></data>
+  <data name="MarksCountMany" xml:space="preserve"><value>{0} Bewertungen</value></data>
+  <data name="MarksNew" xml:space="preserve"><value>Neu oder geändert</value></data>
+  <data name="MarksNoData" xml:space="preserve"><value>Keine Noten heruntergeladen. Aktualisieren Sie die Noten für einen Offline-Datenstand.</value></data>
+  <data name="MarksNoAccounts" xml:space="preserve"><value>Fügen Sie vor dem Herunterladen von Noten ein Kind hinzu.</value></data>
+  <data name="MarksEmpty" xml:space="preserve"><value>Keine Bewertungen im aktuellen Zeitraum des Servers.</value></data>
+  <data name="MarksNoMatches" xml:space="preserve"><value>Keine passenden Fächer oder Bewertungen. Versuchen Sie eine andere Suche.</value></data>
+  <data name="MarksNoSelection" xml:space="preserve"><value>Wählen Sie ein Fach oder eine Bewertung.</value></data>
+  <data name="MarksPeriod" xml:space="preserve"><value>Zeitraum: {0} – {1}</value></data>
+  <data name="MarksCurrentPeriod" xml:space="preserve"><value>Aktueller von der Schule bereitgestellter Zeitraum</value></data>
+  <data name="MarksWeight" xml:space="preserve"><value>Gewichtung: {0}</value></data>
+  <data name="MarksWeightMissing" xml:space="preserve"><value>Keine Gewichtung angegeben</value></data>
+  <data name="MarksPoints" xml:space="preserve"><value>Punktebewertung</value></data>
+  <data name="MarksDate" xml:space="preserve"><value>Bewertet: {0}</value></data>
+  <data name="MarksEdited" xml:space="preserve"><value>Bearbeitet: {0}</value></data>
+  <data name="MarksTeacher" xml:space="preserve"><value>Lehrer-ID: {0}</value></data>
+  <data name="MarksTopic" xml:space="preserve"><value>Thema: {0}</value></data>
+  <data name="MarksProvisional" xml:space="preserve"><value>Vorläufige Note: {0}</value></data>
+  <data name="MarksLimit" xml:space="preserve"><value>Durchschnitte stammen von der Schule und sind keine Zeugnisprognosen. Neu/geändert wird lokal erfasst; das Öffnen bestätigt keine Note bei der Schule.</value></data>
+  <data name="MarksRefreshing" xml:space="preserve"><value>{0}: Noten werden aktualisiert</value></data>
+  <data name="MarksRefreshSummary" xml:space="preserve"><value>Noten für {0} von {1} Konten aktualisiert.</value></data>
+  <data name="MarksPassword" xml:space="preserve"><value>Passwort für {0} (nur für diese Aktualisierung)</value></data>
+  <data name="MarksSynced" xml:space="preserve"><value>Datenstand gespeichert: {0}</value></data>
+  <data name="MarksOverview" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="MarksShowOverview" xml:space="preserve"><value>Übersicht anzeigen</value></data>
+  <data name="MarksChildOverview" xml:space="preserve"><value>{0} · Übersicht</value></data>
+  <data name="MarksOverall" xml:space="preserve"><value>Gesamtdurchschnitt (berechnet): {0}</value></data>
+  <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · Gesamtdurchschnitt (berechnet): {1}</value></data>
+  <data name="MarksGaugeName" xml:space="preserve"><value>Fachdurchschnitt {0}, Notenbereich {1}</value></data>
+  <data name="MarksTimelineName" xml:space="preserve"><value>Zeitachse mit {0} Bewertungen; die Balkenhöhe zeigt das Gewicht</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Balken</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Auswählen, um dieses Diagramm anzuzeigen; erneut auswählen, um es auszublenden. Es wird jeweils nur ein Diagramm angezeigt.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Informationen zum Durchschnittsverlauf</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Teilweiser Verlauf: {0} ausgelassen.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Verlauf nicht verfügbar.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Aus aktuellen Noten und Gewichten nach Bewertungsdatum rekonstruiert. Bessere Durchschnitte steigen. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Es gibt keine einbezogenen Noten auf der Skala 1–5.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Teilweiser Verlauf. Ausgelassene Bewertungen: {0} (unbekannte oder nicht unterstützte Note/Gewichtung). Diese Teilmenge kann vom Schuldurchschnitt abweichen.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Gestrichelte Linie: vorläufige Schulnote {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Keine numerische vorläufige Schulnote; keine Ziellinie.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Balken sind für die Notenskala dieses Fachs nicht verfügbar. Ihre Diagrammauswahl bleibt erhalten.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Nicht geprüft: Die Schule hat keinen Durchschnitt auf der Skala 1–5 zum Vergleich mit dieser Berechnung angegeben.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Der Verlauf ist nicht verfügbar: Der berechnete Durchschnitt stimmt innerhalb der angezeigten Rundungsgenauigkeit nicht mit dem Schuldurchschnitt überein.</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Von OBK aus Noten und Gewichten berechnet; die Schule hat diesen Durchschnitt nicht angegeben.</value></data>
+  <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Von OBK als Gesamtpunkte / maximale Gesamtpunkte berechnet; die Schule hat diesen Prozentwert nicht angegeben.</value></data>
+  <data name="MarksPercentGaugeName" xml:space="preserve"><value>Punkteprozentsatz {0}</value></data>
+  <data name="RefreshInterval" xml:space="preserve"><value>Automatisches Aktualisierungsintervall</value></data>
+  <data name="RefreshOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="Refresh15Minutes" xml:space="preserve"><value>15 Minuten</value></data>
+  <data name="Refresh30Minutes" xml:space="preserve"><value>30 Minuten</value></data>
+  <data name="Refresh1Hour" xml:space="preserve"><value>1 Stunde</value></data>
+  <data name="Refresh4Hours" xml:space="preserve"><value>4 Stunden</value></data>
+  <data name="Refresh24Hours" xml:space="preserve"><value>24 Stunden</value></data>
+  <data name="ErrorRefreshInterval" xml:space="preserve"><value>Das Aktualisierungsintervall ist ungültig. Wählen Sie ein Intervall in den Einstellungen.</value></data>
+  <data name="HelpMenuName" xml:space="preserve">
+    <value>Hilfe und Feedback</value>
+  </data>
+  <data name="HelpMenuHint" xml:space="preserve">
+    <value>Öffnet ein Menü mit Links zu Hilfe und Feedback.</value>
+  </data>
+  <data name="HelpGetHelp" xml:space="preserve">
+    <value>Hilfe erhalten</value>
+  </data>
+  <data name="HelpWindowsGuide" xml:space="preserve">
+    <value>Benutzerhandbuch für Windows</value>
+  </data>
+  <data name="HelpAndroidGuide" xml:space="preserve">
+    <value>Benutzerhandbuch für Android</value>
+  </data>
+  <data name="HelpFeedback" xml:space="preserve">
+    <value>Feedback / Problem melden</value>
+  </data>
+  <data name="HelpFeedbackDescription" xml:space="preserve">
+    <value>Öffnet GitHub im Browser</value>
+  </data>
+  <data name="HelpBrowserFailed" xml:space="preserve">
+    <value>Der externe Browser konnte nicht geöffnet werden. Prüfen Sie, ob ein Browser installiert ist, und versuchen Sie es erneut.</value>
+  </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Notenschätzung</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Minusnoten schätzen</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Pro Kind konfigurieren</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Aus: gemeinsame Einstellungen für alle Kinder auf diesem Gerät. Ein: eigene Einstellungen je Kind, anfangs aus den gemeinsamen Einstellungen übernommen. Beim Ausschalten bleiben die Kindereinstellungen gespeichert.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Kind für die Noteneinstellungen</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Aufschlag für Minusnoten</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0,01–0,99 in Schritten von 0,01. Standard: 0,50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Gilt für 1− bis 4−; andere modifizierte Noten bleiben ununterstützt.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Aufschlag um 0,01 verringern</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Aufschlag um 0,01 erhöhen</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Ungültige Notenschätzung. Geben Sie einen Aufschlag von 0,01 bis 0,99 mit höchstens zwei Nachkommastellen ein.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Minusnoten verwenden Ihre eingestellte Schätzung, keinen Zahlenwert der Schule. Originalnoten und Schuldurchschnitte bleiben unverändert.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Geschätzter Zahlenwert: {0}*. Verwendet Ihren Aufschlag für Minusnoten, keinen Wert der Schule.</value></data>
+  <data name="TranslationAction" xml:space="preserve"><value>Übersetzen</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Nachrichtenübersetzung aktivieren</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Die Schaltfläche Übersetzen anzeigen, um Nachrichten nach Bestätigung in Google Übersetzer zu öffnen. Die Sprache der Oberfläche bleibt unverändert.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Im Browser übersetzen?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>Betreff und Text der Nachricht werden an Google Übersetzer gesendet. Eine Internetverbindung ist erforderlich. Der Text kann im Browserverlauf erscheinen. Maschinelle Übersetzungen können ungenau sein. Die Originalnachricht bleibt unverändert. Sie können diese Funktion in den Einstellungen deaktivieren.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Zielsprache</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Google Übersetzer öffnen</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Text kopieren und Übersetzer öffnen</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>Diese Nachricht ist zu lang für einen vorausgefüllten Browserlink. Beim Fortfahren werden der vollständige Betreff und Text in die Zwischenablage kopiert und Google Übersetzer ohne Text geöffnet. Fügen Sie den Text dort ein; wenn Google die Länge ablehnt, fügen Sie selbst kleinere Abschnitte ein. Andere Apps können möglicherweise die Zwischenablage lesen.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Google Übersetzer konnte nicht im Browser geöffnet werden. Prüfen Sie, ob ein Browser installiert ist, und versuchen Sie es erneut.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Die Nachricht konnte nicht in die Zwischenablage kopiert werden. Google Übersetzer wurde nicht geöffnet. Versuchen Sie es erneut.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Verlauf: {0} Fächer einbezogen, {1} ausgeschlossen; {2} Bewertungen aus einbezogenen Fächern ausgelassen.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Berechnete Rekonstruktion: Jedes Fach zählt gleich. Innerhalb eines Fachs gelten die Bewertungsgewichte. Ein Fach wird ab seiner ersten geeigneten Bewertung einbezogen. Bewertungen desselben Tages ergeben einen Punkt. Ausschlüsse und wechselnde Fachabdeckung können die Linie beeinflussen. Es zählt nur der geladene aktuelle Zeitraum, nicht der frühere Schulstand; Änderungen, Löschungen und verspätete Einträge lassen sich nicht rekonstruieren. Der Endwert kann von der Gesamtübersicht oder Schulnoten abweichen.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Ausgeschlossen: Punkte, Prozente oder eine inkompatible Notenskala.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Im rekonstruierten Verlauf enthalten.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Rekonstruierter Gesamtdurchschnitt: {0}</value></data>
 </root>

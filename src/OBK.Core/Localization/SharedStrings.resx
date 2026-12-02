@@ -16,7 +16,7 @@
     <value>This account is no longer saved.</value>
   </data>
   <data name="ErrorApiAccessRejected" xml:space="preserve">
-    <value>API access rejected (HTTP {0}). The account or token may not have Komens access.</value>
+    <value>API access rejected (HTTP {0}). The account or token may not have access to the requested module.</value>
     <comment>{0} = HTTP status code.</comment>
   </data>
   <data name="ErrorApiRequestFailed" xml:space="preserve">
@@ -442,4 +442,139 @@
   <data name="DownloadWait" xml:space="preserve">
     <value>Wait for messages to download. Once attachments start, you can choose to read in the background.</value>
   </data>
+  <data name="ErrorMarksInvalid" xml:space="preserve">
+    <value>The marks response is incomplete or invalid. The previous offline snapshot was preserved.</value>
+  </data>
+  <data name="ErrorMarksCapabilitiesInvalid" xml:space="preserve">
+    <value>Cannot read the account's marks permissions or semester information.</value>
+  </data>
+  <data name="ErrorMarksUnavailable" xml:space="preserve">
+    <value>Marks are not available for this account. Any previously downloaded marks remain available offline.</value>
+  </data>
+  <data name="ErrorMarksNotDownloaded" xml:space="preserve">
+    <value>No marks have been downloaded for this account. Sign in and refresh marks first.</value>
+  </data>
+  <data name="ErrorMarksChanged" xml:space="preserve">
+    <value>This assessment changed or was removed during refresh. Open the latest assessment to acknowledge it.</value>
+  </data>
+  <data name="MarksTitle" xml:space="preserve"><value>Marks</value></data>
+  <data name="MarksSubjects" xml:space="preserve"><value>Subjects</value></data>
+  <data name="MarksRecent" xml:space="preserve"><value>All marks</value></data>
+  <data name="MarksAssessmentTitle" xml:space="preserve"><value>Assessment title</value></data>
+  <data name="MarksSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="MarksArrangementInvalid" xml:space="preserve"><value>Saved marks sorting or grouping is invalid.</value></data>
+  <data name="MarksSearch" xml:space="preserve"><value>Search subjects or assessments</value></data>
+  <data name="MarksAverage" xml:space="preserve"><value>Subject average</value></data>
+  <data name="MarksAssessments" xml:space="preserve"><value>Assessments · newest first</value></data>
+  <data name="MarksAssessment" xml:space="preserve"><value>Assessment</value></data>
+  <data name="MarksCountOne" xml:space="preserve"><value>{0} assessment</value></data>
+  <data name="MarksCountFew" xml:space="preserve"><value>{0} assessments</value></data>
+  <data name="MarksCountMany" xml:space="preserve"><value>{0} assessments</value></data>
+  <data name="MarksNew" xml:space="preserve"><value>New or changed</value></data>
+  <data name="MarksNoData" xml:space="preserve"><value>No marks downloaded. Refresh marks to save an offline snapshot.</value></data>
+  <data name="MarksNoAccounts" xml:space="preserve"><value>Add a child before downloading marks.</value></data>
+  <data name="MarksEmpty" xml:space="preserve"><value>No assessments in the server's current period.</value></data>
+  <data name="MarksNoMatches" xml:space="preserve"><value>No matching subjects or assessments. Try another search.</value></data>
+  <data name="MarksNoSelection" xml:space="preserve"><value>Select a subject or assessment.</value></data>
+  <data name="MarksPeriod" xml:space="preserve"><value>Period: {0} – {1}</value></data>
+  <data name="MarksCurrentPeriod" xml:space="preserve"><value>Current period exposed by the school</value></data>
+  <data name="MarksWeight" xml:space="preserve"><value>Weight: {0}</value></data>
+  <data name="MarksWeightMissing" xml:space="preserve"><value>Weight not supplied</value></data>
+  <data name="MarksPoints" xml:space="preserve"><value>Points-based assessment</value></data>
+  <data name="MarksDate" xml:space="preserve"><value>Assessed: {0}</value></data>
+  <data name="MarksEdited" xml:space="preserve"><value>Edited: {0}</value></data>
+  <data name="MarksTeacher" xml:space="preserve"><value>Teacher ID: {0}</value></data>
+  <data name="MarksTopic" xml:space="preserve"><value>Topic: {0}</value></data>
+  <data name="MarksProvisional" xml:space="preserve"><value>Provisional grade: {0}</value></data>
+  <data name="MarksLimit" xml:space="preserve"><value>Averages are supplied by the school, not predicted report-card grades. New/changed indicators are local; opening a mark does not confirm it at school.</value></data>
+  <data name="MarksRefreshing" xml:space="preserve"><value>{0}: refreshing marks</value></data>
+  <data name="MarksRefreshSummary" xml:space="preserve"><value>Marks refreshed for {0} of {1} accounts.</value></data>
+  <data name="MarksPassword" xml:space="preserve"><value>Password for {0} (used for this refresh only)</value></data>
+  <data name="MarksSynced" xml:space="preserve"><value>Snapshot saved: {0}</value></data>
+  <data name="MarksOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="MarksShowOverview" xml:space="preserve"><value>Show overview</value></data>
+  <data name="MarksChildOverview" xml:space="preserve"><value>{0} · Overview</value></data>
+  <data name="MarksOverall" xml:space="preserve"><value>Overall average (calculated): {0}</value></data>
+  <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · overall average (calculated): {1}</value></data>
+  <data name="MarksGaugeName" xml:space="preserve"><value>Subject average {0}, grade band {1}</value></data>
+  <data name="MarksTimelineName" xml:space="preserve"><value>Timeline of {0} assessments; bar height shows weight</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Bars</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Select to show this chart; select again to hide it. Only one chart is shown at a time.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Average history</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Average history information</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Partial history: {0} omitted.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>History unavailable.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Reconstructed from current grades and weights by assessment date. Better averages move upward. Edits, removals and late entries can change past points.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>History is unavailable: there are no contributing grades on the 1–5 scale.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Partial history. Omitted assessments: {0} (unknown or unsupported grade/weight). This subset may differ from the school average.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Dashed line: school provisional grade {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>No numeric school provisional grade; no target line.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Bars are unavailable for this subject's grading scale. Your chart selection is retained.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Not checked: the school did not provide a 1–5 average to compare with this calculation.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>History is unavailable: the calculated average does not match the school's average within its displayed rounding precision.</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Calculated by OBK from grades and weights; the school did not provide this average.</value></data>
+  <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Calculated by OBK as total points / total maximum points; the school did not provide this percentage.</value></data>
+  <data name="MarksPercentGaugeName" xml:space="preserve"><value>Points percentage {0}</value></data>
+  <data name="RefreshInterval" xml:space="preserve"><value>Automatic refresh interval</value></data>
+  <data name="RefreshOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Refresh15Minutes" xml:space="preserve"><value>15 minutes</value></data>
+  <data name="Refresh30Minutes" xml:space="preserve"><value>30 minutes</value></data>
+  <data name="Refresh1Hour" xml:space="preserve"><value>1 hour</value></data>
+  <data name="Refresh4Hours" xml:space="preserve"><value>4 hours</value></data>
+  <data name="Refresh24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="ErrorRefreshInterval" xml:space="preserve"><value>The refresh interval is invalid. Choose one of the intervals in Settings.</value></data>
+  <data name="HelpMenuName" xml:space="preserve">
+    <value>Help and feedback</value>
+  </data>
+  <data name="HelpMenuHint" xml:space="preserve">
+    <value>Opens a menu with help and feedback links.</value>
+  </data>
+  <data name="HelpGetHelp" xml:space="preserve">
+    <value>Get help</value>
+  </data>
+  <data name="HelpWindowsGuide" xml:space="preserve">
+    <value>User guide for Windows</value>
+  </data>
+  <data name="HelpAndroidGuide" xml:space="preserve">
+    <value>User guide for Android</value>
+  </data>
+  <data name="HelpFeedback" xml:space="preserve">
+    <value>Submit feedback / issue</value>
+  </data>
+  <data name="HelpFeedbackDescription" xml:space="preserve">
+    <value>Opens GitHub in your browser</value>
+  </data>
+  <data name="HelpBrowserFailed" xml:space="preserve">
+    <value>Could not open the external browser. Check that a browser is installed and try again.</value>
+  </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Grade estimation</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Estimate minus grades</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Configure per child</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Off: shared settings for all children on this device. On: each child has separate settings, initially copied from shared settings. Child settings are retained when switched off.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Child whose grades to configure</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Minus-grade offset</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0.01–0.99, in steps of 0.01. Default: 0.50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Applied to 1− through 4−; other modified grades remain unsupported.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Decrease offset by 0.01</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Increase offset by 0.01</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Invalid grade estimation setting. Enter an offset from 0.01 to 0.99 with at most two decimal places.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Minus grades use your configured estimate, not a school-provided numeric value. Original grades and school averages are unchanged.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Estimated numeric value: {0}*. Uses your configured minus-grade offset, not a school-provided value.</value></data>
+  <data name="TranslationAction" xml:space="preserve"><value>Translate</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Enable message translation</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Show the Translate button to open messages in Google Translate after confirmation. This does not change your interface language.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Translate in browser?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>This sends the message subject and text to Google Translate and requires an internet connection. The text may appear in browser history. Machine translation can be inaccurate. The original message stays unchanged. You can disable this feature in Settings.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Target language</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Open Google Translate</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Copy text and open Translate</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>This message is too long for a prefilled browser link. Continuing copies the full subject and text to the clipboard and opens Google Translate without the text. Paste it there; if Google rejects its length, paste smaller sections yourself. Other apps may be able to read the clipboard.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Could not open Google Translate in your browser. Check that a browser is installed and try again.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Could not copy the message to the clipboard. Google Translate was not opened. Try again.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>History: included subjects: {0}; excluded: {1}; omitted assessments in included subjects: {2}.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Calculated reconstruction: each subject has equal weight. Within each subject, assessment weights apply. A subject joins on its first eligible assessment date. Same-day assessments form one point. Exclusions and changing subject coverage can affect the line. This uses only the loaded current period, not historical school observations; edits, removals and late entries cannot be recovered. The endpoint may differ from the overall summary or school averages.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Excluded: points, percentages or an incompatible grading scale.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Included in reconstructed history.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Reconstructed overall average: {0}</value></data>
 </root>

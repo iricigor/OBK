@@ -8,6 +8,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>OBK</AssemblyName>
     <Product>OBK</Product>
+    <Version>1.1.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>Assets\OBK.ico</ApplicationIcon>
     <NeutralLanguage>en</NeutralLanguage>
@@ -32,6 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\OBK.Core\OBK.Core.csproj" />
     <Compile Include="..\..\tests\InitialDownloadFixture.cs" Link="Verification\InitialDownloadFixture.cs" />
+    <Compile Include="..\..\tests\MarksFixture.cs" Link="Verification\MarksFixture.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\data\schools.json.gz" LogicalName="OBK.App.Data.schools.json.gz" />

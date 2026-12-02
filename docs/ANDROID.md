@@ -2,7 +2,7 @@
 
 [Back to README](../README.md#install)
 
-The Android reader supports sign-in, multiple children, refresh, optional hourly
+The Android reader supports sign-in, multiple children, refresh, configurable background
 checks with new-message notifications, offline folders and search, and opening or
 sharing downloaded attachments. It requires Android 10 or later and is currently
 a preview. Notification permission is requested only when you turn on
@@ -10,10 +10,62 @@ notifications in **Settings > Scheduled checks**.
 
 ![Android message list in light mode](images/android-light-messages.png)
 
+## Marks
+
+Choose **Marks** in the drawer.
+Use its child button, search, and **Subjects / All marks** switch to browse;
+tap an assessment for details. Marks have their own refresh and encrypted
+offline snapshots. See [marks behavior and limitations](features/MARKS.md).
+
+In **Settings > Grade estimation**, minus grades are estimated by default:
+`1- = 1.50`. Adjust the offset from 0.01 to 0.99 using the field or **− / +**
+controls in one compact row. **Configure per child** starts off; turn it on
+to see one row per child with its name, switch and offset controls. Turning it
+off keeps the child settings but uses shared values. The top-level estimation
+switch disables estimation for every child and all subordinate controls;
+saved child switches and offsets return when it is enabled again.
+Original grades and school averages remain unchanged.
+
+## Help and feedback
+
+Tap **?** at the bottom right of the app, beside the language control.
+The menu opens above the bottom bar, not in Android's system navigation bar.
+**Get help** opens the [Android user guide](https://iricigor.github.io/OBK/android.html);
+**Submit feedback / issue** opens GitHub's new-issue page in your external
+browser. Tap outside the menu or press Back to dismiss it.
+
+The help button has a 48 dp touch target and does not narrow the search field.
+These links require an internet connection; they do not send school messages
+or credentials. Never include private message content or passwords in feedback.
+If no browser can open a link, OBK shows an error and leaves the reader usable.
+
+## Google Play updates
+
+In **Settings > App updates**, tap **Check for updates** to ask Google Play
+whether it offers an update to your account and device. If a flexible update
+is eligible, Play asks for consent. You can decline or keep reading while it
+downloads. Once downloaded, **Restart to update** appears in Settings and in
+an app-wide message; tap it when ready. Returning to OBK recovers a pending
+installation prompt, including after the app was closed.
+
+**You're up to date** means Play explicitly confirmed that no update is
+available. Cancellation, an unavailable Play flow and check/download/install
+failures have separate messages. A sideloaded or otherwise ineligible install
+may not support Play's flow. OBK does not detect the installation source,
+download APKs from GitHub, request permission to install unknown apps, or
+fall back to another installer. Manual APK installation remains possible.
+
+Play Console setup and rollout remain in
+[#115](https://github.com/iricigor/OBK/issues/115). Verification requires a
+Play-installed internal-test build and a higher version code offered to the
+same tester account, with accounts and local archives preserved after updating.
+
 ## Install a release APK
 
 1. Open the [latest release](https://github.com/iricigor/OBK/releases/latest)
-   on the phone and download `OBK-<version>-android.apk`.
+   on the phone and download `OBK-<version>-android.apk`. During a compatibility
+   recovery window, this may be the explicitly labeled 1.0 recovery bridge;
+   newer normal releases remain on the [Releases page](https://github.com/iricigor/OBK/releases).
 2. Open the downloaded APK. If Android asks, allow installation from that
    browser or file manager for this one installation.
 3. Review the warning and confirm installation.
@@ -23,9 +75,43 @@ notifications in **Settings > Scheduled checks**.
 > an unknown-app warning. Download only from the official repository; do not
 > grant installation access to untrusted download sources generally.
 
-Install a newer compatible release APK over the existing release app to keep
-accounts and offline archives. The updater inside OBK verifies checksum,
-package, version, and signing compatibility before opening Android's installer.
+**Switching from v1.1.63 or earlier:** The new Android package
+(`online.igor.iric.obk`) installs alongside the old one (`cz.obk.reader`).
+Download the new APK directly rather than using the old app's updater. In the
+new app, choose **Scan from PC** and sign in for each account, sync, then
+reapply your settings. Your old local archive and read status are not copied.
+Keep the old app until you no longer need its archive; turn off its scheduled
+checks to avoid duplicate notifications.
+
+After the switch, manually install a newer compatible release APK over the
+existing release app to keep accounts and offline archives. Android enforces
+package, version-code and signing compatibility. The in-app update button
+uses Google Play, not GitHub APK releases. Play App Signing may use a different
+signing key from GitHub APKs; do not assume these channels can update each other.
+
+Release assets also include `OBK-<version>-android.aab` and its separate
+`ANDROID-AAB-SHA256SUMS.txt`. The AAB is for Play Console upload, not direct
+installation on a phone. Its availability does not mean OBK is distributed on
+Google Play; invite-only Play setup remains tracked in
+[#115](https://github.com/iricigor/OBK/issues/115).
+
+Older **1.0** readers only recognize 1.0 release tags. When a 1.1 release is
+latest, they report **Could not check for updates**; retrying does not repair
+that version restriction. During an explicitly announced recovery window,
+**Settings > Check for updates** can instead offer a signed **1.0 recovery
+bridge**. Install it over the existing app, then check again to receive a newer
+normal release when one with a higher build ID is available.
+
+Those older readers' fixed updater reads the stable release list independently of GitHub's
+single latest-release slot and accepts future numeric major/minor versions.
+It still verifies trusted download URLs, checksums, package identity,
+increasing build IDs and signing compatibility.
+
+The **v1.0.60** recovery bridge ran on 30 November 2026 and has closed; see
+[#125](https://github.com/iricigor/OBK/issues/125). Readers still on 1.0 now
+need the manual in-place APK installation above. Readers on v1.0.60 already
+have the legacy fixed updater. That does not migrate `cz.obk.reader` to the new
+package ID. Never uninstall or reset the archive merely to update.
 
 ## Install a preview workflow artifact
 

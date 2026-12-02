@@ -8,6 +8,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -29,6 +30,7 @@ public partial class MainWindow : Window
     public ICommand SetPasswordCommand { get; }
     public ICommand ClearPasswordCommand { get; }
     public ICommand TransferAccountCommand { get; }
+    public ICommand TranslateMessageCommand { get; }
     public string VersionText { get; } = UpdateService.Display(UpdateService.InstalledVersion);
     private readonly bool showLogin;
     private Task? initialization;
@@ -40,6 +42,8 @@ public partial class MainWindow : Window
     private readonly bool enableUpdates;
     private int? cornerPreferenceError;
     private static bool buildAcknowledged;
+    private readonly DispatcherTimer automaticRefresh = new();
+    private bool closed;
 
     public UpdateManager Updates { get; }
     public string LanguageCode => LanguageSettings.Code.ToUpperInvariant();
@@ -59,6 +63,15 @@ public partial class MainWindow : Window
         CloseCommand = new RelayCommand(_ => Close());
         var theme = appearance ?? new ThemeManager(Path.Combine(Path.GetDirectoryName(store.Path)!, "appearance.json"));
         ViewModel = new MainViewModel(store, theme, OpenLoginDialog, ExportAsync, SaveAllAsync);
+        TranslateMessageCommand = new AsyncCommand(_ => TranslateMessageAsync(), ViewModel.ReportError,
+            _ => ViewModel.SelectedMessage is not null && !ViewModel.Loading && theme.TranslationAvailable);
+        ViewModel.RequestMarksPassword = login =>
+        {
+            var prompt = new PromptWindow(this, SharedStrings.MarksTitle,
+                SharedStrings.MarksCurrentPeriod, Localized.Format(SharedStrings.MarksPassword, AccountRow.LabelFor(login)),
+                AppStrings.MainRefresh, _ => Task.CompletedTask, password: true);
+            return Task.FromResult(prompt.ShowDialog() == true ? prompt.Value : null);
+        };
         RenameAccountCommand = new RelayCommand(p => { if (p is AccountRow row) RenameAccount(row); },
             p => p is AccountRow && ViewModel.CanChangeAccount);
         SetPasswordCommand = new RelayCommand(p => { if (p is AccountRow row) SetPassword(row); },
@@ -70,6 +83,8 @@ public partial class MainWindow : Window
         Updates = updates ?? new UpdateManager(new UpdateService(Path.Combine(Path.GetDirectoryName(store.Path)!, "updates")),
             UpdateService.InstalledVersion, () => !Busy && !ViewModel.IsExporting && !switchingLanguage, Close);
         InitializeComponent();
+        HelpButton.ContextMenu.CustomPopupPlacementCallback = (popup, target, _) =>
+            [new CustomPopupPlacement(new Point(target.Width - popup.Width, -popup.Height - 4), PopupPrimaryAxis.Horizontal)];
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(LanguageSettings.Culture.Name);
         var build = BuildIdentity.Current;
         BuildRibbonTimestamp.Text = build.TimestampText;
@@ -82,9 +97,16 @@ public partial class MainWindow : Window
             WindowChrome.GetWindowChrome(this).GlassFrameThickness = new Thickness(1);
         }
         DataContext = ViewModel;
+        automaticRefresh.Tick += AutomaticRefreshTick;
+        theme.PropertyChanged += RefreshSettingsChanged;
         UpdateText.DataContext = UpdateActions.DataContext = Updates;
         Closed += (_, _) =>
         {
+            closed = true;
+            automaticRefresh.Stop();
+            automaticRefresh.Tick -= AutomaticRefreshTick;
+            theme.PropertyChanged -= RefreshSettingsChanged;
+            ViewModel.DetachSettings();
             if (replacing) return;
             Updates.OnExit();
             Updates.Dispose();
@@ -108,8 +130,59 @@ public partial class MainWindow : Window
     }
 
     public Task InitializeAsync() => initialization ??= ViewModel.InitializeAsync();
+    private async void GradeOffsetCommitted(object sender, KeyboardFocusChangedEventArgs args) =>
+        await CommitGradeOffsetAsync((TextBox)sender);
+
+    private async void GradeOffsetKeyDown(object sender, KeyEventArgs args)
+    {
+        if (args.Key != Key.Enter) return;
+        args.Handled = true;
+        await CommitGradeOffsetAsync((TextBox)sender);
+    }
+
+    private async Task CommitGradeOffsetAsync(TextBox input)
+    {
+        if (input.DataContext is not GradeEstimationRow { CanEdit: true } row) return;
+        try { await row.CommitOffsetAsync(input.Text); }
+        catch (ObkException error) { ViewModel.ReportError(error.Message); }
+    }
     private void OpenRepository(object sender, RoutedEventArgs e) =>
         LinkOpener.Open(((Hyperlink)sender).NavigateUri.AbsoluteUri, ViewModel.ReportError);
+
+    private void OpenHelpMenu(object sender, RoutedEventArgs e)
+    {
+        HelpButton.ContextMenu.PlacementTarget = HelpButton;
+        HelpButton.ContextMenu.IsOpen = !HelpButton.ContextMenu.IsOpen;
+    }
+
+    private void OpenHelpLink(object sender, RoutedEventArgs e) =>
+        LinkOpener.Open((string)((MenuItem)sender).Tag, ViewModel.ReportError);
+
+    private Task TranslateMessageAsync()
+    {
+        if (!ViewModel.Theme.TranslationAvailable || ViewModel.SelectedMessage is not { } row) return Task.CompletedTask;
+        return MessageTranslation.OpenAsync(() =>
+        {
+            var dialog = new TranslationWindow(this, MessageTranslation.PlainText(row.Message));
+            return Task.FromResult(dialog.ShowDialog() == true ? dialog.Request : null);
+        }, text =>
+        {
+            try { Clipboard.SetText(text); }
+            catch (ExternalException) { throw new ObkException(SharedStrings.TranslationErrorClipboard); }
+            return Task.CompletedTask;
+        }, uri =>
+        {
+            try
+            {
+                using var browser = Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+            {
+                throw new ObkException(SharedStrings.TranslationErrorBrowser);
+            }
+            return Task.CompletedTask;
+        });
+    }
 
     private async void SwitchLanguage(object sender, RoutedEventArgs e)
     {
@@ -154,6 +227,8 @@ public partial class MainWindow : Window
             replacement.NavigationColumn.Width = new GridLength(state.NavigationExpanded ? expandedNavigationWidth : IconNavigationWidth);
             replacement.MessageColumn.Width = MessageColumn.Width;
             replacement.AppearanceSection.IsExpanded = AppearanceSection.IsExpanded;
+            replacement.GradeEstimationSection.IsExpanded = GradeEstimationSection.IsExpanded;
+            replacement.TranslationSection.IsExpanded = TranslationSection.IsExpanded;
             replacement.RefreshSection.IsExpanded = RefreshSection.IsExpanded;
             replacement.AccountsSection.IsExpanded = AccountsSection.IsExpanded;
             replacement.AboutSection.IsExpanded = AboutSection.IsExpanded;
@@ -170,9 +245,38 @@ public partial class MainWindow : Window
     private async void WindowLoaded(object sender, RoutedEventArgs e)
     {
         await InitializeAsync();
+        UpdateRefreshSchedule();
         if (cornerPreferenceError is { } error)
             ViewModel.ReportError(Localized.Format(AppStrings.ErrorRoundedCorners, error));
         if (showLogin && ViewModel.Accounts.Count == 0) OpenLoginDialog(true);
+    }
+
+    private void RefreshSettingsChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(ThemeManager.RefreshIntervalMinutes)) UpdateRefreshSchedule();
+    }
+
+    private void UpdateRefreshSchedule()
+    {
+        automaticRefresh.Stop();
+        if (closed || !IsLoaded || ViewModel.Theme.RefreshIntervalMinutes == 0) return;
+        automaticRefresh.Interval = TimeSpan.FromMinutes(ViewModel.Theme.RefreshIntervalMinutes);
+        automaticRefresh.Start();
+    }
+
+    private async void AutomaticRefreshTick(object? sender, EventArgs args)
+    {
+        if (closed || openingLogin || switchingLanguage || !ViewModel.CanChangeAccount ||
+            ViewModel.Accounts.Count == 0 || ViewModel.Theme.RefreshIntervalMinutes == 0) return;
+        try { await ViewModel.RefreshAllAsync(automatic: true); }
+        catch (ObkException error) { ViewModel.ReportError(error.Message); }
+    }
+
+    private async void RefreshIntervalChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (((ComboBox)sender).SelectedValue is not int minutes) return;
+        try { await ViewModel.Theme.SetRefreshIntervalAsync(minutes); }
+        catch (ObkException error) { ViewModel.ReportError(error.Message); }
     }
 
     private void UpdateMenuClick(object sender, RoutedEventArgs e) => Updates.MenuOpen = !Updates.MenuOpen;
@@ -260,7 +364,7 @@ public partial class MainWindow : Window
     private void WindowClosing(object? sender, CancelEventArgs e)
     {
         if (ViewModel.Loading || (ViewModel.IsSyncing && !ViewModel.ReadingDuringDownload) ||
-            ViewModel.IsExporting || (switchingLanguage && !replacing))
+            ViewModel.IsExporting || ViewModel.Marks.Busy || (switchingLanguage && !replacing))
         {
             e.Cancel = true;
             Updates.CancelRestart();

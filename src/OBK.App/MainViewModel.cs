@@ -77,6 +77,17 @@ public sealed class MainViewModel : ObservableObject
         this.store = store;
         this.openLogin = openLogin;
         Theme = theme;
+        SharedGradeRow = new(null, selected => Theme.SetGradeEstimationAsync(
+            Theme.GradeEstimation.WithValue(null, selected)), ReportError);
+        sharedGradeRows = [SharedGradeRow];
+        Marks = new MarksViewModel(store, ReportError, RefreshMarksAsync, () => CanChangeAccount,
+            () => Theme.GradeEstimation, Theme);
+        Theme.PropertyChanged += GradeSettingsChanged;
+        Marks.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MarksViewModel.Busy)) UpdateActions();
+            if (e.PropertyName == nameof(MarksViewModel.NewCount)) UpdateNewCounts();
+        };
         RefreshCommand = new AsyncCommand(_ => RefreshAllAsync(), ReportError, _ => CanChangeAccount);
         ToggleThemeCommand = new AsyncCommand(_ => Theme.ToggleAsync(), ReportError);
         SetThemeCommand = new AsyncCommand(p => Theme.SetAsync(p as string ?? ""), ReportError);
@@ -84,6 +95,13 @@ public sealed class MainViewModel : ObservableObject
         SetListDensityCommand = new AsyncCommand(p => Theme.SetListDensityAsync(p as string ?? ""), ReportError);
         ToggleAlwaysRefreshAllChildrenCommand = new AsyncCommand(
             _ => Theme.SetAlwaysRefreshAllChildrenAsync(!Theme.AlwaysRefreshAllChildren), ReportError);
+        ToggleGradePerChildCommand = new AsyncCommand(_ => Theme.SetGradeEstimationAsync(
+            Theme.GradeEstimation.WithPerChild(!GradePerChild, Accounts.Select(row => row.Login))), ReportError,
+            _ => GradeEnabled);
+        ToggleGradeEstimationCommand = new AsyncCommand(_ => Theme.SetGradeEstimationAsync(
+            Theme.GradeEstimation.WithValue(null, Theme.GradeEstimation.Shared with { Enabled = !GradeEnabled })), ReportError);
+        ToggleMessageTranslationCommand = new AsyncCommand(
+            _ => Theme.SetMessageTranslationEnabledAsync(!Theme.MessageTranslationEnabled), ReportError);
         OpenSettingsCommand = new RelayCommand(_ => SettingsOpen = true);
         CloseSettingsCommand = new RelayCommand(_ => SettingsOpen = false);
         SwitchSchoolCommand = new RelayCommand(_ => openLogin(true, null), _ => CanChangeAccount);
@@ -111,9 +129,16 @@ public sealed class MainViewModel : ObservableObject
             new("noticeboard", Folders.Title("noticeboard"), "\uE789"),
             new("received", Folders.Title("received"), "\uE715"),
             new("sent", Folders.Title("sent"), "\uE724"),
-            new("excuses", SharedStrings.FolderExcuses, "\uE8A5")
+            new("excuses", SharedStrings.FolderExcuses, "\uE8A5"),
+            new("marks", SharedStrings.MarksTitle, "\uE9D5")
         ];
         selectedFolder = Navigation.Single(f => f.Key == "received");
+        ShowMarksOverviewCommand = new RelayCommand(_ =>
+        {
+            SettingsOpen = false;
+            SelectedFolder = Navigation.Single(folder => folder.Key == "marks");
+            Marks.ShowOverview();
+        }, _ => !Marks.Busy);
         RefreshFolder();
     }
 
@@ -122,20 +147,56 @@ public sealed class MainViewModel : ObservableObject
             p => CanUseAttachments && p is AttachmentRow { Cached: true });
 
     public ThemeManager Theme { get; }
+    public MarksViewModel Marks { get; }
+    public ICommand ShowMarksOverviewCommand { get; }
+    public Func<Login, Task<string?>>? RequestMarksPassword { get; set; }
+    public IReadOnlyList<DisplayOption<int>> RefreshIntervalOptions { get; } =
+        RefreshIntervals.Minutes.Select(minutes => new DisplayOption<int>(minutes, RefreshIntervals.Label(minutes))).ToArray();
     public ICommand RefreshCommand { get; }
     public ICommand ToggleThemeCommand { get; }
     public ICommand SetThemeCommand { get; }
     public ICommand SetReadingSizeCommand { get; }
     public ICommand SetListDensityCommand { get; }
     public ICommand ToggleAlwaysRefreshAllChildrenCommand { get; }
+    public ICommand ToggleGradePerChildCommand { get; }
+    public ICommand ToggleGradeEstimationCommand { get; }
+    public GradeEstimationRow SharedGradeRow { get; }
+    private readonly IReadOnlyList<GradeEstimationRow> sharedGradeRows;
+    private IReadOnlyList<GradeEstimationRow> childGradeRows = [];
+    private bool shownGradePerChild;
+    public IReadOnlyList<GradeEstimationRow> GradeRows => GradePerChild ? childGradeRows : sharedGradeRows;
+    public bool GradePerChild => Theme.GradeEstimation.PerChild;
+    public bool GradeEnabled => Theme.GradeEstimation.Shared.Enabled;
+    private void NotifyGradeSettings()
+    {
+        Notify(nameof(GradePerChild));
+        Notify(nameof(GradeEnabled));
+        SharedGradeRow.Update(Theme.GradeEstimation.Shared, GradeEnabled);
+        foreach (var row in childGradeRows) row.Update(Theme.GradeEstimation.Child(row.Owner!), GradeEnabled);
+        if (shownGradePerChild != GradePerChild)
+        {
+            shownGradePerChild = GradePerChild;
+            Notify(nameof(GradeRows));
+        }
+        CommandManager.InvalidateRequerySuggested();
+    }
+    private void GradeSettingsChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(ThemeManager.GradeEstimation)) return;
+        NotifyGradeSettings();
+        Marks.UpdateEstimation();
+    }
+    internal void DetachSettings() => Theme.PropertyChanged -= GradeSettingsChanged;
+    public ICommand ToggleMessageTranslationCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ICommand CloseSettingsCommand { get; }
     public bool SettingsOpen
     {
         get => settingsOpen;
-        set { if (Set(ref settingsOpen, value)) Notify(nameof(ShowMessages)); }
+        set { if (Set(ref settingsOpen, value)) { Notify(nameof(ShowMessages)); Notify(nameof(ShowMarks)); } }
     }
-    public bool ShowMessages => !settingsOpen;
+    public bool ShowMarks => !settingsOpen && selectedFolder?.Key == "marks";
+    public bool ShowMessages => !settingsOpen && selectedFolder?.Key != "marks";
     public ICommand SwitchSchoolCommand { get; }
     public ICommand SelectAccountCommand { get; }
     public ICommand SelectAllChildrenCommand { get; }
@@ -189,19 +250,29 @@ public sealed class MainViewModel : ObservableObject
     }
     public bool ShowAllChildrenEntry => allChildrenEntry is not null;
     public string FolderTitle => selectedFolder?.Title ?? SharedStrings.FolderInbox;
-    public string FolderCaption
+    public string FolderCount
     {
         get
         {
             var total = FolderItems(selectedFolder?.Key ?? "received").Count();
-            var caption = SearchActive ? Localized.Format(AppStrings.MainFolderSearchCount, messages.Count, total) :
+            return SearchActive ? Localized.Format(AppStrings.MainFolderSearchCount, messages.Count, total) :
                 Localized.Format(AppStrings.MainFolderCount, total);
-            if (!SearchActive && selectedFolder is { HasNew: true } folder)
-                caption = Localized.Format(AppStrings.MainFolderCaptionDetail, caption, Localized.Plural(folder.NewCount,
-                    AppStrings.MainFolderNewOne, AppStrings.MainFolderNewFew, AppStrings.MainFolderNewMany));
-            return showingAllChildren ? Localized.Format(AppStrings.MainFolderCaptionDetail, caption, AppStrings.ScopeAllChildren) : caption;
         }
     }
+    public string FolderDetails
+    {
+        get
+        {
+            var detail = "";
+            if (!SearchActive && selectedFolder is { HasNew: true } folder)
+                detail = Localized.Plural(folder.NewCount, AppStrings.MainFolderNewOne, AppStrings.MainFolderNewFew, AppStrings.MainFolderNewMany);
+            if (!showingAllChildren) return detail;
+            return detail.Length == 0 ? AppStrings.ScopeAllChildren :
+                Localized.Format(AppStrings.MainFolderCaptionDetail, detail, AppStrings.ScopeAllChildren);
+        }
+    }
+    public string FolderCaption => selectedFolder?.Key == "marks" ? Marks.CountText :
+        FolderDetails.Length == 0 ? FolderCount : Localized.Format(AppStrings.MainFolderCaptionDetail, FolderCount, FolderDetails);
     public IReadOnlyList<FolderRow> Navigation { get; }
     public IReadOnlyList<AccountRow> Accounts { get => accounts; private set => Set(ref accounts, value); }
     public IReadOnlyList<MessageRow> Messages { get => messages; private set => Set(ref messages, value); }
@@ -225,7 +296,7 @@ public sealed class MainViewModel : ObservableObject
     public bool IsSyncing { get => syncing; private set { if (Set(ref syncing, value)) UpdateActions(); } }
     public bool Loading { get => loading; private set { if (Set(ref loading, value)) { UpdateActions(); Notify(nameof(EmptyFolder)); } } }
     public bool IsExporting { get => exporting; set { if (Set(ref exporting, value)) UpdateActions(); } }
-    public bool CanChangeAccount => !IsSyncing && !Loading && !IsExporting;
+    public bool CanChangeAccount => !IsSyncing && !Loading && !IsExporting && !Marks.Busy;
     public bool CanUseAttachments => !Loading && !IsExporting && (!IsSyncing || ReadingDuringDownload);
     public bool ReadingDuringDownload => readingDuringDownload;
     public InitialDownloadState? DownloadState
@@ -303,6 +374,9 @@ public sealed class MainViewModel : ObservableObject
         {
             if (!Set(ref selectedFolder, value) || value is null) return;
             SettingsOpen = false;
+            if (value.Key == "marks") Marks.ShowOverview();
+            Notify(nameof(ShowMessages));
+            Notify(nameof(ShowMarks));
             RefreshFolder();
         }
     }
@@ -402,6 +476,10 @@ public sealed class MainViewModel : ObservableObject
             School = next?.SchoolName ?? loaded.FirstOrDefault(child => Same(child.Login, next))?.Archive?.SchoolName ??
                 AppStrings.MainDefaultSchool;
             UpdateScope();
+            if (Theme.GradeEstimation.PerChild && Accounts.Any(row =>
+                !Theme.GradeEstimation.Children.ContainsKey(GradeEstimationSettings.ChildKey(row.Login))))
+                await Theme.SetGradeEstimationAsync(Theme.GradeEstimation.WithPerChild(true, Accounts.Select(row => row.Login)));
+            await Marks.LoadAsync(ScopeArchives().Select(child => child.Login).ToArray());
             if ((ScopeKey, year) != previous)
             {
                 selectedMessageIds.Clear();
@@ -473,6 +551,10 @@ public sealed class MainViewModel : ObservableObject
             .Select(child => new AccountRow(child.Login, !showingAllChildren && Same(child.Login, account), child.PasswordSaved))
             .OrderBy(row => row.Label, comparer).ThenBy(row => row.Login.Url, StringComparer.Ordinal)
             .ThenBy(row => row.Login.Username, StringComparer.Ordinal).ToArray();
+        childGradeRows = Accounts.Select(row => new GradeEstimationRow(row.Login,
+            selected => Theme.SetGradeEstimationAsync(Theme.GradeEstimation.WithValue(row.Login, selected)), ReportError)).ToArray();
+        NotifyGradeSettings();
+        Notify(nameof(GradeRows));
         AllChildrenEntry = accounts.Count >= 2 ? new AllChildrenRow(showingAllChildren, accounts) : null;
         UpdateNewCounts();
     }
@@ -483,8 +565,11 @@ public sealed class MainViewModel : ObservableObject
         foreach (var row in accounts) row.NewCount = archives.FirstOrDefault(child => Same(child.Login, row.Login))?.NewCount ?? 0;
         if (allChildrenEntry is { } entry) entry.NewCount = accounts.Sum(row => row.NewCount);
         var scope = ScopeArchives().ToArray();
-        foreach (var folder in Navigation) folder.NewCount = scope.Sum(child => child.NewIn(folder.Key));
+        foreach (var folder in Navigation)
+            folder.NewCount = folder.Key == "marks" ? Marks.NewCount : scope.Sum(child => child.NewIn(folder.Key));
         Notify(nameof(FolderCaption));
+        Notify(nameof(FolderCount));
+        Notify(nameof(FolderDetails));
     }
 
     private async Task ReloadAccountsAsync()
@@ -529,6 +614,7 @@ public sealed class MainViewModel : ObservableObject
         archives = archives.Select(child => Same(child.Login, login) ? child with { Login = child.Login with { ChildName = label } } : child)
             .ToArray();
         BuildAccounts();
+        await Marks.LoadAsync(ScopeArchives().Select(child => child.Login).ToArray());
         if (showingAllChildren) RefreshFolder();
         SetStatus(label is null ? Localized.Format(AppStrings.StatusChildNameRemoved, login.SchoolName ?? login.Username) :
             Localized.Format(AppStrings.StatusRenamed, label), true);
@@ -588,10 +674,13 @@ public sealed class MainViewModel : ObservableObject
 
     public sealed record ReaderState(Login? Account, SchoolYear Year, string Folder, string Search,
         MessageSort Sort, ListGrouping Grouping, Dictionary<string, MessageKey> MessageIds,
-        bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded);
+        bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded,
+        bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null,
+        bool MarksBars = false, bool MarksGraph = false, Login? MarksOverviewAccount = null);
 
     public ReaderState CaptureState() => new(Account, year, SelectedFolder?.Key ?? "received", SearchText,
-        Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded);
+        Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded, Marks.IsRecent, Marks.Search,
+        Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph, Marks.OverviewAccount);
 
     public async Task RestoreStateAsync(ReaderState state)
     {
@@ -608,8 +697,16 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(Sort));
         Notify(nameof(Grouping));
         Notify(nameof(SelectedFolder));
+        Notify(nameof(ShowMessages));
+        Notify(nameof(ShowMarks));
+        Marks.IsRecent = state.MarksRecent;
+        Marks.Search = state.MarksSearch;
+        Marks.ShowOverview(state.MarksOverviewAccount);
+        Marks.RestoreSelection(state.MarksSelectionKey, state.MarksAssessmentId);
         FolderReady = RefreshFolderAsync();
         await FolderReady;
+        Marks.ShowBars = state.MarksBars;
+        Marks.ShowGraph = state.MarksGraph;
         await MessageReady;
         NavigationExpanded = state.NavigationExpanded;
         SettingsOpen = state.SettingsOpen;
@@ -685,8 +782,11 @@ public sealed class MainViewModel : ObservableObject
         }
         finally { listUpdating = false; }
         Notify(nameof(FolderCaption));
+        Notify(nameof(FolderCount));
+        Notify(nameof(FolderDetails));
         Notify(nameof(EmptyFolderText));
         Notify(nameof(EmptyFolder));
+        if (key == "marks") return;
         try
         {
             var source = FolderItems(key).ToArray();
@@ -761,6 +861,8 @@ public sealed class MainViewModel : ObservableObject
         }
         finally { listUpdating = false; }
         Notify(nameof(FolderCaption));
+        Notify(nameof(FolderCount));
+        Notify(nameof(FolderDetails));
         Notify(nameof(EmptyFolderText));
         Notify(nameof(EmptyFolder));
     }
@@ -987,12 +1089,22 @@ public sealed class MainViewModel : ObservableObject
     /// Synchronizes the selected refresh scope. Accounts without a remembered password are reported, and the
     /// sign-in dialog opens for the current account or the first account that cannot refresh.
     /// </summary>
-    public async Task RefreshAllAsync()
+    public async Task RefreshAllAsync(bool automatic = false)
     {
         if (!CanChangeAccount) return;
+        if (!automatic && selectedFolder?.Key == "marks") { await RefreshMarksAsync(); return; }
+        IsSyncing = true;
+        (bool Needed, Login? Account) prompt;
+        try { prompt = await RefreshScopeAsync(automatic); }
+        finally { IsSyncing = false; }
+        if (prompt.Needed) openLogin(false, prompt.Account);
+    }
+
+    private async Task<(bool Needed, Login? Account)> RefreshScopeAsync(bool automatic)
+    {
         ClearInitialDownloadStatus();
         var (known, remembered) = await Task.Run(() => (store.KnownLogins(), store.RememberedLogins()));
-        if (known.Count == 0) { openLogin(false, null); return; }
+        if (known.Count == 0) return (!automatic, null);
         var targets = RefreshScope.Accounts(known, Account, showingAllChildren, Theme.AlwaysRefreshAllChildren);
         string Label(Login login) => login.ChildName ?? login.SchoolName ?? login.Username;
         var ready = new List<Login>();
@@ -1005,28 +1117,23 @@ public sealed class MainViewModel : ObservableObject
         }
         var failures = new List<string>();
         var syncYear = SchoolYear.Current();
-        IsSyncing = true;
-        try
+        for (var i = 0; i < ready.Count; i++)
         {
-            for (var i = 0; i < ready.Count; i++)
+            var login = ready[i];
+            var position = i + 1;
+            string AccountStatus(string text) => ready.Count > 1
+                ? Localized.Format(AppStrings.StatusAccountProgressNumbered, Label(login), position, ready.Count, text)
+                : Localized.Format(AppStrings.StatusAccountProgress, Label(login), text);
+            SetStatus(AccountStatus(AppStrings.StatusSigningIn));
+            var progress = new Progress<string>(text => { if (IsSyncing) SetStatus(AccountStatus(text)); });
+            try
             {
-                var login = ready[i];
-                var position = i + 1;
-                string AccountStatus(string text) => ready.Count > 1
-                    ? Localized.Format(AppStrings.StatusAccountProgressNumbered, Label(login), position, ready.Count, text)
-                    : Localized.Format(AppStrings.StatusAccountProgress, Label(login), text);
-                SetStatus(AccountStatus(AppStrings.StatusSigningIn));
-                var progress = new Progress<string>(text => { if (IsSyncing) SetStatus(AccountStatus(text)); });
-                try
-                {
-                    using var client = new KomensClient(login.Url);
-                    var token = await Task.Run(() => client.SignInAsync(login.Username, login.Password!));
-                    await DownloadAsync(client, token, login.Url, login.Username, syncYear, false, progress);
-                }
-                catch (ObkException error) { failures.Add(Localized.Format(SharedStrings.ErrorInContext, Label(login), error.Message)); }
+                using var client = ClientFactory(login.Url);
+                var token = await Task.Run(() => client.SignInAsync(login.Username, login.Password!));
+                await DownloadAsync(client, token, login.Url, login.Username, syncYear, false, progress);
             }
+            catch (ObkException error) { failures.Add(Localized.Format(SharedStrings.ErrorInContext, Label(login), error.Message)); }
         }
-        finally { IsSyncing = false; }
         await LoadAsync(Account, syncYear);
         var refreshed = ready.Count - failures.Count;
         var summary = new List<string>();
@@ -1040,6 +1147,49 @@ public sealed class MainViewModel : ObservableObject
         // All children has no single current child, so it prompts only when nothing could refresh.
         var current = showingAllChildren ? null : Account;
         var prompt = missing.FirstOrDefault(m => Same(m, current)) ?? (ready.Count == 0 ? missing.FirstOrDefault() : null);
-        if (prompt is not null) openLogin(false, prompt);
+        return (!automatic && prompt is not null, prompt);
+    }
+
+    private async Task RefreshMarksAsync()
+    {
+        if (!CanChangeAccount) return;
+        IsSyncing = true;
+        try
+        {
+            var known = await Task.Run(store.KnownLogins);
+            var targets = RefreshScope.Accounts(known, Account, showingAllChildren, Theme.AlwaysRefreshAllChildren);
+            if (targets.Count == 0)
+            {
+                IsSyncing = false;
+                openLogin(true, null);
+                return;
+            }
+            var failures = new List<string>();
+            var completed = 0;
+            foreach (var login in targets)
+            {
+                var label = AccountRow.LabelFor(login);
+                Marks.Status = Localized.Format(SharedStrings.MarksRefreshing, label);
+                try
+                {
+                    var password = login.Password ?? (RequestMarksPassword is { } prompt ? await prompt(login) : null);
+                    if (password is null)
+                    {
+                        failures.Add(Localized.Format(SharedStrings.ErrorInContext, label, SharedStrings.ErrorMissingCredentials));
+                        continue;
+                    }
+                    using var client = new KomensClient(login.Url);
+                    var token = await client.SignInAsync(login.Username, password);
+                    await client.RefreshMarksAsync(token, store, login.Username);
+                    completed++;
+                }
+                catch (ObkException error) { failures.Add(Localized.Format(SharedStrings.ErrorInContext, label, error.Message)); }
+            }
+            await Marks.LoadAsync(ScopeArchives().Select(child => child.Login).ToArray());
+            Marks.Status = Localized.Format(SharedStrings.MarksRefreshSummary, completed, targets.Count) +
+                (failures.Count > 0 ? Environment.NewLine + string.Join(Environment.NewLine, failures) : "");
+            SetStatus(Marks.Status, failures.Count == 0);
+        }
+        finally { IsSyncing = false; }
     }
 }

@@ -40,11 +40,17 @@ requests directly to the school server selected by the user. API access remains
 subject to the service's applicable terms, independently of OBK's MIT license.
 
 The school search directory ships with the application; normal searches do
-not query a central directory service. OBK automatically contacts GitHub to
+not query a central directory service. Windows OBK automatically contacts GitHub to
 check for releases and downloads release assets when an update is requested.
 GitHub and its download infrastructure receive normal network request data,
 such as the IP address and request headers, not school credentials or messages.
 See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+Android's **Check for updates** queries Google Play for updates offered to the
+current Play account/device. Returning to the app also queries Play to recover
+a pending download or install prompt. Play handles consent, downloads and
+installation; OBK does not send school credentials or messages to Play.
+See [Google's privacy policy](https://policies.google.com/privacy).
 
 OBK has no cloud message storage, analytics, or advertising service. School
 credentials are remembered only at the user's request. Credentials, messages,
@@ -54,6 +60,16 @@ are decrypted files. Links and opened attachments use external browser/viewer
 applications; those applications and destination services have their own
 privacy behavior. The selected school's privacy policy also applies to its
 service; it varies by school.
+
+Message translation is an optional, explicitly confirmed external-browser
+action. For each message, OBK explains that its rendered subject and plain text
+will be sent to Google Translate and may appear in browser history. Attachments,
+credentials and account metadata are excluded. Long messages instead offer
+explicit clipboard copying and an empty translator page for manual pasting;
+other applications may read the clipboard. No translation request or clipboard
+write happens before confirmation. The default-enabled action can be disabled
+in Settings and is unavailable in the Czech interface. OBK does not store a
+translation or change the original message.
 
 Do not replace this description with the blanket claim that OBK makes no
 network requests unless specifically requested: automatic update checks exist.

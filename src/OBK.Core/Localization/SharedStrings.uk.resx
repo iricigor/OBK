@@ -16,7 +16,7 @@
     <value>Цей обліковий запис більше не збережено.</value>
   </data>
   <data name="ErrorApiAccessRejected" xml:space="preserve">
-    <value>Доступ до API відхилено (HTTP {0}). Обліковий запис або токен може не мати доступу до Komens.</value>
+    <value>Доступ до API відхилено (HTTP {0}). Обліковий запис або токен може не мати доступу до запитаного модуля.</value>
     <comment>{0} = HTTP status code.</comment>
   </data>
   <data name="ErrorApiRequestFailed" xml:space="preserve">
@@ -442,4 +442,139 @@
   <data name="DownloadWait" xml:space="preserve">
     <value>Зачекайте, поки завантажаться повідомлення. Коли почнеться завантаження вкладень, можна вибрати читання у фоновому режимі.</value>
   </data>
+  <data name="ErrorMarksInvalid" xml:space="preserve">
+    <value>Відповідь з оцінками неповна або недійсна. Попередній офлайн-знімок збережено.</value>
+  </data>
+  <data name="ErrorMarksCapabilitiesInvalid" xml:space="preserve">
+    <value>Не вдалося прочитати дозволи облікового запису на оцінки або інформацію про семестр.</value>
+  </data>
+  <data name="ErrorMarksUnavailable" xml:space="preserve">
+    <value>Оцінки недоступні для цього облікового запису. Раніше завантажені оцінки залишаються доступними офлайн.</value>
+  </data>
+  <data name="ErrorMarksNotDownloaded" xml:space="preserve">
+    <value>Для цього облікового запису ще не завантажено оцінок. Спочатку увійдіть і оновіть оцінки.</value>
+  </data>
+  <data name="ErrorMarksChanged" xml:space="preserve">
+    <value>Цю оцінку змінено або видалено під час оновлення. Відкрийте актуальну оцінку, щоб підтвердити її локально.</value>
+  </data>
+  <data name="MarksTitle" xml:space="preserve"><value>Оцінки</value></data>
+  <data name="MarksSubjects" xml:space="preserve"><value>Предмети</value></data>
+  <data name="MarksRecent" xml:space="preserve"><value>Усі оцінки</value></data>
+  <data name="MarksAssessmentTitle" xml:space="preserve"><value>Назва оцінювання</value></data>
+  <data name="MarksSubject" xml:space="preserve"><value>Предмет</value></data>
+  <data name="MarksArrangementInvalid" xml:space="preserve"><value>Збережене сортування або групування оцінок недійсне.</value></data>
+  <data name="MarksSearch" xml:space="preserve"><value>Шукати предмети або оцінювання</value></data>
+  <data name="MarksAverage" xml:space="preserve"><value>Середня оцінка предмета</value></data>
+  <data name="MarksAssessments" xml:space="preserve"><value>Оцінювання · спочатку найновіші</value></data>
+  <data name="MarksAssessment" xml:space="preserve"><value>Оцінювання</value></data>
+  <data name="MarksCountOne" xml:space="preserve"><value>{0} оцінювання</value></data>
+  <data name="MarksCountFew" xml:space="preserve"><value>{0} оцінювання</value></data>
+  <data name="MarksCountMany" xml:space="preserve"><value>{0} оцінювань</value></data>
+  <data name="MarksNew" xml:space="preserve"><value>Нове або змінене</value></data>
+  <data name="MarksNoData" xml:space="preserve"><value>Оцінки не завантажено. Оновіть оцінки, щоб зберегти офлайн-знімок.</value></data>
+  <data name="MarksNoAccounts" xml:space="preserve"><value>Додайте дитину перед завантаженням оцінок.</value></data>
+  <data name="MarksEmpty" xml:space="preserve"><value>Немає оцінювань у поточному періоді сервера.</value></data>
+  <data name="MarksNoMatches" xml:space="preserve"><value>Немає відповідних предметів або оцінювань. Спробуйте інший пошук.</value></data>
+  <data name="MarksNoSelection" xml:space="preserve"><value>Виберіть предмет або оцінювання.</value></data>
+  <data name="MarksPeriod" xml:space="preserve"><value>Період: {0} – {1}</value></data>
+  <data name="MarksCurrentPeriod" xml:space="preserve"><value>Поточний період, наданий школою</value></data>
+  <data name="MarksWeight" xml:space="preserve"><value>Вага: {0}</value></data>
+  <data name="MarksWeightMissing" xml:space="preserve"><value>Вагу не вказано</value></data>
+  <data name="MarksPoints" xml:space="preserve"><value>Бальне оцінювання</value></data>
+  <data name="MarksDate" xml:space="preserve"><value>Оцінено: {0}</value></data>
+  <data name="MarksEdited" xml:space="preserve"><value>Змінено: {0}</value></data>
+  <data name="MarksTeacher" xml:space="preserve"><value>ID учителя: {0}</value></data>
+  <data name="MarksTopic" xml:space="preserve"><value>Тема: {0}</value></data>
+  <data name="MarksProvisional" xml:space="preserve"><value>Попередня оцінка: {0}</value></data>
+  <data name="MarksLimit" xml:space="preserve"><value>Середні оцінки надає школа, це не прогноз табеля. Нові/змінені оцінки визначаються локально; відкриття не підтверджує оцінку в школі.</value></data>
+  <data name="MarksRefreshing" xml:space="preserve"><value>{0}: оновлення оцінок</value></data>
+  <data name="MarksRefreshSummary" xml:space="preserve"><value>Оцінки оновлено для {0} з {1} облікових записів.</value></data>
+  <data name="MarksPassword" xml:space="preserve"><value>Пароль для {0} (лише для цього оновлення)</value></data>
+  <data name="MarksSynced" xml:space="preserve"><value>Знімок збережено: {0}</value></data>
+  <data name="MarksOverview" xml:space="preserve"><value>Огляд</value></data>
+  <data name="MarksShowOverview" xml:space="preserve"><value>Показати огляд</value></data>
+  <data name="MarksChildOverview" xml:space="preserve"><value>{0} · Огляд</value></data>
+  <data name="MarksOverall" xml:space="preserve"><value>Загальна середня (обчислено): {0}</value></data>
+  <data name="MarksOverallOwner" xml:space="preserve"><value>{0} · загальна середня (обчислено): {1}</value></data>
+  <data name="MarksGaugeName" xml:space="preserve"><value>Середня оцінка предмета {0}, діапазон оцінки {1}</value></data>
+  <data name="MarksTimelineName" xml:space="preserve"><value>Часова шкала оцінювань ({0}); висота стовпця відповідає вазі</value></data>
+  <data name="MarksBars" xml:space="preserve"><value>Стовпці</value></data>
+  <data name="MarksGraph" xml:space="preserve"><value>Графік</value></data>
+  <data name="MarksChartToggleHint" xml:space="preserve"><value>Виберіть, щоб показати цей графік; виберіть повторно, щоб приховати. Одночасно відображається лише один графік.</value></data>
+  <data name="MarksHistoryTitle" xml:space="preserve"><value>Історія середньої оцінки</value></data>
+  <data name="MarksHistoryInfo" xml:space="preserve"><value>Інформація про історію середньої оцінки</value></data>
+  <data name="MarksHistoryPartialBrief" xml:space="preserve"><value>Часткова історія: пропущено {0}.</value></data>
+  <data name="MarksHistoryUnavailableBrief" xml:space="preserve"><value>Історія недоступна.</value></data>
+  <data name="MarksHistoryReconstructed" xml:space="preserve"><value>Реконструйовано з поточних оцінок і ваг за датою оцінювання. Кращі середні оцінки піднімаються. Зміни, видалення та пізні записи можуть змінити попередні точки.</value></data>
+  <data name="MarksHistoryNoGrades" xml:space="preserve"><value>Історія недоступна: немає врахованих оцінок за шкалою 1–5.</value></data>
+  <data name="MarksHistoryOmitted" xml:space="preserve"><value>Часткова історія. Пропущені оцінювання: {0} (невідома або непідтримувана оцінка/вага). Ця підмножина може відрізнятися від шкільного середнього.</value></data>
+  <data name="MarksHistoryTarget" xml:space="preserve"><value>Пунктирна лінія: попередня шкільна оцінка {0}.</value></data>
+  <data name="MarksHistoryTargetUnavailable" xml:space="preserve"><value>Немає числової попередньої шкільної оцінки; цільова лінія не відображається.</value></data>
+  <data name="MarksBarsUnavailable" xml:space="preserve"><value>Стовпці недоступні для шкали оцінювання цього предмета. Ваш вибір графіка збережено.</value></data>
+  <data name="MarksHistoryUnchecked" xml:space="preserve"><value>Не перевірено: школа не надала середню оцінку за шкалою 1–5 для порівняння з цим обчисленням.</value></data>
+  <data name="MarksHistoryMismatch" xml:space="preserve"><value>Історія недоступна: обчислена середня оцінка не збігається зі шкільною в межах відображеної точності округлення.</value></data>
+  <data name="MarksCalculated" xml:space="preserve"><value>* Обчислено OBK з оцінок і ваг; школа не надала цю середню.</value></data>
+  <data name="MarksCalculatedPercent" xml:space="preserve"><value>* Обчислено OBK як сума балів / сума максимальних балів; школа не надала цей відсоток.</value></data>
+  <data name="MarksPercentGaugeName" xml:space="preserve"><value>Відсоток балів {0}</value></data>
+  <data name="RefreshInterval" xml:space="preserve"><value>Інтервал автоматичного оновлення</value></data>
+  <data name="RefreshOff" xml:space="preserve"><value>Вимкнено</value></data>
+  <data name="Refresh15Minutes" xml:space="preserve"><value>15 хвилин</value></data>
+  <data name="Refresh30Minutes" xml:space="preserve"><value>30 хвилин</value></data>
+  <data name="Refresh1Hour" xml:space="preserve"><value>1 година</value></data>
+  <data name="Refresh4Hours" xml:space="preserve"><value>4 години</value></data>
+  <data name="Refresh24Hours" xml:space="preserve"><value>24 години</value></data>
+  <data name="ErrorRefreshInterval" xml:space="preserve"><value>Інтервал оновлення недійсний. Виберіть один з інтервалів у Налаштуваннях.</value></data>
+  <data name="HelpMenuName" xml:space="preserve">
+    <value>Довідка та відгуки</value>
+  </data>
+  <data name="HelpMenuHint" xml:space="preserve">
+    <value>Відкриває меню з посиланнями на довідку та відгуки.</value>
+  </data>
+  <data name="HelpGetHelp" xml:space="preserve">
+    <value>Отримати допомогу</value>
+  </data>
+  <data name="HelpWindowsGuide" xml:space="preserve">
+    <value>Посібник користувача для Windows</value>
+  </data>
+  <data name="HelpAndroidGuide" xml:space="preserve">
+    <value>Посібник користувача для Android</value>
+  </data>
+  <data name="HelpFeedback" xml:space="preserve">
+    <value>Надіслати відгук / проблему</value>
+  </data>
+  <data name="HelpFeedbackDescription" xml:space="preserve">
+    <value>Відкриває GitHub у браузері</value>
+  </data>
+  <data name="HelpBrowserFailed" xml:space="preserve">
+    <value>Не вдалося відкрити зовнішній браузер. Перевірте, чи встановлено браузер, і спробуйте ще раз.</value>
+  </data>
+  <data name="GradeEstimationTitle" xml:space="preserve"><value>Оцінювання позначок з мінусом</value></data>
+  <data name="GradeEstimationEnabled" xml:space="preserve"><value>Оцінювати позначки з мінусом</value></data>
+  <data name="GradeEstimationPerChild" xml:space="preserve"><value>Налаштувати окремо для кожної дитини</value></data>
+  <data name="GradeEstimationPerChildDescription" xml:space="preserve"><value>Вимкнено: спільні налаштування для всіх дітей на цьому пристрої. Увімкнено: окремі налаштування кожної дитини, спочатку скопійовані зі спільних. Після вимкнення налаштування дітей зберігаються.</value></data>
+  <data name="GradeEstimationChild" xml:space="preserve"><value>Дитина, чиї оцінки потрібно налаштувати</value></data>
+  <data name="GradeEstimationOffset" xml:space="preserve"><value>Додаток для оцінки з мінусом</value></data>
+  <data name="GradeEstimationRange" xml:space="preserve"><value>0,01–0,99 із кроком 0,01. Типово: 0,50.</value></data>
+  <data name="GradeEstimationPreview" xml:space="preserve"><value>1− = {0}. Застосовується до 1−–4−; інші змінені оцінки не підтримуються.</value></data>
+  <data name="GradeEstimationDecrease" xml:space="preserve"><value>Зменшити додаток на 0,01</value></data>
+  <data name="GradeEstimationIncrease" xml:space="preserve"><value>Збільшити додаток на 0,01</value></data>
+  <data name="ErrorGradeEstimation" xml:space="preserve"><value>Неправильне налаштування оцінювання. Введіть додаток від 0,01 до 0,99 із не більше ніж двома десятковими знаками.</value></data>
+  <data name="MarksEstimatedNotice" xml:space="preserve"><value>* Оцінки з мінусом використовують ваше налаштування, а не числове значення школи. Початкові оцінки та шкільні середні не змінюються.</value></data>
+  <data name="MarksEstimatedValue" xml:space="preserve"><value>Оцінене числове значення: {0}*. Використовує ваш додаток для мінуса, а не значення школи.</value></data>
+  <data name="TranslationAction" xml:space="preserve"><value>Перекласти</value></data>
+  <data name="TranslationSettings" xml:space="preserve"><value>Увімкнути переклад повідомлень</value></data>
+  <data name="TranslationSettingsDescription" xml:space="preserve"><value>Показувати кнопку Перекласти, щоб після підтвердження відкрити повідомлення в Google Перекладачі. Мова інтерфейсу не змінюється.</value></data>
+  <data name="TranslationConsentTitle" xml:space="preserve"><value>Перекласти в браузері?</value></data>
+  <data name="TranslationConsentDescription" xml:space="preserve"><value>Тему й текст повідомлення буде надіслано в Google Перекладач. Потрібне підключення до інтернету. Текст може з'явитися в історії браузера. Машинний переклад може бути неточним. Оригінальне повідомлення залишається без змін. Цю функцію можна вимкнути в Налаштуваннях.</value></data>
+  <data name="TranslationTarget" xml:space="preserve"><value>Мова перекладу</value></data>
+  <data name="TranslationOpen" xml:space="preserve"><value>Відкрити Google Перекладач</value></data>
+  <data name="TranslationCopyOpen" xml:space="preserve"><value>Копіювати текст і відкрити перекладач</value></data>
+  <data name="TranslationLongMessage" xml:space="preserve"><value>Повідомлення задовге для посилання із заповненим текстом. Продовження скопіює повну тему й текст у буфер обміну та відкриє Google Перекладач без тексту. Вставте його там; якщо Google відхилить довжину, вставляйте менші частини вручну. Інші програми можуть мати доступ до буфера обміну.</value></data>
+  <data name="TranslationErrorBrowser" xml:space="preserve"><value>Не вдалося відкрити Google Перекладач у браузері. Перевірте, чи встановлено браузер, і спробуйте ще раз.</value></data>
+  <data name="TranslationErrorClipboard" xml:space="preserve"><value>Не вдалося скопіювати повідомлення в буфер обміну. Google Перекладач не було відкрито. Спробуйте ще раз.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Історія: включено предметів: {0}, виключено: {1}; пропущено оцінювань із включених предметів: {2}.</value></data>
+  <data name="MarksChildCalculation" xml:space="preserve"><value>Обчислена реконструкція: кожен предмет має однакову вагу. Усередині предмета враховуються ваги оцінювань. Предмет додається з дати першого придатного оцінювання. Оцінювання за один день утворюють одну точку. Виключення та зміни охоплення предметів можуть впливати на лінію. Використовується лише завантажений поточний період, а не історичні дані школи; зміни, видалення й пізні записи відновити неможливо. Кінцеве значення може відрізнятися від загального підсумку чи шкільних середніх.</value></data>
+  <data name="MarksChildIncompatible" xml:space="preserve"><value>Виключено: бали, відсотки або несумісна шкала оцінювання.</value></data>
+  <data name="MarksChildIncluded" xml:space="preserve"><value>Включено до реконструйованої історії.</value></data>
+  <data name="MarksChildHistoryValue" xml:space="preserve"><value>Реконструйоване загальне середнє: {0}</value></data>
 </root>

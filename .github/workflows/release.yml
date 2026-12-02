@@ -25,7 +25,7 @@ jobs:
       signing-enabled: ${{ steps.version.outputs.signing-enabled }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Choose 1.0.<build ID> version or resume this commit's release
+      - name: Choose 1.1.<build ID> version or resume this commit's release
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,17 +37,21 @@ jobs:
           }
           $signingEnabled = ($env:SIGNPATH_ENABLED -ceq 'true').ToString().ToLowerInvariant()
           "signing-enabled=$signingEnabled" >> $env:GITHUB_OUTPUT
-          $pages = gh api "repos/$env:GITHUB_REPOSITORY/releases" --paginate --slurp | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot list releases.' }
-          $releases = @($pages | ForEach-Object { $_ } | Where-Object { $_.tag_name -match '^v(0\.1|1\.0)\.(0|[1-9][0-9]*)$' })
-          $existing = @($releases | Where-Object { $_.target_commitish -eq $env:GITHUB_SHA })
+          . .\packaging\release_version_helpers.ps1
+          $releases = @(Get-ObkReleases)
+          $existing = @($releases | Where-Object {
+            $_.target_commitish -eq $env:GITHUB_SHA -and
+            $_.tag_name -cmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' -and
+            $_.body -notlike "*$AndroidRecoveryMarker*"
+          })
           if ($existing.Count -gt 1) { throw 'Multiple releases point at this commit.' }
           if ($existing.Count -eq 1) {
             $version = $existing[0].tag_name.Substring(1)
             $published = (-not $existing[0].draft).ToString().ToLowerInvariant()
           } else {
-            # 1.0.<run number>: the build ID of this Release workflow run, stable across re-runs.
-            $version = "1.0.$env:GITHUB_RUN_NUMBER"
+            # Draft bridges reserve build IDs too; never reuse an Android version code.
+            $buildId = Get-ObkNextBuildId -Releases $releases -RunNumber $env:GITHUB_RUN_NUMBER
+            $version = "1.1.$buildId"
             if ($releases.tag_name -contains "v$version") { throw "Release v$version already exists for another commit." }
             $published = 'false'
           }
@@ -89,7 +93,7 @@ jobs:
         with:
           name: android-release
           path: dist
-      - name: Publish verified installer and APK
+      - name: Publish verified installer, APK, and AAB
         env:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ needs.version.outputs.version }}

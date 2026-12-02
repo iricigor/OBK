@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse school-supplied subject averages, recent marks and assessment details on Windows, including offline limitations.">
+    <title>Windows marks · OBK user guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 7 8 6 8-6M8 17h8"/></svg><strong>OBK</strong><span>User guide</span></a>
+        <a class="source-link" href="https://github.com/iricigor/OBK">GitHub repository</a>
+    </div></header>
+    <div class="layout">
+        <aside class="sidebar">
+            <nav aria-label="User guide"><a href="index.html">Overview</a><a href="windows.html">Windows</a><a href="android.html">Android</a></nav>
+            <nav class="topic-nav" aria-label="Windows topics"><a href="windows-accounts.html">Sign-in and accounts</a><a href="windows-messages.html">Messages and folders</a><a href="windows-marks.html" aria-current="page">Marks</a><a href="windows-settings.html">Settings and help</a></nav>
+            <nav class="topic-nav" aria-label="On this page"><a href="#subjects">Subjects</a><a href="#recent">Recent marks</a><a href="#subject">Subject details</a><a href="#assessment">Assessment details</a><a href="#refresh">Refresh and limitations</a></nav>
+            <p class="scope-note"><a href="coverage.html">Screen inventory</a><br>All examples use fictional data.</p>
+        </aside>
+        <main id="content" tabindex="-1">
+            <h1>Marks on Windows</h1>
+            <p class="intro">Choose Marks in navigation. These are assessments from the school's marks module, not Komens evaluation messages.</p>
+
+            <h2 id="subjects">Browse subjects and averages</h2>
+            <p>Choose a child or <strong>All children</strong>, then select <strong>Subjects</strong>. The total saved assessments in that child scope appears at the top-right beside the Marks title; there is no child-name or current-period subtitle. Searching and switching tabs do not change this total. Each row shows the subject, school-supplied average and assessment count. A missing average stays missing; OBK does not invent it. Search matches subjects, children, captions, topics and grade or points text.</p>
+            <details data-screen="windows-marks-subjects"><summary>Subjects: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-marks-subjects-light.png"><img src="images/windows-marks-subjects-light.png" alt="Windows Subjects list with fictional weighted, points-based and empty subjects, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-marks-subjects-dark.png"><img src="images/windows-marks-subjects-dark.png" alt="Windows Subjects list with fictional weighted, points-based and empty subjects, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="recent">See recent assessments</h2>
+            <p>Select <strong>Recent marks</strong> for individual assessments, newest first. The rows preserve the school's grade text, weights and points-based results. A local dot indicates a new or changed assessment since the initial baseline. The existing reading-size and Compact/Relaxed settings apply to both lists.</p>
+            <details data-screen="windows-marks-recent"><summary>Recent marks: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-marks-recent-light.png"><img src="images/windows-marks-recent-light.png" alt="Windows Recent marks with fictional weighted and points assessments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-marks-recent-dark.png"><img src="images/windows-marks-recent-dark.png" alt="Windows Recent marks with fictional weighted and points assessments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="subject">Open a subject</h2>
+            <p>The child's overall page also offers <strong>Bars</strong> and <strong>Graph</strong>, using the same chart appearance as subject details. Bars combine compatible subjects' assessments; height still shows weight, colour shows grade, and clicking a bar opens that assessment. Hover identifies its subject. The graph gives every eligible subject equal weight: each subject's cumulative weighted average counts once, starting on its first eligible assessment date. Same-day assessments form one point. All children keeps each child's charts separate. Coverage counts and the information control explain excluded subjects and omitted assessments, including points/percentage scales and subjects whose complete history disagrees with the school average. Subjects without a school average are included and marked as not checked. The endpoint is calculated and may differ from the existing summary gauge. This is a reconstruction of the loaded current period, not historical school observations.</p>
+            <p><a href="windows-settings.html#grade-estimation">Grade estimation settings</a> count supported minus grades using your configured offset (default: 1− = 1.50). The same settings apply to weighted averages, grade colours and history for the owning child. Estimated bar labels have an asterisk and explanation; original school grades and averages remain unchanged. Disable estimation to treat minus grades as unsupported again.</p>
+            <p>Open a subject row to show its average, individual assessments, any notes/provisional grade, reported period and saved snapshot time. Merely opening the subject does not acknowledge every assessment. Choose an individual assessment to inspect it.</p>
+            <p>To return to the overall page, click the child's summary or <strong>Show overview</strong> above the subject list. In All children scope, this opens only that child's overview without changing the account scope or left-hand list. The entry is available even without a numeric gauge. Clicking the <strong>Marks</strong> heading above the subject list or <strong>Marks</strong> in navigation returns to the overview for the current scope, even when Marks is already selected. All routes preserve search, list position and the chosen Bars/Graph mode; they do not acknowledge unopened assessments.</p>
+            <p><strong>Bars</strong> and <strong>Graph</strong> are hidden initially. Select Bars to see the assessment timeline (bar height shows weight), or Graph for cumulative weighted average history below the buttons. Selecting one hides the other; select the active button again to hide it. The selection is retained when switching subjects or children, including subjects without chart data.</p>
+            <p>The history graph places <strong>1.00 at the top</strong>, so improving averages rise. Its lower bound adds 20% to the highest plotted average, with a minimum of 2 and a maximum of 5, extending to include a numeric school provisional grade when necessary and rounding upward to the next 0.1. At a maximum of 3.00 or less, horizontal guides also show half grades. Both charts start at the first assessment's month start, with pale vertical month guides and no invented earlier grades. A dashed horizontal line marks the provisional grade when available. Same-day grades are grouped and zero-weight assessments excluded. Unknown grades/weights are skipped; a brief notice shows the omitted count. Hover over, focus or click the information icon beside Average history for the full explanation. Partial history may differ from the school average; complete history must agree within its displayed rounding precision when the school provides an average; otherwise it is shown as not checked. This is a reconstruction from the latest assessments, not saved historical school values: edits, removals and late entries can change it.</p>
+            <details data-screen="windows-marks-subject"><summary>Subject details: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-marks-subject-light.png"><img src="images/windows-marks-subject-light.png" alt="Windows fictional Mathematics subject and its three assessments, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-marks-subject-dark.png"><img src="images/windows-marks-subject-dark.png" alt="Windows fictional Mathematics subject and its three assessments, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="assessment">Inspect an assessment and clear its local marker</h2>
+            <p>Explicitly open an assessment from either the recent list or subject details. Its expanded details show assessment/edit dates, weight or points status, assessment type, teacher ID and topic when supplied. A teacher ID is not a verified teacher name. Scroll the reading pane for lower details and notes.</p>
+            <p>Opening acknowledges only that assessment version on this device. It does not confirm a grade or write anything to Bakaláři. A later content change becomes locally new again.</p>
+            <details data-screen="windows-marks-assessment"><summary>Expanded assessment: light and dark screenshots</summary><div class="screenshots">
+                <figure><a href="images/windows-marks-assessment-light.png"><img src="images/windows-marks-assessment-light.png" alt="Windows expanded fictional Linear equations assessment with dates, weight and teacher ID, light theme" loading="lazy"></a><figcaption>Light</figcaption></figure>
+                <figure><a href="images/windows-marks-assessment-dark.png"><img src="images/windows-marks-assessment-dark.png" alt="Windows expanded fictional Linear equations assessment with dates, weight and teacher ID, dark theme" loading="lazy"></a><figcaption>Dark</figcaption></figure>
+            </div></details>
+
+            <h2 id="refresh">Download marks separately</h2>
+            <p>Select Marks, then use <strong>Refresh</strong> in the application title bar; there is no separate Refresh button in the subject list. Initial sign-in, message refresh and automatic checks download Komens only. The selected child/All children scope and <strong>Always refresh all children</strong> preference also apply to marks. A missing password prompts for this refresh without saving it. Cancellation, unavailable marks rights or download failures are reported; a previously saved snapshot remains available offline.</p>
+            <div class="notice"><p><strong>Marks show the latest saved period exposed by the school.</strong> There is no historical school-year/semester selector, prediction or report-card download. The message school-year scope does not select historical marks. Subject and child-wide graphs reconstruct only the current period; edits, removals and late entries cannot be recovered as historical school values. Textual grades and school-supplied averages are preserved without guessed conversions.</p></div>
+            <footer class="page-footer"><p><a href="windows.html">Windows start</a> · <a href="windows-settings.html">Appearance and refresh settings</a> · <a href="coverage.html">Screenshot provenance and inventory</a></p></footer>
+        </main>
+    </div>
+</body>
+</html>

@@ -2,6 +2,8 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using Google.Android.Material.Snackbar;
+using OBK.AndroidApp.Localization;
 
 namespace OBK.AndroidApp;
 
@@ -11,49 +13,95 @@ namespace OBK.AndroidApp;
         ConfigChanges.Density)]
 public sealed class MainActivity : MauiAppCompatActivity
 {
-    private const int UpdateRequest = 7401;
-    private TaskCompletionSource<Result>? updateResult;
+    private const string HandledNotificationState = "obk_handled_notification";
+    private string? handledNotification;
+    private Snackbar? updatePrompt;
+    private bool resumed;
+    internal PlayUpdateManager Updates { get; private set; } = null!;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
-        if (savedInstanceState is null && OpensInbox(Intent)) App.RequestInbox();
+        handledNotification = savedInstanceState?.GetString(HandledNotificationState);
+        if (savedInstanceState is null || (Intent?.DataString ?? CheckNotifier.OpenInboxAction) != handledNotification)
+            RequestNotification(Intent);
         base.OnCreate(savedInstanceState);
+        Updates = new PlayUpdateManager(new PlayUpdateClient(this));
+        Updates.Changed += ShowUpdatePrompt;
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        outState.PutString(HandledNotificationState, handledNotification);
+        base.OnSaveInstanceState(outState);
     }
 
     protected override async void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        if (!OpensInbox(intent) || Microsoft.Maui.Controls.Application.Current is not App app) return;
-        App.RequestInbox();
-        await app.ShowRequestedInboxAsync();
+        if (Microsoft.Maui.Controls.Application.Current is not App app || !RequestNotification(intent)) return;
+        Intent = intent;
+        await app.ShowRequestedNotificationAsync();
     }
 
     // A check notification was tapped; reopening OBK from Recents repeats its intent and is ignored.
     private static bool OpensInbox(Intent? intent) => intent?.Action == CheckNotifier.OpenInboxAction &&
         !intent.Flags.HasFlag(ActivityFlags.LaunchedFromHistory);
 
-    internal async Task<Result> RunForResultAsync(Intent intent)
+    private bool RequestNotification(Intent? intent)
     {
-        if (updateResult is not null) throw new InvalidOperationException("An Android update action is already open.");
-        var result = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
-        updateResult = result;
-        try
-        {
-            StartActivityForResult(intent, UpdateRequest);
-            return await result.Task;
-        }
-        finally { updateResult = null; }
+        if (!OpensInbox(intent) || Destination(intent!) is not { } destination) return false;
+        handledNotification = intent!.DataString ?? CheckNotifier.OpenInboxAction;
+        App.RequestNotification(destination);
+        return true;
     }
 
-    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    private static NotificationDestination? Destination(Intent intent)
     {
-        base.OnActivityResult(requestCode, resultCode, data);
-        if (requestCode == UpdateRequest) updateResult?.TrySetResult(resultCode);
+        try
+        {
+            return NotificationDestination.FromPayload(intent.GetStringArrayExtra(CheckNotifier.AccountsExtra),
+                intent.GetStringExtra(CheckNotifier.FolderExtra));
+        }
+        catch (InvalidDataException)
+        {
+            global::Android.Util.Log.Warn(ScheduledCheck.LogTag, "A notification had an invalid destination; ignoring its navigation request.");
+            return null;
+        }
+    }
+
+    protected override async void OnResume()
+    {
+        base.OnResume();
+        resumed = true;
+        await Updates.ResumeAsync();
+    }
+
+    internal void ShowUpdatePrompt()
+    {
+        updatePrompt?.Dismiss();
+        updatePrompt?.Dispose();
+        updatePrompt = null;
+        if (!resumed || !Updates.CanRestart || FindViewById(global::Android.Resource.Id.Content) is not { } root) return;
+        updatePrompt = Snackbar.Make(root, PlayUpdateClient.Text(Updates.State), Snackbar.LengthIndefinite)
+            .SetAction(AppStrings.UpdateInstall, async _ => await Updates.CompleteAsync());
+        updatePrompt.SetTextMaxLines(5);
+        updatePrompt.SetMaxInlineActionWidth(1);
+        updatePrompt.Show();
+    }
+
+    protected override void OnPause()
+    {
+        resumed = false;
+        updatePrompt?.Dismiss();
+        base.OnPause();
     }
 
     protected override void OnDestroy()
     {
-        updateResult?.TrySetCanceled();
+        Updates.Changed -= ShowUpdatePrompt;
+        Updates.Dispose();
+        updatePrompt?.Dismiss();
+        updatePrompt?.Dispose();
         base.OnDestroy();
     }
 }
