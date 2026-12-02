@@ -40,11 +40,17 @@ requests directly to the school server selected by the user. API access remains
 subject to the service's applicable terms, independently of OBK's MIT license.
 
 The school search directory ships with the application; normal searches do
-not query a central directory service. OBK automatically contacts GitHub to
+not query a central directory service. Windows OBK automatically contacts GitHub to
 check for releases and downloads release assets when an update is requested.
 GitHub and its download infrastructure receive normal network request data,
 such as the IP address and request headers, not school credentials or messages.
 See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+Android's **Check for updates** queries Google Play for updates offered to the
+current Play account/device. Returning to the app also queries Play to recover
+a pending download or install prompt. Play handles consent, downloads and
+installation; OBK does not send school credentials or messages to Play.
+See [Google's privacy policy](https://policies.google.com/privacy).
 
 OBK has no cloud message storage, analytics, or advertising service. School
 credentials are remembered only at the user's request. Credentials, messages,

@@ -448,29 +448,20 @@
   </data>
   <data name="UpdateHeading" xml:space="preserve"><value>App-Updates</value></data>
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Installierte Version: {0}</value></data>
-  <data name="UpdateManualNotice" xml:space="preserve"><value>GitHub wird nur nach Tippen auf „Nach Updates suchen“ geprüft. Download und Installation benötigen Bestätigung.</value></data>
+  <data name="UpdateManualNotice" xml:space="preserve"><value>Nach Updates suchen, die Google Play Ihnen anbietet. Während ein bestätigtes Update heruntergeladen wird, können Sie weiterlesen.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Nach Updates suchen</value></data>
-  <data name="UpdateChecking" xml:space="preserve"><value>GitHub Releases werden geprüft...</value></data>
-  <data name="UpdateCurrent" xml:space="preserve"><value>Keine neuere stabile Android-Version verfügbar.</value></data>
-  <data name="UpdateAvailable" xml:space="preserve"><value>{0} ist verfügbar. Zum Aktualisieren ohne Deinstallation von OBK herunterladen.</value></data>
-  <data name="UpdateDownload" xml:space="preserve"><value>Update herunterladen</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Update wird heruntergeladen und verifiziert...</value></data>
-  <data name="UpdateReady" xml:space="preserve"><value>Update verifiziert. Installation in Android bestätigen.</value></data>
-  <data name="UpdateInstall" xml:space="preserve"><value>Update installieren</value></data>
-  <data name="UpdateNotInstalled" xml:space="preserve"><value>Das Update wurde nicht installiert. Zum erneuten Versuch „Update installieren“ tippen; Offline-Daten sind unverändert.</value></data>
-  <data name="UpdateAutoBlockerTitle" xml:space="preserve"><value>Auto Blocker prüfen</value></data>
-  <data name="UpdateAutoBlockerExplanation" xml:space="preserve"><value>Das Update wurde nicht installiert. Auf Samsung-Telefonen kann Auto Blocker dieses Update blockieren. Prüfen Sie Einstellungen &gt; Sicherheit und Datenschutz &gt; Auto Blocker. Android-Sicherheitseinstellungen öffnen?</value></data>
-  <data name="UpdateAutoBlockerInstructions" xml:space="preserve"><value>Android-Einstellungen konnten nicht geöffnet werden. Öffnen Sie die Einstellungen manuell und prüfen Sie auf Samsung-Telefonen Einstellungen &gt; Sicherheit und Datenschutz &gt; Auto Blocker. Kehren Sie zu OBK zurück, um das verifizierte Update erneut zu versuchen.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Google Play wird geprüft...</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>Sie sind auf dem neuesten Stand. Google Play bietet für dieses Konto und Gerät kein Update an.</value></data>
+  <data name="UpdateConsent" xml:space="preserve"><value>Das Update in Google Play bestätigen oder ablehnen.</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Google Play lädt das Update herunter. Sie können weiterlesen.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Update heruntergeladen. Starten Sie OBK neu, wenn Sie es installieren möchten.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Zum Aktualisieren neu starten</value></data>
+  <data name="UpdateInstalling" xml:space="preserve"><value>Google Play installiert das Update und startet OBK neu...</value></data>
   <data name="UpdateCancelled" xml:space="preserve"><value>Update abgebrochen. Ein erneuter Versuch ist möglich.</value></data>
-  <data name="UpdateFailedTitle" xml:space="preserve"><value>OBK konnte nicht aktualisiert werden</value></data>
-  <data name="UpdateInvalidInstalledVersion" xml:space="preserve"><value>Die installierte App-Version ist ungültig. Vor dem Aktualisieren Hilfe holen.</value></data>
-  <data name="UpdateInvalidPackage" xml:space="preserve"><value>Die APK ist nicht das erwartete neuere OBK-Paket. Sie wurde nicht an das Installationsprogramm übergeben.</value></data>
-  <data name="UpdateIncompatibleSigner" xml:space="preserve"><value>Diese APK ist mit einem anderen Schlüssel signiert und kann diese Installation nicht aktualisieren. OBK nicht deinstallieren: Dadurch würden lokale Daten gelöscht. Eine mit demselben Schlüssel signierte APK verwenden; Preview-Builds können nicht direkt auf Release-Builds aktualisiert werden.</value></data>
-  <data name="UpdateInstallerUnavailable" xml:space="preserve"><value>Android konnte die Update-Installation nicht öffnen. Installationsbeschränkungen dieses Geräts prüfen und erneut versuchen.</value></data>
-  <data name="UpdatePermissionTitle" xml:space="preserve"><value>Updates von OBK erlauben</value></data>
-  <data name="UpdatePermissionExplanation" xml:space="preserve"><value>In den Android-Einstellungen die Installation von OBK erlauben und hierher zurückkehren. Android fragt nach Bestätigung. OBK kann nicht still installieren.</value></data>
-  <data name="UpdateOpenSettings" xml:space="preserve"><value>Android-Einstellungen öffnen</value></data>
-  <data name="UpdatePermissionDenied" xml:space="preserve"><value>Installation von OBK ist nicht erlaubt. „Update installieren“ tippen, erneut versuchen und diese Quelle in den Android-Einstellungen zulassen.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Google Play kann für diese Installation, dieses Konto oder Gerät derzeit kein In-App-Update anbieten. Prüfen Sie OBK im Play Store. OBK lädt keine APK herunter.</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Google Play konnte nicht auf Updates geprüft werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</value></data>
+  <data name="UpdateDownloadFailed" xml:space="preserve"><value>Google Play konnte das Update nicht starten oder herunterladen. Prüfen Sie Verbindung und freien Speicher und suchen Sie erneut nach Updates.</value></data>
+  <data name="UpdateInstallFailed" xml:space="preserve"><value>Google Play konnte das Update nicht abschließen. Versuchen Sie „Zum Aktualisieren neu starten“ erneut oder prüfen Sie OBK im Play Store. OBK nicht deinstallieren.</value></data>
   <data name="ReaderAllChildren" xml:space="preserve">
     <value>Alle Kinder</value>
   </data>

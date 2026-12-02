@@ -445,29 +445,20 @@
   </data>
   <data name="UpdateHeading" xml:space="preserve"><value>Aktualizace aplikace</value></data>
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Nainstalovaná verze: {0}</value></data>
-  <data name="UpdateManualNotice" xml:space="preserve"><value>GitHub se kontroluje jen po klepnutí na Zkontrolovat aktualizace. Stažení a instalaci musíte potvrdit.</value></data>
+  <data name="UpdateManualNotice" xml:space="preserve"><value>Zkontrolujte aktualizace, které vám nabízí Google Play. Během stahování schválené aktualizace můžete dál číst.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Zkontrolovat aktualizace</value></data>
-  <data name="UpdateChecking" xml:space="preserve"><value>Kontroluji vydání na GitHubu...</value></data>
-  <data name="UpdateCurrent" xml:space="preserve"><value>Novější stabilní vydání pro Android není dostupné.</value></data>
-  <data name="UpdateAvailable" xml:space="preserve"><value>Je dostupná verze {0}. Stáhněte ji pro aktualizaci bez odinstalování OBK.</value></data>
-  <data name="UpdateDownload" xml:space="preserve"><value>Stáhnout aktualizaci</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Stahuji a ověřuji aktualizaci...</value></data>
-  <data name="UpdateReady" xml:space="preserve"><value>Aktualizace ověřena. Potvrďte instalaci v Androidu.</value></data>
-  <data name="UpdateInstall" xml:space="preserve"><value>Nainstalovat aktualizaci</value></data>
-  <data name="UpdateNotInstalled" xml:space="preserve"><value>Aktualizace nebyla nainstalována. Zkuste znovu Nainstalovat aktualizaci; vaše offline data se nezměnila.</value></data>
-  <data name="UpdateAutoBlockerTitle" xml:space="preserve"><value>Zkontrolovat Auto Blocker</value></data>
-  <data name="UpdateAutoBlockerExplanation" xml:space="preserve"><value>Aktualizace nebyla nainstalována. Na telefonech Samsung může Auto Blocker tuto aktualizaci blokovat. Zkontrolujte Nastavení &gt; Zabezpečení a soukromí &gt; Auto Blocker. Otevřít nastavení zabezpečení Androidu?</value></data>
-  <data name="UpdateAutoBlockerInstructions" xml:space="preserve"><value>Nastavení Androidu nelze otevřít. Otevřete je ručně a na telefonech Samsung zkontrolujte Nastavení &gt; Zabezpečení a soukromí &gt; Auto Blocker. Vraťte se do OBK a zkuste ověřenou aktualizaci znovu.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Kontroluji Google Play...</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>Máte aktuální verzi. Google Play pro tento účet a zařízení nenabízí aktualizaci.</value></data>
+  <data name="UpdateConsent" xml:space="preserve"><value>Potvrďte nebo odmítněte aktualizaci v Google Play.</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Google Play stahuje aktualizaci. Můžete dál číst.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Aktualizace stažena. Až budete chtít instalovat, restartujte OBK.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Restartovat a aktualizovat</value></data>
+  <data name="UpdateInstalling" xml:space="preserve"><value>Google Play instaluje aktualizaci a restartuje OBK...</value></data>
   <data name="UpdateCancelled" xml:space="preserve"><value>Aktualizace zrušena. Můžete to zkusit znovu.</value></data>
-  <data name="UpdateFailedTitle" xml:space="preserve"><value>OBK se nepodařilo aktualizovat</value></data>
-  <data name="UpdateInvalidInstalledVersion" xml:space="preserve"><value>Verze nainstalované aplikace je neplatná. Před aktualizací vyhledejte pomoc.</value></data>
-  <data name="UpdateInvalidPackage" xml:space="preserve"><value>APK není očekávaný novější balíček OBK. Nebyl předán instalátoru.</value></data>
-  <data name="UpdateIncompatibleSigner" xml:space="preserve"><value>Toto APK je podepsáno jiným klíčem a nemůže aktualizovat tuto instalaci. Neodinstalovávejte OBK: smazali byste místní data. Použijte APK podepsané stejným klíčem; testovací sestavení nelze přímo aktualizovat na produkční vydání.</value></data>
-  <data name="UpdateInstallerUnavailable" xml:space="preserve"><value>Android nemohl otevřít instalaci aktualizace. Zkontrolujte omezení instalace na tomto zařízení a zkuste to znovu.</value></data>
-  <data name="UpdatePermissionTitle" xml:space="preserve"><value>Povolit aktualizace z OBK</value></data>
-  <data name="UpdatePermissionExplanation" xml:space="preserve"><value>V nastavení Androidu povolte instalaci z OBK a vraťte se sem. Android vás požádá o potvrzení aktualizace. OBK nemůže instalovat bez potvrzení.</value></data>
-  <data name="UpdateOpenSettings" xml:space="preserve"><value>Otevřít nastavení Androidu</value></data>
-  <data name="UpdatePermissionDenied" xml:space="preserve"><value>Instalace z OBK není povolena. Klepněte na Nainstalovat aktualizaci a povolte tento zdroj v nastavení Androidu.</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Google Play nyní nemůže nabídnout aktualizaci v aplikaci pro tuto instalaci, účet nebo zařízení. Zkontrolujte OBK v Obchodě Play. OBK nebude stahovat APK.</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Nepodařilo se zkontrolovat aktualizace v Google Play. Zkontrolujte připojení a zkuste to znovu.</value></data>
+  <data name="UpdateDownloadFailed" xml:space="preserve"><value>Google Play nemohl spustit nebo stáhnout aktualizaci. Zkontrolujte připojení a volné místo a znovu zkontrolujte aktualizace.</value></data>
+  <data name="UpdateInstallFailed" xml:space="preserve"><value>Google Play nemohl dokončit aktualizaci. Zkuste znovu Restartovat a aktualizovat nebo zkontrolujte OBK v Obchodě Play. Neodinstalovávejte OBK.</value></data>
   <data name="ReaderAllChildren" xml:space="preserve">
     <value>Všechny děti</value>
   </data>

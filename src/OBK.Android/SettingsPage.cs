@@ -8,8 +8,7 @@ internal sealed class SettingsPage : ContentPage
 {
     private static readonly AppTheme[] Themes = [AppTheme.Unspecified, AppTheme.Light, AppTheme.Dark];
     private readonly Button checkUpdate = new() { Text = AppStrings.UpdateCheck };
-    private readonly Button installUpdate = ReaderTheme.Primary(new Button { Text = AppStrings.UpdateDownload, IsVisible = false });
-    private readonly Button cancelUpdate = ReaderTheme.Subtle(new Button { Text = AppStrings.ReaderAccountsSheetCancel, IsVisible = false });
+    private readonly Button installUpdate = ReaderTheme.Primary(new Button { Text = AppStrings.UpdateInstall, IsVisible = false });
     private readonly Label updateStatus = ReaderTheme.Metadata(new Label { Text = AppStrings.UpdateManualNotice });
     private readonly ActivityIndicator updateProgress = new() { IsVisible = false };
     private readonly Picker refreshInterval = new() { Title = SharedStrings.RefreshInterval, MinimumHeightRequest = 48 };
@@ -21,12 +20,11 @@ internal sealed class SettingsPage : ContentPage
     private readonly SwitchRow translation =
         CreateSwitchRow(SharedStrings.TranslationSettings, SharedStrings.TranslationSettingsDescription);
     private readonly VerticalStackLayout notificationsBlocked = new() { Spacing = 8, IsVisible = false };
-    private AvailableUpdate? availableUpdate;
-    private CancellationTokenSource? updateCancellation;
+    private PlayUpdateManager? updates;
     private bool notificationsDenied;
     private bool requestingNotifications;
     private bool updatingSwitches;
-    internal bool Busy => updateCancellation is not null || requestingNotifications;
+    internal bool Busy => updates?.Busy == true || requestingNotifications;
 
     private sealed record SwitchRow(Grid View, Label Title, Label Description, Switch Toggle);
     private sealed record GradeRow(Login? Owner, Grid View, Switch? Toggle, HorizontalStackLayout Controls,
@@ -84,50 +82,15 @@ internal sealed class SettingsPage : ContentPage
             }
             finally { repository.IsEnabled = true; }
         };
-        checkUpdate.Clicked += async (_, _) => await PerformUpdateAsync(async cancel =>
+        checkUpdate.Clicked += async (_, _) =>
         {
-            availableUpdate = null;
-            installUpdate.IsVisible = false;
-            SetUpdateStatus(AppStrings.UpdateChecking);
-            var installed = AndroidUpdateInstaller.InstalledVersion;
-            availableUpdate = await Task.Run(async () =>
-            {
-                using var service = CreateUpdateService();
-                return await service.CheckAndroidAsync(installed, cancel);
-            }, cancel);
-            SetUpdateStatus(availableUpdate is null ? AppStrings.UpdateCurrent :
-                Localized.Format(AppStrings.UpdateAvailable, UpdateService.Display(availableUpdate.Version)));
-            installUpdate.Text = AppStrings.UpdateDownload;
-            installUpdate.IsVisible = availableUpdate is not null;
-        });
-        installUpdate.Clicked += async (_, _) => await PerformUpdateAsync(async cancel =>
+            if (!requestingNotifications && updates is not null) await updates.CheckAsync();
+        };
+        installUpdate.Clicked += async (_, _) =>
         {
-            if (availableUpdate is not { } update) return;
-            SetUpdateStatus(AppStrings.UpdateDownloading);
-            var path = await Task.Run(async () =>
-            {
-                using var service = CreateUpdateService();
-                return await service.DownloadAsync(update, cancel);
-            }, cancel);
-            cancel.ThrowIfCancellationRequested();
-            AndroidUpdateInstaller.Validate(path, update);
-            installUpdate.Text = AppStrings.UpdateInstall;
-            SetUpdateStatus(AppStrings.UpdateReady);
-            cancelUpdate.IsVisible = false;
-            var result = await AndroidUpdateInstaller.InstallAsync(path, update, () =>
-                DisplayAlertAsync(AppStrings.UpdatePermissionTitle, AppStrings.UpdatePermissionExplanation,
-                    AppStrings.UpdateOpenSettings, AppStrings.ReaderAccountsSheetCancel));
-            var installed = result == AndroidUpdateResult.Installed;
-            SetUpdateStatus(installed ? AppStrings.UpdateCurrent : AppStrings.UpdateNotInstalled);
-            installUpdate.IsVisible = !installed;
-            if (result == AndroidUpdateResult.NotInstalled &&
-                await DisplayAlertAsync(AppStrings.UpdateAutoBlockerTitle, AppStrings.UpdateAutoBlockerExplanation,
-                    AppStrings.UpdateOpenSettings, AppStrings.ReaderAccountsSheetCancel) &&
-                !AndroidUpdateInstaller.OpenSecuritySettings())
-                await DisplayAlertAsync(AppStrings.UpdateAutoBlockerTitle, AppStrings.UpdateAutoBlockerInstructions,
-                    AppStrings.AlertOkButton);
-        });
-        cancelUpdate.Clicked += (_, _) => updateCancellation?.Cancel();
+            if (!requestingNotifications && updates is not null) await updates.CompleteAsync();
+        };
+        checkUpdate.LineBreakMode = installUpdate.LineBreakMode = LineBreakMode.WordWrap;
         checkUpdate.CornerRadius = 20;
         checkUpdate.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
         refreshInterval.ItemsSource = RefreshIntervals.Minutes.Select(RefreshIntervals.Label).ToArray();
@@ -192,7 +155,7 @@ internal sealed class SettingsPage : ContentPage
                         emptyNotifications.View, ReaderTheme.Metadata(new Label { Text = AppStrings.SettingsChecksNote, FontSize = 12 })),
                     Section(AppStrings.UpdateHeading,
                         new Label { Text = Localized.Format(AppStrings.UpdateInstalledVersion, AppInfo.Current.VersionString), FontSize = 15, FontAttributes = FontAttributes.Bold },
-                        updateStatus, updateProgress, checkUpdate, installUpdate, cancelUpdate),
+                        updateStatus, updateProgress, checkUpdate, installUpdate),
                     Section(AppStrings.SettingsSectionAbout, repository)
                 }
             }
@@ -469,40 +432,28 @@ internal sealed class SettingsPage : ContentPage
             throw new ObkException(AppStrings.ErrorNoAppForLink);
     }
 
-    private static UpdateService CreateUpdateService() => new(Path.Combine(FileSystem.CacheDirectory, "updates"));
-
-    private void SetUpdateStatus(string text)
+    private void UpdateAppUpdates()
     {
-        updateStatus.Text = text;
-        SemanticScreenReader.Default.Announce(text);
-    }
-
-    private async Task PerformUpdateAsync(Func<CancellationToken, Task> action)
-    {
-        if (Busy) return;
-        using var cancellation = new CancellationTokenSource();
-        updateCancellation = cancellation;
-        checkUpdate.IsEnabled = installUpdate.IsEnabled = false;
-        cancelUpdate.IsVisible = updateProgress.IsVisible = updateProgress.IsRunning = true;
-        try { await action(cancellation.Token); }
-        catch (OperationCanceledException) { SetUpdateStatus(AppStrings.UpdateCancelled); }
-        catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
+        var text = updates is null ? AppStrings.UpdateUnavailable : PlayUpdateClient.Text(updates.State);
+        if (updateStatus.Text != text)
         {
-            SetUpdateStatus(error.Message);
-            await DisplayAlertAsync(AppStrings.UpdateFailedTitle, error.Message, AppStrings.AlertOkButton);
+            updateStatus.Text = text;
+            SemanticScreenReader.Default.Announce(text);
         }
-        finally
-        {
-            updateCancellation = null;
-            checkUpdate.IsEnabled = installUpdate.IsEnabled = true;
-            cancelUpdate.IsVisible = updateProgress.IsVisible = updateProgress.IsRunning = false;
-        }
+        checkUpdate.IsEnabled = !requestingNotifications && updates?.CanCheck == true;
+        installUpdate.IsVisible = updates?.CanRestart == true;
+        updateProgress.IsVisible = updateProgress.IsRunning = updates?.Busy == true ||
+            updates?.State is PlayUpdateState.Downloading or PlayUpdateState.Installing;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
         UpdateChecks();
+        if (updates is not null) updates.Changed -= UpdateAppUpdates;
+        updates = (Platform.CurrentActivity as MainActivity)?.Updates;
+        if (updates is not null) updates.Changed += UpdateAppUpdates;
+        UpdateAppUpdates();
         // Returning from Android settings resumes the window without a new Appearing event.
         if (Window is not { } window) return;
         window.Resumed -= WindowResumed;
@@ -513,7 +464,8 @@ internal sealed class SettingsPage : ContentPage
     {
         base.OnDisappearing();
         if (Window is { } window) window.Resumed -= WindowResumed;
-        updateCancellation?.Cancel();
+        if (updates is not null) updates.Changed -= UpdateAppUpdates;
+        updates = null;
     }
 
 }

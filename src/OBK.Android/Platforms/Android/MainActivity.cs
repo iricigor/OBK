@@ -2,6 +2,8 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using Google.Android.Material.Snackbar;
+using OBK.AndroidApp.Localization;
 
 namespace OBK.AndroidApp;
 
@@ -11,10 +13,11 @@ namespace OBK.AndroidApp;
         ConfigChanges.Density)]
 public sealed class MainActivity : MauiAppCompatActivity
 {
-    private const int UpdateRequest = 7401;
     private const string HandledNotificationState = "obk_handled_notification";
-    private TaskCompletionSource<Result>? updateResult;
     private string? handledNotification;
+    private Snackbar? updatePrompt;
+    private bool resumed;
+    internal PlayUpdateManager Updates { get; private set; } = null!;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -22,6 +25,8 @@ public sealed class MainActivity : MauiAppCompatActivity
         if (savedInstanceState is null || (Intent?.DataString ?? CheckNotifier.OpenInboxAction) != handledNotification)
             RequestNotification(Intent);
         base.OnCreate(savedInstanceState);
+        Updates = new PlayUpdateManager(new PlayUpdateClient(this));
+        Updates.Changed += ShowUpdatePrompt;
     }
 
     protected override void OnSaveInstanceState(Bundle outState)
@@ -64,28 +69,39 @@ public sealed class MainActivity : MauiAppCompatActivity
         }
     }
 
-    internal async Task<Result> RunForResultAsync(Intent intent)
+    protected override async void OnResume()
     {
-        if (updateResult is not null) throw new InvalidOperationException("An Android update action is already open.");
-        var result = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
-        updateResult = result;
-        try
-        {
-            StartActivityForResult(intent, UpdateRequest);
-            return await result.Task;
-        }
-        finally { updateResult = null; }
+        base.OnResume();
+        resumed = true;
+        await Updates.ResumeAsync();
     }
 
-    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    internal void ShowUpdatePrompt()
     {
-        base.OnActivityResult(requestCode, resultCode, data);
-        if (requestCode == UpdateRequest) updateResult?.TrySetResult(resultCode);
+        updatePrompt?.Dismiss();
+        updatePrompt?.Dispose();
+        updatePrompt = null;
+        if (!resumed || !Updates.CanRestart || FindViewById(global::Android.Resource.Id.Content) is not { } root) return;
+        updatePrompt = Snackbar.Make(root, PlayUpdateClient.Text(Updates.State), Snackbar.LengthIndefinite)
+            .SetAction(AppStrings.UpdateInstall, async _ => await Updates.CompleteAsync());
+        updatePrompt.SetTextMaxLines(5);
+        updatePrompt.SetMaxInlineActionWidth(1);
+        updatePrompt.Show();
+    }
+
+    protected override void OnPause()
+    {
+        resumed = false;
+        updatePrompt?.Dismiss();
+        base.OnPause();
     }
 
     protected override void OnDestroy()
     {
-        updateResult?.TrySetCanceled();
+        Updates.Changed -= ShowUpdatePrompt;
+        Updates.Dispose();
+        updatePrompt?.Dismiss();
+        updatePrompt?.Dispose();
         base.OnDestroy();
     }
 }
