@@ -8,6 +8,7 @@ param(
     [ValidatePattern('^[a-zA-Z0-9_-]+$')]
     [string]$KeyAlias,
     [string]$OutputDirectory = (Join-Path (Split-Path $PSScriptRoot -Parent) 'dist'),
+    [string]$BundletoolPath,
     [string]$AndroidSdkDirectory = $env:ANDROID_HOME,
     [string]$JavaSdkDirectory = $env:JAVA_HOME
 )
@@ -40,25 +41,38 @@ try {
         "-p:AndroidSdkDirectory=$AndroidSdkDirectory" "-p:JavaSdkDirectory=$JavaSdkDirectory" `
         --nologo --verbosity quiet
     if ($LASTEXITCODE -ne 0) { throw 'Cannot clean previous Android release outputs.' }
-    # Passwords are resolved by the Android SDK tasks, not passed on the command line.
+    # AAB signing does not support env: passwords; both formats support file:.
+    $storePasswordFile = Join-Path $temporary 'store-password.txt'
+    $keyPasswordFile = Join-Path $temporary 'key-password.txt'
+    [IO.File]::WriteAllText($storePasswordFile, $env:OBK_ANDROID_KEYSTORE_PASSWORD)
+    [IO.File]::WriteAllText($keyPasswordFile, $env:OBK_ANDROID_KEY_PASSWORD)
     dotnet publish "$root\src\OBK.Android\OBK.Android.csproj" -c Release `
         "-p:AndroidSdkDirectory=$AndroidSdkDirectory" "-p:JavaSdkDirectory=$JavaSdkDirectory" `
         "-p:ApplicationDisplayVersion=$Version" "-p:ApplicationVersion=$versionCode" `
-        -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true `
+        -p:AndroidKeyStore=true `
         "-p:AndroidSigningKeyStore=$([IO.Path]::GetFullPath($KeystorePath))" "-p:AndroidSigningKeyAlias=$KeyAlias" `
-        -p:AndroidSigningStorePass=env:OBK_ANDROID_KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:OBK_ANDROID_KEY_PASSWORD `
+        "-p:AndroidSigningStorePass=file:$storePasswordFile" "-p:AndroidSigningKeyPass=file:$keyPasswordFile" `
         "-p:PublishDir=$temporary\publish\" --nologo --verbosity minimal
     if ($LASTEXITCODE -ne 0) { throw 'Android release build/signing failed.' }
     $source = Join-Path $temporary 'publish\cz.obk.reader-Signed.apk'
     & "$PSScriptRoot\verify_android_release.ps1" -ApkPath $source -Version $Version `
         -CertificateSha256 $certificateSha256 -AndroidSdkDirectory $AndroidSdkDirectory -JavaSdkDirectory $JavaSdkDirectory
+    $bundle = Join-Path $temporary 'publish\cz.obk.reader-Signed.aab'
+    & "$PSScriptRoot\verify_android_bundle.ps1" -AabPath $bundle -Version $Version `
+        -CertificatePath $certificate -BundletoolPath $BundletoolPath -JavaSdkDirectory $JavaSdkDirectory
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
     $name = "OBK-$Version-android.apk"
     $destination = Join-Path $OutputDirectory $name
     Copy-Item -LiteralPath $source -Destination $destination -Force
     $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $name" | Set-Content (Join-Path $OutputDirectory 'ANDROID-SHA256SUMS.txt') -Encoding ascii
+    $bundleName = "OBK-$Version-android.aab"
+    $bundleDestination = Join-Path $OutputDirectory $bundleName
+    Copy-Item -LiteralPath $bundle -Destination $bundleDestination -Force
+    $bundleHash = (Get-FileHash -LiteralPath $bundleDestination -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$bundleHash  $bundleName" | Set-Content (Join-Path $OutputDirectory 'ANDROID-AAB-SHA256SUMS.txt') -Encoding ascii
     Write-Output "Release APK: $destination"
+    Write-Output "Release AAB: $bundleDestination"
 }
 finally {
     Remove-Item -LiteralPath $temporary -Recurse -Force

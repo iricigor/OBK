@@ -93,7 +93,7 @@ jobs:
         with:
           name: android-release
           path: dist
-      - name: Publish verified installer and APK
+      - name: Publish verified installer, APK, and AAB
         env:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ needs.version.outputs.version }}

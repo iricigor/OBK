@@ -20,6 +20,11 @@ $androidExpected = "$androidHash  OBK-$Version-android.apk"
 if ((Get-Content -LiteralPath '.\dist\ANDROID-SHA256SUMS.txt' -Raw).Trim() -cne $androidExpected) {
     throw 'Final APK checksum does not match ANDROID-SHA256SUMS.txt.'
 }
+$aab = ".\dist\OBK-$Version-android.aab"
+$bundleHash = (Get-FileHash -LiteralPath $aab -Algorithm SHA256).Hash.ToLowerInvariant()
+if ((Get-Content -LiteralPath '.\dist\ANDROID-AAB-SHA256SUMS.txt' -Raw).Trim() -cne "$bundleHash  OBK-$Version-android.aab") {
+    throw 'Final AAB checksum does not match ANDROID-AAB-SHA256SUMS.txt.'
+}
 if ($SignWindowsRelease) {
     & "$PSScriptRoot\verify_signatures.ps1" -Files $installer -Version $Version -CertificateThumbprint $WindowsCertificateThumbprint
 }
@@ -35,7 +40,7 @@ else {
     if ($release.isDraft -ne $true) { throw 'An existing published release must not be overwritten.' }
 }
 # Keep the Windows updater's checksum asset unchanged; Android has its own file.
-gh release upload $tag $installer '.\dist\SHA256SUMS.txt' $apk '.\dist\ANDROID-SHA256SUMS.txt' --repo $env:GITHUB_REPOSITORY --clobber
+gh release upload $tag $installer '.\dist\SHA256SUMS.txt' $apk '.\dist\ANDROID-SHA256SUMS.txt' $aab '.\dist\ANDROID-AAB-SHA256SUMS.txt' --repo $env:GITHUB_REPOSITORY --clobber
 if ($LASTEXITCODE -ne 0) { throw 'Cannot upload release assets; release remains draft.' }
 $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" 2>$null | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -and $latest.status -ne '404') {

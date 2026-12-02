@@ -3,9 +3,12 @@ $publisher = Join-Path (Split-Path $PSScriptRoot -Parent) 'packaging\publish_rel
 $calls = [Collections.Generic.List[string]]::new()
 $windowsHash = 'a' * 64
 $androidHash = 'b' * 64
+$bundleHash = 'e' * 64
 $version = '1.0.7'
 $androidChecksum = "$androidHash  OBK-$version-android.apk"
 $missingApk = $false
+$missingAab = $false
+$invalidAabChecksum = $false
 $uploadFails = $false
 $published = $false
 $thumbprint = 'd' * 40
@@ -34,12 +37,20 @@ function Get-FileHash {
         if ($missingApk) { throw 'Missing APK' }
         return [pscustomobject]@{ Hash = $androidHash }
     }
+    if ($LiteralPath.EndsWith('.aab')) {
+        if ($missingAab) { throw 'Missing AAB' }
+        return [pscustomobject]@{ Hash = $bundleHash }
+    }
     [pscustomobject]@{ Hash = $windowsHash }
 }
 
 function Get-Content {
     param([string]$LiteralPath, [switch]$Raw)
     if ($LiteralPath.EndsWith('ANDROID-SHA256SUMS.txt')) { return $androidChecksum }
+    if ($LiteralPath.EndsWith('ANDROID-AAB-SHA256SUMS.txt')) {
+        $hash = if ($invalidAabChecksum) { 'f' * 64 } else { $bundleHash }
+        return "$hash  OBK-$version-android.aab"
+    }
     "$windowsHash  OBK-$version-windows-x64-setup.exe"
 }
 
@@ -72,8 +83,8 @@ function Assert-Rejected([scriptblock]$Action, [string]$Message) {
 
 & $publisher -Version '1.0.7'
 $upload = @($calls | Where-Object { $_ -like 'release upload *' })
-if ($upload.Count -ne 1 -or $upload[0] -notlike '*OBK-1.0.7-windows-x64-setup.exe*SHA256SUMS.txt*OBK-1.0.7-android.apk*ANDROID-SHA256SUMS.txt*') {
-    throw 'Both platform assets and their checksum files must be uploaded.'
+if ($upload.Count -ne 1 -or $upload[0] -notlike '*OBK-1.0.7-windows-x64-setup.exe*SHA256SUMS.txt*OBK-1.0.7-android.apk*ANDROID-SHA256SUMS.txt*OBK-1.0.7-android.aab*ANDROID-AAB-SHA256SUMS.txt*') {
+    throw 'Installer, APK, AAB, and their checksum files must be uploaded.'
 }
 if ($calls[-1] -notlike 'release edit *--draft=false*') { throw 'Publication must follow upload.' }
 if ($calls[-1] -like '*--latest=false*') { throw 'Normal releases should become latest outside recovery.' }
@@ -135,6 +146,14 @@ $androidChecksum = "$('c' * 64)  OBK-1.0.7-android.apk"
 Assert-Rejected { & $publisher -Version '1.0.7' } 'Final APK checksum'
 if ($calls.Count) { throw 'Invalid APK checksum must block all release operations.' }
 $androidChecksum = "$androidHash  OBK-1.0.7-android.apk"
+$missingAab = $true
+Assert-Rejected { & $publisher -Version '1.0.7' } 'Missing AAB'
+if ($calls.Count) { throw 'Missing AAB must block all release operations.' }
+$missingAab = $false
+$invalidAabChecksum = $true
+Assert-Rejected { & $publisher -Version '1.0.7' } 'Final AAB checksum'
+if ($calls.Count) { throw 'Invalid AAB checksum must block all release operations.' }
+$invalidAabChecksum = $false
 $uploadFails = $true
 Assert-Rejected { & $publisher -Version '1.0.7' } 'release remains draft'
 if (@($calls | Where-Object { $_ -like 'release edit *' }).Count) { throw 'Failed upload must not publish a partial release.' }
