@@ -22,6 +22,12 @@ internal static class ReaderPreferences
     private const string EmptyCheckNotificationsPreference = "scheduled_check_empty_notifications";
     private const string GradeEstimationPreference = "grade_estimation";
     private const string MessageTranslationPreference = "message_translation_enabled";
+    private const string CompanionTipPreference = "show_windows_companion_tip";
+    internal static bool ShowCompanionTip
+    {
+        get => Preferences.Default.Get(CompanionTipPreference, true);
+        set => Preferences.Default.Set(CompanionTipPreference, value);
+    }
     internal static readonly string[] ReadingSizes = ["Small", "Medium", "Large"];
     internal static readonly string[] ListDensities = ["Compact", "Relaxed"];
     internal static GradeEstimationSettings GradeEstimation
