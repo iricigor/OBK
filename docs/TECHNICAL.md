@@ -981,8 +981,12 @@ The reusable Android release workflow accepts secrets only from the release
 caller and restricts production signing to pushes to this repository's `main`.
 It rejects missing/empty secrets and invalid base64 before building. The key
 is decoded only into a unique runner temporary directory and removed in a
-`finally` block. Passwords use the Android SDK's `env:` references, not literal
-command-line properties. Do not enable diagnostic MSBuild logging or binary
+`finally` block. Passwords are read from environment variables, then written
+without a BOM or newline into temporary files for the Android SDK's `file:`
+references; AAB signing does not support `env:` references. Password values
+are never passed as literal command-line properties. The password files are
+removed with the temporary publish directory, including after failure.
+Do not enable diagnostic MSBuild logging or binary
 logs on signing builds; do not upload temporary directories or `bin`/`obj`.
 Cancellation may bypass cleanup, so production keys are used only on disposable
 GitHub-hosted runners, not persistent self-hosted machines.
@@ -998,14 +1002,37 @@ version code, minimum API 29, and absence of the debuggable flag. The signer
 parser accepts the certificate digest reported by older numbered-signer output or
 build-tools 37's per-signature-scheme output; all reported schemes/signers must
 use the same expected certificate. Unknown digest formats are errors.
-Only after all checks pass does it produce `dist\OBK-<version>-android.apk` and
-`dist\ANDROID-SHA256SUMS.txt`. Its temporary publish directory is removed.
+The same publish invocation builds an Android App Bundle with the same package,
+version, and permanent signing key. `packaging\verify_android_bundle.ps1` uses
+JDK `jarsigner -verify -strict`, trusting only the exported public release
+certificate, to reject invalid signatures, unexpected signers, and unsigned
+entries. It then uses Google's bundletool to validate the bundle structure
+and inspect the base manifest for the same identity/version, minimum API 29,
+and non-debuggable application. Bundletool 1.18.3 is downloaded from Google's
+GitHub release into a temporary directory and checked against a pinned SHA-256
+before execution. This adds a network dependency on that release download;
+download or verification failure stops the build rather than skipping checks.
+The signing tests reuse this verified download through `-BundletoolPath`.
+
+Only after both formats pass verification does the builder produce:
+
+| Output | Purpose |
+| --- | --- |
+| `dist\OBK-<version>-android.apk` | Direct installation and existing APK updater |
+| `dist\ANDROID-SHA256SUMS.txt` | Unchanged single-entry APK checksum |
+| `dist\OBK-<version>-android.aab` | Bundle for eventual Play Console upload |
+| `dist\ANDROID-AAB-SHA256SUMS.txt` | Separate single-entry AAB checksum |
+
+Its temporary publish directory is removed.
 Existing Debug-only fictional verification data and launch handling are
 excluded by compilation; signing tests inspect the compiled Release assembly.
 
-The publisher waits for both platform builds, checks both downloaded artifact
-checksums, uploads the APK and `ANDROID-SHA256SUMS.txt` alongside the installer
-and its unchanged `SHA256SUMS.txt`, then publishes the draft. Missing/invalid
+The publisher waits for both platform builds, checks the installer, APK, and
+AAB checksums, uploads both Android packages and their separate checksum files
+alongside the installer and its unchanged `SHA256SUMS.txt`, then publishes the
+draft. Missing AABs or mismatched AAB checksums block publication just like APK
+failures. Recovery staging still uploads only the APK and its unchanged checksum;
+the shared Android build artifact includes both formats. Missing/invalid
 secrets, signing/verification failures, or failed uploads leave the release
 unpublished; never bypass a signing failure with a preview APK. Changing secrets
 alone does not trigger a release. Configure them before merging this change.
@@ -1027,10 +1054,23 @@ try {
 
 Choose an appropriate newer version for an update; example `1.1.47` is not a
 version reservation. PR Android checks run `tests\android_release.Tests.ps1`
-with a disposable test key, never production secrets. The tests build two
-consecutive build IDs across the 1.0-to-1.1 transition and check signatures,
+with a disposable test key, never production secrets. The tests build both formats
+for two consecutive build IDs across a major-version transition and check signatures,
 versions, checksums, fixture exclusion, missing passwords, incorrect alias/password, signer mismatch,
-version mismatch, and invalid APK rejection. Test APKs are not published.
+version mismatch, invalid APK/AAB rejection, and unsigned AAB entries.
+Test packages are not published.
+
+An AAB is not directly installable on a phone. To prepare a first Play release,
+download the AAB and `ANDROID-AAB-SHA256SUMS.txt` from the same GitHub release,
+compare the SHA-256, and upload the bundle manually to the intended internal
+testing track after completing Play setup. Both outputs currently use the
+existing release key; adding a separate Play upload key is not part of this flow.
+Before enrollment, provide the existing app signing key to Play App Signing
+if GitHub-to-Play update compatibility is required; matching an upload key alone
+is insufficient. Bundle verification does not establish Play policy acceptance,
+complete signing enrollment, configure API credentials, or publish to Google Play.
+These steps, including the Play-build updater policy, remain tracked in
+[#115](https://github.com/iricigor/OBK/issues/115).
 
 Before merge, the user must verify a release-signed APK on Android 10+ and
 install a newer APK over it, checking account/offline data preservation and

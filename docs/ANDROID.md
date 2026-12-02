@@ -58,6 +58,12 @@ Install a newer compatible release APK over the existing release app to keep
 accounts and offline archives. The updater inside OBK verifies checksum,
 package, version, and signing compatibility before opening Android's installer.
 
+Release assets also include `OBK-<version>-android.aab` and its separate
+`ANDROID-AAB-SHA256SUMS.txt`. The AAB is for Play Console upload, not direct
+installation on a phone. Its availability does not mean OBK is distributed on
+Google Play; invite-only Play setup remains tracked in
+[#115](https://github.com/iricigor/OBK/issues/115).
+
 Older **1.0** readers only recognize 1.0 release tags. When a 1.1 release is
 latest, they report **Could not check for updates**; retrying does not repair
 that version restriction. During an explicitly announced recovery window,

@@ -66,7 +66,7 @@ jobs:
             "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" `
             -p:AcceptAndroidSdkLicenses=True --nologo --verbosity minimal
           if ($LASTEXITCODE -ne 0) { throw 'Android SDK/JDK installation failed.' }
-      - name: Build and verify persistently signed APK
+      - name: Build and verify persistently signed APK and AAB
         env:
           APP_VERSION: ${{ inputs.version }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
@@ -89,5 +89,7 @@ jobs:
           path: |
             dist\OBK-${{ inputs.version }}-android.apk
             dist\ANDROID-SHA256SUMS.txt
+            dist\OBK-${{ inputs.version }}-android.aab
+            dist\ANDROID-AAB-SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
