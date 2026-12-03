@@ -269,8 +269,15 @@ internal sealed class SignInPage : ContentPage
             var login = new Login(address, user, ChildName: string.IsNullOrWhiteSpace(child.Text) ? null : child.Text.Trim());
             download = new(login, SchoolYear.Current());
             session.DownloadChanged += DownloadChanged;
-            await session.SynchronizeInitialAsync(download, secret, remember.IsChecked, text => status.Text = text);
-            await EnterReaderAsync();
+            await session.SynchronizeInitialAsync(download, secret, remember.IsChecked, text => status.Text = text,
+                async () =>
+                {
+                    handoffRequested = true;
+                    password.Text = "";
+                    if (Navigation.NavigationStack.LastOrDefault() == this) await Navigation.PopAsync();
+                    handedOff = true;
+                });
+            if (!handedOff) await EnterReaderAsync();
         }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
         {
@@ -298,7 +305,7 @@ internal sealed class SignInPage : ContentPage
 
     private void DownloadChanged() => MainThread.BeginInvokeOnMainThread(() =>
     {
-        if (!handedOff && download is not null && ReferenceEquals(session.Download, download))
+        if (!handedOff && download is not null)
             ApplyDownloadState(download.State);
     });
 

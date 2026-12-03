@@ -28,6 +28,7 @@ public sealed class MainViewModel : ObservableObject
     private bool loading;
     private bool exporting;
     private InitialDownload? initialDownload;
+    private readonly InitialDownloadQueue initialDownloads = new();
     private InitialDownloadState? downloadState;
     private bool readingDuringDownload;
     private int refreshedAttachmentCount = -1;
@@ -76,6 +77,8 @@ public sealed class MainViewModel : ObservableObject
     {
         this.store = store;
         this.openLogin = openLogin;
+        IProgress<bool> downloadProgress = new Progress<bool>(_ => ApplyQueueProgress());
+        initialDownloads.Changed += () => downloadProgress.Report(true);
         Theme = theme;
         SharedGradeRow = new(null, selected => Theme.SetGradeEstimationAsync(
             Theme.GradeEstimation.WithValue(null, selected)), ReportError);
@@ -104,7 +107,7 @@ public sealed class MainViewModel : ObservableObject
             _ => Theme.SetMessageTranslationEnabledAsync(!Theme.MessageTranslationEnabled), ReportError);
         OpenSettingsCommand = new RelayCommand(_ => SettingsOpen = true);
         CloseSettingsCommand = new RelayCommand(_ => SettingsOpen = false);
-        SwitchSchoolCommand = new RelayCommand(_ => openLogin(true, null), _ => CanChangeAccount);
+        SwitchSchoolCommand = new RelayCommand(_ => openLogin(true, null), _ => CanAddChild);
         SelectAccountCommand = new AsyncCommand(p =>
             {
                 SettingsOpen = false;
@@ -297,6 +300,8 @@ public sealed class MainViewModel : ObservableObject
     public bool Loading { get => loading; private set { if (Set(ref loading, value)) { UpdateActions(); Notify(nameof(EmptyFolder)); } } }
     public bool IsExporting { get => exporting; set { if (Set(ref exporting, value)) UpdateActions(); } }
     public bool CanChangeAccount => !IsSyncing && !Loading && !IsExporting && !Marks.Busy;
+    public bool CanAddChild => !Loading && !IsExporting && !Marks.Busy &&
+        (!IsSyncing || (ReadingDuringDownload && initialDownloads.Busy));
     public bool CanUseAttachments => !Loading && !IsExporting && (!IsSyncing || ReadingDuringDownload);
     public bool ReadingDuringDownload => readingDuringDownload;
     public InitialDownloadState? DownloadState
@@ -312,9 +317,12 @@ public sealed class MainViewModel : ObservableObject
             UpdateActions();
         }
     }
-    public bool ShowDownloadStrip => ReadingDuringDownload && DownloadState is { Phase: InitialDownloadPhase.Attachments };
+    public bool ShowDownloadStrip => ReadingDuringDownload && (initialDownloads.Busy || initialDownloads.HasFailures);
     public bool DownloadActivity => ShowDownloadStrip && DownloadState is { Running: true } && SystemParameters.ClientAreaAnimation;
-    public string DownloadNotice => DownloadState is { Error: not null } state ? state.Status : SharedStrings.DownloadKeepOpen;
+    public string DownloadNotice => initialDownloads.Busy
+        ? string.Join(Environment.NewLine, initialDownloads.Status, SharedStrings.DownloadKeepOpen)
+        : initialDownloads.Status;
+    public string DownloadDetails => initialDownloads.Details;
     public Task AttachmentAvailabilityReady { get; private set; } = Task.CompletedTask;
     public bool AttachmentsPendingFor(Login owner) => initialDownload is { } download &&
         Same(download.Account, owner) && download.State is { MessagesReady: true, Running: true };
@@ -413,6 +421,7 @@ public sealed class MainViewModel : ObservableObject
     private void UpdateActions()
     {
         Notify(nameof(CanChangeAccount));
+        Notify(nameof(CanAddChild));
         Notify(nameof(CanUseAttachments));
         CommandManager.InvalidateRequerySuggested();
     }
@@ -455,7 +464,7 @@ public sealed class MainViewModel : ObservableObject
 
     private bool HasArchive => ScopeArchives().Any(child => child.Archive is not null);
 
-    private async Task LoadAsync(Login? next, SchoolYear nextYear)
+    private async Task LoadAsync(Login? next, SchoolYear nextYear, bool preserveScope = false)
     {
         if (Loading || IsExporting) throw new ObkException(AppStrings.StatusWaitForArchive);
         Loading = true;
@@ -475,7 +484,7 @@ public sealed class MainViewModel : ObservableObject
             archives = loaded;
             School = next?.SchoolName ?? loaded.FirstOrDefault(child => Same(child.Login, next))?.Archive?.SchoolName ??
                 AppStrings.MainDefaultSchool;
-            UpdateScope();
+            UpdateScope(preserveScope ? showingAllChildren : null);
             if (Theme.GradeEstimation.PerChild && Accounts.Any(row =>
                 !Theme.GradeEstimation.Children.ContainsKey(GradeEstimationSettings.ChildKey(row.Login))))
                 await Theme.SetGradeEstimationAsync(Theme.GradeEstimation.WithPerChild(true, Accounts.Select(row => row.Login)));
@@ -526,9 +535,9 @@ public sealed class MainViewModel : ObservableObject
         return (result, errors);
     }
 
-    private void UpdateScope()
+    private void UpdateScope(bool? preserveAllChildren = null)
     {
-        var all = Theme.AllChildren != false && archives.Count(child => child.Listed) >= 2;
+        var all = preserveAllChildren ?? (Theme.AllChildren != false && archives.Count(child => child.Listed) >= 2);
         if (showingAllChildren != all)
         {
             showingAllChildren = all;
@@ -960,54 +969,89 @@ public sealed class MainViewModel : ObservableObject
     internal Func<string, KomensClient> ClientFactory { get; set; } = url => new KomensClient(url);
 
     public async Task SynchronizeAsync(string url, string username, string password, bool remember, bool fullRefresh,
-        string? childName, string? schoolName, Action<InitialDownloadState> loginProgress)
+        string? childName, string? schoolName, Action<InitialDownloadState> loginProgress, Action? accepted = null)
     {
         using var client = ClientFactory(url);
         var download = new InitialDownload(new(url, username, ChildName: childName, SchoolName: schoolName), SchoolYear.Current());
-        await SynchronizeAsync(download, client, password, remember, fullRefresh, loginProgress);
+        await SynchronizeAsync(download, client, password, remember, fullRefresh, loginProgress, accepted);
     }
 
     private async Task SynchronizeAsync(InitialDownload download, KomensClient client, string password, bool remember,
-        bool fullRefresh, Action<InitialDownloadState> loginProgress)
+        bool fullRefresh, Action<InitialDownloadState> loginProgress, Action? accepted)
     {
-        if (!CanChangeAccount) throw new ObkException(AppStrings.StatusWaitForOperation);
-        initialDownload = download;
-        readingDuringDownload = false;
-        refreshedAttachmentCount = -1;
-        DownloadState = download.State;
+        if (!CanAddChild) throw new ObkException(AppStrings.StatusWaitForOperation);
+        var backgroundAddition = IsSyncing && ReadingDuringDownload;
+        if (!initialDownloads.Busy) readingDuringDownload = false;
         IsSyncing = true;
-        IProgress<InitialDownloadState> progress = new Progress<InitialDownloadState>(_ =>
-        {
-            if (IsSyncing && ReferenceEquals(initialDownload, download)) ApplyDownloadProgress(download, loginProgress);
-        });
+        IProgress<InitialDownloadState> progress = new Progress<InitialDownloadState>(_ => loginProgress(download.State));
         void Changed() => progress.Report(download.State);
         download.Changed += Changed;
         try
         {
-            await Task.Run(() => download.RunAsync(client, store, password, remember, fullRefresh));
-            if (!ReadingDuringDownload)
-                await ActivateAccountAsync(download.Account.Url, download.Account.Username, download.Year,
-                    download.Account.ChildName, download.Account.SchoolName);
-            ApplyDownloadProgress(download, loginProgress);
-            if (ReadingDuringDownload) RefreshDownloadAttachments(download, all: true);
-            await AttachmentAvailabilityReady;
-            SetStatus(download.State.Status, true);
+            await initialDownloads.RunAsync(download,
+                () => Task.Run(() => download.AuthenticateAsync(client, store, password, remember, !backgroundAddition)),
+                async () =>
+                {
+                    try { await Task.Run(() => download.TransferAsync(client, store, fullRefresh, !backgroundAddition)); }
+                    finally
+                    {
+                        if (ReadingDuringDownload && backgroundAddition)
+                        {
+                            await WaitForReaderAsync();
+                            await LoadAsync(Account, year, preserveScope: true);
+                        }
+                        else if (ReadingDuringDownload) RefreshDownloadAttachments(download, all: true);
+                    }
+                    if (!ReadingDuringDownload && !backgroundAddition)
+                        await ActivateAccountAsync(download.Account.Url, download.Account.Username, download.Year,
+                            download.Account.ChildName, download.Account.SchoolName);
+                    await AttachmentAvailabilityReady;
+                },
+                () =>
+                {
+                    if (backgroundAddition) accepted?.Invoke();
+                    return Task.CompletedTask;
+                });
+            ApplyQueueProgress();
         }
         catch (ObkException error)
         {
-            ApplyDownloadProgress(download, loginProgress);
-            if (ReadingDuringDownload) RefreshDownloadAttachments(download, all: true);
-            ReportError(download.State.Error is null ? error.Message : download.State.Status);
+            ApplyQueueProgress();
+            ReportError(Localized.Format(SharedStrings.ErrorInContext, AccountRow.LabelFor(download.Account), error.Message));
             throw;
         }
-        finally { download.Changed -= Changed; IsSyncing = false; }
+        finally { download.Changed -= Changed; IsSyncing = initialDownloads.Busy; }
     }
 
-    private void ApplyDownloadProgress(InitialDownload download, Action<InitialDownloadState> loginProgress)
+    private async Task WaitForReaderAsync()
     {
+        while (Loading || IsExporting)
+        {
+            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Changed(object? sender, PropertyChangedEventArgs args)
+            {
+                if (!Loading && !IsExporting) ready.TrySetResult();
+            }
+            PropertyChanged += Changed;
+            try { await ready.Task; }
+            finally { PropertyChanged -= Changed; }
+        }
+    }
+
+    private void ApplyQueueProgress()
+    {
+        if (initialDownloads.Current is not { } download) return;
+        IsSyncing = initialDownloads.Busy;
+        if (!ReferenceEquals(initialDownload, download))
+        {
+            initialDownload = download;
+            refreshedAttachmentCount = -1;
+        }
         DownloadState = download.State;
-        loginProgress(download.State);
-        if (IsSyncing && !IsExporting) SetStatus(download.State.Status, download.State.Phase == InitialDownloadPhase.Complete);
+        Notify(nameof(ShowDownloadStrip));
+        Notify(nameof(DownloadNotice));
+        Notify(nameof(DownloadDetails));
+        if (!IsExporting) SetStatus(initialDownloads.Status, !initialDownloads.Busy && !initialDownloads.HasFailures);
         if (!ReadingDuringDownload || refreshedAttachmentCount == download.State.CompletedAttachments) return;
         refreshedAttachmentCount = download.State.CompletedAttachments;
         RefreshDownloadAttachments(download);
@@ -1053,6 +1097,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void ClearInitialDownloadStatus()
     {
+        initialDownloads.Clear();
         initialDownload = null;
         readingDuringDownload = false;
         DownloadState = null;

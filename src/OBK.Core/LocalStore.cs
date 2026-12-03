@@ -276,7 +276,8 @@ public sealed class LocalStore
         });
     }
 
-    public void SaveAccount(string url, string username, string? childName = null, string? schoolName = null)
+    public void SaveAccount(string url, string username, string? childName = null, string? schoolName = null,
+        bool makeCurrent = true)
     {
         url = KomensClient.NormalizeUrl(url);
         var login = new Login(url, username, ChildName: OptionalLabel(childName),
@@ -289,7 +290,7 @@ public sealed class LocalStore
             using var command = Command(connection,
                 "INSERT OR REPLACE INTO settings VALUES ('last_account', $value)",
                 transaction, ("$value", account));
-            command.ExecuteNonQuery();
+            if (makeCurrent) command.ExecuteNonQuery();
             using var saved = Command(connection,
                 "INSERT OR REPLACE INTO settings VALUES ('account_history', $value)",
                 transaction, ("$value", history));
@@ -300,7 +301,7 @@ public sealed class LocalStore
     }
 
     public void SaveLogin(string url, string username, string password, bool remember,
-        string? childName = null, string? schoolName = null)
+        string? childName = null, string? schoolName = null, bool makeCurrent = true)
     {
         url = KomensClient.NormalizeUrl(url);
         childName = OptionalLabel(childName);
@@ -318,7 +319,7 @@ public sealed class LocalStore
             using var transaction = connection.BeginTransaction();
             using var command = Command(connection, "INSERT OR REPLACE INTO settings VALUES ('last_account', $value)",
                 transaction, ("$value", account));
-            command.ExecuteNonQuery();
+            if (makeCurrent) command.ExecuteNonQuery();
             using var saved = Command(connection,
                 "INSERT OR REPLACE INTO settings VALUES ('remembered_logins', $value)", transaction,
                 ("$value", encodedRemembered));

@@ -55,6 +55,8 @@ public partial class LoginWindow : Window
         Status.Text = error;
         ready = true;
         DirectoryReady = LoadSchoolDirectoryAsync();
+        app.ViewModel.PropertyChanged += ReaderStateChanged;
+        Closed += (_, _) => app.ViewModel.PropertyChanged -= ReaderStateChanged;
         Loaded += async (_, _) =>
         {
             await DirectoryReady;
@@ -159,12 +161,12 @@ public partial class LoginWindow : Window
         SchoolMatches.IsEnabled = SchoolUrl.IsEnabled = Username.IsEnabled = ChildName.IsEnabled =
             Password.IsEnabled = Remember.IsEnabled = UseManualUrlButton.IsEnabled =
             ChangeSchoolButton.IsEnabled = !busy;
-        SignInButton.IsEnabled = OfflineButton.IsEnabled = schoolConfirmed && !busy;
+        UpdateActionButtons();
     }
 
     private async void SignIn(object sender, RoutedEventArgs e)
     {
-        if (app.Busy || busy) return;
+        if (!app.ViewModel.CanAddChild || busy) return;
         try
         {
             if (!schoolConfirmed) throw new ObkException(AppStrings.LoginErrorChooseSchool);
@@ -246,7 +248,7 @@ public partial class LoginWindow : Window
     private void WindowClosing(object? sender, CancelEventArgs e)
     {
         if (completed) { Password.Clear(); return; }
-        if (busy || app.Busy)
+        if (busy)
         {
             e.Cancel = true;
             Status.Text = AppStrings.StatusWaitForOperation;
@@ -561,7 +563,14 @@ public partial class LoginWindow : Window
     private void UpdateActionButtons()
     {
         if (SignInButton is null) return;
-        SignInButton.IsEnabled = OfflineButton.IsEnabled = schoolConfirmed && !busy;
+        SignInButton.IsEnabled = schoolConfirmed && !busy && app.ViewModel.CanAddChild;
+        OfflineButton.IsEnabled = schoolConfirmed && !busy && !app.Busy;
+    }
+
+    private void ReaderStateChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(MainViewModel.CanAddChild) or nameof(MainViewModel.IsSyncing) or nameof(MainViewModel.Loading))
+            UpdateActionButtons();
     }
 
     private void ClearAccountFields()

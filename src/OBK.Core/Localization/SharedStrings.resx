@@ -407,7 +407,25 @@
     <value>Read messages while attachments finish.</value>
   </data>
   <data name="DownloadKeepOpen" xml:space="preserve">
-    <value>Keep OBK open to finish downloading.</value>
+    <value>Keep OBK open until all downloads finish.</value>
+  </data>
+  <data name="DownloadWaiting" xml:space="preserve">
+    <value>Your download will start after the current download finishes.</value>
+  </data>
+  <data name="DownloadSigningInFor" xml:space="preserve">
+    <value>Signing in for {0}.</value>
+  </data>
+  <data name="DownloadMessagesFor" xml:space="preserve">
+    <value>Downloading messages for {0}.</value>
+  </data>
+  <data name="DownloadAttachmentsFor" xml:space="preserve">
+    <value>Downloading attachments for {0}.</value>
+  </data>
+  <data name="DownloadNext" xml:space="preserve">
+    <value>{0} {1}'s download will start next.</value>
+  </data>
+  <data name="DownloadAlreadyPending" xml:space="preserve">
+    <value>A download for {0} is already in progress.</value>
   </data>
   <data name="DownloadBackgroundLimit" xml:space="preserve">
     <value>Downloads continue while OBK stays open. Closing OBK, or the system pausing it in the background, can interrupt them.</value>

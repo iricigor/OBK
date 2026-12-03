@@ -407,7 +407,25 @@
     <value>Čtěte zprávy, zatímco se přílohy stahují.</value>
   </data>
   <data name="DownloadKeepOpen" xml:space="preserve">
-    <value>Pro dokončení stahování nechte OBK otevřený.</value>
+    <value>Nechte OBK otevřený, dokud se nedokončí všechna stahování.</value>
+  </data>
+  <data name="DownloadWaiting" xml:space="preserve">
+    <value>Stahování začne po dokončení aktuálního stahování.</value>
+  </data>
+  <data name="DownloadSigningInFor" xml:space="preserve">
+    <value>Přihlašování – {0}.</value>
+  </data>
+  <data name="DownloadMessagesFor" xml:space="preserve">
+    <value>Stahování zpráv – {0}.</value>
+  </data>
+  <data name="DownloadAttachmentsFor" xml:space="preserve">
+    <value>Stahování příloh – {0}.</value>
+  </data>
+  <data name="DownloadNext" xml:space="preserve">
+    <value>{0} Jako další se spustí stahování pro {1}.</value>
+  </data>
+  <data name="DownloadAlreadyPending" xml:space="preserve">
+    <value>Stahování pro {0} již probíhá.</value>
   </data>
   <data name="DownloadBackgroundLimit" xml:space="preserve">
     <value>Stahování pokračuje, dokud zůstane OBK otevřený. Zavření OBK nebo jeho pozastavení systémem na pozadí ho může přerušit.</value>

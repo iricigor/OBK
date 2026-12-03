@@ -31,6 +31,11 @@ Android asks for notification permission only when you turn notifications on.
 
 Account controls let you add or rename a child, save or forget a password, and
 transfer a saved account securely from Windows to Android.
+While reading during an initial attachment download, **Add child** stays
+available. New credentials are checked straight away; that child's messages
+and attachments download after the children already waiting, without switching
+away from the current reader. Refresh and other account changes remain disabled
+until all downloads finish.
 
 | Windows light | Android light |
 |:--:|:--:|

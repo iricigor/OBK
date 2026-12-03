@@ -223,8 +223,8 @@ public sealed class App : Application
         flyout.IsPresentedChanged += (_, _) =>
         {
             if (!flyout.IsPresented) return;
-            accounts.IsEnabled = reader.AccountsAvailable;
-            addChild.IsEnabled = reader.AccountsAvailable;
+            accounts.IsEnabled = reader.CanAddChild;
+            addChild.IsEnabled = reader.CanAddChild;
             children.Children.Clear();
             if (reader.KnownAccounts.Count > 1)
                 children.Add(ReaderTheme.AllChildrenChoice(reader.KnownAccounts, reader.ShowingAllChildren, reader.NewCountAll, async (_, _) =>

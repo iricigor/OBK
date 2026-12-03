@@ -451,8 +451,27 @@ attachments begin. Only then, while an attachment download is active, does
 task, client and synchronization guard remain alive until files finish or fail;
 there is no second message download or unobserved fire-and-forget task.
 
+After entering the reader, **Add child** remains available. The shared
+`InitialDownloadQueue` reserves each submission's position before authenticating
+it, validates credentials immediately, then runs message/attachment transfers
+consecutively in submission order. A failed authentication releases only that
+submission, not the predecessor's place in the chain. Duplicate school/username
+submissions are rejected while pending. Authentication tokens remain in memory
+and are released at completion; passwords follow the existing remember choice.
+Queued additions update account history without changing the last/current
+account. Their sign-in closes after authentication; later completion never
+closes a newer sign-in or activates a different child.
+
+Windows retains its refresh guard for the entire batch. Android transfers retain
+the foreground and process-wide sync gates, including waiting for a running
+scheduled check. Other account changes and manual refresh remain unavailable
+during the batch. The queue retains named failures while allowing subsequent
+children to download; the reader reloads completed children's archives without
+changing the selected child scope.
+
 The reader shows a compact bottom strip with successfully cached/total unique
-attachments, a reduced-motion-aware activity indication, and details. Android
+attachments for the active download, the active and next child's names, a
+keep-open reminder, a reduced-motion-aware activity indication, and details. Android
 also shows it while an individual message is open. Cache hits count as complete,
 but an in-progress or failed file does not count until its encrypted transaction
 commits. Open/share/save actions become available as individual files commit,
@@ -802,6 +821,11 @@ sign-in page; enter any fictional password. The fixture pauses after
 authentication (10 s), at 1/17 attachments (until the background button is
 chosen, at most 60 s), and at 3/17 (60 s). To check the dark theme, switch the
 device theme, for example with `adb shell cmd uimode night yes`.
+While reading, add another child using the same fictional school address, a
+different fictional username/name, and any fictional password. This uses a
+separate in-memory download fixture per child and never contacts a school.
+Confirm the named next-download status, then allow the first fixture's pause
+to expire and confirm the next child starts without changing the reader scope.
 
 To exercise saved-password status and forgetting in the dedicated accounts page,
 add `--ez obk_verification_saved_password true` to the verification launch once.
