@@ -59,31 +59,9 @@ internal sealed class SettingsPage : ContentPage
         translation.Toggle.Toggled += (_, args) => ReaderPreferences.MessageTranslationEnabled = args.Value;
         var translationSection = Section(SharedStrings.TranslationAction, translation.View);
         translationSection.IsVisible = MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
-        var repository = ReaderTheme.StartAlignedButton(new Button
-        {
-            Text = SharedStrings.RepositoryLink,
-            LineBreakMode = LineBreakMode.WordWrap,
-            MinimumHeightRequest = 48,
-            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Right, 12)
-        });
-        repository.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
-            ImageSource.FromFile("external.png"), ImageSource.FromFile("external_dark.png"));
-        SemanticProperties.SetHint(repository, "https://github.com/iricigor/OBK");
-        repository.Clicked += async (_, _) =>
-        {
-            repository.IsEnabled = false;
-            try
-            {
-                await OpenRepositoryAsync();
-            }
-            catch (Exception error) when (error is ObkException or FeatureNotSupportedException)
-            {
-                await DisplayAlertAsync(SharedStrings.RepositoryLink,
-                    error is FeatureNotSupportedException ? AppStrings.ErrorNoAppForLink : error.Message,
-                    AppStrings.AlertOkButton);
-            }
-            finally { repository.IsEnabled = true; }
-        };
+        var repository = CreateAboutLink(SharedStrings.RepositoryLink, "https://github.com/iricigor/OBK");
+        var googlePlay = CreateAboutLink(AppStrings.SettingsGooglePlayLink,
+            "https://play.google.com/store/apps/details?id=online.igor.iric.obk");
         checkUpdate.Clicked += async (_, _) =>
         {
             if (!requestingNotifications && updates is not null) await updates.CheckAsync();
@@ -159,7 +137,7 @@ internal sealed class SettingsPage : ContentPage
                         new Label { Text = Localized.Format(AppStrings.UpdateInstalledVersion, AppInfo.Current.VersionString), FontSize = 15, FontAttributes = FontAttributes.Bold },
                         updateStatus, updateProgress, checkUpdate, installUpdate),
                     CompanionSection(scanAccount),
-                    Section(AppStrings.SettingsSectionAbout, repository)
+                    Section(AppStrings.SettingsSectionAbout, repository, googlePlay)
                 }
             }
         };
@@ -443,9 +421,40 @@ internal sealed class SettingsPage : ContentPage
         return new VerticalStackLayout { Children = { heading, card } };
     }
 
-    private static async Task OpenRepositoryAsync()
+    private Button CreateAboutLink(string text, string url)
     {
-        var uri = new Uri("https://github.com/iricigor/OBK");
+        var uri = new Uri(url);
+        var link = ReaderTheme.StartAlignedButton(new Button
+        {
+            Text = text,
+            LineBreakMode = LineBreakMode.WordWrap,
+            MinimumHeightRequest = 48,
+            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Right, 12)
+        });
+        link.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
+            ImageSource.FromFile("external.png"), ImageSource.FromFile("external_dark.png"));
+        SemanticProperties.SetHint(link, url);
+        link.Clicked += async (_, _) =>
+        {
+            if (!link.IsEnabled) return;
+            link.IsEnabled = false;
+            try
+            {
+                await OpenExternalLinkAsync(uri);
+            }
+            catch (Exception error) when (error is ObkException or FeatureNotSupportedException)
+            {
+                await DisplayAlertAsync(text,
+                    error is FeatureNotSupportedException ? AppStrings.ErrorNoAppForLink : error.Message,
+                    AppStrings.AlertOkButton);
+            }
+            finally { link.IsEnabled = true; }
+        };
+        return link;
+    }
+
+    private static async Task OpenExternalLinkAsync(Uri uri)
+    {
         try
         {
             if (await Launcher.TryOpenAsync(uri)) return;

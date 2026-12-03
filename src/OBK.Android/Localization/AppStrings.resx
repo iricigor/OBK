@@ -572,9 +572,13 @@
   <data name="SettingsRefresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="SettingsAlwaysRefreshAllChildren" xml:space="preserve"><value>Always refresh all children</value></data>
   <data name="SettingsAlwaysRefreshAllChildrenDescription" xml:space="preserve"><value>Also refresh other saved children when one child is selected</value></data>
+  <data name="SettingsGooglePlayLink" xml:space="preserve">
+    <value>Google Play</value>
+    <comment>Link to the app listing in Google Play, in Settings > About.</comment>
+  </data>
   <data name="SettingsSectionAbout" xml:space="preserve">
     <value>About</value>
-    <comment>Settings section with the repository link.</comment>
+    <comment>Settings section with the repository and Google Play links.</comment>
   </data>
   <data name="SettingsSectionChecks" xml:space="preserve">
     <value>Scheduled checks</value>
