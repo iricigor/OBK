@@ -12,14 +12,21 @@ internal sealed class TransferScanPage : ContentPage
     private readonly Action<Login> imported;
     private readonly Label status = new() { Text = AppStrings.ScanInstructions, Padding = new Thickness(24, 16) };
     private readonly Grid layout = new() { RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star)] };
+    private readonly Grid preview = new() { BackgroundColor = Colors.Black };
+    private readonly TransferScanOverlay overlay = new();
     private CameraBarcodeReaderView? camera;
-    private int scanned;
+    private CancellationTokenSource? scanSession;
+    private Window? scanWindow;
+    private bool appearing;
+    private bool scanned;
 
     private TransferScanPage(Action<Login> imported)
     {
         this.imported = imported;
         Title = AppStrings.ScanTitle;
         layout.Add(status, 0, 0);
+        preview.Add(overlay);
+        layout.Add(preview, 0, 1);
         Content = layout;
         ReaderTheme.Apply(this);
     }
@@ -41,20 +48,58 @@ internal sealed class TransferScanPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        scanned = 0;
+        appearing = true;
+        scanWindow = Window;
+        if (scanWindow is not null)
+        {
+            scanWindow.Activated += WindowActivated;
+            scanWindow.Deactivated += WindowDeactivated;
+            scanWindow.Stopped += WindowDeactivated;
+        }
+        StartScanning();
+    }
+
+    protected override void OnDisappearing()
+    {
+        appearing = false;
+        if (scanWindow is not null)
+        {
+            scanWindow.Activated -= WindowActivated;
+            scanWindow.Deactivated -= WindowDeactivated;
+            scanWindow.Stopped -= WindowDeactivated;
+            scanWindow = null;
+        }
+        StopScanning();
+        base.OnDisappearing();
+    }
+
+    private void WindowActivated(object? sender, EventArgs args) => StartScanning();
+
+    private void WindowDeactivated(object? sender, EventArgs args) => StopScanning();
+
+    private void StartScanning()
+    {
+        if (!appearing || camera is not null) return;
+        scanned = false;
+        status.Text = AppStrings.ScanInstructions;
+        scanSession = new CancellationTokenSource();
         camera = new CameraBarcodeReaderView
         {
             Options = new BarcodeReaderOptions { Formats = BarcodeFormat.QrCode, AutoRotate = true, Multiple = false },
             IsDetecting = true
         };
         camera.BarcodesDetected += Detected;
-        layout.Add(camera, 0, 1);
+        preview.Children.Insert(0, camera);
+        overlay.StartScanning();
     }
 
-    protected override void OnDisappearing()
+    private void StopScanning()
     {
+        scanSession?.Cancel();
+        scanSession?.Dispose();
+        scanSession = null;
+        overlay.StopScanning();
         StopCamera();
-        base.OnDisappearing();
     }
 
     private void StopCamera()
@@ -62,7 +107,7 @@ internal sealed class TransferScanPage : ContentPage
         if (camera is null) return;
         camera.IsDetecting = false;
         camera.BarcodesDetected -= Detected;
-        layout.Remove(camera);
+        preview.Remove(camera);
         camera.Handler?.DisconnectHandler();
         camera = null;
     }
@@ -71,24 +116,30 @@ internal sealed class TransferScanPage : ContentPage
     {
         var value = e.Results.FirstOrDefault()?.Value;
         if (value is null) return;
+        MainThread.BeginInvokeOnMainThread(async () => await ConfirmDetectionAsync(sender, value));
+    }
+
+    private async Task ConfirmDetectionAsync(object? sender, string value)
+    {
+        // A camera callback can be queued before Back or before the app loses focus.
+        if (sender is not CameraBarcodeReaderView source || !ReferenceEquals(source, camera) || scanned || scanSession is null ||
+            Navigation.NavigationStack.LastOrDefault() != this) return;
         if (!CredentialTransfer.IsTransferCode(value))
         {
-            MainThread.BeginInvokeOnMainThread(() => status.Text = SharedStrings.ErrorTransferNotObkCode);
+            status.Text = SharedStrings.ErrorTransferNotObkCode;
             return;
         }
-        if (Interlocked.Exchange(ref scanned, 1) == 1) return;
-        MainThread.BeginInvokeOnMainThread(async () =>
-        {
-            // The user may have left with Back after the camera thread detected the code.
-            if (!Navigation.NavigationStack.Contains(this)) return;
-            try
-            {
-                StopCamera();
-                Navigation.InsertPageBefore(new TransferUnlockPage(value.Trim(), imported), this);
-                await Navigation.PopAsync();
-            }
-            catch (Exception error) when (error is ArgumentException or InvalidOperationException) { }
-        });
+        var cancellation = scanSession.Token;
+        scanned = true;
+        source.IsDetecting = false;
+        overlay.ShowDetected();
+        status.Text = AppStrings.ScanDetected;
+        SemanticScreenReader.Default.Announce(AppStrings.ScanDetected);
+        try { await Task.Delay(300, cancellation); }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return; }
+        if (cancellation.IsCancellationRequested || Navigation.NavigationStack.LastOrDefault() != this) return;
+        Navigation.InsertPageBefore(new TransferUnlockPage(value.Trim(), imported), this);
+        await Navigation.PopAsync();
     }
 }
 

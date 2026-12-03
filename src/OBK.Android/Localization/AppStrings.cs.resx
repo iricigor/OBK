@@ -413,6 +413,9 @@
   <data name="ScanTitle" xml:space="preserve">
     <value>Naskenovat kód z PC</value>
   </data>
+  <data name="ScanDetected" xml:space="preserve">
+    <value>Kód OBK rozpoznán. Nyní zadejte tři slova.</value>
+  </data>
   <data name="SignInImported" xml:space="preserve">
     <value>Údaje byly importovány z počítače. Zkontrolujte je, zvolte, zda si má aplikace zapamatovat heslo, a klepněte na Přihlásit a stáhnout.</value>
   </data>

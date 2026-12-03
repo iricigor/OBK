@@ -19,6 +19,14 @@ signing in. Dismissing the tip leaves scanning, the guide, and manual sign-in
 available. **Settings > Windows companion** also lets you scan, open the guide,
 or restore the tip.
 
+The scanner shows a corner-bracket guide, a dimmed surround and a subtle moving
+line. The guide helps you position the QR; scanning still works across the
+whole preview. A green guide and checkmark briefly confirm detection before
+the three-word screen opens. This confirms only that an OBK code was detected,
+not that the account was unlocked or signed in. The moving line is disabled
+when Android animations are turned off, and scanning pauses when you leave
+the screen or the app loses focus.
+
 ## Marks
 
 Choose **Marks** in the drawer.
