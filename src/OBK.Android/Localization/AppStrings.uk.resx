@@ -416,6 +416,9 @@
   <data name="ScanTitle" xml:space="preserve">
     <value>Сканувати код із ПК</value>
   </data>
+  <data name="ScanDetected" xml:space="preserve">
+    <value>Код OBK розпізнано. Тепер введіть три слова.</value>
+  </data>
   <data name="SignInImported" xml:space="preserve">
     <value>Дані імпортовано з ПК. Перевірте їх, виберіть, чи запам’ятовувати пароль, а потім натисніть «Увійти й завантажити».</value>
   </data>

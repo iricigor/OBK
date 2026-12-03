@@ -416,6 +416,9 @@
   <data name="ScanTitle" xml:space="preserve">
     <value>PC-Code scannen</value>
   </data>
+  <data name="ScanDetected" xml:space="preserve">
+    <value>OBK-Code erkannt. Als Nächstes die drei Wörter eingeben.</value>
+  </data>
   <data name="SignInImported" xml:space="preserve">
     <value>Daten vom PC importiert. Prüfen, Passwortspeicherung wählen und dann „Anmelden und herunterladen“ tippen.</value>
   </data>

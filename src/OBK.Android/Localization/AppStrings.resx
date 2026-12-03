@@ -418,6 +418,10 @@
   <data name="ScanTitle" xml:space="preserve">
     <value>Scan PC code</value>
   </data>
+  <data name="ScanDetected" xml:space="preserve">
+    <value>OBK code detected. Next, enter the three words.</value>
+    <comment>Scanner confirmation before opening the unlock screen. Detection does not mean decryption or sign-in succeeded.</comment>
+  </data>
   <data name="SignInImported" xml:space="preserve">
     <value>Details imported from your PC. Check them, choose whether to remember the password, then tap Sign in and download.</value>
   </data>
