@@ -938,19 +938,18 @@ returning to Settings rechecks the state. WorkManager merges the network-state,
 wake-lock, boot-completed and foreground-service permissions it needs into the
 manifest.
 
-### Google Play draft release automation
-
-Planned follow-up: #146 will replace draft-only publication with immediate
-internal-testing rollout, without a manual approval gate; production stays unchanged.
+### Google Play internal release automation
 
 After GitHub publication, the Release workflow downloads that version's
 `OBK-<version>-android.aab` and `ANDROID-AAB-SHA256SUMS.txt`, verifies the
 checksum, then uses `packaging\publish_google_play.ps1` to upload the same
-bytes to `online.igor.iric.obk` and create an **internal-testing draft**.
-It never requests rollout to testers or production. Existing non-draft
-internal releases are retained; each new version replaces the previous draft,
-so manually copy any draft-only release notes you want to keep. The draft
-includes the OBK version and a link to the GitHub release notes.
+bytes to `online.igor.iric.obk` and request an immediate **full internal-testing
+rollout** (`completed` status). There is no draft-only stop, manual rollout
+approval, or GitHub approval gate. Each new release supersedes older internal
+releases and drafts, and includes the OBK version and a link to the GitHub release
+notes. All approved internal testers become eligible, subject to Google processing,
+review and device compatibility; availability is not instantaneous. Production,
+other testing tracks and tester membership are never changed.
 
 One-time setup:
 
@@ -992,16 +991,19 @@ or Google API failures fail the job without reverting the published GitHub
 release or silently skipping Play. Re-run the failed job after resolving the
 cause. A full rerun also retries Play for an already-published GitHub version
 without rebuilding or replacing assets. A matching uploaded version is reused
-only when its SHA-256 agrees. An existing release containing that version is
-left unchanged, even if a maintainer has already rolled it out. A newer internal
-version blocks an older rerun instead of downgrading it.
+only when its SHA-256 agrees. A matching draft or staged release is promoted to
+`completed`, retaining its name, localized notes and update priority while removing
+staged-rollout-only fields. A matching completed release is left unchanged; a
+matching halted release fails rather than silently restarting it. A newer internal
+version blocks an older rerun instead of downgrading it. An unexpected duplicate
+release assignment also fails without changing the track.
 
 Track changes use a transactional edit; failed or unnecessary edits are
 discarded, with a warning if cleanup fails. An ambiguous network failure during
 commit must be checked in Play Console before retrying. The app is configured
 to send changes for review automatically, so committing this edit may also send
-other pending Play Console changes for review. The track release remains a
-draft and no rollout is requested. An in-progress review is not cancelled; a
+other pending Play Console changes for review. The internal release requests full
+rollout, but cannot bypass Google's review or processing. An in-progress review is not cancelled; a
 conflict or unsupported review setting is surfaced as an error, not retried
 with weaker settings. Avoid editing the app in Play Console during the upload,
 since console changes can invalidate an API edit.
@@ -1009,10 +1011,13 @@ since console changes can invalidate an API edit.
 Run `.\tests\google_play.Tests.ps1` for focused offline verification. No app
 rebuild is required for this workflow-only change. End-to-end authentication and
 upload require a trusted main-branch push: check the **Google Play
-internal-testing draft** job, then Play Console **Test and release > Testing >
-Internal testing**. Confirm the new release is **Draft**, its version code is
-`<build ID> + 1`, previous rolled-out releases remain intact, and no testers have
-received the draft. Review its notes and manually roll out only when intended.
+internal-testing rollout** job, then Play Console **Test and release > Testing >
+Internal testing**. Confirm the new release is fully rolled out (not **Draft**),
+its version code is `<build ID> + 1`, and older internal releases are superseded.
+Use an approved tester account and the track's opt-in Play Store link to verify
+installation or updating after Google finishes processing. Internal-only apps
+are not discoverable through public Play Store search. No production rollout or
+additional manual approval should be requested.
 Broader tester invitation and Play installation/update verification remain in
 [#115](https://github.com/iricigor/OBK/issues/115).
 

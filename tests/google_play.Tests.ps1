@@ -76,10 +76,10 @@ try {
     Assert ($update.Count -eq 1) 'A first upload must update the track.'
     $body = $update[0].Body | ConvertFrom-Json
     Assert ($body.track -ceq 'internal' -and $body.releases.Count -eq 1) 'Only the internal track must change.'
-    Assert ($body.releases[0].status -ceq 'draft') 'Never roll out the uploaded bundle.'
+    Assert ($body.releases[0].status -ceq 'completed') 'Roll out the uploaded bundle to all internal testers without an approval gate.'
     Assert ($body.releases[0].versionCodes.Count -eq 1 -and $body.releases[0].versionCodes[0] -ceq '71') 'Expected the build-ID-plus-one version code array.'
     Assert ($body.releases[0].name -ceq 'OBK 1.1.70') 'Expected the GitHub release version.'
-    Assert ($body.releases[0].releaseNotes[0].text -like '*https://github.com/iricigor/OBK/releases/tag/v1.1.70*') 'Draft notes must link to the matching release.'
+    Assert ($body.releases[0].releaseNotes[0].text -like '*https://github.com/iricigor/OBK/releases/tag/v1.1.70*') 'Release notes must link to the matching release.'
     Assert ($calls[-1].Uri -ceq "${base}/test-edit:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW") 'Commit must reject changes while a review is in progress.'
     Assert (@($calls | Where-Object Method -EQ 'Delete').Count -eq 0) 'A successful edit must not be discarded.'
 
@@ -92,16 +92,61 @@ try {
     $track.releases = @($active, [pscustomobject]@{ name = 'Old draft'; status = 'draft'; versionCodes = @('70') })
     & $run
     $body = ($calls | Where-Object Method -EQ 'Put').Body | ConvertFrom-Json
-    Assert ($body.releases.Count -eq 2) 'Replace only the old draft, preserving the active release.'
-    Assert (($body.releases[0] | ConvertTo-Json -Depth 10 -Compress) -ceq ($active | ConvertTo-Json -Depth 10 -Compress)) 'Retain the active release and all its metadata exactly.'
-    Assert ($body.releases[1].status -ceq 'draft' -and $body.releases[1].versionCodes[0] -ceq '71') 'Expected the new draft.'
+    Assert ($body.releases.Count -eq 1) 'A full rollout must supersede the old active release and draft.'
+    Assert ($body.releases[0].status -ceq 'completed' -and $body.releases[0].versionCodes[0] -ceq '71') 'Expected only the new full rollout.'
 
-    foreach ($status in @('draft', 'completed', 'inProgress', 'halted')) {
+    foreach ($status in @('draft', 'inProgress')) {
         Reset-Scenario
         $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = $hash.ToUpperInvariant() })
-        $track.releases = @([pscustomobject]@{ status = $status; versionCodes = @('71') })
+        $track.releases = @($active, [pscustomobject]@{
+            name = 'Maintainer notes'; status = $status; versionCodes = @('71')
+            releaseNotes = @([pscustomobject]@{ language = 'cs-CZ'; text = 'Existing notes' })
+            inAppUpdatePriority = 2
+        })
+        if ($status -eq 'inProgress') {
+            $track.releases[1] | Add-Member -NotePropertyName userFraction -NotePropertyValue 0.1
+        }
         & $run
-        Assert (@($calls | Where-Object { $_.Method -eq 'Put' -or $_.Uri -like '*uploadType*' -or $_.Uri -like '*:commit*' }).Count -eq 0) 'An already assigned identical version must remain unchanged, regardless of rollout state.'
+        Assert (@($calls | Where-Object Uri -Like '*uploadType*').Count -eq 0) 'Promotion must reuse an identical uploaded bundle.'
+        $body = ($calls | Where-Object Method -EQ 'Put').Body | ConvertFrom-Json
+        Assert ($body.releases.Count -eq 1 -and $body.releases[0].status -ceq 'completed') 'Promote a matching draft or staged release to a full rollout.'
+        Assert ($body.releases[0].versionCodes.Count -eq 1 -and $body.releases[0].versionCodes[0] -ceq '71') 'Promotion must keep the requested version code.'
+        Assert ($body.releases[0].name -ceq 'Maintainer notes' -and $body.releases[0].inAppUpdatePriority -eq 2) 'Promotion must preserve release metadata.'
+        Assert ($body.releases[0].releaseNotes[0].language -ceq 'cs-CZ' -and $body.releases[0].releaseNotes[0].text -ceq 'Existing notes') 'Promotion must preserve manually edited localized notes.'
+        Assert ($null -eq $body.releases[0].PSObject.Properties['userFraction']) 'A completed release must not include a staged rollout fraction.'
+        Assert ($calls[-1].Uri -ceq "${base}/test-edit:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW") 'Promotions must commit with the review-conflict safeguard.'
+    }
+
+    Reset-Scenario
+    $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = $hash })
+    $track.releases = @([pscustomobject]@{ status = 'completed'; versionCodes = @('71') })
+    & $run
+    Assert (@($calls | Where-Object { $_.Method -eq 'Put' -or $_.Uri -like '*uploadType*' -or $_.Uri -like '*:commit*' }).Count -eq 0) 'An already completed identical version must remain unchanged.'
+    Assert-Discarded
+
+    Reset-Scenario
+    $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = $hash })
+    $track.releases = @([pscustomobject]@{ status = 'halted'; versionCodes = @('71') })
+    Assert-Rejected $run 'refusing to restart'
+    Assert (@($calls | Where-Object { $_.Method -eq 'Put' -or $_.Uri -like '*:commit*' }).Count -eq 0) 'Never restart a halted release on retry.'
+    Assert-Discarded
+
+    Reset-Scenario
+    $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = $hash })
+    $track.releases = @(
+        [pscustomobject]@{ status = 'draft'; versionCodes = @('71') },
+        [pscustomobject]@{ status = 'completed'; versionCodes = @('71') }
+    )
+    Assert-Rejected $run 'multiple releases'
+    Assert (@($calls | Where-Object Method -EQ 'Put').Count -eq 0) 'Ambiguous release assignments must not modify the track.'
+    Assert-Discarded
+
+    foreach ($status in @('draft', 'completed')) {
+        Reset-Scenario
+        $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = 'f' * 64 })
+        $track.releases = @([pscustomobject]@{ status = $status; versionCodes = @('71') })
+        Assert-Rejected $run 'different AAB'
+        Assert (@($calls | Where-Object Method -EQ 'Put').Count -eq 0) 'Verify assigned bundle bytes before promoting or skipping a release.'
         Assert-Discarded
     }
 
@@ -109,7 +154,17 @@ try {
     $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = $hash })
     & $run
     Assert (@($calls | Where-Object Uri -Like '*uploadType*').Count -eq 0) 'Reuse an uploaded but unassigned identical bundle.'
-    Assert (@($calls | Where-Object Method -EQ 'Put').Count -eq 1) 'An unassigned bundle still needs a draft.'
+    Assert (@($calls | Where-Object Method -EQ 'Put').Count -eq 1) 'An unassigned bundle still needs a rollout.'
+
+    foreach ($stage in @("Put $base/test-edit/tracks/internal",
+        "Post ${base}/test-edit:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW")) {
+        Reset-Scenario
+        $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = $hash })
+        $track.releases = @([pscustomobject]@{ status = 'draft'; versionCodes = @('71') })
+        $failure = $stage
+        Assert-Rejected $run 'Simulated Google API failure'
+        Assert-Discarded
+    }
 
     Reset-Scenario
     $bundles = @([pscustomobject]@{ versionCode = 71; sha256 = 'f' * 64 })
@@ -174,7 +229,7 @@ try {
     $env:GOOGLE_PLAY_ACCESS_TOKEN = 'offline-test-token'
     Assert-Rejected { & $publish -Version '1.1.2100000000' -Directory $directory } 'exceeds the supported limit'
     Assert ($calls.Count -eq 0) 'Invalid version codes must never contact Google.'
-    Write-Output 'Google Play draft release tests passed.'
+    Write-Output 'Google Play internal rollout tests passed.'
 }
 finally {
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name, $previous[$name]) }

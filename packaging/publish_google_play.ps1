@@ -61,19 +61,29 @@ try {
     }
 
     $matching = @($releases | Where-Object { $_.versionCodes -contains "$versionCode" })
-    if ($matching.Count -gt 0) {
-        Write-Output "Google Play internal testing already contains version code $versionCode; leaving its release unchanged."
+    if ($matching.Count -gt 1) { throw 'Google Play returned multiple releases containing the requested version code.' }
+    if ($matching.Count -eq 1 -and $matching[0].status -ceq 'completed') {
+        Write-Output "Google Play internal testing already has a completed rollout for version code $versionCode; leaving its release unchanged."
         return
     }
-    # A new draft replaces the previous draft, never an already rolled-out release.
-    $retained = @($releases | Where-Object { $_.status -cne 'draft' })
-    $draft = @{
-        name = "OBK $Version"
-        versionCodes = @("$versionCode")
-        status = 'draft'
-        releaseNotes = @(@{ language = 'en-US'; text = "OBK $Version. Release details: https://github.com/iricigor/OBK/releases/tag/v$Version" })
+    if ($matching.Count -eq 1 -and $matching[0].status -ceq 'halted') {
+        throw 'The requested internal-testing release is halted; refusing to restart it automatically.'
     }
-    $body = @{ track = 'internal'; releases = @($retained) + @($draft) } | ConvertTo-Json -Depth 20 -Compress
+    if ($matching.Count -eq 1) {
+        $rollout = $matching[0]
+        $rollout.status = 'completed'
+        # These fields are invalid for completed releases.
+        $rollout.PSObject.Properties.Remove('userFraction')
+        $rollout.PSObject.Properties.Remove('countryTargeting')
+    } else {
+        $rollout = @{
+            name = "OBK $Version"
+            versionCodes = @("$versionCode")
+            status = 'completed'
+            releaseNotes = @(@{ language = 'en-US'; text = "OBK $Version. Release details: https://github.com/iricigor/OBK/releases/tag/v$Version" })
+        }
+    }
+    $body = @{ track = 'internal'; releases = @($rollout) } | ConvertTo-Json -Depth 20 -Compress
     $null = Invoke-RestMethod -Method Put -Uri "$editUri/tracks/internal" -Headers $headers `
         -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 60
     # Do not commit while a review is already in progress.
@@ -81,7 +91,7 @@ try {
         -Uri "${editUri}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW" `
         -Headers $headers -TimeoutSec 60
     $committed = $true
-    Write-Output "Created Google Play internal-testing draft for OBK $Version (version code $versionCode). No rollout requested."
+    Write-Output "Requested full Google Play internal-testing rollout for OBK $Version (version code $versionCode). Google processing or review may delay availability."
 }
 finally {
     if (-not $committed) {
