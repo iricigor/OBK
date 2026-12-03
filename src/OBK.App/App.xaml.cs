@@ -3,6 +3,7 @@ using OBK.Core;
 using OBK.Core.Localization;
 using OBK.Verification;
 using System.IO;
+using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
@@ -337,8 +338,11 @@ public partial class App : Application
         var model = window.ViewModel;
         var profile = new Login(InitialDownloadFixture.Url, "sample.account", ChildName: "Anna", SchoolName: "Example School");
         var fixture = new InitialDownloadFixture();
-        model.ClientFactory = url => new KomensClient(url, fixture, TimeSpan.FromMinutes(2));
+        var nextFixture = new InitialDownloadFixture();
+        var fixtures = new Queue<HttpMessageHandler>([fixture, nextFixture]);
+        model.ClientFactory = url => new KomensClient(url, fixtures.Dequeue(), TimeSpan.FromMinutes(2));
         LoginWindow? dialog = null;
+        LoginWindow? nextDialog = null;
         static async Task Within(Task task, string step)
         {
             try { await task.WaitAsync(TimeSpan.FromSeconds(30)); }
@@ -414,11 +418,25 @@ public partial class App : Application
             model.SearchText = "";
             var selected = await SelectTripAsync();
             model.ExpandAttachmentsCommand.Execute(null);
+            if (!window.AddAccountButton.IsEnabled)
+                throw new ObkException("Adding a child was disabled during attachment downloads.");
+            nextDialog = new LoginWindow(window,
+                profile with { Username = "ben.account", ChildName = "Ben" }, false, "");
+            nextDialog.Show();
+            await nextDialog.DirectoryReady;
+            if (!nextDialog.SignInButton.IsEnabled || nextDialog.OfflineButton.IsEnabled)
+                throw new ObkException("Additional sign-in did not distinguish adding a child from changing offline accounts.");
+            nextDialog.Password.Password = "fictional-only";
+            nextDialog.SignInButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if (!await Until(() => nextDialog.Completed) || nextFixture.MessagesRequested.IsCompleted ||
+                !model.DownloadNotice.Contains("Ben's download will start next.", StringComparison.Ordinal) ||
+                model.Account?.Username != profile.Username)
+                throw new ObkException("Adding a child did not authenticate immediately and wait without changing the reader.");
             Snapshot(window, ".reader-download.dark.png");
             await model.Theme.SetAsync("Light");
             Snapshot(window, ".reader-download.light.png");
             window.DownloadDetailsButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-            if (!window.DownloadDetailsPopup.IsOpen || window.DownloadDetailsText.Text != model.DownloadState?.Details)
+            if (!window.DownloadDetailsPopup.IsOpen || window.DownloadDetailsText.Text != model.DownloadDetails)
                 throw new ObkException("Download details did not show the live attachment status.");
             Snapshot(window.DownloadDetailsCard, ".reader-download.details.png");
             window.DownloadDetailsPopup.IsOpen = false;
@@ -426,18 +444,26 @@ public partial class App : Application
             window.Height = 620;
             Snapshot(window, ".reader-download.small.png");
             fixture.ContinueAfterThree();
+            await Within(nextFixture.MessagesRequested, "the next child's messages");
+            if (!model.IsSyncing || model.Account?.Username != profile.Username ||
+                !ReferenceEquals(selected, model.SelectedMessage))
+                throw new ObkException("Completing the first download changed the reader or released the remaining download.");
+            nextFixture.ContinueAll();
             if (!await Until(() => !model.IsSyncing)) throw new ObkException("Attachment downloads did not finish.");
             await model.AttachmentAvailabilityReady;
             if (model.ShowDownloadStrip || model.DownloadState is not { Phase: InitialDownloadPhase.Complete, CompletedAttachments: 17 } ||
-                !ReferenceEquals(selected, model.SelectedMessage) || model.VisibleAttachments.Any(file => !file.Cached))
+                selected.Message.Id != model.SelectedMessage?.Message.Id || model.Account?.Username != profile.Username ||
+                model.Accounts.Count != 2 || model.VisibleAttachments.Any(file => !file.Cached))
                 throw new ObkException("Attachment completion changed the open message or left downloaded files unavailable.");
         }
         finally
         {
             fixture.ContinueAll();
+            nextFixture.ContinueAll();
             await Until(() => !model.IsSyncing);
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             if (dialog is { Completed: false }) dialog.Close();
+            if (nextDialog is { Completed: false }) nextDialog.Close();
             window.Close();
         }
     }

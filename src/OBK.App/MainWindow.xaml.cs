@@ -391,7 +391,7 @@ public partial class MainWindow : Window
 
     private async void OpenLoginDialog(bool showSavedAccounts = false, Login? target = null)
     {
-        if (openingLogin || !ViewModel.CanChangeAccount) return;
+        if (openingLogin || !ViewModel.CanAddChild) return;
         openingLogin = true;
         try
         {
@@ -445,7 +445,7 @@ public partial class MainWindow : Window
         try
         {
             await ViewModel.SynchronizeAsync(url, username, password, remember, fullRefresh, childName, schoolName,
-                login.SetDownloadState);
+                login.SetDownloadState, login.Complete);
             if (!login.Completed) login.Complete();
         }
         catch (ObkException error)

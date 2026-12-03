@@ -407,7 +407,25 @@
     <value>Читайте повідомлення, поки завантажуються вкладення.</value>
   </data>
   <data name="DownloadKeepOpen" xml:space="preserve">
-    <value>Залиште OBK відкритим, щоб завершити завантаження.</value>
+    <value>Залиште OBK відкритим, доки не завершаться всі завантаження.</value>
+  </data>
+  <data name="DownloadWaiting" xml:space="preserve">
+    <value>Завантаження почнеться після завершення поточного завантаження.</value>
+  </data>
+  <data name="DownloadSigningInFor" xml:space="preserve">
+    <value>Вхід для {0}.</value>
+  </data>
+  <data name="DownloadMessagesFor" xml:space="preserve">
+    <value>Завантаження повідомлень для {0}.</value>
+  </data>
+  <data name="DownloadAttachmentsFor" xml:space="preserve">
+    <value>Завантаження вкладень для {0}.</value>
+  </data>
+  <data name="DownloadNext" xml:space="preserve">
+    <value>{0} Наступним почнеться завантаження для {1}.</value>
+  </data>
+  <data name="DownloadAlreadyPending" xml:space="preserve">
+    <value>Завантаження для {0} вже триває.</value>
   </data>
   <data name="DownloadBackgroundLimit" xml:space="preserve">
     <value>Завантаження триває, поки OBK залишається відкритим. Закриття OBK або його призупинення системою у фоні може його перервати.</value>

@@ -2,7 +2,7 @@ using OBK.Core.Localization;
 
 namespace OBK.Core;
 
-public enum InitialDownloadPhase { Authentication, Messages, Attachments, Complete }
+public enum InitialDownloadPhase { Authentication, Waiting, Messages, Attachments, Complete }
 
 public sealed record AttachmentDownloadProgress(int Completed, int Total, string? FileName = null);
 
@@ -15,8 +15,8 @@ public sealed record InitialDownloadState(InitialDownloadPhase Phase, string? De
     public bool CanContinueInBackground => Running && MessagesReady && AttachmentsStarted &&
         CompletedAttachments < TotalAttachments;
     public double Fraction => TotalAttachments == 0 ? 0 : (double)CompletedAttachments / TotalAttachments;
-    public string AttachmentCount => Localized.Format(SharedStrings.DownloadAttachmentCount,
-        CompletedAttachments, TotalAttachments);
+    public string AttachmentCount => MessagesReady ? Localized.Format(SharedStrings.DownloadAttachmentCount,
+        CompletedAttachments, TotalAttachments) : "";
     public string Status => Error is not null ? Localized.Format(Phase switch
     {
         InitialDownloadPhase.Authentication => SharedStrings.DownloadAuthenticationFailed,
@@ -25,6 +25,7 @@ public sealed record InitialDownloadState(InitialDownloadPhase Phase, string? De
     }, Error) : Phase switch
     {
         InitialDownloadPhase.Authentication => SharedStrings.DownloadSigningIn,
+        InitialDownloadPhase.Waiting => SharedStrings.DownloadWaiting,
         InitialDownloadPhase.Messages => Detail ?? SharedStrings.DownloadMessages,
         InitialDownloadPhase.Attachments => Detail is null ? SharedStrings.DownloadAttachments :
             Localized.Format(SharedStrings.DownloadAttachmentFile, Detail),
@@ -35,17 +36,20 @@ public sealed record InitialDownloadState(InitialDownloadPhase Phase, string? De
 }
 
 /// <summary>
-/// Sign-in downloads save all message folders before starting attachments. The caller owns the task and its
-/// synchronization gate even when the user explicitly leaves the sign-in screen to read those messages.
+/// Sign-in validates credentials before waiting for a turn to download messages and attachments.
+/// The caller owns the task even after the sign-in screen closes.
 /// </summary>
 public sealed class InitialDownload(Login account, SchoolYear year)
 {
     private InitialDownloadState state = new(InitialDownloadPhase.Authentication);
     private int started;
+    private int transferring;
+    private string? token;
     public Login Account { get; private set; } = account with { Password = null };
     public SchoolYear Year { get; } = year;
     public InitialDownloadState State => Volatile.Read(ref state);
     public event Action? Changed;
+    internal void ReleaseAuthentication() => token = null;
 
     private void Publish(InitialDownloadState value)
     {
@@ -56,17 +60,44 @@ public sealed class InitialDownload(Login account, SchoolYear year)
     public async Task RunAsync(KomensClient client, LocalStore store, string password, bool remember,
         bool fullRefresh = false)
     {
+        await AuthenticateAsync(client, store, password, remember);
+        await TransferAsync(client, store, fullRefresh);
+    }
+
+    public async Task AuthenticateAsync(KomensClient client, LocalStore store, string password, bool remember,
+        bool makeCurrent = true)
+    {
         if (Interlocked.Exchange(ref started, 1) != 0)
             throw new InvalidOperationException("An initial download can only be started once.");
         Publish(State);
         try
         {
-            var token = await client.SignInAsync(Account.Username, password);
+            token = await client.SignInAsync(Account.Username, password);
+            lock (store)
+                store.SaveLogin(Account.Url, Account.Username, password, remember, Account.ChildName, Account.SchoolName,
+                    makeCurrent);
+            Publish(new(InitialDownloadPhase.Waiting));
+        }
+        catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
+        {
+            token = null;
+            Publish(State with { Error = error.Message });
+            if (error is ObkException) throw;
+            throw new ObkException(error.Message, error);
+        }
+    }
+
+    public async Task TransferAsync(KomensClient client, LocalStore store, bool fullRefresh = false,
+        bool makeCurrent = true)
+    {
+        if (token is not { } accessToken || Interlocked.Exchange(ref transferring, 1) != 0)
+            throw new InvalidOperationException("Authenticate the download once before transferring.");
+        try
+        {
             Publish(new(InitialDownloadPhase.Messages));
-            store.SaveLogin(Account.Url, Account.Username, password, remember, Account.ChildName, Account.SchoolName);
-            var schoolName = await client.SchoolNameAsync(token);
+            var schoolName = await client.SchoolNameAsync(accessToken);
             var cached = fullRefresh ? null : store.LoadArchive(Account.Url, Account.Username, Year);
-            var folders = await client.FetchYearAsync(token, Year, cached?.Folders,
+            var folders = await client.FetchYearAsync(accessToken, Year, cached?.Folders,
                 new CallbackProgress<string>(text => Publish(State with { Detail = text })));
             foreach (var attachment in folders.Values.SelectMany(messages => messages).SelectMany(message => message.Attachments))
             {
@@ -75,9 +106,10 @@ public sealed class InitialDownload(Login account, SchoolYear year)
             }
             store.SaveArchive(Account.Url, Account.Username, Year, schoolName, folders);
             Account = Account with { SchoolName = Account.SchoolName ?? schoolName };
-            store.SaveAccount(Account.Url, Account.Username, Account.ChildName, Account.SchoolName);
+            lock (store)
+                store.SaveAccount(Account.Url, Account.Username, Account.ChildName, Account.SchoolName, makeCurrent);
             Publish(new(InitialDownloadPhase.Attachments));
-            await client.DownloadAttachmentsAsync(token, folders, store, Account.Username,
+            await client.DownloadAttachmentsAsync(accessToken, folders, store, Account.Username,
                 attachmentProgress: new CallbackProgress<AttachmentDownloadProgress>(progress =>
                     Publish(State with
                     {
@@ -94,6 +126,7 @@ public sealed class InitialDownload(Login account, SchoolYear year)
             if (error is ObkException) throw;
             throw new ObkException(error.Message, error);
         }
+        finally { token = null; }
     }
 
     private sealed class CallbackProgress<T>(Action<T> report) : IProgress<T>

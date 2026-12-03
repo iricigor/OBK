@@ -407,7 +407,25 @@
     <value>Nachrichten lesen, während die Anhänge heruntergeladen werden.</value>
   </data>
   <data name="DownloadKeepOpen" xml:space="preserve">
-    <value>OBK zum Abschließen des Downloads geöffnet lassen.</value>
+    <value>OBK geöffnet lassen, bis alle Downloads abgeschlossen sind.</value>
+  </data>
+  <data name="DownloadWaiting" xml:space="preserve">
+    <value>Der Download startet, sobald der aktuelle Download abgeschlossen ist.</value>
+  </data>
+  <data name="DownloadSigningInFor" xml:space="preserve">
+    <value>Anmeldung für {0}.</value>
+  </data>
+  <data name="DownloadMessagesFor" xml:space="preserve">
+    <value>Nachrichten für {0} werden heruntergeladen.</value>
+  </data>
+  <data name="DownloadAttachmentsFor" xml:space="preserve">
+    <value>Anhänge für {0} werden heruntergeladen.</value>
+  </data>
+  <data name="DownloadNext" xml:space="preserve">
+    <value>{0} Der Download für {1} startet als Nächstes.</value>
+  </data>
+  <data name="DownloadAlreadyPending" xml:space="preserve">
+    <value>Ein Download für {0} läuft bereits.</value>
   </data>
   <data name="DownloadBackgroundLimit" xml:space="preserve">
     <value>Downloads laufen weiter, solange OBK geöffnet bleibt. Das Schließen von OBK oder ein Anhalten durch das System im Hintergrund kann sie unterbrechen.</value>

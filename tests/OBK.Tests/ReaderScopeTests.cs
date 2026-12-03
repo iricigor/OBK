@@ -97,6 +97,67 @@ public sealed class ReaderScopeTests
     }
 
     [Fact]
+    public Task AddingAChildDuringAttachmentsKeepsTheReaderAndDownloadsConsecutively() => RunAsync(async (store, directory) =>
+    {
+        var annaFiles = new OBK.Verification.InitialDownloadFixture();
+        var benFiles = new OBK.Verification.InitialDownloadFixture();
+        var handlers = new Queue<HttpMessageHandler>([annaFiles, benFiles]);
+        var vm = Reader(store, directory);
+        vm.ClientFactory = url => new KomensClient(url, handlers.Dequeue());
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var accepted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = vm.SynchronizeAsync(School, "anna", "fictional-password", false, false, "Anna", null,
+            state => { if (state.CanContinueInBackground) ready.TrySetResult(); });
+        Task? second = null;
+        try
+        {
+            annaFiles.ContinueMessages();
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await vm.ReadWhileDownloadingAsync();
+            await SettleAsync(vm);
+            Assert.True(vm.CanAddChild);
+            Assert.True(vm.SwitchSchoolCommand.CanExecute(null));
+            Assert.False(vm.CanChangeAccount);
+            var selected = vm.SelectedMessage?.Message.Id;
+
+            second = vm.SynchronizeAsync(School, "ben", "fictional-password", false, false, "Ben", null,
+                _ => { }, () => accepted.TrySetResult());
+            await accepted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.False(benFiles.MessagesRequested.IsCompleted);
+            Assert.Equal("anna", vm.Account!.Username);
+            Assert.Contains("Downloading attachments for Anna.", vm.DownloadNotice);
+            Assert.Contains("Ben's download will start next.", vm.DownloadNotice);
+            Assert.Contains("Keep OBK open until all downloads finish.", vm.DownloadNotice);
+
+            annaFiles.ContinueAll();
+            await benFiles.MessagesRequested.WaitAsync(TimeSpan.FromSeconds(5));
+            await first;
+            Assert.True(vm.IsSyncing);
+            Assert.True(vm.CanAddChild);
+            Assert.False(vm.CanChangeAccount);
+            benFiles.ContinueAll();
+            await second;
+            await SettleAsync(vm);
+            Assert.False(vm.IsSyncing);
+            Assert.True(vm.CanChangeAccount);
+            Assert.False(vm.ShowingAllChildren);
+            Assert.Equal("anna", vm.Account!.Username);
+            Assert.Equal("anna", store.LastAccount()!.Username);
+            Assert.Equal(selected, vm.SelectedMessage?.Message.Id);
+            Assert.Equal(2, vm.Accounts.Count);
+            Assert.False(vm.ShowDownloadStrip);
+        }
+        finally
+        {
+            annaFiles.ContinueAll();
+            benFiles.ContinueAll();
+            await first;
+            if (second is not null) await second;
+            await SettleAsync(vm);
+        }
+    });
+
+    [Fact]
     public Task MarksViewsKeepChildScopeAndAcknowledgeOnlyExplicitAssessmentOpens() => RunAsync(async (store, directory) =>
     {
         store.SaveAccount(School, "anna", "Anna", "Sample school");

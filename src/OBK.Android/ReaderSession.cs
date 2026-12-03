@@ -6,19 +6,28 @@ using OBK.Verification;
 
 namespace OBK.AndroidApp;
 
-internal sealed class ReaderSession(LocalStore store, SchoolDirectory schools, string attachmentDirectory)
+internal sealed class ReaderSession
 {
     // Foreground downloads exclude each other and wait for a running scheduled check; all share one process-wide sync gate.
     private static readonly SemaphoreSlim ForegroundGate = new(1, 1);
     private static readonly SemaphoreSlim SyncGate = new(1, 1);
-    public LocalStore Store { get; } = store;
-    public SchoolDirectory Schools { get; } = schools;
-    public string AttachmentDirectory { get; } = attachmentDirectory;
+    public LocalStore Store { get; }
+    public SchoolDirectory Schools { get; }
+    public string AttachmentDirectory { get; }
     public bool IsVerification { get; private init; }
     internal SubjectChartMode MarksChart { get; set; }
-    internal InitialDownload? Download { get; private set; }
+    internal InitialDownloadQueue Downloads { get; } = new();
+    internal InitialDownload? Download => Downloads.Current;
+    internal int DownloadRevision { get; private set; }
     internal bool ReadingDuringDownload { get; private set; }
     internal event Action? DownloadChanged;
+    public ReaderSession(LocalStore store, SchoolDirectory schools, string attachmentDirectory)
+    {
+        Store = store;
+        Schools = schools;
+        AttachmentDirectory = attachmentDirectory;
+        Downloads.Changed += () => DownloadChanged?.Invoke();
+    }
 #if DEBUG
     internal bool IsInitialDownloadVerification { get; private init; }
     private InitialDownloadFixture? verificationDownload;
@@ -95,7 +104,8 @@ internal sealed class ReaderSession(LocalStore store, SchoolDirectory schools, s
         finally { ForegroundGate.Release(); }
     }
 
-    internal async Task SynchronizeInitialAsync(InitialDownload download, string password, bool remember, Action<string> waiting)
+    internal async Task SynchronizeInitialAsync(InitialDownload download, string password, bool remember, Action<string> waiting,
+        Func<Task>? accepted = null)
     {
         if (IsVerification)
         {
@@ -106,37 +116,35 @@ internal sealed class ReaderSession(LocalStore store, SchoolDirectory schools, s
 #endif
         }
 
-        if (!await ForegroundGate.WaitAsync(0)) throw new ObkException(AppStrings.ErrorSyncInProgress);
-        Download = download;
-        ReadingDuringDownload = false;
-        void Changed() => DownloadChanged?.Invoke();
-        download.Changed += Changed;
-        try
+        var backgroundAddition = Downloads.Busy && ReadingDuringDownload;
+        if (!Downloads.Busy && ForegroundGate.CurrentCount == 0)
+            throw new ObkException(AppStrings.ErrorSyncInProgress);
+        if (!Downloads.Busy) ReadingDuringDownload = false;
+#if DEBUG
+        using var client = new KomensClient(download.Account.Url,
+            IsInitialDownloadVerification ? verificationDownload = new InitialDownloadFixture(automatic: true) : null,
+            IsInitialDownloadVerification ? TimeSpan.FromMinutes(2) : null);
+#else
+        using var client = new KomensClient(download.Account.Url);
+#endif
+        await Downloads.RunAsync(download,
+            () => Task.Run(() => download.AuthenticateAsync(client, Store, password, remember, !backgroundAddition)),
+            async () =>
         {
-            if (!await SyncGate.WaitAsync(0))
-            {
-                waiting(AppStrings.StatusWaitingForCheck);
-                await SyncGate.WaitAsync();
-            }
+            await ForegroundGate.WaitAsync();
             try
             {
-#if DEBUG
-                using var client = new KomensClient(download.Account.Url,
-                    IsInitialDownloadVerification ? verificationDownload = new InitialDownloadFixture(automatic: true) : null,
-                    IsInitialDownloadVerification ? TimeSpan.FromMinutes(2) : null);
-#else
-                using var client = new KomensClient(download.Account.Url);
-#endif
-                await Task.Run(() => download.RunAsync(client, Store, password, remember));
+                if (!await SyncGate.WaitAsync(0))
+                {
+                    waiting(AppStrings.StatusWaitingForCheck);
+                    await SyncGate.WaitAsync();
+                }
+                try { await Task.Run(() => download.TransferAsync(client, Store, makeCurrent: !backgroundAddition)); }
+                finally { SyncGate.Release(); DownloadRevision++; }
             }
-            finally { SyncGate.Release(); }
-        }
-        finally
-        {
-            download.Changed -= Changed;
-            ForegroundGate.Release();
-            Changed();
-        }
+            finally { ForegroundGate.Release(); }
+        },
+            () => backgroundAddition && accepted is not null ? accepted() : Task.CompletedTask);
     }
 
     internal async Task RefreshMarksAsync(Login login, string password, Action<string> waiting)
@@ -175,8 +183,8 @@ internal sealed class ReaderSession(LocalStore store, SchoolDirectory schools, s
 
     internal void ClearInitialDownloadStatus()
     {
-        if (Download?.State.Running == true) throw new ObkException(AppStrings.ErrorSyncInProgress);
-        Download = null;
+        if (Downloads.Busy) throw new ObkException(AppStrings.ErrorSyncInProgress);
+        Downloads.Clear();
         ReadingDuringDownload = false;
         DownloadChanged?.Invoke();
     }

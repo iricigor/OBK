@@ -541,6 +541,156 @@ public sealed class MigrationTests : IDisposable
         Assert.Equal(download.State.TotalAttachments, download.State.CompletedAttachments);
     }
 
+    [Fact]
+    public async Task QueuedChildrenAuthenticateImmediatelyAndTransferInOrderWithoutChangingCurrentAccount()
+    {
+        var store = Store;
+        var queue = new InitialDownloadQueue();
+        var releaseAnna = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseBen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var annaFile = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var benFile = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var benSignIn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var benAccepted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var transfers = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        KomensClient Client(string name, TaskCompletionSource fileStarted, Task release, Task? authentication = null)
+        {
+            var received = 0;
+            return new(Url, new InitialHandler(async (request, cancellation) =>
+            {
+                var path = request.RequestUri!.AbsolutePath;
+                if (path == "/api/login")
+                {
+                    if (authentication is not null) await authentication.WaitAsync(cancellation);
+                    return Json(new { access_token = "synthetic-token" });
+                }
+                if (path == "/api/3/user")
+                {
+                    transfers.Enqueue(name);
+                    return Json(new { SchoolOrganizationName = "School" });
+                }
+                if (path == "/api/3/komens/messages/received" && received++ == 0)
+                    return Page(Message(name, attachments: [new() { Id = "file", Name = "note.txt" }]));
+                if (path.StartsWith("/api/3/komens/messages/", StringComparison.Ordinal)) return Page();
+                fileStarted.TrySetResult();
+                await release.WaitAsync(cancellation);
+                return new(HttpStatusCode.OK) { Content = new ByteArrayContent("synthetic"u8.ToArray()) };
+            }));
+        }
+        using var annaClient = Client("Anna", annaFile, releaseAnna.Task);
+        using var benClient = Client("Ben", benFile, releaseBen.Task, benSignIn.Task);
+        using var claraClient = Client("Clara", new(), Task.CompletedTask);
+        var anna = new InitialDownload(new(Url, "anna", ChildName: "Anna"), year);
+        var ben = new InitialDownload(new(Url, "ben", ChildName: "Ben"), year);
+        var clara = new InitialDownload(new(Url, "clara", ChildName: "Clara"), year);
+        Task Start(InitialDownload download, KomensClient client, bool current) =>
+            queue.RunAsync(download,
+                () => download.AuthenticateAsync(client, store, "synthetic-password", false, current),
+                () => download.TransferAsync(client, store, makeCurrent: current), () =>
+                {
+                    if (ReferenceEquals(download, ben)) benAccepted.TrySetResult();
+                    return Task.CompletedTask;
+                });
+        var first = Start(anna, annaClient, true);
+        await annaFile.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var second = Start(ben, benClient, false);
+        var third = Start(clara, claraClient, false);
+        try
+        {
+            Assert.Equal(InitialDownloadPhase.Authentication, ben.State.Phase);
+            Assert.Equal(InitialDownloadPhase.Waiting, clara.State.Phase);
+            Assert.DoesNotContain("Clara's download will start next.", queue.Status);
+            benSignIn.SetResult();
+            await benAccepted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(InitialDownloadPhase.Waiting, ben.State.Phase);
+            Assert.Equal(["Anna"], transfers.ToArray());
+            Assert.Contains("Downloading attachments for Anna.", queue.Status);
+            Assert.Contains("Ben's download will start next.", queue.Status);
+            Assert.Equal("anna", store.LastAccount()!.Username);
+            Assert.Equal(3, store.KnownLogins().Count);
+            Assert.Empty(store.RememberedLogins());
+
+            releaseAnna.SetResult();
+            await benFile.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(["Anna", "Ben"], transfers.ToArray());
+            Assert.Contains("Clara's download will start next.", queue.Status);
+            Assert.Same(ben, queue.Current);
+            releaseBen.SetResult();
+            await Task.WhenAll(first, second, third).WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(["Anna", "Ben", "Clara"], transfers.ToArray());
+            Assert.False(queue.Busy);
+            Assert.False(queue.HasFailures);
+            Assert.Equal("anna", store.LastAccount()!.Username);
+            Assert.All(new[] { "anna", "ben", "clara" }, user => Assert.NotNull(store.LoadArchive(Url, user, year)));
+        }
+        finally
+        {
+            benSignIn.TrySetResult();
+            releaseAnna.TrySetResult();
+            releaseBen.TrySetResult();
+            await Task.WhenAll(first, second, third);
+        }
+    }
+
+    [Fact]
+    public async Task FailedAuthenticationAndDuplicateCannotLetLaterTransfersOvertakeTheActiveDownload()
+    {
+        var queue = new InitialDownloadQueue();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var anna = new InitialDownload(new(Url, "anna", ChildName: "Anna"), year);
+        var ben = new InitialDownload(new(Url, "ben", ChildName: "Ben"), year);
+        var clara = new InitialDownload(new(Url, "clara", ChildName: "Clara"), year);
+        var transferred = false;
+        var first = queue.RunAsync(anna, () => Task.CompletedTask, () => release.Task, () => Task.CompletedTask);
+        try
+        {
+            var duplicate = new InitialDownload(new(Url, "anna", ChildName: "Anna"), year);
+            await Assert.ThrowsAsync<ObkException>(() => queue.RunAsync(duplicate,
+                () => throw new InvalidOperationException("Duplicate must not authenticate."),
+                () => Task.CompletedTask, () => Task.CompletedTask));
+            await Assert.ThrowsAsync<ObkException>(() => queue.RunAsync(ben,
+                () => throw new ObkException("Synthetic sign-in failure."),
+                () => Task.CompletedTask, () => Task.CompletedTask));
+            var third = queue.RunAsync(clara, () => Task.CompletedTask,
+                () => { transferred = true; return Task.CompletedTask; }, () => Task.CompletedTask);
+            Assert.False(transferred);
+            Assert.Same(anna, queue.Current);
+            Assert.Contains("Ben", queue.Status);
+            release.SetResult();
+            await Task.WhenAll(first, third).WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.True(transferred);
+            Assert.True(queue.HasFailures);
+            Assert.Contains("Synthetic sign-in failure.", queue.Details);
+        }
+        finally { release.TrySetResult(); await first; }
+    }
+
+    [Fact]
+    public async Task TransferFailureIsNamedAndDoesNotDiscardTheNextDownload()
+    {
+        var queue = new InitialDownloadQueue();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var anna = new InitialDownload(new(Url, "anna", ChildName: "Anna"), year);
+        var ben = new InitialDownload(new(Url, "ben", ChildName: "Ben"), year);
+        var first = queue.RunAsync(anna, () => Task.CompletedTask, async () =>
+        {
+            await release.Task;
+            throw new ObkException("Synthetic attachment failure.");
+        }, () => Task.CompletedTask);
+        var transferred = false;
+        var second = queue.RunAsync(ben, () => Task.CompletedTask,
+            () => { transferred = true; return Task.CompletedTask; }, () => Task.CompletedTask);
+        release.SetResult();
+        await Assert.ThrowsAsync<ObkException>(() => first);
+        await second.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(transferred);
+        Assert.False(queue.Busy);
+        Assert.True(queue.HasFailures);
+        Assert.Contains("Anna: Synthetic attachment failure.", queue.Status);
+        queue.Clear();
+        Assert.Empty(queue.Status);
+    }
+
     private sealed class InitialHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
     {

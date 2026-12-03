@@ -7,7 +7,7 @@ namespace OBK.AndroidApp;
 internal sealed class DownloadStatusView : ContentView
 {
     private readonly Label count = new() { FontSize = 14, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center };
-    private readonly Label notice = ReaderTheme.Metadata(new Label { FontSize = 12, MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation });
+    private readonly Label notice = ReaderTheme.Metadata(new Label { FontSize = 12, LineBreakMode = LineBreakMode.WordWrap });
     private readonly ProgressBar bar = new() { HeightRequest = 3 };
     private readonly ActivityIndicator activity = new()
     {
@@ -35,7 +35,7 @@ internal sealed class DownloadStatusView : ContentView
         details.Clicked += async (_, _) =>
         {
             if (session?.Download is { } download)
-                await owner.DisplayAlertAsync(SharedStrings.DownloadDetails, download.State.Details, AppStrings.AlertOkButton);
+                await owner.DisplayAlertAsync(SharedStrings.DownloadDetails, session.Downloads.Details, AppStrings.AlertOkButton);
         };
         var heading = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
         heading.Add(count);
@@ -73,12 +73,14 @@ internal sealed class DownloadStatusView : ContentView
     private void Refresh()
     {
         var state = session?.Download?.State;
-        IsVisible = session?.ReadingDuringDownload == true && state?.Phase == InitialDownloadPhase.Attachments;
+        IsVisible = session?.ReadingDuringDownload == true && (session.Downloads.Busy || session.Downloads.HasFailures);
         activity.IsVisible = activity.IsRunning = IsVisible && state is { Running: true } && ReaderTheme.AnimationsEnabled;
         if (!IsVisible || state is null) return;
         count.Text = state.AttachmentCount;
         bar.Progress = state.Fraction;
-        notice.Text = state.Error is null ? SharedStrings.DownloadKeepOpen : state.Status;
-        SemanticProperties.SetDescription(notice, state.Error is null ? state.Status + ". " + SharedStrings.DownloadKeepOpen : state.Status);
+        notice.Text = session!.Downloads.Busy
+            ? string.Join(Environment.NewLine, session.Downloads.Status, SharedStrings.DownloadKeepOpen)
+            : session.Downloads.Status;
+        SemanticProperties.SetDescription(notice, session.Downloads.Details);
     }
 }

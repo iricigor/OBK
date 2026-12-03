@@ -73,8 +73,11 @@ internal sealed class ReaderPage : ContentPage
         Navigation.NavigationStack.OfType<MarksDetailPage>().Any(page => page.Busy);
     internal MarksPage? CurrentMarks => Navigation.NavigationStack.OfType<MarksPage>().LastOrDefault();
     internal IReadOnlyList<Login> MarksScope => ScopeAccounts;
-    internal bool InitialDownloadRunning => session?.Download?.State.Running == true;
+    internal bool InitialDownloadRunning => session?.Downloads.Busy == true;
     internal bool AccountsAvailable => session is not null && !Busy && !InitialDownloadRunning;
+    internal bool CanAddChild => session is not null && !Busy &&
+        (!InitialDownloadRunning || session.ReadingDuringDownload);
+    private int loadedDownloadRevision;
     internal int FolderIndex => folderIndex;
     internal IReadOnlyList<string> FolderLabels => folderLabels;
     internal IReadOnlyList<Login> KnownAccounts => known;
@@ -614,7 +617,8 @@ internal sealed class ReaderPage : ContentPage
             session.DownloadChanged -= DownloadChanged;
             session.DownloadChanged += DownloadChanged;
             SetBusy(busy);
-            if (session.ReadingDuringDownload) status.Text = session.Download!.State.Status;
+            if (session.ReadingDuringDownload) status.Text = session.Downloads.Status;
+            if (initialized && loadedDownloadRevision != session.DownloadRevision) await ReloadFromStoreAsync();
             if ((!InitialDownloadRunning || session.ReadingDuringDownload) &&
                 App.TakeNotificationRequest() is { } destination) ShowNotification(destination);
         }
@@ -683,7 +687,7 @@ internal sealed class ReaderPage : ContentPage
         ApplyList();
     }
 
-    /// <summary>Reloads archives that a scheduled check saved, without contacting the school or blocking the list.</summary>
+    /// <summary>Reloads archives saved by downloads or scheduled checks without contacting the school.</summary>
     internal async Task ReloadFromStoreAsync()
     {
         if (!initialized || session is null) return;
@@ -692,8 +696,9 @@ internal sealed class ReaderPage : ContentPage
         try
         {
             var summary = refreshStatusTimeout.Pending ? status.Text : null;
-            await ReloadAsync();
-            if (summary is not null) status.Text = summary;
+            await ReloadAsync(preserveScope: true);
+            if (session.ReadingDuringDownload) status.Text = session.Downloads.Status;
+            else if (summary is not null) status.Text = summary;
         }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException) { status.Text = error.Message; }
         finally
@@ -715,14 +720,16 @@ internal sealed class ReaderPage : ContentPage
         messages.IsEnabled = !value;
         SemanticProperties.SetDescription(refresh, session is null ? AppStrings.ReaderRetryOpening : AppStrings.ReaderRefreshAll);
         refresh.IsEnabled = !value && !InitialDownloadRunning && (session is null || known.Count > 0);
-        addChild.IsEnabled = !value && !InitialDownloadRunning && session is not null;
+        addChild.IsEnabled = CanAddChild;
     }
 
-    private void DownloadChanged() => MainThread.BeginInvokeOnMainThread(() =>
+    private void DownloadChanged() => MainThread.BeginInvokeOnMainThread(async () =>
     {
         SetBusy(busy);
-        if (!busy && session?.ReadingDuringDownload == true && session.Download is { } download)
-            status.Text = download.State.Status;
+        if (!Busy && session is not null && loadedDownloadRevision != session.DownloadRevision)
+            await ReloadFromStoreAsync();
+        else if (!busy && session?.ReadingDuringDownload == true)
+            status.Text = session.Downloads.Status;
     });
 
     private async Task RunAsync(Func<Task> action)
@@ -745,9 +752,11 @@ internal sealed class ReaderPage : ContentPage
         }
     }
 
-    private async Task ReloadAsync(Login? preferred = null)
+    private async Task ReloadAsync(Login? preferred = null, bool preserveScope = false)
     {
         if (session is null) throw new ObkException(AppStrings.ErrorArchiveNotOpen);
+        if (preserveScope && account is not null && !ShowingMultipleChildren) allChildren = false;
+        var revision = session.DownloadRevision;
         var store = session.Store;
         var (logins, last) = await Task.Run(() => (store.KnownLogins(), store.LastAccount()));
         var year = SchoolYear.Current();
@@ -769,6 +778,7 @@ internal sealed class ReaderPage : ContentPage
         UpdateContext();
         RestoreArchiveStatus();
         ApplyList();
+        loadedDownloadRevision = revision;
     }
 
     private static List<MessageEntry> Entries(Login login, Archive archive, HashSet<string> opened)
