@@ -546,6 +546,9 @@
   <data name="SettingsRefresh" xml:space="preserve"><value>Оновлення</value></data>
   <data name="SettingsAlwaysRefreshAllChildren" xml:space="preserve"><value>Завжди оновлювати всіх дітей</value></data>
   <data name="SettingsAlwaysRefreshAllChildrenDescription" xml:space="preserve"><value>Коли вибрано одну дитину, оновлювати також інших збережених дітей</value></data>
+  <data name="SettingsGooglePlayLink" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
   <data name="SettingsSectionAbout" xml:space="preserve">
     <value>Про застосунок</value>
   </data>

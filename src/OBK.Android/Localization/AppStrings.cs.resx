@@ -543,6 +543,9 @@
   <data name="SettingsRefresh" xml:space="preserve"><value>Obnovování</value></data>
   <data name="SettingsAlwaysRefreshAllChildren" xml:space="preserve"><value>Vždy obnovovat všechny děti</value></data>
   <data name="SettingsAlwaysRefreshAllChildrenDescription" xml:space="preserve"><value>Při výběru jednoho dítěte obnovit i ostatní uložené děti</value></data>
+  <data name="SettingsGooglePlayLink" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
   <data name="SettingsSectionAbout" xml:space="preserve">
     <value>O aplikaci</value>
   </data>

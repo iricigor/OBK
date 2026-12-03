@@ -58,6 +58,13 @@ If no browser can open a link, OBK shows an error and leaves the reader usable.
 
 ## Google Play updates
 
+In **Settings > About**, tap **Google Play** to open the
+[OBK listing](https://play.google.com/store/apps/details?id=online.igor.iric.obk)
+in Google Play or an external browser. The link does not enroll you in internal
+testing or grant access: use the approved Google account and join through the
+track's opt-in link first. The existing GitHub repository link remains available.
+If no app can open either link, OBK shows an error.
+
 In **Settings > App updates**, tap **Check for updates** to ask Google Play
 whether it offers an update to your account and device. If a flexible update
 is eligible, Play asks for consent. You can decline or keep reading while it
