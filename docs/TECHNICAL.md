@@ -940,6 +940,9 @@ manifest.
 
 ### Google Play draft release automation
 
+Planned follow-up: #146 will replace draft-only publication with immediate
+internal-testing rollout, without a manual approval gate; production stays unchanged.
+
 After GitHub publication, the Release workflow downloads that version's
 `OBK-<version>-android.aab` and `ANDROID-AAB-SHA256SUMS.txt`, verifies the
 checksum, then uses `packaging\publish_google_play.ps1` to upload the same
