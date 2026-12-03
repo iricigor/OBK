@@ -895,7 +895,8 @@ the saved interface language. Titles and lines contain child names, senders, and
 subjects; lock screens set to hide sensitive content show only the plural-aware
 count title, without an avatar.
 
-The monochrome OBK small/status-bar icon stays unchanged. Arrival notifications
+The monochrome OBK small/status-bar icon adapts the app's layered pages and
+bookmark using transparent cutouts so Android can tint it. Arrival notifications
 also show a large icon rendered from the reader's existing initials, account
 palette, and overlapping-avatar layout: the child's avatar for one child with
 arrivals, or the all-children identity for multiple children with arrivals.
