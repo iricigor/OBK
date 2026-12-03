@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon of scheduled-check notifications: an archive box. Android tints it, so only its shape matters. -->
+<!-- Monochrome layered pages and bookmark, matching the app icon. Android supplies the tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,5 +8,5 @@
   <path
       android:fillColor="#FFFFFFFF"
       android:fillType="evenOdd"
-      android:pathData="M3,5a1,1 0 0,1 1,-1h16a1,1 0 0,1 1,1v3H3z M4,9h16v10a1,1 0 0,1 -1,1H5a1,1 0 0,1 -1,-1z M9,11h6v2H9z" />
+      android:pathData="M2,5.5Q2,4 3.5,3.7L15.5,1.3Q17,1 17,2.5V3.5L7,5.5Q5,5.9 5,8V20L3.5,20.3Q2,20.6 2,19Z M8.5,7L20.5,4.6Q22,4.3 22,5.8V18.5Q22,20 20.5,20.3L8.5,22.7Q7,23 7,21.5V9Q7,7.3 8.5,7Z M10,8.5L14,7.7V15.7L12,14.1L10,16.5Z" />
 </vector>
