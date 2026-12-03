@@ -8,6 +8,11 @@ sharing downloaded attachments. It requires Android 10 or later and is currently
 a preview. Notification permission is requested only when you turn on
 notifications in **Settings > Scheduled checks**.
 
+Notification icon alignment is tracked in
+[#150](https://github.com/iricigor/OBK/issues/150): replace the archive-box small
+icon with a monochrome layered-pages/bookmark mark matching the app icon,
+while preserving account avatars and notification behavior.
+
 ![Android message list in light mode](images/android-light-messages.png)
 
 **Signing in from a Windows PC:** On the sign-in or **Add child** screen, choose
