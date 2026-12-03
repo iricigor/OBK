@@ -122,7 +122,7 @@ jobs:
         run: |
           .\packaging\publish_release.ps1 -Version $env:APP_VERSION -SignWindowsRelease:($env:SIGN_RELEASE -eq 'true')
   google-play:
-    name: Google Play internal-testing draft
+    name: Google Play internal-testing rollout
     needs: [version, publish]
     if: >-
       ${{ !cancelled() && needs.version.result == 'success' &&
@@ -167,7 +167,7 @@ jobs:
           access_token_lifetime: 900s
           create_credentials_file: false
           export_environment_variables: false
-      - name: Upload AAB and prepare an internal-testing draft
+      - name: Upload AAB and roll out to all internal testers
         env:
           GOOGLE_PLAY_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
           APP_VERSION: ${{ needs.version.outputs.version }}
