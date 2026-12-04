@@ -21,6 +21,7 @@ public sealed record InitialDownloadState(InitialDownloadPhase Phase, string? De
     {
         InitialDownloadPhase.Authentication => SharedStrings.DownloadAuthenticationFailed,
         InitialDownloadPhase.Messages => SharedStrings.DownloadMessagesFailed,
+        InitialDownloadPhase.Complete => SharedStrings.DownloadIncomplete,
         _ => SharedStrings.DownloadAttachmentsFailed
     }, Error) : Phase switch
     {
@@ -92,37 +93,47 @@ public sealed class InitialDownload(Login account, SchoolYear year)
     {
         if (token is not { } accessToken || Interlocked.Exchange(ref transferring, 1) != 0)
             throw new InvalidOperationException("Authenticate the download once before transferring.");
+        var messagesComplete = false;
         try
         {
             Publish(new(InitialDownloadPhase.Messages));
-            var schoolName = await client.SchoolNameAsync(accessToken);
-            var cached = fullRefresh ? null : store.LoadArchive(Account.Url, Account.Username, Year);
-            var folders = await client.FetchYearAsync(accessToken, Year, cached?.Folders,
-                new CallbackProgress<string>(text => Publish(State with { Detail = text })));
-            foreach (var attachment in folders.Values.SelectMany(messages => messages).SelectMany(message => message.Attachments))
+            await client.RefreshAccountAsync(accessToken, store, Account.Username, async () =>
             {
-                _ = attachment.Identifier;
-                _ = attachment.SafeName;
-            }
-            store.SaveArchive(Account.Url, Account.Username, Year, schoolName, folders);
-            Account = Account with { SchoolName = Account.SchoolName ?? schoolName };
-            lock (store)
-                store.SaveAccount(Account.Url, Account.Username, Account.ChildName, Account.SchoolName, makeCurrent);
-            Publish(new(InitialDownloadPhase.Attachments));
-            await client.DownloadAttachmentsAsync(accessToken, folders, store, Account.Username,
-                attachmentProgress: new CallbackProgress<AttachmentDownloadProgress>(progress =>
-                    Publish(State with
-                    {
-                        CompletedAttachments = progress.Completed,
-                        TotalAttachments = progress.Total,
-                        Detail = progress.FileName,
-                        AttachmentsStarted = State.AttachmentsStarted || progress.FileName is not null
-                    })));
+                Publish(new(InitialDownloadPhase.Messages));
+                var schoolName = await client.SchoolNameAsync(accessToken);
+                var cached = fullRefresh ? null : store.LoadArchive(Account.Url, Account.Username, Year);
+                var folders = await client.FetchYearAsync(accessToken, Year, cached?.Folders,
+                    new CallbackProgress<string>(text => Publish(State with { Detail = text })));
+                foreach (var attachment in folders.Values.SelectMany(messages => messages).SelectMany(message => message.Attachments))
+                {
+                    _ = attachment.Identifier;
+                    _ = attachment.SafeName;
+                }
+                store.SaveArchive(Account.Url, Account.Username, Year, schoolName, folders);
+                Account = Account with { SchoolName = Account.SchoolName ?? schoolName };
+                lock (store)
+                    store.SaveAccount(Account.Url, Account.Username, Account.ChildName, Account.SchoolName, makeCurrent);
+                Publish(new(InitialDownloadPhase.Attachments));
+                await client.DownloadAttachmentsAsync(accessToken, folders, store, Account.Username,
+                    attachmentProgress: new CallbackProgress<AttachmentDownloadProgress>(progress =>
+                        Publish(State with
+                        {
+                            CompletedAttachments = progress.Completed,
+                            TotalAttachments = progress.Total,
+                            Detail = progress.FileName,
+                            AttachmentsStarted = State.AttachmentsStarted || progress.FileName is not null
+                        })));
+                messagesComplete = true;
+            }, new CallbackProgress<string>(text => Publish(State with { Detail = text })));
             Publish(State with { Phase = InitialDownloadPhase.Complete, Detail = null });
         }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
         {
-            Publish(State with { Error = error.Message });
+            Publish(State with
+            {
+                Phase = messagesComplete ? InitialDownloadPhase.Complete : State.Phase,
+                Error = error.Message
+            });
             if (error is ObkException) throw;
             throw new ObkException(error.Message, error);
         }

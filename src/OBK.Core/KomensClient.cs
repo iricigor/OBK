@@ -183,6 +183,29 @@ public sealed class KomensClient : IDisposable
         return await Task.Run(() => store.SaveMarks(BaseUrl, username, downloaded));
     }
 
+    public async Task RefreshAccountAsync(string token, LocalStore store, string username,
+        Func<Task> refreshMessages, IProgress<string>? progress = null)
+    {
+        var failures = new List<Exception>();
+        try
+        {
+            progress?.Report(SharedStrings.MarksTitle);
+            await RefreshMarksAsync(token, store, username);
+        }
+        catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
+        {
+            failures.Add(new ObkException(Localized.Format(SharedStrings.ErrorInContext, SharedStrings.MarksTitle, error.Message), error));
+        }
+        try { await refreshMessages(); }
+        catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
+        {
+            failures.Add(error);
+        }
+        if (failures.Count > 0)
+            throw new ObkException(string.Join(Environment.NewLine, failures.Select(error => error.Message)),
+                new AggregateException(failures));
+    }
+
     public async Task<List<Message>> FetchFolderAsync(
         string token, string folder, SchoolYear year, List<Message>? cached = null, IProgress<string>? progress = null)
     {

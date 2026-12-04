@@ -1,12 +1,5 @@
 # Marks
 
-## Unified loading plan (#152)
-
-Unify message and marks refresh on Android and Windows, including automatic
-and scheduled refreshes. Initial sign-in should also download marks. Preserve
-account scope, cached data and explicit error reporting, and attempt both data
-sets even if one fails. Implementation and maintainer verification are pending.
-
 Implemented in #94, tracked by #93. Windows and Android have native
 marks screens; maintainer verification against a real school is still required.
 
@@ -190,14 +183,24 @@ more space.
 On short Android screens, the upper section can scroll independently so the
 assessment list remains usable. Scrolling assessments never moves the charts.
 
-Use **Refresh** while viewing Marks to download marks (on Windows, it is in the
-application title bar, not the subject list). The existing message refresh,
-initial sign-in download and scheduled checks still download Komens only.
-Automatic checks remain Komens-only even while the Marks view is open.
-The **Always refresh all children** preference also applies to marks.
-An account without a remembered password prompts for one for this refresh
-only; it is not saved. Cancelling or a download failure is reported and does
-not erase a previous snapshot. Other children can still refresh successfully.
+**Refresh** downloads messages and marks together on Windows and Android,
+regardless of the current view (#152). On Windows it is in the application title
+bar, not the subject list. Initial sign-in also downloads marks, before message
+attachments, so marks are available when continuing to read during attachment
+downloads. Windows automatic refresh and Android scheduled checks use the same
+combined flow; scheduled notifications remain about messages.
+
+Each account signs in once per refresh. The existing child scope and **Always
+refresh all children** preference apply to both data sets. While viewing Marks,
+an account without a remembered password prompts for one for this refresh only;
+it is not saved. Message-view refresh retains its sign-in flow for missing
+passwords, and automatic/scheduled refreshes never prompt.
+
+A failure downloading either data set does not prevent attempting the other.
+Errors (including unavailable marks permissions) are reported rather than
+replaced with empty snapshots. Successful downloads and previous snapshots
+remain available, and other children can still refresh successfully. An account
+counts as fully refreshed only when both data sets and attachments succeed.
 
 Existing snapshots remain available offline. The message school-year selector
 does not select a historical marks period: marks always show the latest

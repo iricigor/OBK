@@ -20,6 +20,10 @@ public sealed class MigrationTests : IDisposable
     private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK)
         { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
     private static HttpResponseMessage Page(params Message[] messages) => Json(new { Messages = messages });
+    private static HttpResponseMessage MarksCapabilities() => Json(new
+    {
+        EnabledModules = new[] { new { Module = "Marks", Rights = new[] { "ShowMarks" } } }
+    });
 
     [Fact]
     public async Task InjectedProtectionPersistsAccountsArchivesAndAttachmentChunks()
@@ -449,6 +453,44 @@ public sealed class MigrationTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task InitialLoadingIncludesMarksAndPreservesIndependentDownloads(bool marksFail, bool messagesFail)
+    {
+        var store = Store;
+        var fixture = new OBK.Verification.InitialDownloadFixture(failMarks: marksFail, failMessages: messagesFail);
+        fixture.ContinueAll();
+        using var client = new KomensClient(Url, fixture);
+        var download = new InitialDownload(new(Url, "u"), year);
+        var running = download.RunAsync(client, store, "fictional-password", false);
+        if (marksFail || messagesFail)
+        {
+            await Assert.ThrowsAsync<ObkException>(() => running);
+            Assert.NotNull(download.State.Error);
+            Assert.False(download.State.Running);
+        }
+        else
+        {
+            await running;
+            Assert.Null(download.State.Error);
+        }
+        Assert.Equal(1, fixture.SignIns);
+        Assert.Equal(1, fixture.MarksRequests);
+        Assert.Equal(!marksFail, store.LoadMarks(Url, "u") is not null);
+        if (!marksFail)
+        {
+            var marks = store.LoadMarks(Url, "u")!;
+            var mark = Assert.Single(Assert.Single(marks.Data.Subjects).Marks);
+            Assert.Equal("2", mark.MarkText);
+            Assert.False(marks.IsNew(mark));
+        }
+        Assert.Equal(!messagesFail, store.LoadArchive(Url, "u", year) is not null);
+        Assert.Equal(!messagesFail, download.State.MessagesReady);
+        if (marksFail) Assert.Contains("Download incomplete", download.State.Status);
+    }
+
     [Fact]
     public async Task InitialAuthenticationFailureNeverReportsSuccessOrSavesAnAccount()
     {
@@ -475,7 +517,8 @@ public sealed class MigrationTests : IDisposable
         store.SaveArchive(Url, "u", year, "School", previous);
         var download = new InitialDownload(new(Url, "u"), year);
         using var client = new KomensClient(Url, new FakeHandler(
-            Json(new { access_token = "synthetic-token" }), Json(new { SchoolOrganizationName = "School" }),
+            Json(new { access_token = "synthetic-token" }), MarksCapabilities(), Json(new MarksData { Subjects = [] }),
+            Json(new { SchoolOrganizationName = "School" }),
             new(HttpStatusCode.InternalServerError)));
         await Assert.ThrowsAsync<ObkException>(() => download.RunAsync(client, store, "synthetic-password", false));
         Assert.True(download.State.Authenticated);
@@ -498,7 +541,8 @@ public sealed class MigrationTests : IDisposable
         var states = new List<InitialDownloadState>();
         download.Changed += () => states.Add(download.State);
         var handler = new FakeHandler(
-            Json(new { access_token = "synthetic-token" }), Json(new { SchoolOrganizationName = "School" }),
+            Json(new { access_token = "synthetic-token" }), MarksCapabilities(), Json(new MarksData { Subjects = [] }),
+            Json(new { SchoolOrganizationName = "School" }),
             Page(Message("one", attachments: [cached, completed, failed])), Page(),
             Page(Message("sent", attachments: [completed])), Page(), Page(),
             new(HttpStatusCode.OK) { Content = new ByteArrayContent("complete"u8.ToArray()) },
@@ -532,7 +576,8 @@ public sealed class MigrationTests : IDisposable
         var states = new List<InitialDownloadState>();
         download.Changed += () => states.Add(download.State);
         using var client = new KomensClient(Url, new FakeHandler(
-            Json(new { access_token = "synthetic-token" }), Json(new { SchoolOrganizationName = "School" }),
+            Json(new { access_token = "synthetic-token" }), MarksCapabilities(), Json(new MarksData { Subjects = [] }),
+            Json(new { SchoolOrganizationName = "School" }),
             Page(Message("one", attachments: cachedFile ? [attachment] : [])), Page(), Page(), Page()));
         await download.RunAsync(client, store, "synthetic-password", false);
         Assert.All(states, state => Assert.False(state.CanContinueInBackground));
@@ -694,8 +739,18 @@ public sealed class MigrationTests : IDisposable
     private sealed class InitialHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            respond(request, cancellationToken);
+        private bool capabilitiesRequested;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri!.AbsolutePath == "/api/3/user" && !capabilitiesRequested)
+            {
+                capabilitiesRequested = true;
+                return Task.FromResult(MarksCapabilities());
+            }
+            if (request.RequestUri.AbsolutePath == "/api/3/marks")
+                return Task.FromResult(Json(new MarksData { Subjects = [] }));
+            return respond(request, cancellationToken);
+        }
     }
 
     [Fact]

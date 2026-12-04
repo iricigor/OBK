@@ -420,6 +420,7 @@ internal sealed class MarksPage : ContentPage
 
     private async Task RefreshAsync()
     {
+        session.ClearInitialDownloadStatus();
         var saved = await Task.Run(session.Store.RememberedLogins);
         var targets = ReaderPreferences.AlwaysRefreshAllChildren ? reader.KnownAccounts : reader.MarksScope;
         var failures = new List<string>();
@@ -442,13 +443,14 @@ internal sealed class MarksPage : ContentPage
                     failures.Add(Localized.Format(SharedStrings.ErrorInContext, label, SharedStrings.ErrorMissingCredentials));
                     continue;
                 }
-                await session.RefreshMarksAsync(owner, password, text => status.Text = text);
+                await session.SynchronizeAsync(owner, password, null, new Progress<string>(text => status.Text = text));
                 completed++;
             }
             catch (ObkException error) { failures.Add(Localized.Format(SharedStrings.ErrorInContext, label, error.Message)); }
         }
+        await reader.ReloadFromStoreAsync();
         await LoadAsync();
-        status.Text = Localized.Format(SharedStrings.MarksRefreshSummary, completed, targets.Count) +
+        status.Text = Localized.Format(AppStrings.ReaderRefreshSummary, completed, targets.Count) +
             (failures.Count > 0 ? Environment.NewLine + string.Join(Environment.NewLine, failures) : "");
         if (failures.Count > 0)
             await DisplayAlertAsync(AppStrings.ReaderRefreshAlertTitle, status.Text, AppStrings.AlertOkButton);

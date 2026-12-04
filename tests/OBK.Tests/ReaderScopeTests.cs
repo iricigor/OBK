@@ -157,6 +157,59 @@ public sealed class ReaderScopeTests
         }
     });
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public Task RefreshLoadsMessagesAndMarksRegardlessOfViewOrAutomaticTrigger(bool marksView, bool automatic) =>
+        RunAsync(async (store, directory) =>
+    {
+        store.SaveLogin(School, "anna", "fictional-password", true, "Anna");
+        store.SaveAccount(School, "other", "Other child");
+        var fixture = new OBK.Verification.InitialDownloadFixture();
+        fixture.ContinueAll();
+        var vm = Reader(store, directory);
+        vm.ClientFactory = url => new KomensClient(url, fixture);
+        await vm.ActivateAccountAsync(School, "anna");
+        await vm.SelectAccountAsync(Child(vm, "anna"));
+        vm.SelectedFolder = Folder(vm, marksView ? "marks" : "received");
+        await SettleAsync(vm);
+        await vm.RefreshAllAsync(automatic);
+        await SettleAsync(vm);
+
+        Assert.True(vm.GoodStatus, vm.Status);
+        Assert.Equal(1, fixture.SignIns);
+        Assert.Equal(1, fixture.MarksRequests);
+        Assert.Equal(4, store.LoadArchive(School, "anna", Year)!.Folders["received"].Count);
+        Assert.NotNull(store.LoadMarks(School, "anna"));
+        Assert.Single(vm.Marks.Entries);
+        Assert.Null(store.LoadMarks(School, "other"));
+        Assert.Null(store.LoadArchive(School, "other", Year));
+        Assert.Equal(marksView, vm.ShowMarks);
+        Assert.False(vm.IsSyncing);
+    });
+
+    [Fact]
+    public Task CancellingMarksRefreshCredentialsDoesNotOpenAnotherSignInPrompt() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Anna");
+        var prompts = 0;
+        var vm = Reader(store, directory, (_, _) => prompts++);
+        await vm.ActivateAccountAsync(School, "anna");
+        vm.SelectedFolder = Folder(vm, "marks");
+        await SettleAsync(vm);
+        vm.RequestMarksPassword = _ => Task.FromResult<string?>(null);
+
+        await vm.RefreshAllAsync();
+
+        Assert.Equal(0, prompts);
+        Assert.False(vm.GoodStatus);
+        Assert.Contains("Anna", vm.Status);
+        Assert.False(vm.IsSyncing);
+        Assert.Empty(store.RememberedLogins());
+    });
+
     [Fact]
     public Task MarksViewsKeepChildScopeAndAcknowledgeOnlyExplicitAssessmentOpens() => RunAsync(async (store, directory) =>
     {

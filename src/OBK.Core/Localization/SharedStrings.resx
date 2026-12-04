@@ -431,7 +431,11 @@
     <value>Downloads continue while OBK stays open. Closing OBK, or the system pausing it in the background, can interrupt them.</value>
   </data>
   <data name="DownloadComplete" xml:space="preserve">
-    <value>Messages and attachments downloaded.</value>
+    <value>Messages, marks and attachments downloaded.</value>
+  </data>
+  <data name="DownloadIncomplete" xml:space="preserve">
+    <value>Download incomplete: {0} Retry Refresh to finish. Previously downloaded data remains available.</value>
+    <comment>{0} = download error.</comment>
   </data>
   <data name="DownloadAuthenticationFailed" xml:space="preserve">
     <value>Login failed: {0}</value>

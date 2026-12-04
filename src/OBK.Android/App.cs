@@ -94,7 +94,7 @@ public sealed class App : Application
 
     internal Task ShowRequestedNotificationAsync() => CurrentReader?.ShowNotificationAsync() ?? Task.CompletedTask;
 
-    /// <summary>A scheduled check saved new messages; a running reader shows them without contacting the school.</summary>
+    /// <summary>A scheduled check updated cached data; a running reader reloads without contacting the school.</summary>
     internal Task ArchivesChangedAsync() => CurrentReader?.ReloadFromStoreAsync() ?? Task.CompletedTask;
 
     internal async Task SwitchLanguageAsync(ContentPage source)

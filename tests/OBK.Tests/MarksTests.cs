@@ -54,6 +54,48 @@ public sealed class MarksTests : IDisposable
         Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")
     };
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task AccountRefreshAttemptsBothDataSetsAndKeepsSuccessfulSnapshots(bool marksFail, bool messagesFail)
+    {
+        var store = Store;
+        store.SaveMarks(Url, "child", new(Data(Mark(grade: "3")), null));
+        var old = Folders.Empty();
+        Message Message(string id) => new()
+        {
+            Id = id, Title = "Fictional message", Text = "", SentDate = SchoolYear.Current().Start.ToString("O"), Attachments = []
+        };
+        old["received"].Add(Message("old"));
+        store.SaveArchive(Url, "child", SchoolYear.Current(), "School", old);
+        using var client = new KomensClient(Url, new Handler(Json(Capabilities()),
+            marksFail ? new(HttpStatusCode.Forbidden) : Json(Data(Mark(grade: "1")))));
+        var messagesAttempted = false;
+        var refresh = client.RefreshAccountAsync("token", store, "child", () =>
+        {
+            messagesAttempted = true;
+            if (messagesFail) throw new ObkException("Fictional message failure");
+            var fresh = Folders.Empty();
+            fresh["received"].Add(Message("new"));
+            store.SaveArchive(Url, "child", SchoolYear.Current(), "School", fresh);
+            return Task.CompletedTask;
+        });
+        if (marksFail || messagesFail)
+        {
+            var error = await Assert.ThrowsAsync<ObkException>(() => refresh);
+            var causes = Assert.IsType<AggregateException>(error.InnerException);
+            Assert.Equal((marksFail ? 1 : 0) + (messagesFail ? 1 : 0), causes.InnerExceptions.Count);
+            if (messagesFail) Assert.Contains("Fictional message failure", error.Message);
+        }
+        else await refresh;
+        Assert.True(messagesAttempted);
+        Assert.Equal(marksFail ? "3" : "1", Assert.Single(Assert.Single(store.LoadMarks(Url, "child")!.Data.Subjects).Marks).MarkText);
+        Assert.Equal(messagesFail ? "old" : "new",
+            Assert.Single(store.LoadArchive(Url, "child", SchoolYear.Current())!.Folders["received"]).Id);
+    }
+
     [Fact]
     public void CatalogFiltersOwnersSubjectsAndPointsWithoutCombiningAccountsOrInventingWeights()
     {

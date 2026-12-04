@@ -83,7 +83,7 @@ public sealed class MainViewModel : ObservableObject
         SharedGradeRow = new(null, selected => Theme.SetGradeEstimationAsync(
             Theme.GradeEstimation.WithValue(null, selected)), ReportError);
         sharedGradeRows = [SharedGradeRow];
-        Marks = new MarksViewModel(store, ReportError, RefreshMarksAsync, () => CanChangeAccount,
+        Marks = new MarksViewModel(store, ReportError, () => RefreshAllAsync(), () => CanChangeAccount,
             () => Theme.GradeEstimation, Theme);
         Theme.PropertyChanged += GradeSettingsChanged;
         Marks.PropertyChanged += (_, e) =>
@@ -952,17 +952,19 @@ public sealed class MainViewModel : ObservableObject
         UpdateActions();
     }
 
-    /// <summary>Downloads one account's school year into the local store and returns the school's name.</summary>
-    private async Task<string> DownloadAsync(KomensClient client, string token, string url, string username,
+    /// <summary>Refreshes one account's messages, attachments and current marks.</summary>
+    private async Task DownloadAsync(KomensClient client, string token, string url, string username,
         SchoolYear syncYear, bool fullRefresh, IProgress<string> progress) =>
         await Task.Run(async () =>
         {
-            var schoolName = await client.SchoolNameAsync(token);
-            var cached = fullRefresh ? null : store.LoadArchive(url, username, syncYear);
-            var fetched = await client.FetchYearAsync(token, syncYear, cached?.Folders, progress);
-            await client.DownloadAttachmentsAsync(token, fetched, store, username, progress);
-            store.SaveArchive(url, username, syncYear, schoolName, fetched);
-            return schoolName;
+            await client.RefreshAccountAsync(token, store, username, async () =>
+            {
+                var schoolName = await client.SchoolNameAsync(token);
+                var cached = fullRefresh ? null : store.LoadArchive(url, username, syncYear);
+                var fetched = await client.FetchYearAsync(token, syncYear, cached?.Folders, progress);
+                store.SaveArchive(url, username, syncYear, schoolName, fetched);
+                await client.DownloadAttachmentsAsync(token, fetched, store, username, progress);
+            }, progress);
         });
 
     /// <summary>Creates the sign-in client; the smoke test substitutes an in-memory fictional school.</summary>
@@ -1072,7 +1074,7 @@ public sealed class MainViewModel : ObservableObject
                 download.Account.ChildName, download.Account.SchoolName);
             RefreshDownloadAttachments(download);
             await AttachmentAvailabilityReady;
-            SetStatus(download.State.Status, download.State.Phase == InitialDownloadPhase.Complete);
+            SetStatus(download.State.Status, download.State.Phase == InitialDownloadPhase.Complete && download.State.Error is null);
         }
         catch (ObkException)
         {
@@ -1137,7 +1139,6 @@ public sealed class MainViewModel : ObservableObject
     public async Task RefreshAllAsync(bool automatic = false)
     {
         if (!CanChangeAccount) return;
-        if (!automatic && selectedFolder?.Key == "marks") { await RefreshMarksAsync(); return; }
         IsSyncing = true;
         (bool Needed, Login? Account) prompt;
         try { prompt = await RefreshScopeAsync(automatic); }
@@ -1154,10 +1155,14 @@ public sealed class MainViewModel : ObservableObject
         string Label(Login login) => login.ChildName ?? login.SchoolName ?? login.Username;
         var ready = new List<Login>();
         var missing = new List<Login>();
+        var requestMarksPassword = !automatic && selectedFolder?.Key == "marks" ? RequestMarksPassword : null;
         foreach (var login in targets)
         {
             if (remembered.FirstOrDefault(r => r.Url == login.Url && r.Username == login.Username) is { Password: not null } saved)
                 ready.Add(saved);
+            else if (requestMarksPassword is { } requestPassword &&
+                await requestPassword(login) is { } password)
+                ready.Add(login with { Password = password });
             else missing.Add(login);
         }
         var failures = new List<string>();
@@ -1188,53 +1193,12 @@ public sealed class MainViewModel : ObservableObject
         if (failures.Count > 0) summary.Add(Localized.Format(AppStrings.RefreshSummaryFailed, string.Join("; ", failures)));
         if (missing.Count > 0)
             summary.Add(Localized.Format(AppStrings.RefreshSummarySignInNeeded, string.Join(", ", missing.Select(Label))));
-        SetStatus(string.Join(" ", summary), failures.Count == 0 && missing.Count == 0);
+        Marks.Status = string.Join(" ", summary);
+        SetStatus(Marks.Status, failures.Count == 0 && missing.Count == 0);
         // All children has no single current child, so it prompts only when nothing could refresh.
         var current = showingAllChildren ? null : Account;
-        var prompt = missing.FirstOrDefault(m => Same(m, current)) ?? (ready.Count == 0 ? missing.FirstOrDefault() : null);
+        var prompt = requestMarksPassword is not null ? null :
+            missing.FirstOrDefault(m => Same(m, current)) ?? (ready.Count == 0 ? missing.FirstOrDefault() : null);
         return (!automatic && prompt is not null, prompt);
-    }
-
-    private async Task RefreshMarksAsync()
-    {
-        if (!CanChangeAccount) return;
-        IsSyncing = true;
-        try
-        {
-            var known = await Task.Run(store.KnownLogins);
-            var targets = RefreshScope.Accounts(known, Account, showingAllChildren, Theme.AlwaysRefreshAllChildren);
-            if (targets.Count == 0)
-            {
-                IsSyncing = false;
-                openLogin(true, null);
-                return;
-            }
-            var failures = new List<string>();
-            var completed = 0;
-            foreach (var login in targets)
-            {
-                var label = AccountRow.LabelFor(login);
-                Marks.Status = Localized.Format(SharedStrings.MarksRefreshing, label);
-                try
-                {
-                    var password = login.Password ?? (RequestMarksPassword is { } prompt ? await prompt(login) : null);
-                    if (password is null)
-                    {
-                        failures.Add(Localized.Format(SharedStrings.ErrorInContext, label, SharedStrings.ErrorMissingCredentials));
-                        continue;
-                    }
-                    using var client = new KomensClient(login.Url);
-                    var token = await client.SignInAsync(login.Username, password);
-                    await client.RefreshMarksAsync(token, store, login.Username);
-                    completed++;
-                }
-                catch (ObkException error) { failures.Add(Localized.Format(SharedStrings.ErrorInContext, label, error.Message)); }
-            }
-            await Marks.LoadAsync(ScopeArchives().Select(child => child.Login).ToArray());
-            Marks.Status = Localized.Format(SharedStrings.MarksRefreshSummary, completed, targets.Count) +
-                (failures.Count > 0 ? Environment.NewLine + string.Join(Environment.NewLine, failures) : "");
-            SetStatus(Marks.Status, failures.Count == 0);
-        }
-        finally { IsSyncing = false; }
     }
 }
