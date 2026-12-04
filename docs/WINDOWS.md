@@ -8,6 +8,8 @@ sign-in screen or under **Settings > Windows companion**. Scan the QR code,
 enter the three words shown on the PC, and review the details before signing in.
 This transfers one account's sign-in; it does not sync archives or pair devices.
 
+For Android installation instructions, see the [Android companion guide](ANDROID.md).
+
 ## Install
 
 1. Open [Releases](https://github.com/iricigor/OBK/releases) and choose the newest
