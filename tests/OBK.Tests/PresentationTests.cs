@@ -662,6 +662,14 @@ public sealed class PresentationTests
                             Assert.Equal(SharedStrings.RepositoryLink, new TextRange(link.ContentStart, link.ContentEnd).Text);
                             Assert.True(link.Focus());
                             Assert.True(link.IsKeyboardFocused);
+                            var androidLink = (Hyperlink)main.FindName("AndroidCompanionLink");
+                            Assert.Equal(HelpLinks.AndroidGuide, androidLink.NavigateUri.AbsoluteUri);
+                            Assert.Equal(OBK.App.Localization.AppStrings.AndroidCompanionLink,
+                                new TextRange(androidLink.ContentStart, androidLink.ContentEnd).Text);
+                            Assert.Equal(OBK.App.Localization.AppStrings.AndroidCompanionLink,
+                                AutomationProperties.GetName(androidLink));
+                            Assert.True(androidLink.Focus());
+                            Assert.True(androidLink.IsKeyboardFocused);
                             Keyboard.ClearFocus();
                             FocusManager.SetFocusedElement(main, null);
                             ((Expander)main.FindName("AboutSection")).IsExpanded = false;

@@ -8,6 +8,10 @@ sign-in screen or under **Settings > Windows companion**. Scan the QR code,
 enter the three words shown on the PC, and review the details before signing in.
 This transfers one account's sign-in; it does not sync archives or pair devices.
 
+In **Settings > About**, choose **Android companion app** to open the
+[Android companion guide](https://iricigor.github.io/OBK/android.html) in your
+browser. It includes the Google Play link and explains tester access.
+
 ## Install
 
 1. Open [Releases](https://github.com/iricigor/OBK/releases) and choose the newest
