@@ -431,7 +431,11 @@
     <value>Завантаження триває, поки OBK залишається відкритим. Закриття OBK або його призупинення системою у фоні може його перервати.</value>
   </data>
   <data name="DownloadComplete" xml:space="preserve">
-    <value>Повідомлення та вкладення завантажено.</value>
+    <value>Повідомлення, оцінки та вкладення завантажено.</value>
+  </data>
+  <data name="DownloadIncomplete" xml:space="preserve">
+    <value>Завантаження не завершено: {0} Повторіть оновлення, щоб завершити. Раніше завантажені дані залишаються доступними.</value>
+    <comment>{0} = download error.</comment>
   </data>
   <data name="DownloadAuthenticationFailed" xml:space="preserve">
     <value>Помилка входу: {0}</value>

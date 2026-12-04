@@ -6,9 +6,11 @@ using System.Text.Json;
 
 namespace OBK.Verification;
 
-internal sealed class InitialDownloadFixture(bool automatic = false) : HttpMessageHandler
+internal sealed class InitialDownloadFixture(bool automatic = false, bool failMarks = false, bool failMessages = false) : HttpMessageHandler
 {
     internal const string Url = "https://login-verification.example";
+    internal int SignIns { get; private set; }
+    internal int MarksRequests { get; private set; }
     private readonly TaskCompletionSource messages = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource one = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource three = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -26,8 +28,39 @@ internal sealed class InitialDownloadFixture(bool automatic = false) : HttpMessa
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var path = request.RequestUri!.AbsolutePath;
-        if (path == "/api/login") return Json(new { access_token = "fictional-verification-token" });
-        if (path == "/api/3/user") return Json(new { SchoolOrganizationName = "Example School" });
+        if (path == "/api/login")
+        {
+            SignIns++;
+            return Json(new { access_token = "fictional-verification-token" });
+        }
+        if (path == "/api/3/user") return Json(new
+        {
+            SchoolOrganizationName = "Example School",
+            EnabledModules = new[] { new { Module = "Marks", Rights = new[] { "ShowMarks" } } }
+        });
+        if (path == "/api/3/marks")
+        {
+            MarksRequests++;
+            return failMarks ? new(HttpStatusCode.Forbidden) : Json(new MarksData
+            {
+                Subjects =
+                [
+                    new()
+                    {
+                        Subject = new() { Id = "math", Name = "Mathematics" },
+                        Marks =
+                        [
+                            new()
+                            {
+                                Id = "first-mark", SubjectId = "math", MarkText = "2", Weight = 1,
+                                MarkDate = SchoolYear.Current().Start.AddDays(1).ToString("O"),
+                                EditDate = SchoolYear.Current().Start.AddDays(1).ToString("O")
+                            }
+                        ]
+                    }
+                ]
+            });
+        }
         if (path.StartsWith("/api/3/komens/messages/", StringComparison.Ordinal))
         {
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
@@ -36,6 +69,7 @@ internal sealed class InitialDownloadFixture(bool automatic = false) : HttpMessa
             {
                 messages.TrySetResult();
                 await PauseAsync(allowMessages, TimeSpan.FromSeconds(10), cancellationToken);
+                if (failMessages) return new(HttpStatusCode.Forbidden);
                 var year = SchoolYear.Current();
                 Message Make(string id, string title, int day, List<Attachment>? files = null) => new()
                 {

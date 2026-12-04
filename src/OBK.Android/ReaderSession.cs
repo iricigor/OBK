@@ -77,7 +77,7 @@ internal sealed class ReaderSession
         };
     });
 
-    public async Task SynchronizeAsync(Login login, string password, bool remember, IProgress<string> progress)
+    public async Task SynchronizeAsync(Login login, string password, bool? remember, IProgress<string> progress)
     {
         if (IsVerification)
             throw new ObkException(AppStrings.ErrorVerificationCannotSync);
@@ -147,28 +147,6 @@ internal sealed class ReaderSession
             () => backgroundAddition && accepted is not null ? accepted() : Task.CompletedTask);
     }
 
-    internal async Task RefreshMarksAsync(Login login, string password, Action<string> waiting)
-    {
-        if (IsVerification) throw new ObkException(AppStrings.ErrorVerificationCannotSync);
-        if (!await ForegroundGate.WaitAsync(0)) throw new ObkException(AppStrings.ErrorSyncInProgress);
-        try
-        {
-            if (!await SyncGate.WaitAsync(0))
-            {
-                waiting(AppStrings.StatusWaitingForCheck);
-                await SyncGate.WaitAsync();
-            }
-            try
-            {
-                using var client = new KomensClient(login.Url);
-                var token = await client.SignInAsync(login.Username, password);
-                await client.RefreshMarksAsync(token, Store, login.Username);
-            }
-            finally { SyncGate.Release(); }
-        }
-        finally { ForegroundGate.Release(); }
-    }
-
     internal void ReadWhileDownloading()
     {
         if (Download?.State is not { MessagesReady: true } state ||
@@ -225,12 +203,16 @@ internal sealed class ReaderSession
         using var client = new KomensClient(login.Url);
         var token = await client.SignInAsync(login.Username, password);
         if (remember is { } save) store.SaveLogin(login.Url, login.Username, password, save, login.ChildName, login.SchoolName);
-        var schoolName = await client.SchoolNameAsync(token);
-        var folders = await client.FetchYearAsync(token, year, cached?.Folders, progress);
-        await client.DownloadAttachmentsAsync(token, folders, store, login.Username, progress);
-        store.SaveArchive(login.Url, login.Username, year, schoolName, folders);
-        if (remember is not null) store.SaveAccount(login.Url, login.Username, login.ChildName, schoolName);
-        return folders;
+        Dictionary<string, List<Message>>? folders = null;
+        await client.RefreshAccountAsync(token, store, login.Username, async () =>
+        {
+            var schoolName = await client.SchoolNameAsync(token);
+            folders = await client.FetchYearAsync(token, year, cached?.Folders, progress);
+            store.SaveArchive(login.Url, login.Username, year, schoolName, folders);
+            if (remember is not null) store.SaveAccount(login.Url, login.Username, login.ChildName, schoolName);
+            await client.DownloadAttachmentsAsync(token, folders, store, login.Username, progress);
+        }, progress);
+        return folders!;
     }
 
     public Task<string> ExportAsync(Login login, Attachment attachment) => Task.Run(() =>

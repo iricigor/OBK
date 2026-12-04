@@ -697,6 +697,8 @@ internal sealed class ReaderPage : ContentPage
         {
             var summary = refreshStatusTimeout.Pending ? status.Text : null;
             await ReloadAsync(preserveScope: true);
+            if (Navigation.NavigationStack.LastOrDefault() is MarksPage { Busy: false } marks)
+                await marks.LoadScopeAsync();
             if (session.ReadingDuringDownload) status.Text = session.Downloads.Status;
             else if (summary is not null) status.Text = summary;
         }

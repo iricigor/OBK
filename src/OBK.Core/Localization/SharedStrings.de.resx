@@ -431,7 +431,11 @@
     <value>Downloads laufen weiter, solange OBK geöffnet bleibt. Das Schließen von OBK oder ein Anhalten durch das System im Hintergrund kann sie unterbrechen.</value>
   </data>
   <data name="DownloadComplete" xml:space="preserve">
-    <value>Nachrichten und Anhänge heruntergeladen.</value>
+    <value>Nachrichten, Noten und Anhänge heruntergeladen.</value>
+  </data>
+  <data name="DownloadIncomplete" xml:space="preserve">
+    <value>Download unvollständig: {0} Zum Abschließen erneut aktualisieren. Bereits heruntergeladene Daten bleiben verfügbar.</value>
+    <comment>{0} = download error.</comment>
   </data>
   <data name="DownloadAuthenticationFailed" xml:space="preserve">
     <value>Anmeldung fehlgeschlagen: {0}</value>

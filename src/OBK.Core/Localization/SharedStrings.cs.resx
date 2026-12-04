@@ -431,7 +431,11 @@
     <value>Stahování pokračuje, dokud zůstane OBK otevřený. Zavření OBK nebo jeho pozastavení systémem na pozadí ho může přerušit.</value>
   </data>
   <data name="DownloadComplete" xml:space="preserve">
-    <value>Zprávy a přílohy staženy.</value>
+    <value>Zprávy, známky a přílohy staženy.</value>
+  </data>
+  <data name="DownloadIncomplete" xml:space="preserve">
+    <value>Stahování není dokončeno: {0} Dokončete ho obnovením. Dříve stažená data zůstávají dostupná.</value>
+    <comment>{0} = download error.</comment>
   </data>
   <data name="DownloadAuthenticationFailed" xml:space="preserve">
     <value>Přihlášení selhalo: {0}</value>

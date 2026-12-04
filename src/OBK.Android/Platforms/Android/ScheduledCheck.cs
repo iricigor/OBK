@@ -46,13 +46,14 @@ internal static class ScheduledCheck
                     continue;
                 }
                 checks.Add(new(login, child, CheckOutcome.Checked, ScheduledCheckReport.Arrivals(result.Before, result.After, result.Opened)));
-                changed |= ScheduledCheckReport.Changed(result.Before, result.After);
+                changed = true;
             }
             // Any failure is named in the notification, and the remaining children are still checked.
             catch (Exception error)
             {
                 global::Android.Util.Log.Warn(LogTag, $"A child could not be checked: {error.GetType().FullName}");
                 checks.Add(new(login, child, CheckOutcome.Failed, []));
+                changed = true;
             }
         }
         if (changed && Application.Current is App app)
