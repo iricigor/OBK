@@ -568,6 +568,10 @@ Obnovte zprávy a ověřte stav u školy.</value>
     <value>O aplikaci</value>
     <comment>Settings section title.</comment>
   </data>
+  <data name="AndroidCompanionLink" xml:space="preserve">
+    <value>Doprovodná aplikace pro Android</value>
+    <comment>Link to the Android installation guide in Windows About settings.</comment>
+  </data>
   <data name="SettingsAboutDescription" xml:space="preserve">
     <value>Verze {0} a aktualizace</value>
     <comment>About section subtitle. {0} = installed app version.</comment>

@@ -1103,14 +1103,24 @@
                                         ToolTip="{x:Static loc:AppStrings.SettingsCheckNowTooltip}" ToolTipService.ShowOnDisabled="True"/>
                             </Grid>
                             <Border Height="1" Background="{DynamicResource Stroke}" Margin="20,0"/>
-                            <TextBlock Margin="72,14,20,14" FontSize="13.5" TextWrapping="Wrap">
-                                <Hyperlink x:Name="RepositoryLink" NavigateUri="https://github.com/iricigor/OBK"
-                                           Click="OpenRepository" Foreground="{DynamicResource Accent}" Cursor="Hand"
-                                           ToolTip="https://github.com/iricigor/OBK"
-                                           AutomationProperties.Name="{x:Static shared:SharedStrings.RepositoryLink}">
-                                    <Run Text="{x:Static shared:SharedStrings.RepositoryLink}"/>
-                                </Hyperlink>
-                            </TextBlock>
+                            <StackPanel Margin="72,14,20,14">
+                                <TextBlock FontSize="13.5" TextWrapping="Wrap">
+                                    <Hyperlink x:Name="RepositoryLink" NavigateUri="https://github.com/iricigor/OBK"
+                                               Click="OpenRepository" Foreground="{DynamicResource Accent}" Cursor="Hand"
+                                               ToolTip="https://github.com/iricigor/OBK"
+                                               AutomationProperties.Name="{x:Static shared:SharedStrings.RepositoryLink}">
+                                        <Run Text="{x:Static shared:SharedStrings.RepositoryLink}"/>
+                                    </Hyperlink>
+                                </TextBlock>
+                                <TextBlock Margin="0,8,0,0" FontSize="13.5" TextWrapping="Wrap">
+                                    <Hyperlink x:Name="AndroidCompanionLink" NavigateUri="{Binding Source={x:Static core:HelpLinks.AndroidGuide}, Mode=OneTime}"
+                                               Click="OpenRepository" Foreground="{DynamicResource Accent}" Cursor="Hand"
+                                               ToolTip="{x:Static core:HelpLinks.AndroidGuide}"
+                                               AutomationProperties.Name="{x:Static loc:AppStrings.AndroidCompanionLink}">
+                                        <Run Text="{x:Static loc:AppStrings.AndroidCompanionLink}"/>
+                                    </Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

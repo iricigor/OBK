@@ -568,6 +568,10 @@ Refresh to check your school.</value>
     <value>About</value>
     <comment>Settings section title.</comment>
   </data>
+  <data name="AndroidCompanionLink" xml:space="preserve">
+    <value>Android companion app</value>
+    <comment>Link to the Android installation guide in Windows About settings.</comment>
+  </data>
   <data name="SettingsAboutDescription" xml:space="preserve">
     <value>Version {0} and updates</value>
     <comment>About section subtitle. {0} = installed app version.</comment>
