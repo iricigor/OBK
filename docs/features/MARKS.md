@@ -1,5 +1,12 @@
 # Marks
 
+## Unified loading plan (#152)
+
+Unify message and marks refresh on Android and Windows, including automatic
+and scheduled refreshes. Initial sign-in should also download marks. Preserve
+account scope, cached data and explicit error reporting, and attempt both data
+sets even if one fails. Implementation and maintainer verification are pending.
+
 Implemented in #94, tracked by #93. Windows and Android have native
 marks screens; maintainer verification against a real school is still required.
 
