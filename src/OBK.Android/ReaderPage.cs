@@ -457,7 +457,7 @@ internal sealed class ReaderPage : ContentPage
         var loaded = ScopeArchives().Select(item => item.Archive).OfType<Archive>().ToList();
         status.Text = account is null ? AppStrings.ReaderStatusNoAccounts :
             loaded.Count == 0 ? AppStrings.ReaderStatusNoArchive :
-            ArchiveStatus(loaded.MinBy(item => DateTimeOffset.Parse(item.SyncedAt))!);
+            ArchiveStatus(loaded.MinBy(item => DateTimeOffset.Parse(item.SyncedAt))!.SyncedAt);
     }
 
     private void CancelRefreshStatus()
@@ -465,9 +465,9 @@ internal sealed class ReaderPage : ContentPage
         refreshStatusTimer.Stop();
         refreshStatusTimeout.Cancel();
     }
-    private static string ArchiveStatus(Archive archive)
+    internal static string ArchiveStatus(string syncedAt)
     {
-        var synced = DateTimeOffset.Parse(archive.SyncedAt).ToLocalTime();
+        var synced = DateTimeOffset.Parse(syncedAt).ToLocalTime();
         var now = DateTimeOffset.Now;
         var days = (now.Date - synced.Date).Days;
         var date = days switch

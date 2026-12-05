@@ -16,6 +16,8 @@ internal sealed class MarksPage : ContentPage
         VerticalOptions = LayoutOptions.Center
     };
     private readonly ImageButton clearSearch = ReaderTheme.Icon("close", AppStrings.ReaderClearSearch);
+    private readonly ImageButton searchIcon = ReaderTheme.Icon("search", SharedStrings.MarksSearch);
+    private readonly ImageButton back = ReaderTheme.Icon("back", AppStrings.ReaderBackToMessages);
     private readonly ImageButton arrange = ReaderTheme.Icon("sliders", AppStrings.ReaderArrangeOptions);
     private readonly VerticalStackLayout arrangeOptions = new() { Spacing = 4 };
     private readonly ScrollView arrangeScroll;
@@ -29,12 +31,26 @@ internal sealed class MarksPage : ContentPage
     private string? scrollAnchor;
     private sealed record GroupHeader(string Key, string Title, int Count, bool Collapsed);
     private readonly CollectionView entries = new() { SelectionMode = SelectionMode.Single };
-    private readonly Label status = ReaderTheme.Metadata(new Label { FontSize = 12 });
+    private readonly Label status = ReaderTheme.Metadata(new Label
+    {
+        FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation,
+        VerticalOptions = LayoutOptions.Center
+    });
     private readonly Label notice = ReaderTheme.Metadata(new Label { FontSize = 12 });
     private readonly Label scopeLabel = ReaderTheme.Metadata(new Label { FontSize = 12 });
     private readonly Label empty = ReaderTheme.Metadata(new Label { Padding = 24 });
-    private readonly VerticalStackLayout overall = new() { Spacing = 8 };
-    private readonly Button child = ReaderTheme.Subtle(new Button { Text = AppStrings.ReaderDrawerChildren });
+    private readonly VerticalStackLayout overall = new() { Spacing = 2 };
+    private readonly Button child = ReaderTheme.Primary(new Button
+    {
+        WidthRequest = 56, HeightRequest = 56, Padding = 0, CornerRadius = 28,
+        FontSize = 16, FontAttributes = FontAttributes.Bold
+    });
+    private readonly Grid childArea = new()
+    {
+        WidthRequest = 56, HeightRequest = 56,
+        HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center
+    };
+    private View? groupAvatar;
     private readonly ImageButton refresh = ReaderTheme.Icon("refresh", AppStrings.ReaderRefreshAll);
     private readonly ActivityIndicator progress = new() { IsVisible = false };
     private MarksCatalog catalog = new([]);
@@ -48,7 +64,9 @@ internal sealed class MarksPage : ContentPage
         this.reader = reader;
         this.recent = recent;
         Title = SharedStrings.MarksTitle;
-        LanguageToolbar.Add(this);
+        NavigationPage.SetHasNavigationBar(this, false);
+        var language = LanguageToolbar.CreateButton(this);
+        back.Clicked += async (_, _) => await Navigation.PopAsync();
         search.Text = query;
         searchTimer = Dispatcher.CreateTimer();
         searchTimer.Interval = TimeSpan.FromMilliseconds(200);
@@ -67,6 +85,7 @@ internal sealed class MarksPage : ContentPage
             if (search.Handler?.PlatformView is global::Android.Widget.EditText native) native.Background = null;
         };
         clearSearch.Clicked += (_, _) => { search.Text = ""; search.Focus(); };
+        searchIcon.Clicked += (_, _) => search.Focus();
         child.Clicked += async (_, _) =>
         {
             if (Busy) return;
@@ -92,24 +111,13 @@ internal sealed class MarksPage : ContentPage
             entries.SelectedItem = null;
             await Navigation.PushAsync(new MarksDetailPage(session, entry));
         };
-        var heading = new Grid
-        {
-            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)],
-            ColumnSpacing = 8, Padding = new Thickness(12, 4)
-        };
-        heading.Add(child);
-        heading.Add(progress, 1);
-        heading.Add(refresh, 2);
-        var glyph = new Image { WidthRequest = 20, HeightRequest = 20, InputTransparent = true, HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Center };
-        ReaderTheme.SetIcon(glyph, "search_muted");
         var searchContent = new Grid
         {
-            ColumnDefinitions = [new(40), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)]
+            ColumnDefinitions = [new(56), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)]
         };
-        search.Margin = new Thickness(8, 0, 0, 0);
-        searchContent.Add(glyph);
         searchContent.Add(search, 1);
         searchContent.Add(clearSearch, 2);
+        searchContent.Add(searchIcon, 3);
         searchContent.Add(arrange, 3);
         clearSearch.IsVisible = !string.IsNullOrEmpty(query);
         var searchPanel = ReaderTheme.Panel(searchContent, 0);
@@ -119,7 +127,17 @@ internal sealed class MarksPage : ContentPage
         var focusSearch = new TapGestureRecognizer();
         focusSearch.Tapped += (_, _) => search.Focus();
         searchPanel.GestureRecognizers.Add(focusSearch);
-        var searchContainer = new Grid { MinimumHeightRequest = 56, Children = { searchPanel } };
+        var searchContainer = new Grid { MinimumHeightRequest = 56, IsClippedToBounds = false, Children = { searchPanel } };
+        childArea.Add(child);
+        searchContainer.Add(childArea);
+        var header = new Grid
+        {
+            Padding = new Thickness(8, 12), ColumnSpacing = 4,
+            ColumnDefinitions = [new(48), new(GridLength.Star), new(48)]
+        };
+        header.Add(back);
+        header.Add(searchContainer, 1);
+        header.Add(refresh, 2);
         arrangeScroll = new ScrollView { Content = arrangeOptions, MaximumHeightRequest = 160 };
         arrangePanel = ReaderTheme.Panel(arrangeScroll, new Thickness(16, 12));
         arrangePanel.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 };
@@ -130,7 +148,7 @@ internal sealed class MarksPage : ContentPage
             Padding = new Thickness(14, 0, 14, 12), Spacing = 8,
             Children =
             {
-                heading, scopeLabel, searchContainer,
+                scopeLabel,
                 ReaderTheme.Segmented([SharedStrings.MarksSubjects, SharedStrings.MarksRecent], recent ? 1 : 0,
                     index => { this.recent = index == 1; ApplyList(); }),
                 arrangePanel,
@@ -138,12 +156,22 @@ internal sealed class MarksPage : ContentPage
                 notice
             }
         };
-        var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
+        var footer = new Grid
+        {
+            Padding = new Thickness(16, 8), ColumnSpacing = 8,
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(48)]
+        };
+        progress.WidthRequest = progress.HeightRequest = 24;
+        footer.Add(progress);
+        footer.Add(status, 1);
+        footer.Add(language, 2);
+        var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
         var headerScroll = new ScrollView { Content = top };
-        layout.SizeChanged += (_, _) => headerScroll.MaximumHeightRequest = Math.Max(0, layout.Height - 120);
-        layout.Add(headerScroll);
-        layout.Add(entries, 0, 1);
-        layout.Add(new VerticalStackLayout { Padding = new Thickness(14, 8), Children = { status } }, 0, 2);
+        layout.SizeChanged += (_, _) => headerScroll.MaximumHeightRequest = Math.Max(0, layout.Height - header.Height - footer.Height - 120);
+        layout.Add(header);
+        layout.Add(headerScroll, 0, 1);
+        layout.Add(entries, 0, 2);
+        layout.Add(footer, 0, 3);
         Content = layout;
         ReaderTheme.Apply(this);
     }
@@ -161,19 +189,22 @@ internal sealed class MarksPage : ContentPage
         var anchor = scrollAnchor;
         var estimation = ReaderPreferences.GradeEstimation;
         catalog = await Task.Run(() => MarksCatalog.Read(session.Store, reader.MarksScope, estimation));
-        child.Text = reader.ShowingAllChildren ? AppStrings.ReaderAllChildren :
-            reader.ActiveAccount is { } account ? ReaderPage.AccountLabelConverter.Label(account) : AppStrings.ReaderDrawerChildren;
+        UpdateChild();
+        var loaded = catalog.Accounts.Select(account => account.Archive).OfType<MarksArchive>().ToList();
+        status.Text = catalog.Accounts.Count == 0 ? AppStrings.ReaderStatusNoAccounts :
+            loaded.Count == 0 ? AppStrings.ReaderStatusNoArchive :
+            ReaderPage.ArchiveStatus(loaded.MinBy(archive => DateTimeOffset.Parse(archive.SyncedAt))!.SyncedAt);
         scopeLabel.Text = SharedStrings.MarksCurrentPeriod;
         notice.Text = catalog.Notice;
         notice.IsVisible = notice.Text.Length > 0;
         overall.Children.Clear();
         foreach (var marksAccount in catalog.Accounts)
         {
-            var link = ReaderTheme.StartAlignedButton(new Button
+            var link = ReaderTheme.Apply(ReaderTheme.StartAlignedButton(new Button
             {
                 Text = ReaderPage.AccountLabelConverter.Label(marksAccount.Owner) + "  ·  " + SharedStrings.MarksShowOverview,
-                MinimumHeightRequest = 48, LineBreakMode = LineBreakMode.WordWrap
-            });
+                MinimumHeightRequest = 48, Padding = new Thickness(8, 0), LineBreakMode = LineBreakMode.WordWrap
+            }));
             link.Clicked += async (_, _) =>
             {
                 if (!Busy) await Navigation.PushAsync(new MarksOverviewPage(session, marksAccount.Owner));
@@ -183,7 +214,7 @@ internal sealed class MarksPage : ContentPage
             {
                 var row = new VerticalStackLayout
                 {
-                    Spacing = 4,
+                    Spacing = 2,
                     Children =
                     {
                         ReaderTheme.Metadata(new Label { Text = grade.Text, FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }),
@@ -199,6 +230,32 @@ internal sealed class MarksPage : ContentPage
             Dispatcher.Dispatch(() => entries.ScrollTo(restoredRow, position: ScrollToPosition.Start, animate: false));
     }
 
+    private void UpdateChild()
+    {
+        if (groupAvatar is not null) childArea.Remove(groupAvatar);
+        groupAvatar = null;
+        var scope = reader.MarksScope;
+        if (scope.Count > 1)
+        {
+            child.Text = "";
+            child.ImageSource = null;
+            child.SetAppThemeColor(Button.BackgroundColorProperty, ReaderTheme.Selection, ReaderTheme.DarkSelection);
+            groupAvatar = ReaderTheme.GroupAvatar(scope, 56);
+            childArea.Add(groupAvatar);
+            SemanticProperties.SetDescription(child, reader.ShowingAllChildren ? AppStrings.ReaderSelectedAllChildren :
+                Localized.Format(AppStrings.ReaderSelectedChild, string.Join(", ", scope.Select(ReaderPage.AccountLabelConverter.Label))));
+            return;
+        }
+        var account = scope.FirstOrDefault();
+        var label = account is null ? null : ReaderPage.AccountLabelConverter.Label(account);
+        child.Text = label is null ? "" : AvatarPresentation.Initials(label);
+        child.ImageSource = label is null ? ImageSource.FromFile("child.png") : null;
+        child.FontSize = AvatarPresentation.UseLargeInitial(account, reader.KnownAccounts) ? 24 : 16;
+        ReaderTheme.SetAvatarColors(child, account);
+        SemanticProperties.SetDescription(child, label is null ? AppStrings.ReaderAccountPickerTitle :
+            Localized.Format(AppStrings.ReaderSelectedChild, label));
+    }
+
     private static string RowKey(object row) => row switch
     {
         MarksEntry entry => entry.Key + "\n" + entry.Assessment?.Id,
@@ -210,6 +267,7 @@ internal sealed class MarksPage : ContentPage
     {
         overall.IsVisible = !recent && overall.Children.Count > 0;
         arrange.IsVisible = recent;
+        searchIcon.IsVisible = !recent;
         arrangePanel.IsVisible = recent && optionsVisible;
         var grouping = ReaderPreferences.MarksGrouping;
         if (grouping == MarksGrouping.Child && catalog.Accounts.Count <= 1) grouping = MarksGrouping.None;

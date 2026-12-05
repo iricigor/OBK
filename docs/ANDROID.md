@@ -33,13 +33,14 @@ the screen or the app loses focus.
 
 ## Marks
 
-Planned header refinement (tracked in [#156](https://github.com/iricigor/OBK/issues/156)):
-embed the child selector in search, keep back and refresh at either side, and
-move the language control beside sync status in the footer. Overview links
-will retain 48 dp touch targets with tighter spacing and explicit theme colors.
-
 Choose **Marks** in the drawer.
-Use its child button, search, and **Subjects / All marks** switch to browse;
+The compact header has a back arrow on the left, a child/avatar selector inside
+search, and refresh on the right, matching the message list. Tap the avatar to
+choose one child or all children. The language control sits beside sync/status
+text in the footer; sync time reflects the oldest available Marks snapshot in
+the selected scope. Overview links use theme-aware colors and tighter spacing
+while retaining 48 dp touch targets.
+Use search and the **Subjects / All marks** switch to browse;
 tap an assessment for details. Marks have their own refresh and encrypted
 offline snapshots. See [marks behavior and limitations](features/MARKS.md).
 

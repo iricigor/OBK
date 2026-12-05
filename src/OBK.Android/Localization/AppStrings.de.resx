@@ -474,6 +474,9 @@
   <data name="ReaderCloseSearch" xml:space="preserve">
     <value>Suche schließen</value>
   </data>
+  <data name="ReaderBackToMessages" xml:space="preserve">
+    <value>Zurück zu den Nachrichten</value>
+  </data>
   <data name="ReaderClearSearch" xml:space="preserve">
     <value>Suche löschen</value>
   </data>
