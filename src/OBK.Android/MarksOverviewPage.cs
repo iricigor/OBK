@@ -58,6 +58,11 @@ internal sealed class MarksOverviewPage : ContentPage
                 header.Add(new Label { Text = grade.Text, FontSize = 12 });
                 header.Add(GradeChartView.CompactGauge(grade));
             }
+            if (charts.Subjects.Any(entry => entry.IsCalculated))
+                header.Add(ReaderTheme.Metadata(new Label
+                {
+                    Text = AppStrings.MarksCalculatedLegend, LineBreakMode = LineBreakMode.WordWrap
+                }, "ListSenderSize"));
             header.Add(ReaderTheme.Metadata(new Label { Text = charts.Coverage, FontSize = 12 }));
             if (charts.History.Available)
                 header.Add(ReaderTheme.Metadata(new Label

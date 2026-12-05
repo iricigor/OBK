@@ -34,9 +34,29 @@ the screen or the app loses focus.
 ## Marks
 
 Choose **Marks** in the drawer.
-Use its child button, search, and **Subjects / All marks** switch to browse;
+The compact header has a back arrow on the left, a child/avatar selector inside
+search, and refresh on the right, matching the message list. Tap the avatar to
+choose one child or all children. The language control sits beside sync/status
+text in the footer; sync time reflects the oldest available Marks snapshot in
+the selected scope. Overview links use theme-aware colors and tighter spacing
+while retaining 48 dp touch targets.
+Use search and the **Subjects / All marks** switch to browse;
 tap an assessment for details. Marks have their own refresh and encrypted
 offline snapshots. See [marks behavior and limitations](features/MARKS.md).
+
+In **All marks**, tap the sliders in search to show or hide the desktop-style
+**Sort / Group** dropdown row. Messages use the same controls while searching,
+with their own supported choices. Dropdown selections apply immediately and
+are remembered; the controls stack on narrow screens or with enlarged system
+text. Marks keeps its back navigation while highlighting active search and
+open arrangement options.
+
+Assessment dates and weights have their own full-width metadata line and can
+wrap instead of being cut off beside the child/subject. Compact overview gauges
+label their direction: **1 (best) to 5 (worst)** for grades, and **100 % (best)
+to 0 % (worst)** for percentages. An asterisk on an average means OBK calculated
+it rather than receiving that average from the school; the visible legend does
+not change original grades or school-provided averages.
 
 In **Settings > Grade estimation**, minus grades are estimated by default:
 `1- = 1.50`. Adjust the offset from 0.01 to 0.99 using the field or **− / +**

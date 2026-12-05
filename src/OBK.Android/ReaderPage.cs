@@ -457,7 +457,7 @@ internal sealed class ReaderPage : ContentPage
         var loaded = ScopeArchives().Select(item => item.Archive).OfType<Archive>().ToList();
         status.Text = account is null ? AppStrings.ReaderStatusNoAccounts :
             loaded.Count == 0 ? AppStrings.ReaderStatusNoArchive :
-            ArchiveStatus(loaded.MinBy(item => DateTimeOffset.Parse(item.SyncedAt))!);
+            ArchiveStatus(loaded.MinBy(item => DateTimeOffset.Parse(item.SyncedAt))!.SyncedAt);
     }
 
     private void CancelRefreshStatus()
@@ -465,9 +465,9 @@ internal sealed class ReaderPage : ContentPage
         refreshStatusTimer.Stop();
         refreshStatusTimeout.Cancel();
     }
-    private static string ArchiveStatus(Archive archive)
+    internal static string ArchiveStatus(string syncedAt)
     {
-        var synced = DateTimeOffset.Parse(archive.SyncedAt).ToLocalTime();
+        var synced = DateTimeOffset.Parse(syncedAt).ToLocalTime();
         var now = DateTimeOffset.Now;
         var days = (now.Date - synced.Date).Days;
         var date = days switch
@@ -560,46 +560,32 @@ internal sealed class ReaderPage : ContentPage
     {
         arrangeOptions.Children.Clear();
         var grouping = EffectiveGrouping;
-        arrangeOptions.Add(ReaderTheme.Metadata(new Label { Text = AppStrings.ReaderGroupHeading, FontSize = 12, FontAttributes = FontAttributes.Bold }));
-        var groups = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
-        foreach (var (value, label) in new[]
+        var groups = new[]
         {
             (ListGrouping.None, AppStrings.ReaderOptionNone), (ListGrouping.Date, AppStrings.ReaderOptionDate),
             (ListGrouping.Child, AppStrings.ReaderOptionChild), (ListGrouping.Sender, AppStrings.ReaderOptionSender),
             (ListGrouping.Subject, AppStrings.ReaderOptionSubject)
-        })
-        {
-            if (value is ListGrouping.Child && !ShowingMultipleChildren) continue;
-            groups.Add(ReaderTheme.Chip(label, value == grouping, (_, _) =>
-            {
-                ReaderPreferences.Grouping = value;
-                RenderArrangeOptions();
-                ApplyList();
-            }));
-        }
-        arrangeOptions.Add(groups);
-        arrangeOptions.Add(ReaderTheme.Metadata(new Label { Text = AppStrings.ReaderSortHeading, FontSize = 12, FontAttributes = FontAttributes.Bold }));
-        var sorts = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
-        foreach (var (value, label) in new[]
+        }.Where(option => option.Item1 != ListGrouping.Child || ShowingMultipleChildren).ToArray();
+        var sorts = new[]
         {
             (MessageSort.Date, AppStrings.ReaderOptionDate), (MessageSort.Sender, AppStrings.ReaderOptionSender),
             (MessageSort.Title, AppStrings.ReaderOptionSubject)
-        })
-            sorts.Add(ReaderTheme.Chip(label, value == ReaderPreferences.Sort, (_, _) =>
+        };
+        arrangeOptions.Add(ReaderTheme.ArrangementOptions(
+            sorts.Select(option => option.Item2).ToArray(), Array.FindIndex(sorts, option => option.Item1 == ReaderPreferences.Sort),
+            index =>
             {
-                ReaderPreferences.Sort = value;
+                ReaderPreferences.Sort = sorts[index].Item1;
+                RenderArrangeOptions();
+                ApplyList();
+            },
+            groups.Select(option => option.Item2).ToArray(), Array.FindIndex(groups, option => option.Item1 == grouping),
+            index =>
+            {
+                ReaderPreferences.Grouping = groups[index].Item1;
                 RenderArrangeOptions();
                 ApplyList();
             }));
-        arrangeOptions.Add(sorts);
-        var hide = ReaderTheme.StartAlignedButton(new Button { Text = AppStrings.ReaderHideOptions, FontAttributes = FontAttributes.Bold, Padding = new Thickness(0, 8) });
-        hide.Clicked += (_, _) =>
-        {
-            optionsVisible = false;
-            UpdateSearchLayout();
-        };
-        arrangeOptions.Add(hide);
-        ReaderTheme.Apply(arrangeOptions);
     }
 
     protected override bool OnBackButtonPressed()

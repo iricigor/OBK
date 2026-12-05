@@ -479,6 +479,24 @@
   <data name="ReaderCloseSearch" xml:space="preserve">
     <value>Close search</value>
   </data>
+  <data name="ReaderBackToMessages" xml:space="preserve">
+    <value>Back to messages</value>
+  </data>
+  <data name="MarksGradeBest" xml:space="preserve">
+    <value>1 (best)</value>
+  </data>
+  <data name="MarksGradeWorst" xml:space="preserve">
+    <value>5 (worst)</value>
+  </data>
+  <data name="MarksPercentBest" xml:space="preserve">
+    <value>100 % (best)</value>
+  </data>
+  <data name="MarksPercentWorst" xml:space="preserve">
+    <value>0 % (worst)</value>
+  </data>
+  <data name="MarksCalculatedLegend" xml:space="preserve">
+    <value>* Calculated by OBK, not provided by the school.</value>
+  </data>
   <data name="ReaderClearSearch" xml:space="preserve">
     <value>Clear search</value>
   </data>
