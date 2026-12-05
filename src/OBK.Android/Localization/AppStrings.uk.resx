@@ -477,6 +477,21 @@
   <data name="ReaderBackToMessages" xml:space="preserve">
     <value>Назад до повідомлень</value>
   </data>
+  <data name="MarksGradeBest" xml:space="preserve">
+    <value>1 (найкраща)</value>
+  </data>
+  <data name="MarksGradeWorst" xml:space="preserve">
+    <value>5 (найгірша)</value>
+  </data>
+  <data name="MarksPercentBest" xml:space="preserve">
+    <value>100 % (найкращий)</value>
+  </data>
+  <data name="MarksPercentWorst" xml:space="preserve">
+    <value>0 % (найгірший)</value>
+  </data>
+  <data name="MarksCalculatedLegend" xml:space="preserve">
+    <value>* Обчислено OBK, не надано школою.</value>
+  </data>
   <data name="ReaderClearSearch" xml:space="preserve">
     <value>Очистити пошук</value>
   </data>

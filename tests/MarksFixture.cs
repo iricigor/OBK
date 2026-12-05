@@ -4,7 +4,7 @@ namespace OBK.Verification;
 
 public static class MarksFixture
 {
-    public static void Prepare(LocalStore store, IEnumerable<Login> accounts)
+    public static void Prepare(LocalStore store, IEnumerable<Login> accounts, bool includeCalculatedAverage = false)
     {
         foreach (var owner in accounts)
         {
@@ -40,6 +40,10 @@ public static class MarksFixture
                     Subject("science", "Science", null)
                 ]
             };
+            if (includeCalculatedAverage)
+                data.Subjects.Add(Subject("calculated", "Calculated average example", null,
+                    Assessment("calculated", "calculated-first", "1", 0, 5),
+                    Assessment("calculated", "calculated-second", "2", 1, 3)));
             store.SaveMarks(owner.Url, owner.Username, new(data, new()
             {
                 SemesterId = "1", From = day.AddMonths(-2).ToString("O"), To = day.AddMonths(2).ToString("O")

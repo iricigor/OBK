@@ -327,6 +327,59 @@ internal static class ReaderTheme
         return label;
     }
 
+    public static Grid ArrangementOptions(IReadOnlyList<string> sorts, int sortIndex, Action<int> sortChanged,
+        IReadOnlyList<string> groups, int groupIndex, Action<int> groupChanged)
+    {
+        static VerticalStackLayout Choice(string heading, IReadOnlyList<string> options, int selected, Action<int> changed)
+        {
+            var picker = new Picker
+            {
+                Title = heading, ItemsSource = options.ToArray(), SelectedIndex = selected, FontSize = 14
+            };
+            SemanticProperties.SetDescription(picker, heading);
+            picker.HandlerChanged += (_, _) =>
+            {
+                if (picker.Handler?.PlatformView is global::Android.Widget.EditText native) native.Background = null;
+            };
+            picker.SelectedIndexChanged += (_, _) =>
+            {
+                if (picker.SelectedIndex >= 0) changed(picker.SelectedIndex);
+            };
+            var chevron = new Image { WidthRequest = 18, HeightRequest = 18, InputTransparent = true, VerticalOptions = LayoutOptions.Center };
+            SetIcon(chevron, "chevron_down");
+            var content = new Grid { ColumnDefinitions = [new(GridLength.Star), new(24)] };
+            content.Add(picker);
+            content.Add(chevron, 1);
+            var panel = Panel(content, new Thickness(8, 0));
+            var open = new TapGestureRecognizer();
+            open.Tapped += (_, _) => picker.Focus();
+            panel.GestureRecognizers.Add(open);
+            return new VerticalStackLayout
+            {
+                Spacing = 2,
+                Children = { Metadata(new Label { Text = heading, FontSize = 12 }), panel }
+            };
+        }
+        var sort = Choice(AppStrings.ReaderSortHeading, sorts, sortIndex, sortChanged);
+        var group = Choice(AppStrings.ReaderGroupHeading, groups, groupIndex, groupChanged);
+        var grid = new Grid
+        {
+            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)],
+            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)], ColumnSpacing = 8, RowSpacing = 4
+        };
+        grid.Add(sort);
+        grid.Add(group, 1);
+        grid.SizeChanged += (_, _) =>
+        {
+            var fontScale = Platform.AppContext.Resources?.Configuration?.FontScale ?? 1;
+            var wide = grid.Width >= 300 * fontScale;
+            grid.ColumnDefinitions[1].Width = wide ? GridLength.Star : new GridLength(0);
+            Grid.SetColumn(group, wide ? 1 : 0);
+            Grid.SetRow(group, wide ? 0 : 1);
+        };
+        return Apply(grid);
+    }
+
     public static Button Primary(Button button)
     {
         button.SetAppThemeColor(Button.BackgroundColorProperty, Accent, DarkAccent);

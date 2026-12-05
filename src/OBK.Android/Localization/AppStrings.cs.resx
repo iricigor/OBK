@@ -474,6 +474,21 @@
   <data name="ReaderBackToMessages" xml:space="preserve">
     <value>Zpět ke zprávám</value>
   </data>
+  <data name="MarksGradeBest" xml:space="preserve">
+    <value>1 (nejlepší)</value>
+  </data>
+  <data name="MarksGradeWorst" xml:space="preserve">
+    <value>5 (nejhorší)</value>
+  </data>
+  <data name="MarksPercentBest" xml:space="preserve">
+    <value>100 % (nejlepší)</value>
+  </data>
+  <data name="MarksPercentWorst" xml:space="preserve">
+    <value>0 % (nejhorší)</value>
+  </data>
+  <data name="MarksCalculatedLegend" xml:space="preserve">
+    <value>* Vypočítáno aplikací OBK, nikoli poskytnuto školou.</value>
+  </data>
   <data name="ReaderClearSearch" xml:space="preserve">
     <value>Vymazat hledání</value>
   </data>

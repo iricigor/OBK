@@ -796,6 +796,11 @@ subject. Explicit assessment acknowledgement survives repeated verification
 launches. Marks refresh is blocked in this mode and must leave the snapshot
 intact.
 
+Add `--ez obk_verification_calculated_average true` to include a fictional
+subject without a school-provided average, for checking calculated-value
+asterisks and their visible legend. Existing empty and school-average samples
+remain available.
+
 On a shared emulator, build an isolated Debug package rather than replacing
 an existing reader installation:
 

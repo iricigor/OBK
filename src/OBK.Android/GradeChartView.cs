@@ -1,4 +1,5 @@
 using OBK.Core;
+using OBK.AndroidApp.Localization;
 using Font = Microsoft.Maui.Graphics.Font;
 
 namespace OBK.AndroidApp;
@@ -47,8 +48,22 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs args) => Invalidate();
 
     internal static GradeChartView Gauge(SubjectGrades grades) => new(grades, null, false, false);
-    internal static GradeChartView CompactGauge(OverallGrade overall) =>
-        new(null, overall.Average, false, true) { percent = overall.Percent };
+    internal static VerticalStackLayout CompactGauge(OverallGrade overall)
+    {
+        var chart = new GradeChartView(null, overall.Average, false, true) { percent = overall.Percent };
+        var scale = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 8 };
+        scale.Add(ReaderTheme.Metadata(new Label
+        {
+            Text = overall.Percent is null ? AppStrings.MarksGradeBest : AppStrings.MarksPercentBest,
+            LineBreakMode = LineBreakMode.WordWrap
+        }, "ListSenderSize"));
+        scale.Add(ReaderTheme.Metadata(new Label
+        {
+            Text = overall.Percent is null ? AppStrings.MarksGradeWorst : AppStrings.MarksPercentWorst,
+            HorizontalTextAlignment = TextAlignment.End, LineBreakMode = LineBreakMode.WordWrap
+        }, "ListSenderSize"), 1);
+        return new VerticalStackLayout { Spacing = 0, Children = { chart, scale } };
+    }
     internal static GradeChartView Timeline(SubjectGrades grades) => new(grades, null, true, false);
     internal static GradeChartView History(GradeHistory history)
     {

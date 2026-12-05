@@ -58,7 +58,8 @@ internal static class VerificationData
             throw new ObkException("Verification failed: attachment content did not round-trip.");
         File.Delete(copy);
         store.SaveAccount(url, "anna", "Anna", "Fictional school");
-        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins());
+        OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins(),
+            Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_calculated_average", false) == true);
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_guide", false) == true)
             PrepareGuideFolders(store, year);
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_saved_password", false) == true)
