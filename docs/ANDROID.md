@@ -33,6 +33,11 @@ the screen or the app loses focus.
 
 ## Marks
 
+Planned header refinement (tracked in [#156](https://github.com/iricigor/OBK/issues/156)):
+embed the child selector in search, keep back and refresh at either side, and
+move the language control beside sync status in the footer. Overview links
+will retain 48 dp touch targets with tighter spacing and explicit theme colors.
+
 Choose **Marks** in the drawer.
 Use its child button, search, and **Subjects / All marks** switch to browse;
 tap an assessment for details. Marks have their own refresh and encrypted
