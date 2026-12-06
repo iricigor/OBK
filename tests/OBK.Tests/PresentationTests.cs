@@ -1252,6 +1252,27 @@ public sealed class PresentationTests
                             Assert.All(marksVm.OverviewOverall.Where(grade => grade.Average is not null),
                                 grade => Assert.True(grade.SemesterEndEstimate));
                             Assert.True(main.ViewModel.Theme.RoundSubjectAverages);
+                            var rowValues = Within<TextBlock>(marksList)
+                                .Where(text => text.Name == "RoundedSubjectMark").ToArray();
+                            Assert.NotEmpty(rowValues);
+                            foreach (var roundedValue in rowValues)
+                            {
+                                var entry = (MarksEntry)roundedValue.DataContext;
+                                Assert.Equal(entry.CanShowRoundedValue ? Visibility.Visible : Visibility.Collapsed,
+                                    roundedValue.Visibility);
+                                if (!entry.CanShowRoundedValue) continue;
+                                var valuePair = (StackPanel)roundedValue.Parent;
+                                var currentValue = Within<TextBlock>(valuePair).Single(text => text.Name == "CurrentSubjectAverage");
+                                Assert.Equal(entry.RoundedValue, roundedValue.Text);
+                                Assert.Equal(entry.Value, currentValue.Text);
+                                Assert.True(roundedValue.FontSize > (double)application.Resources["ListSubjectSize"]);
+                                Assert.True(currentValue.FontSize < (double)application.Resources["ListSubjectSize"]);
+                                Assert.Equal(application.Resources["TextSecondary"], currentValue.Foreground);
+                                Assert.True(roundedValue.TranslatePoint(new Point(), valuePair).X <
+                                    currentValue.TranslatePoint(new Point(), valuePair).X);
+                            }
+                            Assert.Contains(Within<TextBlock>((ScrollViewer)marksView.FindName("OverviewSubjectsScroll")),
+                                text => text.Name == "RoundedSubjectMark" && text.Visibility == Visibility.Visible);
                             Assert.Same(preservedRows, marksVm.Entries);
                             Assert.Same(childChart.History, Assert.Single(marksVm.OverviewCharts).History);
                             Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
@@ -1259,6 +1280,7 @@ public sealed class PresentationTests
                             overviewSelector.SelectedValue = false;
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             Assert.All(averageSelectors, box => Assert.Equal(false, box.SelectedValue));
+                            Assert.All(rowValues, text => Assert.Equal(Visibility.Collapsed, text.Visibility));
                             var overviewScroll = (ScrollViewer)marksView.FindName("OverviewSubjectsScroll");
                             Assert.DoesNotContain(overviewGraph, Within<GradeChartView>(overviewScroll));
                             Assert.Equal(GradeChart.HistoryHeight, overviewGraph.ActualHeight);

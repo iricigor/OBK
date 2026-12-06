@@ -31,6 +31,12 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         ? Localized.Format(SharedStrings.MarksEstimatedValue, GradeScale.Format(GradeScale.Grade(Assessment!, Estimation)!.Value))
         : !IsCalculated ? Value :
         Percent is not null ? SharedStrings.MarksCalculatedPercent : SharedStrings.MarksCalculated;
+    public bool CanShowRoundedValue => IsSubject && Grades is not null;
+    public string RoundedValue => CanShowRoundedValue
+        ? Grades!.Average.Band.ToString(LanguageSettings.Culture) : "";
+    public string RoundedValueHint => CanShowRoundedValue
+        ? Localized.Format(SharedStrings.MarksRoundedSubjectValue, RoundedValue, Value) : ValueHint;
+    public string RoundedAccessibleName => CanShowRoundedValue ? AccessibleName + ", " + RoundedValueHint : AccessibleName;
     public int NewCount => Assessment is { } mark ? Archive.IsNew(mark) ? 1 : 0 : Subject.Marks.Count(Archive.IsNew);
     public bool IsNew => NewCount > 0;
     public string CountText => Localized.Plural(Subject.Marks.Count,

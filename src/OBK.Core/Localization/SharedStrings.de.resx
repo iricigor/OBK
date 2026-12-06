@@ -605,4 +605,5 @@
   <data name="MarksAverageHelp" xml:space="preserve"><value>Der aktuelle Durchschnitt verwendet die Fachdurchschnitte direkt. Die Schätzung zum Halbjahresende rundet zuerst jeden Fachdurchschnitt auf eine ganze Note; bei .50 wird abgerundet (1,50 → 1). Jedes Fach zählt gleich. Grundlage ist der geladene aktuelle Zeitraum; die endgültigen Lehrernoten können abweichen.</value></data>
   <data name="MarksOverallMode" xml:space="preserve"><value>{0} (berechnet): {1}</value></data>
   <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (berechnet): {2}</value></data>
+  <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Geschätzte Halbjahresnote {0}; aktueller Durchschnitt {1}. Keine offizielle Abschlussnote.</value></data>
 </root>

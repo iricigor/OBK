@@ -7,6 +7,44 @@
     xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
         <local:SameTextConverter x:Key="SameText"/>
+        <local:MarksRowNameConverter x:Key="MarksRowName"/>
+        <DataTemplate x:Key="SubjectRowValue">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="RoundedSubjectMark" Text="{Binding RoundedValue}" FontWeight="SemiBold"
+                           FontSize="{DynamicResource RoundedSubjectSize}" ToolTip="{Binding RoundedValueHint}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CanShowRoundedValue}" Value="True"/>
+                                        <Condition Binding="{Binding DataContext.RoundSubjectAverages, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock x:Name="CurrentSubjectAverage" Text="{Binding Value}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding ValueHint}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Visibility, ElementName=RoundedSubjectMark}" Value="Visible">
+                                    <Setter Property="FontSize" Value="{DynamicResource ListDateSize}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="Margin" Value="8,0,0,0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate x:Key="AverageModeControls">
             <StackPanel>
                 <ComboBox x:Name="AverageModeBox" ItemsSource="{Binding AverageOptions}"
@@ -273,7 +311,13 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Button Command="{Binding DataContext.OpenEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
-                                        Style="{StaticResource MarksRowButton}" AutomationProperties.Name="{Binding AccessibleName}">
+                                        Style="{StaticResource MarksRowButton}">
+                                    <AutomationProperties.Name>
+                                        <MultiBinding Converter="{StaticResource MarksRowName}">
+                                            <Binding/>
+                                            <Binding Path="DataContext.RoundSubjectAverages" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                        </MultiBinding>
+                                    </AutomationProperties.Name>
                                     <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1" Padding="{DynamicResource ListRowPadding}">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="12"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -303,8 +347,9 @@
                                                 <Style.Triggers><DataTrigger Binding="{Binding IsNew}" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers>
                                             </Style></TextBlock.Style>
                                         </TextBlock>
-                                        <TextBlock Grid.Column="3" Text="{Binding Value}" FontSize="{DynamicResource ListSubjectSize}" FontWeight="SemiBold" Margin="8,0,0,0"
-                                                   HorizontalAlignment="Right" MaxWidth="90" TextTrimming="CharacterEllipsis" ToolTip="{Binding ValueHint}"/>
+                                        <ContentControl Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource SubjectRowValue}"
+                                                        FontSize="{DynamicResource ListSubjectSize}" Margin="8,0,0,0"
+                                                        HorizontalAlignment="Right" MaxWidth="90" Focusable="False"/>
                                         <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RowSubtitle}" FontSize="{DynamicResource ListSenderSize}"
                                                    Foreground="{DynamicResource TextSecondary}" Margin="{DynamicResource ListLineGap}" TextTrimming="CharacterEllipsis" ToolTip="{Binding RowSubtitle}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding RowDetail}" FontSize="{DynamicResource ListDateSize}"
@@ -406,15 +451,22 @@
                                 <DataTemplate>
                                     <Button Style="{StaticResource SubtleButton}" HorizontalContentAlignment="Stretch" Padding="{DynamicResource AssessmentRowPadding}"
                                             Command="{Binding DataContext.OpenEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
+                                            CommandParameter="{Binding}">
+                                        <AutomationProperties.Name>
+                                            <MultiBinding Converter="{StaticResource MarksRowName}">
+                                                <Binding/>
+                                                <Binding Path="DataContext.RoundSubjectAverages" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                            </MultiBinding>
+                                        </AutomationProperties.Name>
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="72"/><ColumnDefinition Width="2*" MaxWidth="260"/></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="2*" MaxWidth="260"/></Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding RowSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding Value}" ToolTip="{Binding ValueHint}" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource SubjectRowValue}"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                                                            MinWidth="60" Focusable="False"/>
                                             <local:GradeChartView Grid.Column="2" Average="{Binding Grades.Average}" Percent="{Binding Percent}" Mode="CompactGauge"
                                                                   VerticalAlignment="Center"
                                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>

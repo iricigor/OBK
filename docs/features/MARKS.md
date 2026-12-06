@@ -106,6 +106,14 @@ excluded, never zero-filled. This is an estimate for the loaded current period,
 not official report-card grades; teacher-assigned grades may differ.
 Subject averages, percentages, child separation and history remain unchanged.
 
+In Semester-end estimate mode, eligible subject rows in Marks and child
+overviews show the rounded single-digit grade to the left of the original
+average. The rounded grade is slightly larger; the original average is
+smaller and uses muted theme text. For example, `2.80` appears as **3** `2.80`.
+Tooltips/accessibility descriptions identify both values as an estimate and
+the current average. Current mode, individual assessments, percentage subjects
+and unsupported/missing grades keep their original presentation.
+
 ## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.

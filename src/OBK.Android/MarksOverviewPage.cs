@@ -54,6 +54,7 @@ internal sealed class MarksOverviewPage : ContentPage
             header.Add(new Label { Text = charts.Title, FontSize = 22, FontAttributes = FontAttributes.Bold });
             header.Add(ReaderTheme.Metadata(new Label { Text = charts.Period, FontSize = 12 }));
             var overall = new VerticalStackLayout { Spacing = 4 };
+            var updateSubjectValues = new List<Action>();
             void UpdateOverall()
             {
                 overall.Children.Clear();
@@ -64,6 +65,7 @@ internal sealed class MarksOverviewPage : ContentPage
                     SemanticProperties.SetDescription(gauge, grade.Text);
                     overall.Add(gauge);
                 }
+                foreach (var update in updateSubjectValues) update();
             }
             header.Add(MarksPage.CreateAverageSelector(this, UpdateOverall));
             UpdateOverall();
@@ -98,12 +100,36 @@ internal sealed class MarksOverviewPage : ContentPage
                     Text = entry.Title + "  ·  " + entry.Value, MinimumHeightRequest = 48,
                     LineBreakMode = LineBreakMode.WordWrap
                 });
-                SemanticProperties.SetDescription(button, entry.AccessibleName);
+                var values = new MarksPage.SubjectValue { BindingContext = entry };
+                var content = new Grid
+                {
+                    ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)],
+                    Padding = new Thickness(16, 8), ColumnSpacing = 8, InputTransparent = true
+                };
+                content.Add(new Label
+                {
+                    Text = entry.Title, VerticalOptions = LayoutOptions.Center,
+                    LineBreakMode = LineBreakMode.WordWrap
+                });
+                content.Add(values, 1);
+                void UpdateRow()
+                {
+                    var show = ReaderPreferences.RoundSubjectAverages && entry.CanShowRoundedValue;
+                    button.Text = show ? "" : entry.Title + "  ·  " + entry.Value;
+                    content.IsVisible = show;
+                    values.Update();
+                    SemanticProperties.SetDescription(button, show ? entry.RoundedAccessibleName : entry.AccessibleName);
+                }
+                updateSubjectValues.Add(UpdateRow);
+                UpdateRow();
                 button.Clicked += async (_, _) =>
                 {
                     if (!Busy) await Navigation.PushAsync(new MarksDetailPage(session, entry));
                 };
-                subjects.Add(button);
+                var row = new Grid();
+                row.Add(button);
+                row.Add(content);
+                subjects.Add(row);
             }
             if (charts.Subjects.Count == 0) subjects.Add(new Label { Text = SharedStrings.MarksNoData, Padding = 20 });
             subjects.Add(ReaderTheme.Metadata(new Label { Text = charts.Details, FontSize = 12, Padding = 20 }));

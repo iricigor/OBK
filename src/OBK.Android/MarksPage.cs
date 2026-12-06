@@ -222,7 +222,7 @@ internal sealed class MarksPage : ContentPage
         var estimation = catalog.Estimation;
         overall.Children.Clear();
         if (catalog.Accounts.Any(account => account.Archive is not null))
-            overall.Add(CreateAverageSelector(this, UpdateOverall));
+            overall.Add(CreateAverageSelector(this, UpdateAverageMode));
         calculatedOverall = false;
         foreach (var marksAccount in catalog.Accounts)
         {
@@ -251,6 +251,53 @@ internal sealed class MarksPage : ContentPage
                 SemanticProperties.SetDescription(row, grade.Text);
                 overall.Add(row);
             }
+        }
+    }
+
+    private void UpdateAverageMode()
+    {
+        var anchor = scrollAnchor;
+        UpdateOverall();
+        ApplyList();
+        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } row)
+            Dispatcher.Dispatch(() => entries.ScrollTo(row, position: ScrollToPosition.Start, animate: false));
+    }
+
+    internal sealed class SubjectValue : HorizontalStackLayout
+    {
+        private readonly Label rounded = new()
+        {
+            FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center
+        };
+        private readonly Label current = new()
+        {
+            FontAttributes = FontAttributes.Bold, MaxLines = 1,
+            LineBreakMode = LineBreakMode.TailTruncation, VerticalOptions = LayoutOptions.Center
+        };
+
+        internal SubjectValue()
+        {
+            Spacing = 8;
+            HorizontalOptions = LayoutOptions.End;
+            MaximumWidthRequest = 90;
+            rounded.SetDynamicResource(Label.FontSizeProperty, "RoundedSubjectSize");
+            rounded.SetBinding(Label.TextProperty, nameof(MarksEntry.RoundedValue));
+            current.SetBinding(Label.TextProperty, nameof(MarksEntry.Value));
+            Children.Add(rounded);
+            Children.Add(current);
+            BindingContextChanged += (_, _) => Update();
+        }
+
+        internal void Update()
+        {
+            if (BindingContext is not MarksEntry entry) return;
+            var show = ReaderPreferences.RoundSubjectAverages && entry.CanShowRoundedValue;
+            rounded.IsVisible = show;
+            current.FontAttributes = show ? FontAttributes.None : FontAttributes.Bold;
+            current.SetDynamicResource(Label.FontSizeProperty, show ? "ListDateSize" : "ListSubjectSize");
+            if (show) ReaderTheme.Metadata(current);
+            else current.SetAppThemeColor(Label.TextColorProperty, ReaderTheme.Foreground, ReaderTheme.DarkForeground);
+            SemanticProperties.SetDescription(this, show ? entry.RoundedValueHint : entry.ValueHint);
         }
     }
 
@@ -494,9 +541,7 @@ internal sealed class MarksPage : ContentPage
         };
         fresh.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
         fresh.SetBinding(IsVisibleProperty, nameof(MarksEntry.IsNew));
-        var value = new Label { FontAttributes = FontAttributes.Bold, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation, HorizontalOptions = LayoutOptions.End, MaximumWidthRequest = 90 };
-        value.SetDynamicResource(Label.FontSizeProperty, "ListSubjectSize");
-        value.SetBinding(Label.TextProperty, nameof(MarksEntry.Value));
+        var value = new SubjectValue();
         var grid = new Grid
         {
             ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
@@ -529,8 +574,9 @@ internal sealed class MarksPage : ContentPage
             item.SetAppThemeColor(BackgroundColorProperty,
                 entry.IsAlternate ? ReaderTheme.AlternateSurface : ReaderTheme.Surface,
                 entry.IsAlternate ? ReaderTheme.DarkAlternateSurface : ReaderTheme.DarkSurface);
+            SemanticProperties.SetDescription(item, ReaderPreferences.RoundSubjectAverages
+                ? entry.RoundedAccessibleName : entry.AccessibleName);
         };
-        item.SetBinding(SemanticProperties.DescriptionProperty, nameof(MarksEntry.AccessibleName));
         return ReaderTheme.Apply(item);
     }
 

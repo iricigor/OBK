@@ -194,6 +194,7 @@ internal static class ReaderPreferences
         var resources = Application.Current!.Resources;
         double Size(double medium) => Math.Round(medium * factor * 2) / 2;
         resources["ListSubjectSize"] = Size(15);
+        resources["RoundedSubjectSize"] = Size(17);
         resources["ListSenderSize"] = Size(13);
         resources["ListDateSize"] = Size(12);
         resources["ReaderSubjectSize"] = Size(20);

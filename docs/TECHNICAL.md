@@ -282,6 +282,12 @@ do not use this preference. Switching recomputes summaries from loaded data
 without a network request. The UI calls true mode Semester-end estimate,
 not an official final grade.
 
+`MarksEntry.RoundedValue` uses the same eligible subject average and
+`GradeScale.Band` rule for the subject-row estimate. The native row views show
+it only in semester-end mode, left of the smaller theme-muted original value.
+The source `Value` remains unchanged. Assessment rows and ineligible subjects
+never acquire a rounded value; accessible descriptions identify both values.
+
 ## School directory maintenance
 
 `data\schools.json.gz` is a gzip-compressed UTF-8 JSON snapshot of the public

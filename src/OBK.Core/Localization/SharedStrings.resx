@@ -605,4 +605,5 @@
   <data name="MarksAverageHelp" xml:space="preserve"><value>Current average uses subject averages directly. Semester-end estimate rounds each subject average to a whole grade first; .50 rounds down (1.50 → 1). Each subject counts equally. Uses the loaded current period; official teacher-assigned grades may differ.</value></data>
   <data name="MarksOverallMode" xml:space="preserve"><value>{0} (calculated): {1}</value></data>
   <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (calculated): {2}</value></data>
+  <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Estimated semester-end grade {0}; current average {1}. Not an official final grade.</value></data>
 </root>

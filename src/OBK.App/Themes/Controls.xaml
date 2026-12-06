@@ -4,6 +4,7 @@
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <!-- Medium / Relaxed defaults; ThemeManager replaces them when the user changes reading size or list density. -->
     <sys:Double x:Key="ListSubjectSize">13</sys:Double>
+    <sys:Double x:Key="RoundedSubjectSize">15</sys:Double>
     <sys:Double x:Key="ListSenderSize">12</sys:Double>
     <sys:Double x:Key="ListDateSize">11.5</sys:Double>
     <sys:Double x:Key="ReaderSubjectSize">18</sys:Double>

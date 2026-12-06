@@ -375,6 +375,43 @@ public sealed class GradeChartTests
             Archive(Entry("text", "-", Mark("x", "N", 1, 2))), null)]), roundSubjectAverages: true));
     }
 
+    [Theory]
+    [InlineData("2.80", "3")]
+    [InlineData("1.50", "1")]
+    [InlineData("1.51", "2")]
+    public void RoundedSubjectPresentationKeepsOriginalAverageAndAssessmentValues(string average, string rounded)
+    {
+        var subject = Subject(average, Mark("a", "2", 1, 2));
+        var archive = new MarksArchive
+        {
+            Data = new() { Subjects = [subject] }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var entry = new MarksEntry(new("https://school.example", "anna"), subject, archive);
+        Assert.True(entry.CanShowRoundedValue);
+        Assert.Equal(rounded, entry.RoundedValue);
+        Assert.Equal(average, entry.Value);
+        Assert.Contains(average, entry.RoundedValueHint);
+        Assert.Contains(rounded, entry.RoundedValueHint);
+        Assert.Contains(entry.RoundedValueHint, entry.RoundedAccessibleName);
+        var assessment = Assert.Single(entry.Assessments);
+        Assert.False(assessment.CanShowRoundedValue);
+        Assert.Equal("", assessment.RoundedValue);
+        Assert.Equal("2", assessment.Value);
+        Assert.Equal(assessment.AccessibleName, assessment.RoundedAccessibleName);
+        foreach (var excluded in new[]
+        {
+            Subject("80 %", Mark("p", "80", null, 2, points: true)),
+            Subject("-", Mark("u", "N", 1, 2)),
+            Subject("2.80", Mark("o", "6", 1, 2))
+        })
+        {
+            var unsupported = entry with { Subject = excluded };
+            Assert.False(unsupported.CanShowRoundedValue);
+            Assert.Equal("", unsupported.RoundedValue);
+            Assert.Equal(unsupported.AccessibleName, unsupported.RoundedAccessibleName);
+        }
+    }
+
     [Fact]
     public void MissingSchoolAverageIsCalculatedOnlyFromUnmodifiedWeightedGrades()
     {
