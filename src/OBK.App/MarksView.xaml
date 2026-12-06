@@ -10,15 +10,19 @@
         <local:MarksRowNameConverter x:Key="MarksRowName"/>
         <DataTemplate x:Key="SubjectRowValue">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock x:Name="RoundedSubjectMark" Text="{Binding RoundedValue}" FontWeight="SemiBold"
+                <TextBlock x:Name="RoundedSubjectMark" Text="{Binding RoundedValue}"
                            Margin="3,0,3,0" RenderTransformOrigin="0.5,0.5" ToolTip="{Binding RoundedValueHint}">
                     <!-- Visual enlargement must not change the row's measured height. -->
                     <TextBlock.RenderTransform><ScaleTransform ScaleX="1.6" ScaleY="1.6"/></TextBlock.RenderTransform>
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding RoundedValue}" Value="1"><Setter Property="Foreground" Value="{DynamicResource Grade1}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="1">
+                                    <Setter Property="Foreground" Value="{DynamicResource Grade1}"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding RoundedValue}" Value="2"><Setter Property="Foreground" Value="{DynamicResource Grade2}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding RoundedValue}" Value="3"><Setter Property="Foreground" Value="{DynamicResource Grade3}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding RoundedValue}" Value="4"><Setter Property="Foreground" Value="{DynamicResource Grade4}"/></DataTrigger>
@@ -399,10 +403,15 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,0,0,16">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                        <TextBlock Text="{Binding Period}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"/>
-                                        <TextBlock Text="{Binding Coverage}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8"/>
-                                        <TextBlock Text="{Binding HistoryValueLabel}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="ChildOverviewTitle" Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4"
+                                                   Visibility="{Binding DataContext.ShowChildOverviewTitles, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleIf}}"/>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MaxWidth="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="OverviewPeriod" Text="{Binding Period}" FontSize="12" TextWrapping="Wrap"
+                                                       VerticalAlignment="Top" Foreground="{DynamicResource TextSecondary}"/>
+                                            <TextBlock x:Name="OverviewCoverage" Grid.Column="1" Text="{Binding Coverage}" FontSize="12" TextWrapping="Wrap"
+                                                       VerticalAlignment="Top" Foreground="{DynamicResource TextSecondary}" Margin="16,0,0,0"/>
+                                        </Grid>
                                         <Grid Height="{x:Static core:GradeChart.TimelineHeight}" Margin="0,0,0,8"
                                               Visibility="{Binding DataContext.ShowBars, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleIf}}">
                                             <local:GradeChartView Grades="{Binding Bars}" Mode="Timeline"

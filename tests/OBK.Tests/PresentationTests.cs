@@ -1171,6 +1171,7 @@ public sealed class PresentationTests
                                     var coloredGrade = Within<TextBlock>(row).Single(text => text.Name == "RoundedSubjectMark");
                                     Assert.Equal(entry.RoundedValue, coloredGrade.Text);
                                     Assert.Same(application.Resources["Grade" + grade], coloredGrade.Foreground);
+                                    Assert.Equal(grade == 1 ? FontWeights.Bold : FontWeights.Normal, coloredGrade.FontWeight);
                                 }
                                 marksList.ScrollIntoView(compactModel.Entries.First());
                                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -1260,6 +1261,18 @@ public sealed class PresentationTests
                                 ((TextBlock)marksView.FindName("OverviewHeading")).Text);
                             var overviewCharts = (ItemsControl)marksView.FindName("ChildWideCharts");
                             var childChart = Assert.Single(marksVm.OverviewCharts);
+                            Assert.Equal(childChart.Title, ((TextBlock)marksView.FindName("OverviewHeading")).Text);
+                            Assert.Equal(Visibility.Collapsed, Within<TextBlock>(overviewCharts)
+                                .Single(text => text.Name == "ChildOverviewTitle").Visibility);
+                            Assert.DoesNotContain(Within<TextBlock>(overviewCharts),
+                                text => childChart.HistoryValueLabel.Length > 0 && text.Text == childChart.HistoryValueLabel);
+                            var periodText = Within<TextBlock>(overviewCharts).Single(text => text.Name == "OverviewPeriod");
+                            var coverageText = Within<TextBlock>(overviewCharts).Single(text => text.Name == "OverviewCoverage");
+                            Assert.Equal(periodText.TranslatePoint(new Point(), overviewCharts).Y,
+                                coverageText.TranslatePoint(new Point(), overviewCharts).Y);
+                            foreach (var grade in marksVm.OverviewOverall)
+                                Assert.Contains(Within<TextBlock>((ScrollViewer)marksView.FindName("OverviewHeaderScroll")),
+                                    text => text.Text == grade.Text);
                             var overviewGraph = Within<GradeChartView>(overviewCharts).Single(chart => chart.Mode == GradeChartMode.History);
                             Assert.Same(childChart.History, overviewGraph.History);
                             Assert.Same(childChart.Bars, Within<GradeChartView>(overviewCharts)

@@ -290,6 +290,13 @@ retaining the current-value font's layout height so toggling does not resize
 the rows. Rounded digits reuse the same theme-aware grade palette as chart
 bars. Windows has one checkbox in the left Marks pane; its right overview
 follows the saved mode without another control.
+
+Only rounded grade 1 uses bold weight; grades 2–5 retain normal weight.
+For a single-child Windows overview, `MarksViewModel.OverviewTitle` names the
+child even without an explicitly opened child overview. The redundant section
+title and reconstructed-average header line are omitted, while Period and
+History coverage share a two-column row. Multiple-child overviews keep their
+section titles. This changes presentation only, not history or average data.
 The source `Value` remains unchanged. Assessment rows and ineligible subjects
 never acquire a rounded value; accessible descriptions identify both values.
 

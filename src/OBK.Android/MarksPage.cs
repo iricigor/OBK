@@ -267,7 +267,7 @@ internal sealed class MarksPage : ContentPage
     {
         private readonly Label rounded = new()
         {
-            FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center,
+            FontAttributes = FontAttributes.None, VerticalOptions = LayoutOptions.Center,
             Scale = 1.6, Margin = new Thickness(3, 0)
         };
         private readonly Label current = new()
@@ -294,6 +294,7 @@ internal sealed class MarksPage : ContentPage
             if (BindingContext is not MarksEntry entry) return;
             var show = ReaderPreferences.RoundSubjectAverages && entry.CanShowRoundedValue;
             rounded.IsVisible = show;
+            rounded.FontAttributes = entry.RoundedValue == "1" ? FontAttributes.Bold : FontAttributes.None;
             if (entry.CanShowRoundedValue && entry.Grades is { } grades)
                 rounded.SetAppThemeColor(Label.TextColorProperty,
                     GradeChartView.GradeColor(grades.Average.Band, false),

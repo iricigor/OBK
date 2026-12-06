@@ -322,6 +322,7 @@ public sealed class ReaderScopeTests
         vm.ShowMarksOverviewCommand.Execute(null);
         var marks = vm.Marks;
         Assert.True(vm.ShowingAllChildren);
+        Assert.True(marks.ShowChildOverviewTitles);
         var account = vm.Account;
         var unread = marks.NewCount;
         marks.Search = "2";
@@ -339,6 +340,8 @@ public sealed class ReaderScopeTests
         Assert.Equal("anna", marks.OverviewAccount!.Username);
         Assert.All(marks.OverviewSubjects, entry => Assert.Equal("anna", entry.Owner.Username));
         var annaCharts = Assert.Single(marks.OverviewCharts);
+        Assert.Equal(annaCharts.Title, marks.OverviewTitle);
+        Assert.False(marks.ShowChildOverviewTitles);
         Assert.Equal("anna", annaCharts.Owner.Username);
         Assert.All(annaCharts.Assessments, entry => Assert.Equal("anna", entry.Owner.Username));
         Assert.True(vm.ShowingAllChildren);
@@ -378,6 +381,7 @@ public sealed class ReaderScopeTests
         Assert.False(marks.HasSubject);
         Assert.Equal(9, marks.OverviewSubjects.Count);
         Assert.Equal(4, marks.OverviewCharts.Count);
+        Assert.True(marks.ShowChildOverviewTitles);
         Assert.Same(entries, marks.Entries);
         Assert.True(marks.ShowGraph);
         Assert.Equal(unread, marks.NewCount);
@@ -393,6 +397,8 @@ public sealed class ReaderScopeTests
         await vm.SelectAccountAsync(Child(vm, "anna"));
         await SettleAsync(vm);
         Assert.Null(marks.OverviewAccount);
+        Assert.Equal(Assert.Single(marks.OverviewCharts).Title, marks.OverviewTitle);
+        Assert.False(marks.ShowChildOverviewTitles);
         marks.IsRecent = true;
         marks.Search = "";
         marks.SelectedEntry = marks.Entries.First();

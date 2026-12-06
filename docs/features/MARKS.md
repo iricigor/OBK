@@ -114,11 +114,18 @@ In Semester-end estimate mode, eligible subject rows in Marks and child
 overviews show the rounded single-digit grade to the left of the original
 average. The rounded grade uses the same theme-aware colors as the chart bars,
 from green 1 to red 5, and is enlarged visually without changing row height;
+only rounded grade **1** is bold, while grades 2–5 use normal weight;
 the original average is
 smaller and uses muted theme text. For example, `2.80` appears as **3** `2.80`.
 Tooltips/accessibility descriptions identify both values as an estimate and
 the current average. Current mode, individual assessments, percentage subjects
 and unsupported/missing grades keep their original presentation.
+
+The Windows overview's top title names the child when showing a single child.
+It does not repeat that title or the reconstructed-average summary below the
+upper overall gauge. Period and History coverage share one row, with wrapping
+when necessary. Multi-child overviews retain child section headings, and
+history graphs and their information remain available.
 
 ## Grade estimation (#107)
 

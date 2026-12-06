@@ -151,7 +151,8 @@ public sealed class MarksViewModel : ObservableObject
     public IReadOnlyList<ChildMarksOverview> ChildOverviews { get; private set; } = [];
     public bool HasChildOverviews => ChildOverviews.Count > 0;
     public Login? OverviewAccount { get; private set; }
-    public string OverviewTitle => OverviewAccount is { } owner
+    private Login? OverviewTitleOwner => OverviewAccount ?? (catalog.Accounts.Count == 1 ? catalog.Accounts[0].Owner : null);
+    public string OverviewTitle => OverviewTitleOwner is { } owner
         ? Localized.Format(SharedStrings.MarksChildOverview, owner.ChildName ?? owner.SchoolName ?? owner.Username)
         : SharedStrings.MarksOverview;
     public IReadOnlyList<OverallGrade> OverviewOverall => OverviewAccount is { } owner
@@ -160,6 +161,7 @@ public sealed class MarksViewModel : ObservableObject
     private IReadOnlyList<ChildGradeCharts> childCharts = [];
     public IReadOnlyList<ChildGradeCharts> OverviewCharts => childCharts
         .Where(chart => OverviewAccount is null || Same(chart.Owner, OverviewAccount)).ToArray();
+    public bool ShowChildOverviewTitles => OverviewCharts.Count > 1;
     private string? overviewHoveredId;
     public string? OverviewHoveredId
     {
@@ -273,6 +275,7 @@ public sealed class MarksViewModel : ObservableObject
         Notify(nameof(OverviewOverall));
         Notify(nameof(OverviewSubjects));
         Notify(nameof(OverviewCharts));
+        Notify(nameof(ShowChildOverviewTitles));
     }
 
     public void ShowOverview(Login? owner = null)
