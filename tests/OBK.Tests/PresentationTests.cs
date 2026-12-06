@@ -1104,13 +1104,15 @@ public sealed class PresentationTests
                         foreach (var owner in compactScope)
                             store.SaveMarks(owner.Url, owner.Username, new(new MarksData
                             {
-                                Subjects = new[] { "English", "Mathematics" }.Select(subject => new SubjectMarks
+                                Subjects = Enumerable.Range(1, 5).Select(grade => new SubjectMarks
                                 {
-                                    Subject = new() { Id = subject, Name = subject }, AverageText = "2",
+                                    Subject = new() { Id = "grade-" + grade, Name = "Subject " + grade },
+                                    AverageText = grade.ToString(CultureInfo.InvariantCulture),
                                     Marks = [new()
                                     {
-                                        Id = "assessment", SubjectId = subject, Caption = "Fictional assessment",
-                                        MarkText = "2", Weight = 1, MarkDate = "2026-11-27T12:00:00Z", EditDate = "2026-11-27T12:00:00Z"
+                                        Id = "assessment", SubjectId = "grade-" + grade, Caption = "Fictional assessment",
+                                        MarkText = grade.ToString(CultureInfo.InvariantCulture), Weight = 1,
+                                        MarkDate = "2026-11-27T12:00:00Z", EditDate = "2026-11-27T12:00:00Z"
                                     }]
                                 }).ToList()
                             }, null));
@@ -1159,6 +1161,20 @@ public sealed class PresentationTests
                                 compactModel.RoundSubjectAverages = true;
                                 main.UpdateLayout();
                                 foreach (var (row, height) in relaxedRowHeights) Assert.Equal(height, row.ActualHeight);
+                                foreach (var grade in Enumerable.Range(1, 5))
+                                {
+                                    var entry = compactModel.Entries.First(entry => entry.RoundedValue == grade.ToString(CultureInfo.InvariantCulture));
+                                    marksList.ScrollIntoView(entry);
+                                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                    main.UpdateLayout();
+                                    var row = Assert.IsType<ListBoxItem>(marksList.ItemContainerGenerator.ContainerFromItem(entry));
+                                    var coloredGrade = Within<TextBlock>(row).Single(text => text.Name == "RoundedSubjectMark");
+                                    Assert.Equal(entry.RoundedValue, coloredGrade.Text);
+                                    Assert.Same(application.Resources["Grade" + grade], coloredGrade.Foreground);
+                                }
+                                marksList.ScrollIntoView(compactModel.Entries.First());
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                main.UpdateLayout();
                                 compactModel.RoundSubjectAverages = false;
                                 main.UpdateLayout();
                                 foreach (var (row, height) in relaxedRowHeights) Assert.Equal(height, row.ActualHeight);
@@ -1250,13 +1266,15 @@ public sealed class PresentationTests
                                 .Single(chart => chart.Mode == GradeChartMode.Timeline).Grades);
                             var averageSelectors = Within<CheckBox>(marksView)
                                 .Where(box => box.Name == "SemesterEndCheckBox").ToArray();
-                            Assert.Equal(2, averageSelectors.Length);
+                            Assert.Single(averageSelectors);
                             Assert.All(averageSelectors, box => Assert.False(box.IsChecked));
-                            var overviewSelector = Within<CheckBox>((ContentControl)marksView.FindName("OverviewAverageMode")).Single();
+                            Assert.DoesNotContain(Within<CheckBox>((Grid)marksView.FindName("OverviewPane")),
+                                box => box.Name == "SemesterEndCheckBox");
+                            var semesterEnd = averageSelectors.Single();
                             var rowHeights = RowContainers(marksList).ToDictionary(row => row, row => row.ActualHeight);
                             var overviewRows = Within<Button>((ScrollViewer)marksView.FindName("OverviewSubjectsScroll"))
                                 .ToDictionary(row => row, row => row.ActualHeight);
-                            overviewSelector.IsChecked = true;
+                            semesterEnd.IsChecked = true;
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             main.UpdateLayout();
                             Assert.True(marksVm.RoundSubjectAverages);
@@ -1278,6 +1296,7 @@ public sealed class PresentationTests
                                 var valuePair = (StackPanel)roundedValue.Parent;
                                 var currentValue = Within<TextBlock>(valuePair).Single(text => text.Name == "CurrentSubjectAverage");
                                 Assert.Equal(entry.RoundedValue, roundedValue.Text);
+                                Assert.Same(application.Resources["Grade" + entry.RoundedValue], roundedValue.Foreground);
                                 Assert.Equal(entry.Value, currentValue.Text);
                                 var scale = Assert.IsType<ScaleTransform>(roundedValue.RenderTransform);
                                 Assert.True(roundedValue.FontSize * scale.ScaleY > 1.5 * (double)application.Resources["ListSubjectSize"]);
@@ -1292,7 +1311,7 @@ public sealed class PresentationTests
                             Assert.Same(childChart.History, Assert.Single(marksVm.OverviewCharts).History);
                             Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
                             Assert.Equal("2", marksVm.Search);
-                            overviewSelector.IsChecked = false;
+                            semesterEnd.IsChecked = false;
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             main.UpdateLayout();
                             Assert.All(averageSelectors, box => Assert.False(box.IsChecked));

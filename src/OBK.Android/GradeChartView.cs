@@ -172,13 +172,16 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
         canvas.FillPath(path);
     }
 
+    internal static Color GradeColor(int grade, bool dark) =>
+        Color.FromArgb((dark ? DarkGrade : LightGrade)[Math.Clamp(grade - 1, 0, 4)]);
+
     private static Color Ink(ChartShape shape, bool dark)
     {
         var index = Math.Clamp(shape.Grade - 1, 0, 4);
         var surface = dark ? ReaderTheme.DarkRelatedSurface : ReaderTheme.RelatedSurface;
         var secondary = dark ? ReaderTheme.DarkMessageHeaderSecondary : ReaderTheme.MessageHeaderSecondary;
         var text = dark ? ReaderTheme.DarkForeground : ReaderTheme.Foreground;
-        Color grade = Color.FromArgb((dark ? DarkGrade : LightGrade)[index]);
+        var grade = GradeColor(shape.Grade, dark);
         return shape.Ink switch
         {
             ChartInk.Grade => grade,

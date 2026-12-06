@@ -272,8 +272,8 @@ Estimated bars, subject notices, assessment details and history information
 distinguish configured numeric estimates from school data.
 
 The saved `RoundSubjectAverages` boolean in Windows `appearance.json` and
-Android `round_subject_averages` preference defaults to false. Both Marks and
-child overview selectors use it for `GradeScale.Overall` only. False keeps
+Android `round_subject_averages` preference defaults to false. The Semester end
+checkbox uses it for `GradeScale.Overall` in Marks and child overviews only. False keeps
 the arithmetic mean of eligible subject averages; true maps each average
 through the half-down `GradeScale.Band` rule before taking the mean. Both
 modes retain equal subject weighting, separate accounts, existing eligibility
@@ -287,7 +287,9 @@ not an official final grade.
 it only with the Semester end checkbox checked, left of the smaller
 theme-muted original value. Render-only scaling enlarges the digit while
 retaining the current-value font's layout height so toggling does not resize
-the rows.
+the rows. Rounded digits reuse the same theme-aware grade palette as chart
+bars. Windows has one checkbox in the left Marks pane; its right overview
+follows the saved mode without another control.
 The source `Value` remains unchanged. Assessment rows and ineligible subjects
 never acquire a rounded value; accessible descriptions identify both values.
 

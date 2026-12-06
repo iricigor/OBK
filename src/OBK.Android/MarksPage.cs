@@ -294,6 +294,10 @@ internal sealed class MarksPage : ContentPage
             if (BindingContext is not MarksEntry entry) return;
             var show = ReaderPreferences.RoundSubjectAverages && entry.CanShowRoundedValue;
             rounded.IsVisible = show;
+            if (entry.CanShowRoundedValue && entry.Grades is { } grades)
+                rounded.SetAppThemeColor(Label.TextColorProperty,
+                    GradeChartView.GradeColor(grades.Average.Band, false),
+                    GradeChartView.GradeColor(grades.Average.Band, true));
             current.FontAttributes = show ? FontAttributes.None : FontAttributes.Bold;
             current.SetDynamicResource(Label.FontSizeProperty, show ? "ListDateSize" : "ListSubjectSize");
             if (show) ReaderTheme.Metadata(current);

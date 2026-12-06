@@ -18,6 +18,11 @@
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="1"><Setter Property="Foreground" Value="{DynamicResource Grade1}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="2"><Setter Property="Foreground" Value="{DynamicResource Grade2}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="3"><Setter Property="Foreground" Value="{DynamicResource Grade3}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="4"><Setter Property="Foreground" Value="{DynamicResource Grade4}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="5"><Setter Property="Foreground" Value="{DynamicResource Grade5}"/></DataTrigger>
                                 <MultiDataTrigger>
                                     <MultiDataTrigger.Conditions>
                                         <Condition Binding="{Binding CanShowRoundedValue}" Value="True"/>
@@ -378,7 +383,6 @@
                     <StackPanel Margin="24,24,24,0">
                         <TextBlock x:Name="OverviewHeading" Text="{Binding OverviewTitle}" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock Text="{x:Static shared:SharedStrings.MarksNoSelection}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,16"/>
-                        <ContentControl x:Name="OverviewAverageMode" Content="{Binding}" ContentTemplate="{StaticResource AverageModeControls}"/>
                         <ItemsControl ItemsSource="{Binding OverviewOverall}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
