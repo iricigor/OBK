@@ -28,6 +28,8 @@ public sealed record Mark
     [JsonIgnore] public DateTimeOffset Date => ParseDate(MarkDate);
     [JsonIgnore] public DateTimeOffset Edited => ParseDate(EditDate);
     [JsonIgnore] public string Key => $"{SubjectId.Length}:{SubjectId}{Id}";
+    [JsonIgnore] public string DisplayText => MarkText.Contains('%') ? MarkText :
+        IsPoints && !string.IsNullOrWhiteSpace(PointsText) ? PointsText : MarkText;
 
     // Server unread/confirmation flags must not create local "changed" assessments.
     [JsonIgnore] public string Version => Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new

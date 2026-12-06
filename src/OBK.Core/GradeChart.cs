@@ -290,7 +290,7 @@ public static class GradeChart
                 ? Label(centers[index], baseline - barHeight + 1, weightText, ChartAlign.Center,
                     known ? ChartInk.OnGrade : ChartInk.Secondary, 10) with { Grade = item.Band, Bold = true }
                 : Label(centers[index], baseline - barHeight - 14, weightText, ChartAlign.Center, ChartInk.Secondary, 10));
-            var text = mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.PointsText : mark.MarkText.Trim();
+            var text = mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.DisplayText : mark.DisplayText.Trim();
             shapes.Add(Label(centers[index], baseline + 2, text + (item.Estimated ? "*" : ""), ChartAlign.Center,
                 item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Band, Bold = true });
         }

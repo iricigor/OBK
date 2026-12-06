@@ -28,6 +28,21 @@ public sealed class GradeChartTests
     };
 
     [Fact]
+    public void TimelineUsesSchoolPercentageLabelsWithoutChangingPointsRatios()
+    {
+        var percent = Mark("percent", "73%", null, 2, points: true) with { PointsText = "100", MaxPoints = 100 };
+        var points = Mark("points", "85", null, 3, points: true) with { PointsText = "85/100", MaxPoints = 100 };
+        var subject = Subject("2,00", percent, points, Mark("grade", "2", 1, 4));
+        var layout = GradeChart.Timeline(GradeScale.For(subject)!, 600);
+
+        Assert.Contains(layout.Shapes, shape => shape.Text == "73%");
+        Assert.Contains(layout.Shapes, shape => shape.Text == "85/100");
+        Assert.DoesNotContain(layout.Shapes, shape => shape.Text == "100");
+        Assert.Equal("100", percent.PointsText);
+        Assert.Equal("2,00", subject.AverageText);
+    }
+
+    [Fact]
     public void ChildHistoryWeightsSubjectsEquallyAndJoinsOnFirstAssessmentWithOnePointPerCalendarDay()
     {
         var charts = ChildCharts(
