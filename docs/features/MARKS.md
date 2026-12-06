@@ -88,10 +88,10 @@ without relying on color.
 
 ## Overall average modes (#158)
 
-Use **Overall average** beside the overall results in Marks or a child overview
-on Windows and Android to choose **Current average** (the default) or
-**Semester-end estimate**. The choice is saved per device and shared by all
-children and both screens.
+Use the **Semester end** checkbox beside the overall results in Marks or a
+child overview on Windows and Android. Unchecked (the default) shows
+**Current average**; checked shows **Semester-end estimate**. The choice is
+saved per device and shared by all children and both screens.
 
 Current average takes the unweighted mean of eligible subject averages.
 Semester-end estimate first rounds each subject average to a whole grade, then
@@ -108,7 +108,8 @@ Subject averages, percentages, child separation and history remain unchanged.
 
 In Semester-end estimate mode, eligible subject rows in Marks and child
 overviews show the rounded single-digit grade to the left of the original
-average. The rounded grade is slightly larger; the original average is
+average. The rounded grade is enlarged visually without changing row height;
+the original average is
 smaller and uses muted theme text. For example, `2.80` appears as **3** `2.80`.
 Tooltips/accessibility descriptions identify both values as an estimate and
 the current average. Current mode, individual assessments, percentage subjects

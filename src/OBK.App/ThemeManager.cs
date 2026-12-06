@@ -220,7 +220,6 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         var resources = Application.Current.Resources;
         double Size(double medium) => Math.Round(medium * factor * 2) / 2;
         resources["ListSubjectSize"] = Size(13);
-        resources["RoundedSubjectSize"] = Size(15);
         resources["ListSenderSize"] = Size(12);
         resources["ListDateSize"] = Size(11.5);
         resources["ReaderSubjectSize"] = Size(18);

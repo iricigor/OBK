@@ -606,4 +606,5 @@
   <data name="MarksOverallMode" xml:space="preserve"><value>{0} (berechnet): {1}</value></data>
   <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (berechnet): {2}</value></data>
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Geschätzte Halbjahresnote {0}; aktueller Durchschnitt {1}. Keine offizielle Abschlussnote.</value></data>
+  <data name="MarksSemesterEnd" xml:space="preserve"><value>Halbjahresende</value></data>
 </root>

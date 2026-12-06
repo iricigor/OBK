@@ -284,7 +284,10 @@ not an official final grade.
 
 `MarksEntry.RoundedValue` uses the same eligible subject average and
 `GradeScale.Band` rule for the subject-row estimate. The native row views show
-it only in semester-end mode, left of the smaller theme-muted original value.
+it only with the Semester end checkbox checked, left of the smaller
+theme-muted original value. Render-only scaling enlarges the digit while
+retaining the current-value font's layout height so toggling does not resize
+the rows.
 The source `Value` remains unchanged. Assessment rows and ineligible subjects
 never acquire a rounded value; accessible descriptions identify both values.
 

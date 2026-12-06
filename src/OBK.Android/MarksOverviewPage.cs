@@ -100,7 +100,7 @@ internal sealed class MarksOverviewPage : ContentPage
                     Text = entry.Title + "  ·  " + entry.Value, MinimumHeightRequest = 48,
                     LineBreakMode = LineBreakMode.WordWrap
                 });
-                var values = new MarksPage.SubjectValue { BindingContext = entry };
+                var values = new MarksPage.SubjectValue { BindingContext = entry, WidthRequest = 90 };
                 var content = new Grid
                 {
                     ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)],
@@ -115,8 +115,10 @@ internal sealed class MarksOverviewPage : ContentPage
                 void UpdateRow()
                 {
                     var show = ReaderPreferences.RoundSubjectAverages && entry.CanShowRoundedValue;
-                    button.Text = show ? "" : entry.Title + "  ·  " + entry.Value;
-                    content.IsVisible = show;
+                    button.SetAppThemeColor(Button.TextColorProperty,
+                        show ? Colors.Transparent : ReaderTheme.Accent,
+                        show ? Colors.Transparent : ReaderTheme.DarkAccent);
+                    content.Opacity = show ? 1 : 0;
                     values.Update();
                     SemanticProperties.SetDescription(button, show ? entry.RoundedAccessibleName : entry.AccessibleName);
                 }

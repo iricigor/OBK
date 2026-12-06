@@ -1155,6 +1155,13 @@ public sealed class PresentationTests
                                     lastGauge.TranslatePoint(new Point(0, lastGauge.ActualHeight), compactPage).Y, 0, 16);
                                 Assert.True(marksList.ActualHeight >= 4 * compactFirstRow.ActualHeight,
                                     $"List height {marksList.ActualHeight}, row height {compactFirstRow.ActualHeight}, summaries height {links.ActualHeight}.");
+                                var relaxedRowHeights = RowContainers(marksList).ToDictionary(row => row, row => row.ActualHeight);
+                                compactModel.RoundSubjectAverages = true;
+                                main.UpdateLayout();
+                                foreach (var (row, height) in relaxedRowHeights) Assert.Equal(height, row.ActualHeight);
+                                compactModel.RoundSubjectAverages = false;
+                                main.UpdateLayout();
+                                foreach (var (row, height) in relaxedRowHeights) Assert.Equal(height, row.ActualHeight);
                                 compactModel.Status = "Fictional refresh status";
                                 main.UpdateLayout();
                                 Assert.True(status.IsVisible);
@@ -1241,14 +1248,21 @@ public sealed class PresentationTests
                             Assert.Same(childChart.History, overviewGraph.History);
                             Assert.Same(childChart.Bars, Within<GradeChartView>(overviewCharts)
                                 .Single(chart => chart.Mode == GradeChartMode.Timeline).Grades);
-                            var averageSelectors = Within<ComboBox>(marksView)
-                                .Where(box => box.Name == "AverageModeBox").ToArray();
+                            var averageSelectors = Within<CheckBox>(marksView)
+                                .Where(box => box.Name == "SemesterEndCheckBox").ToArray();
                             Assert.Equal(2, averageSelectors.Length);
-                            var overviewSelector = Within<ComboBox>((ContentControl)marksView.FindName("OverviewAverageMode")).Single();
-                            overviewSelector.SelectedValue = true;
+                            Assert.All(averageSelectors, box => Assert.False(box.IsChecked));
+                            var overviewSelector = Within<CheckBox>((ContentControl)marksView.FindName("OverviewAverageMode")).Single();
+                            var rowHeights = RowContainers(marksList).ToDictionary(row => row, row => row.ActualHeight);
+                            var overviewRows = Within<Button>((ScrollViewer)marksView.FindName("OverviewSubjectsScroll"))
+                                .ToDictionary(row => row, row => row.ActualHeight);
+                            overviewSelector.IsChecked = true;
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
                             Assert.True(marksVm.RoundSubjectAverages);
-                            Assert.All(averageSelectors, box => Assert.Equal(true, box.SelectedValue));
+                            Assert.All(averageSelectors, box => Assert.True(box.IsChecked));
+                            foreach (var (row, height) in rowHeights) Assert.Equal(height, row.ActualHeight);
+                            foreach (var (row, height) in overviewRows) Assert.Equal(height, row.ActualHeight);
                             Assert.All(marksVm.OverviewOverall.Where(grade => grade.Average is not null),
                                 grade => Assert.True(grade.SemesterEndEstimate));
                             Assert.True(main.ViewModel.Theme.RoundSubjectAverages);
@@ -1265,7 +1279,8 @@ public sealed class PresentationTests
                                 var currentValue = Within<TextBlock>(valuePair).Single(text => text.Name == "CurrentSubjectAverage");
                                 Assert.Equal(entry.RoundedValue, roundedValue.Text);
                                 Assert.Equal(entry.Value, currentValue.Text);
-                                Assert.True(roundedValue.FontSize > (double)application.Resources["ListSubjectSize"]);
+                                var scale = Assert.IsType<ScaleTransform>(roundedValue.RenderTransform);
+                                Assert.True(roundedValue.FontSize * scale.ScaleY > 1.5 * (double)application.Resources["ListSubjectSize"]);
                                 Assert.True(currentValue.FontSize < (double)application.Resources["ListSubjectSize"]);
                                 Assert.Equal(application.Resources["TextSecondary"], currentValue.Foreground);
                                 Assert.True(roundedValue.TranslatePoint(new Point(), valuePair).X <
@@ -1277,9 +1292,12 @@ public sealed class PresentationTests
                             Assert.Same(childChart.History, Assert.Single(marksVm.OverviewCharts).History);
                             Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
                             Assert.Equal("2", marksVm.Search);
-                            overviewSelector.SelectedValue = false;
+                            overviewSelector.IsChecked = false;
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                            Assert.All(averageSelectors, box => Assert.Equal(false, box.SelectedValue));
+                            main.UpdateLayout();
+                            Assert.All(averageSelectors, box => Assert.False(box.IsChecked));
+                            foreach (var (row, height) in rowHeights) Assert.Equal(height, row.ActualHeight);
+                            foreach (var (row, height) in overviewRows) Assert.Equal(height, row.ActualHeight);
                             Assert.All(rowValues, text => Assert.Equal(Visibility.Collapsed, text.Visibility));
                             var overviewScroll = (ScrollViewer)marksView.FindName("OverviewSubjectsScroll");
                             Assert.DoesNotContain(overviewGraph, Within<GradeChartView>(overviewScroll));

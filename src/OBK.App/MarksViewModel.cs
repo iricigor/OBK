@@ -73,11 +73,6 @@ public sealed class MarksViewModel : ObservableObject
         new(MarksSort.Subject, SharedStrings.MarksSubject),
         new(MarksSort.Title, SharedStrings.MarksAssessmentTitle)
     ];
-    public IReadOnlyList<DisplayOption<bool>> AverageOptions { get; } =
-    [
-        new(false, SharedStrings.MarksCurrentAverage),
-        new(true, SharedStrings.MarksSemesterEndEstimate)
-    ];
     public bool RoundSubjectAverages
     {
         get => roundSubjectAverages;

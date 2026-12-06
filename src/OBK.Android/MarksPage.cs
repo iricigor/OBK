@@ -267,7 +267,8 @@ internal sealed class MarksPage : ContentPage
     {
         private readonly Label rounded = new()
         {
-            FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center
+            FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center,
+            Scale = 1.6, Margin = new Thickness(3, 0)
         };
         private readonly Label current = new()
         {
@@ -280,7 +281,7 @@ internal sealed class MarksPage : ContentPage
             Spacing = 8;
             HorizontalOptions = LayoutOptions.End;
             MaximumWidthRequest = 90;
-            rounded.SetDynamicResource(Label.FontSizeProperty, "RoundedSubjectSize");
+            rounded.SetDynamicResource(Label.FontSizeProperty, "ListSubjectSize");
             rounded.SetBinding(Label.TextProperty, nameof(MarksEntry.RoundedValue));
             current.SetBinding(Label.TextProperty, nameof(MarksEntry.Value));
             Children.Add(rounded);
@@ -303,20 +304,22 @@ internal sealed class MarksPage : ContentPage
 
     internal static View CreateAverageSelector(ContentPage owner, Action changed)
     {
-        var picker = new Picker
+        var checkbox = new CheckBox
         {
-            Title = SharedStrings.MarksAverageMode,
-            ItemsSource = new[] { SharedStrings.MarksCurrentAverage, SharedStrings.MarksSemesterEndEstimate },
-            SelectedIndex = ReaderPreferences.RoundSubjectAverages ? 1 : 0
+            IsChecked = ReaderPreferences.RoundSubjectAverages,
+            MinimumHeightRequest = 48, MinimumWidthRequest = 48
         };
-        SemanticProperties.SetDescription(picker, SharedStrings.MarksAverageMode);
-        SemanticProperties.SetHint(picker, SharedStrings.MarksAverageHelp);
-        picker.SelectedIndexChanged += async (_, _) =>
+        SemanticProperties.SetDescription(checkbox, SharedStrings.MarksSemesterEnd);
+        SemanticProperties.SetHint(checkbox, SharedStrings.MarksAverageHelp);
+        var label = new Label { Text = SharedStrings.MarksSemesterEnd, VerticalOptions = LayoutOptions.Center };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => checkbox.IsChecked = !checkbox.IsChecked;
+        label.GestureRecognizers.Add(tap);
+        checkbox.CheckedChanged += async (_, args) =>
         {
-            if (picker.SelectedIndex < 0) return;
             try
             {
-                ReaderPreferences.RoundSubjectAverages = picker.SelectedIndex == 1;
+                ReaderPreferences.RoundSubjectAverages = args.Value;
                 changed();
             }
             catch (ObkException error)
@@ -329,7 +332,7 @@ internal sealed class MarksPage : ContentPage
             Spacing = 4,
             Children =
             {
-                picker,
+                new HorizontalStackLayout { Spacing = 4, Children = { checkbox, label } },
                 ReaderTheme.Metadata(new Label
                 {
                     Text = SharedStrings.MarksAverageHelp, FontSize = 11, LineBreakMode = LineBreakMode.WordWrap

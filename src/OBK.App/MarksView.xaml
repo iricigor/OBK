@@ -11,7 +11,9 @@
         <DataTemplate x:Key="SubjectRowValue">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="RoundedSubjectMark" Text="{Binding RoundedValue}" FontWeight="SemiBold"
-                           FontSize="{DynamicResource RoundedSubjectSize}" ToolTip="{Binding RoundedValueHint}">
+                           Margin="3,0,3,0" RenderTransformOrigin="0.5,0.5" ToolTip="{Binding RoundedValueHint}">
+                    <!-- Visual enlargement must not change the row's measured height. -->
+                    <TextBlock.RenderTransform><ScaleTransform ScaleX="1.6" ScaleY="1.6"/></TextBlock.RenderTransform>
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -47,10 +49,10 @@
         </DataTemplate>
         <DataTemplate x:Key="AverageModeControls">
             <StackPanel>
-                <ComboBox x:Name="AverageModeBox" ItemsSource="{Binding AverageOptions}"
-                          SelectedValuePath="Value" SelectedValue="{Binding RoundSubjectAverages, Mode=TwoWay}"
-                          FontSize="12"
-                          AutomationProperties.Name="{x:Static shared:SharedStrings.MarksAverageMode}"
+                <CheckBox x:Name="SemesterEndCheckBox" Content="{x:Static shared:SharedStrings.MarksSemesterEnd}"
+                          IsChecked="{Binding RoundSubjectAverages, Mode=TwoWay}" FontSize="12"
+                          VerticalAlignment="Center"
+                          AutomationProperties.Name="{x:Static shared:SharedStrings.MarksSemesterEnd}"
                           AutomationProperties.HelpText="{x:Static shared:SharedStrings.MarksAverageHelp}"
                           ToolTip="{x:Static shared:SharedStrings.MarksAverageHelp}"/>
             </StackPanel>
@@ -186,12 +188,13 @@
                         </Button>
                     </Grid>
                     <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="160"/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel x:Name="MarksTabs" Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksSubjects}" IsChecked="{Binding IsSubjects}" Margin="0,0,18,0" Style="{StaticResource MarksTab}"/>
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksRecent}" IsChecked="{Binding IsRecent}" Style="{StaticResource MarksTab}"/>
                     </StackPanel>
                     <ContentControl x:Name="ListAverageMode" Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource AverageModeControls}"
+                                    Margin="8,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding HasOverall, Converter={StaticResource VisibleIf}}"/>
                     </Grid>
                     <Grid Margin="0,8,0,0" Visibility="{Binding IsRecent, Converter={StaticResource VisibleIf}}">
