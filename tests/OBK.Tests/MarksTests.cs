@@ -55,6 +55,34 @@ public sealed class MarksTests : IDisposable
     };
 
     [Theory]
+    [InlineData("73%", "100", true, "73%")]
+    [InlineData("84,5 %", "100", true, "84,5 %")]
+    [InlineData("85", "85/100", true, "85/100")]
+    [InlineData("45", "45", true, "45")]
+    [InlineData("73%", "", true, "73%")]
+    [InlineData("45", null, true, "45")]
+    [InlineData("45", "  ", true, "45")]
+    [InlineData("2", "100", false, "2")]
+    public void AssessmentDisplayPreservesSchoolPercentagesAndGenuinePoints(
+        string markText, string? pointsText, bool isPoints, string expected)
+    {
+        var mark = Mark(grade: markText) with { IsPoints = isPoints, PointsText = pointsText, MaxPoints = 100 };
+        var subject = Data(mark).Subjects[0] with { AverageText = "92,00 %" };
+        var archive = new MarksArchive
+        {
+            Data = new() { Subjects = [subject] }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var original = JsonSerializer.Serialize(archive);
+        var entry = new MarksEntry(new(Url, "child"), subject, archive, mark);
+
+        Assert.Equal(expected, entry.Value);
+        Assert.Equal(expected, entry.ValueHint);
+        Assert.Contains(expected, entry.AccessibleName);
+        Assert.Equal("92,00 %", (entry with { Assessment = null }).Value);
+        Assert.Equal(original, JsonSerializer.Serialize(archive));
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]

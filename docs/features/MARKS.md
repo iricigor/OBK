@@ -17,6 +17,11 @@ Subject averages and textual grades come from the school API. Points-based
 assessments remain distinct, and a missing weight is not replaced with an
 invented value. Teacher IDs are not presented as verified teacher names.
 
+When an assessment's school-supplied mark text explicitly contains `%`, that
+percentage takes precedence over its points metadata in assessment lists and
+chart labels. Genuine points scores and ratios such as `85/100` retain their
+points display; this presentation rule does not change subject averages.
+
 New or changed assessments are detected locally after an initial baseline.
 Opening assessment details acknowledges that version locally, without writing
 confirmation or read state to the school.

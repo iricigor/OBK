@@ -19,7 +19,7 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
         Assessment is null ? Subject.Subject.Name : SharedStrings.MarksAssessment;
     public string Subtitle => Assessment is null ? OwnerLabel : OwnerLabel + " · " + Subject.Subject.Name;
     public string Value => Assessment is { } mark
-        ? mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.PointsText : mark.MarkText
+        ? mark.DisplayText
         : GradeScale.HasSchoolAverage(Subject.AverageText) ? Subject.AverageText!.Trim() :
             Grades?.Average is { Calculated: true } calculated ? calculated.DisplayText :
             Percent is { Calculated: true } percent ? percent.DisplayText :
