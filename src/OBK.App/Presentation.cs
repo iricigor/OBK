@@ -80,6 +80,16 @@ public sealed class SameTextConverter : IMultiValueConverter
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+public sealed class MarksRowNameConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+        values.Length == 2 && values[0] is MarksEntry entry
+            ? values[1] is true ? entry.RoundedAccessibleName : entry.AccessibleName
+            : DependencyProperty.UnsetValue;
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 public static class Palette
 {
     public const int PairCount = AvatarPresentation.PaletteCount;

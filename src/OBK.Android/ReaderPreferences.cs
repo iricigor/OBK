@@ -14,6 +14,7 @@ internal static class ReaderPreferences
     private const string SortPreference = "reader_sort";
     private const string MarksSortPreference = "marks_sort";
     private const string MarksGroupingPreference = "marks_grouping";
+    private const string RoundSubjectAveragesPreference = "round_subject_averages";
     private const string AllChildrenPreference = "reader_all_children";
     private const string AlwaysRefreshAllChildrenPreference = "always_refresh_all_children";
     private const string ScheduledChecksPreference = "scheduled_checks";
@@ -78,6 +79,11 @@ internal static class ReaderPreferences
     {
         get => Preferences.Default.Get(AllChildrenPreference, true);
         set => Preferences.Default.Set(AllChildrenPreference, value);
+    }
+    internal static bool RoundSubjectAverages
+    {
+        get => Preferences.Default.Get(RoundSubjectAveragesPreference, false);
+        set => Preferences.Default.Set(RoundSubjectAveragesPreference, value);
     }
     internal static MarksSort MarksSort
     {

@@ -37,6 +37,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     public GradeEstimationSettings GradeEstimation { get; private set; } = new();
     public MarksSort MarksSort { get; private set; } = MarksSort.Date;
     public MarksGrouping MarksGrouping { get; private set; } = MarksGrouping.None;
+    public bool RoundSubjectAverages { get; private set; }
     public bool MessageTranslationEnabled => messageTranslationEnabled;
     public bool TranslationAvailable => MessageTranslation.IsAvailable(messageTranslationEnabled, LanguageSettings.Code);
     public bool TranslationSettingVisible => MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
@@ -63,6 +64,8 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
             throw new ObkException(AppStrings.ThemeErrorInvalid);
         MarksSort = loaded.MarksSort;
         MarksGrouping = loaded.MarksGrouping;
+        RoundSubjectAverages = loaded.RoundSubjectAverages;
+        Notify(nameof(RoundSubjectAverages));
         GradeEstimation = loaded.GradeEstimation ?? new();
         Notify(nameof(GradeEstimation));
         ApplyScale(loaded.ReadingSize is "Small" or "Large" ? loaded.ReadingSize : "Medium");
@@ -125,7 +128,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         try
         {
             var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren,
-                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled, MarksSort, MarksGrouping);
+                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled, MarksSort, MarksGrouping, RoundSubjectAverages);
             await Task.Run(() =>
             {
                 var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -187,6 +190,14 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         await SaveAsync();
     }
 
+    public async Task SetRoundSubjectAveragesAsync(bool selected)
+    {
+        if (RoundSubjectAverages == selected) return;
+        RoundSubjectAverages = selected;
+        Notify(nameof(RoundSubjectAverages));
+        await SaveAsync();
+    }
+
     public void Apply(string selected)
     {
         if (selected is not ("Light" or "Dark")) throw new ObkException(AppStrings.ThemeErrorChoose);
@@ -242,5 +253,6 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     private sealed record ThemeSettings(string Theme, string? ReadingSize = null, string? ListDensity = null,
         bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0,
         GradeEstimationSettings? GradeEstimation = null, bool MessageTranslationEnabled = true,
-        MarksSort MarksSort = MarksSort.Date, MarksGrouping MarksGrouping = MarksGrouping.None);
+        MarksSort MarksSort = MarksSort.Date, MarksGrouping MarksGrouping = MarksGrouping.None,
+        bool RoundSubjectAverages = false);
 }

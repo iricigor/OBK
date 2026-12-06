@@ -271,6 +271,37 @@ target line and carry an asterisk in its explanation.
 Estimated bars, subject notices, assessment details and history information
 distinguish configured numeric estimates from school data.
 
+The saved `RoundSubjectAverages` boolean in Windows `appearance.json` and
+Android `round_subject_averages` preference defaults to false. The Semester end
+checkbox uses it for `GradeScale.Overall` in Marks and child overviews only. False keeps
+the arithmetic mean of eligible subject averages; true maps each average
+through the half-down `GradeScale.Band` rule before taking the mean. Both
+modes retain equal subject weighting, separate accounts, existing eligibility
+and two-decimal result rounding. Percentage results and reconstructed history
+do not use this preference. Switching recomputes summaries from loaded data
+without a network request. The UI calls true mode Semester-end estimate,
+not an official final grade.
+
+`MarksEntry.RoundedValue` uses the same eligible subject average and
+`GradeScale.Band` rule for the subject-row estimate. The native row views show
+it only with the Semester end checkbox checked, left of the smaller
+theme-muted original value. Render-only scaling enlarges the digit while
+retaining the current-value font's layout height so toggling does not resize
+the rows. Rounded digits reuse the same theme-aware grade palette as chart
+bars. Windows has one checkbox in the left Marks pane; its right overview
+follows the saved mode without another control.
+
+Only rounded grade 1 uses bold weight; grades 2–5 retain normal weight.
+For a single-child Windows overview, `MarksViewModel.OverviewTitle` names the
+child even without an explicitly opened child overview. The redundant section
+title, reconstructed-average header line and Period dates are omitted.
+History coverage reports subjects used out of all subjects, plus assessments
+skipped within the used subjects. The school-provided period remains in cached
+metadata and detailed history information. Multiple-child overviews keep their
+section titles. This changes presentation only, not history or average data.
+The source `Value` remains unchanged. Assessment rows and ineligible subjects
+never acquire a rounded value; accessible descriptions identify both values.
+
 ## School directory maintenance
 
 `data\schools.json.gz` is a gzip-compressed UTF-8 JSON snapshot of the public

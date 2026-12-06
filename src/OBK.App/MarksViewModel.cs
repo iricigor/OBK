@@ -33,6 +33,7 @@ public sealed class MarksViewModel : ObservableObject
     private bool busy;
     private SubjectChartMode chart;
     private bool detailOutsideList;
+    private bool roundSubjectAverages;
 
     public MarksViewModel(LocalStore store, Action<string> reportError, Func<Task> refresh, Func<bool> available,
         Func<GradeEstimationSettings>? estimation = null, ThemeManager? preferences = null)
@@ -43,6 +44,7 @@ public sealed class MarksViewModel : ObservableObject
         this.preferences = preferences;
         sort = preferences?.MarksSort ?? MarksSort.Date;
         grouping = preferences?.MarksGrouping ?? MarksGrouping.None;
+        roundSubjectAverages = preferences?.RoundSubjectAverages ?? false;
         ClearSearchCommand = new RelayCommand(_ => Search = "");
         RefreshCommand = new AsyncCommand(_ => refresh(), reportError, _ => available());
         OpenEntryCommand = new AsyncCommand(p => p is MarksEntry entry ? OpenAsync(entry) : Task.CompletedTask,
@@ -71,6 +73,34 @@ public sealed class MarksViewModel : ObservableObject
         new(MarksSort.Subject, SharedStrings.MarksSubject),
         new(MarksSort.Title, SharedStrings.MarksAssessmentTitle)
     ];
+    public bool RoundSubjectAverages
+    {
+        get => roundSubjectAverages;
+        set
+        {
+            if (!ApplyAverageMode(value)) return;
+            SaveAverageMode(value);
+        }
+    }
+    public void UpdateAverageMode()
+    {
+        if (preferences is not null) ApplyAverageMode(preferences.RoundSubjectAverages);
+    }
+    private bool ApplyAverageMode(bool selected)
+    {
+        if (!Set(ref roundSubjectAverages, selected, nameof(RoundSubjectAverages))) return false;
+        Overall = GradeScale.Overall(catalog, selected);
+        UpdateChildOveralls();
+        Notify(nameof(Overall));
+        Notify(nameof(HasOverall));
+        return true;
+    }
+    private async void SaveAverageMode(bool selected)
+    {
+        if (preferences is null) return;
+        try { await preferences.SetRoundSubjectAveragesAsync(selected); }
+        catch (ObkException error) { Status = error.Message; reportError(error.Message); }
+    }
     public IReadOnlyList<DisplayOption<MarksGrouping>> GroupOptions => new DisplayOption<MarksGrouping>[]
     {
         new(MarksGrouping.None, AppStrings.MainGroupOptionNone),
@@ -121,7 +151,8 @@ public sealed class MarksViewModel : ObservableObject
     public IReadOnlyList<ChildMarksOverview> ChildOverviews { get; private set; } = [];
     public bool HasChildOverviews => ChildOverviews.Count > 0;
     public Login? OverviewAccount { get; private set; }
-    public string OverviewTitle => OverviewAccount is { } owner
+    private Login? OverviewTitleOwner => OverviewAccount ?? (catalog.Accounts.Count == 1 ? catalog.Accounts[0].Owner : null);
+    public string OverviewTitle => OverviewTitleOwner is { } owner
         ? Localized.Format(SharedStrings.MarksChildOverview, owner.ChildName ?? owner.SchoolName ?? owner.Username)
         : SharedStrings.MarksOverview;
     public IReadOnlyList<OverallGrade> OverviewOverall => OverviewAccount is { } owner
@@ -130,6 +161,7 @@ public sealed class MarksViewModel : ObservableObject
     private IReadOnlyList<ChildGradeCharts> childCharts = [];
     public IReadOnlyList<ChildGradeCharts> OverviewCharts => childCharts
         .Where(chart => OverviewAccount is null || Same(chart.Owner, OverviewAccount)).ToArray();
+    public bool ShowChildOverviewTitles => OverviewCharts.Count > 1;
     private string? overviewHoveredId;
     public string? OverviewHoveredId
     {
@@ -189,7 +221,7 @@ public sealed class MarksViewModel : ObservableObject
             Notify(nameof(Grouping));
             var settings = estimation();
             catalog = await Task.Run(() => MarksCatalog.Read(store, scope, settings));
-            Overall = GradeScale.Overall(catalog);
+            Overall = GradeScale.Overall(catalog, RoundSubjectAverages);
             UpdateOverviews();
             Apply();
             Notify(nameof(Notice));
@@ -208,7 +240,7 @@ public sealed class MarksViewModel : ObservableObject
     public void UpdateEstimation()
     {
         catalog = new(catalog.Accounts, estimation());
-        Overall = GradeScale.Overall(catalog);
+        Overall = GradeScale.Overall(catalog, RoundSubjectAverages);
         UpdateOverviews();
         Apply();
         Notify(nameof(Overall));
@@ -221,8 +253,13 @@ public sealed class MarksViewModel : ObservableObject
     private void UpdateOverviews()
     {
         childCharts = catalog.Accounts.Select(account => new ChildGradeCharts(account, catalog.Estimation.Resolve(account.Owner))).ToArray();
+        UpdateChildOveralls();
+    }
+
+    private void UpdateChildOveralls()
+    {
         ChildOverviews = catalog.Accounts.Select(account => new ChildMarksOverview(account.Owner,
-            GradeScale.Overall(new MarksCatalog([account], catalog.Estimation)))).ToArray();
+            GradeScale.Overall(new MarksCatalog([account], catalog.Estimation), RoundSubjectAverages))).ToArray();
         if (OverviewAccount is { } owner)
             OverviewAccount = ChildOverviews.FirstOrDefault(child => Same(child.Owner, owner))?.Owner;
         UpdateOverviewContent();
@@ -238,6 +275,7 @@ public sealed class MarksViewModel : ObservableObject
         Notify(nameof(OverviewOverall));
         Notify(nameof(OverviewSubjects));
         Notify(nameof(OverviewCharts));
+        Notify(nameof(ShowChildOverviewTitles));
     }
 
     public void ShowOverview(Login? owner = null)

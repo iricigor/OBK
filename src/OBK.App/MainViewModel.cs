@@ -185,6 +185,11 @@ public sealed class MainViewModel : ObservableObject
     }
     private void GradeSettingsChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(ThemeManager.RoundSubjectAverages))
+        {
+            Marks.UpdateAverageMode();
+            return;
+        }
         if (args.PropertyName != nameof(ThemeManager.GradeEstimation)) return;
         NotifyGradeSettings();
         Marks.UpdateEstimation();

@@ -211,7 +211,18 @@ internal sealed class MarksPage : ContentPage
         scopeLabel.Text = SharedStrings.MarksCurrentPeriod;
         notice.Text = catalog.Notice;
         notice.IsVisible = notice.Text.Length > 0;
+        UpdateOverall();
+        ApplyList();
+        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } restoredRow)
+            Dispatcher.Dispatch(() => entries.ScrollTo(restoredRow, position: ScrollToPosition.Start, animate: false));
+    }
+
+    private void UpdateOverall()
+    {
+        var estimation = catalog.Estimation;
         overall.Children.Clear();
+        if (catalog.Accounts.Any(account => account.Archive is not null))
+            overall.Add(CreateAverageSelector(this, UpdateAverageMode));
         calculatedOverall = false;
         foreach (var marksAccount in catalog.Accounts)
         {
@@ -225,7 +236,7 @@ internal sealed class MarksPage : ContentPage
                 if (!Busy) await Navigation.PushAsync(new MarksOverviewPage(session, marksAccount.Owner));
             };
             overall.Add(link);
-            foreach (var grade in GradeScale.Overall(new MarksCatalog([marksAccount], estimation)))
+            foreach (var grade in GradeScale.Overall(new MarksCatalog([marksAccount], estimation), ReaderPreferences.RoundSubjectAverages))
             {
                 calculatedOverall |= grade.Average?.Calculated == true || grade.Percent?.Calculated == true;
                 var row = new VerticalStackLayout
@@ -241,9 +252,98 @@ internal sealed class MarksPage : ContentPage
                 overall.Add(row);
             }
         }
+    }
+
+    private void UpdateAverageMode()
+    {
+        var anchor = scrollAnchor;
+        UpdateOverall();
         ApplyList();
-        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } restoredRow)
-            Dispatcher.Dispatch(() => entries.ScrollTo(restoredRow, position: ScrollToPosition.Start, animate: false));
+        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } row)
+            Dispatcher.Dispatch(() => entries.ScrollTo(row, position: ScrollToPosition.Start, animate: false));
+    }
+
+    internal sealed class SubjectValue : HorizontalStackLayout
+    {
+        private readonly Label rounded = new()
+        {
+            FontAttributes = FontAttributes.None, VerticalOptions = LayoutOptions.Center,
+            Scale = 1.6, Margin = new Thickness(3, 0)
+        };
+        private readonly Label current = new()
+        {
+            FontAttributes = FontAttributes.Bold, MaxLines = 1,
+            LineBreakMode = LineBreakMode.TailTruncation, VerticalOptions = LayoutOptions.Center
+        };
+
+        internal SubjectValue()
+        {
+            Spacing = 8;
+            HorizontalOptions = LayoutOptions.End;
+            MaximumWidthRequest = 90;
+            rounded.SetDynamicResource(Label.FontSizeProperty, "ListSubjectSize");
+            rounded.SetBinding(Label.TextProperty, nameof(MarksEntry.RoundedValue));
+            current.SetBinding(Label.TextProperty, nameof(MarksEntry.Value));
+            Children.Add(rounded);
+            Children.Add(current);
+            BindingContextChanged += (_, _) => Update();
+        }
+
+        internal void Update()
+        {
+            if (BindingContext is not MarksEntry entry) return;
+            var show = ReaderPreferences.RoundSubjectAverages && entry.CanShowRoundedValue;
+            rounded.IsVisible = show;
+            rounded.FontAttributes = entry.RoundedValue == "1" ? FontAttributes.Bold : FontAttributes.None;
+            if (entry.CanShowRoundedValue && entry.Grades is { } grades)
+                rounded.SetAppThemeColor(Label.TextColorProperty,
+                    GradeChartView.GradeColor(grades.Average.Band, false),
+                    GradeChartView.GradeColor(grades.Average.Band, true));
+            current.FontAttributes = show ? FontAttributes.None : FontAttributes.Bold;
+            current.SetDynamicResource(Label.FontSizeProperty, show ? "ListDateSize" : "ListSubjectSize");
+            if (show) ReaderTheme.Metadata(current);
+            else current.SetAppThemeColor(Label.TextColorProperty, ReaderTheme.Foreground, ReaderTheme.DarkForeground);
+            SemanticProperties.SetDescription(this, show ? entry.RoundedValueHint : entry.ValueHint);
+        }
+    }
+
+    internal static View CreateAverageSelector(ContentPage owner, Action changed)
+    {
+        var checkbox = new CheckBox
+        {
+            IsChecked = ReaderPreferences.RoundSubjectAverages,
+            MinimumHeightRequest = 48, MinimumWidthRequest = 48
+        };
+        SemanticProperties.SetDescription(checkbox, SharedStrings.MarksSemesterEnd);
+        SemanticProperties.SetHint(checkbox, SharedStrings.MarksAverageHelp);
+        var label = new Label { Text = SharedStrings.MarksSemesterEnd, VerticalOptions = LayoutOptions.Center };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => checkbox.IsChecked = !checkbox.IsChecked;
+        label.GestureRecognizers.Add(tap);
+        checkbox.CheckedChanged += async (_, args) =>
+        {
+            try
+            {
+                ReaderPreferences.RoundSubjectAverages = args.Value;
+                changed();
+            }
+            catch (ObkException error)
+            {
+                await owner.DisplayAlertAsync(AppStrings.ReaderOperationFailedAlertTitle, error.Message, AppStrings.AlertOkButton);
+            }
+        };
+        return new VerticalStackLayout
+        {
+            Spacing = 4,
+            Children =
+            {
+                new HorizontalStackLayout { Spacing = 4, Children = { checkbox, label } },
+                ReaderTheme.Metadata(new Label
+                {
+                    Text = SharedStrings.MarksAverageHelp, FontSize = 11, LineBreakMode = LineBreakMode.WordWrap
+                })
+            }
+        };
     }
 
     private void UpdateChild()
@@ -449,9 +549,7 @@ internal sealed class MarksPage : ContentPage
         };
         fresh.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
         fresh.SetBinding(IsVisibleProperty, nameof(MarksEntry.IsNew));
-        var value = new Label { FontAttributes = FontAttributes.Bold, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation, HorizontalOptions = LayoutOptions.End, MaximumWidthRequest = 90 };
-        value.SetDynamicResource(Label.FontSizeProperty, "ListSubjectSize");
-        value.SetBinding(Label.TextProperty, nameof(MarksEntry.Value));
+        var value = new SubjectValue();
         var grid = new Grid
         {
             ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
@@ -484,8 +582,9 @@ internal sealed class MarksPage : ContentPage
             item.SetAppThemeColor(BackgroundColorProperty,
                 entry.IsAlternate ? ReaderTheme.AlternateSurface : ReaderTheme.Surface,
                 entry.IsAlternate ? ReaderTheme.DarkAlternateSurface : ReaderTheme.DarkSurface);
+            SemanticProperties.SetDescription(item, ReaderPreferences.RoundSubjectAverages
+                ? entry.RoundedAccessibleName : entry.AccessibleName);
         };
-        item.SetBinding(SemanticProperties.DescriptionProperty, nameof(MarksEntry.AccessibleName));
         return ReaderTheme.Apply(item);
     }
 

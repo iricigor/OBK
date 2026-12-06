@@ -594,9 +594,17 @@
   <data name="TranslationLongMessage" xml:space="preserve"><value>This message is too long for a prefilled browser link. Continuing copies the full subject and text to the clipboard and opens Google Translate without the text. Paste it there; if Google rejects its length, paste smaller sections yourself. Other apps may be able to read the clipboard.</value></data>
   <data name="TranslationErrorBrowser" xml:space="preserve"><value>Could not open Google Translate in your browser. Check that a browser is installed and try again.</value></data>
   <data name="TranslationErrorClipboard" xml:space="preserve"><value>Could not copy the message to the clipboard. Google Translate was not opened. Try again.</value></data>
-  <data name="MarksChildCoverage" xml:space="preserve"><value>History: included subjects: {0}; excluded: {1}; omitted assessments in included subjects: {2}.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Average history uses {0} of {1} subjects. Assessments skipped: {2}.</value><comment>{0} = subjects used; {1} = all subjects; {2} = skipped assessments within the subjects used.</comment></data>
   <data name="MarksChildCalculation" xml:space="preserve"><value>Calculated reconstruction: each subject has equal weight. Within each subject, assessment weights apply. A subject joins on its first eligible assessment date. Same-day assessments form one point. Exclusions and changing subject coverage can affect the line. This uses only the loaded current period, not historical school observations; edits, removals and late entries cannot be recovered. The endpoint may differ from the overall summary or school averages.</value></data>
   <data name="MarksChildIncompatible" xml:space="preserve"><value>Excluded: points, percentages or an incompatible grading scale.</value></data>
   <data name="MarksChildIncluded" xml:space="preserve"><value>Included in reconstructed history.</value></data>
   <data name="MarksChildHistoryValue" xml:space="preserve"><value>Reconstructed overall average: {0}</value></data>
+  <data name="MarksAverageMode" xml:space="preserve"><value>Overall average</value></data>
+  <data name="MarksCurrentAverage" xml:space="preserve"><value>Current average</value></data>
+  <data name="MarksSemesterEndEstimate" xml:space="preserve"><value>Semester-end estimate</value></data>
+  <data name="MarksAverageHelp" xml:space="preserve"><value>Current average uses subject averages directly. Semester-end estimate rounds each subject average to a whole grade first; .50 rounds down (1.50 → 1). Each subject counts equally. Uses the loaded current period; official teacher-assigned grades may differ.</value></data>
+  <data name="MarksOverallMode" xml:space="preserve"><value>{0} (calculated): {1}</value></data>
+  <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (calculated): {2}</value></data>
+  <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Estimated semester-end grade {0}; current average {1}. Not an official final grade.</value></data>
+  <data name="MarksSemesterEnd" xml:space="preserve"><value>Semester end</value></data>
 </root>

@@ -7,6 +7,65 @@
     xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
         <local:SameTextConverter x:Key="SameText"/>
+        <local:MarksRowNameConverter x:Key="MarksRowName"/>
+        <DataTemplate x:Key="SubjectRowValue">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="RoundedSubjectMark" Text="{Binding RoundedValue}"
+                           Margin="3,0,3,0" RenderTransformOrigin="0.5,0.5" ToolTip="{Binding RoundedValueHint}">
+                    <!-- Visual enlargement must not change the row's measured height. -->
+                    <TextBlock.RenderTransform><ScaleTransform ScaleX="1.6" ScaleY="1.6"/></TextBlock.RenderTransform>
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="1">
+                                    <Setter Property="Foreground" Value="{DynamicResource Grade1}"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="2"><Setter Property="Foreground" Value="{DynamicResource Grade2}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="3"><Setter Property="Foreground" Value="{DynamicResource Grade3}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="4"><Setter Property="Foreground" Value="{DynamicResource Grade4}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding RoundedValue}" Value="5"><Setter Property="Foreground" Value="{DynamicResource Grade5}"/></DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CanShowRoundedValue}" Value="True"/>
+                                        <Condition Binding="{Binding DataContext.RoundSubjectAverages, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock x:Name="CurrentSubjectAverage" Text="{Binding Value}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding ValueHint}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Visibility, ElementName=RoundedSubjectMark}" Value="Visible">
+                                    <Setter Property="FontSize" Value="{DynamicResource ListDateSize}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="Margin" Value="8,0,0,0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="AverageModeControls">
+            <StackPanel>
+                <CheckBox x:Name="SemesterEndCheckBox" Content="{x:Static shared:SharedStrings.MarksSemesterEnd}"
+                          IsChecked="{Binding RoundSubjectAverages, Mode=TwoWay}" FontSize="12"
+                          VerticalAlignment="Center"
+                          AutomationProperties.Name="{x:Static shared:SharedStrings.MarksSemesterEnd}"
+                          AutomationProperties.HelpText="{x:Static shared:SharedStrings.MarksAverageHelp}"
+                          ToolTip="{x:Static shared:SharedStrings.MarksAverageHelp}"/>
+            </StackPanel>
+        </DataTemplate>
         <Style x:Key="ChartToggle" TargetType="ToggleButton">
             <Setter Property="Background" Value="{DynamicResource Surface}"/>
             <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
@@ -137,10 +196,16 @@
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
                         </Button>
                     </Grid>
-                    <StackPanel x:Name="MarksTabs" Orientation="Horizontal" Margin="0,4,0,0">
+                    <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel x:Name="MarksTabs" Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksSubjects}" IsChecked="{Binding IsSubjects}" Margin="0,0,18,0" Style="{StaticResource MarksTab}"/>
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksRecent}" IsChecked="{Binding IsRecent}" Style="{StaticResource MarksTab}"/>
                     </StackPanel>
+                    <ContentControl x:Name="ListAverageMode" Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource AverageModeControls}"
+                                    Margin="8,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding HasOverall, Converter={StaticResource VisibleIf}}"/>
+                    </Grid>
                     <Grid Margin="0,8,0,0" Visibility="{Binding IsRecent, Converter={StaticResource VisibleIf}}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
                         <TextBlock Text="{x:Static loc:AppStrings.MainSortLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -258,7 +323,13 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Button Command="{Binding DataContext.OpenEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
-                                        Style="{StaticResource MarksRowButton}" AutomationProperties.Name="{Binding AccessibleName}">
+                                        Style="{StaticResource MarksRowButton}">
+                                    <AutomationProperties.Name>
+                                        <MultiBinding Converter="{StaticResource MarksRowName}">
+                                            <Binding/>
+                                            <Binding Path="DataContext.RoundSubjectAverages" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                        </MultiBinding>
+                                    </AutomationProperties.Name>
                                     <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1" Padding="{DynamicResource ListRowPadding}">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="12"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -288,8 +359,9 @@
                                                 <Style.Triggers><DataTrigger Binding="{Binding IsNew}" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers>
                                             </Style></TextBlock.Style>
                                         </TextBlock>
-                                        <TextBlock Grid.Column="3" Text="{Binding Value}" FontSize="{DynamicResource ListSubjectSize}" FontWeight="SemiBold" Margin="8,0,0,0"
-                                                   HorizontalAlignment="Right" MaxWidth="90" TextTrimming="CharacterEllipsis" ToolTip="{Binding ValueHint}"/>
+                                        <ContentControl Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource SubjectRowValue}"
+                                                        FontSize="{DynamicResource ListSubjectSize}" Margin="8,0,0,0"
+                                                        HorizontalAlignment="Right" MaxWidth="90" Focusable="False"/>
                                         <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RowSubtitle}" FontSize="{DynamicResource ListSenderSize}"
                                                    Foreground="{DynamicResource TextSecondary}" Margin="{DynamicResource ListLineGap}" TextTrimming="CharacterEllipsis" ToolTip="{Binding RowSubtitle}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding RowDetail}" FontSize="{DynamicResource ListDateSize}"
@@ -331,10 +403,10 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,0,0,16">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                        <TextBlock Text="{Binding Period}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"/>
-                                        <TextBlock Text="{Binding Coverage}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8"/>
-                                        <TextBlock Text="{Binding HistoryValueLabel}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="ChildOverviewTitle" Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4"
+                                                   Visibility="{Binding DataContext.ShowChildOverviewTitles, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleIf}}"/>
+                                        <TextBlock x:Name="OverviewCoverage" Text="{Binding Coverage}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,8"/>
                                         <Grid Height="{x:Static core:GradeChart.TimelineHeight}" Margin="0,0,0,8"
                                               Visibility="{Binding DataContext.ShowBars, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleIf}}">
                                             <local:GradeChartView Grades="{Binding Bars}" Mode="Timeline"
@@ -390,15 +462,22 @@
                                 <DataTemplate>
                                     <Button Style="{StaticResource SubtleButton}" HorizontalContentAlignment="Stretch" Padding="{DynamicResource AssessmentRowPadding}"
                                             Command="{Binding DataContext.OpenEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
+                                            CommandParameter="{Binding}">
+                                        <AutomationProperties.Name>
+                                            <MultiBinding Converter="{StaticResource MarksRowName}">
+                                                <Binding/>
+                                                <Binding Path="DataContext.RoundSubjectAverages" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                            </MultiBinding>
+                                        </AutomationProperties.Name>
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="72"/><ColumnDefinition Width="2*" MaxWidth="260"/></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="2*" MaxWidth="260"/></Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding RowSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding Value}" ToolTip="{Binding ValueHint}" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource SubjectRowValue}"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                                                            MinWidth="60" Focusable="False"/>
                                             <local:GradeChartView Grid.Column="2" Average="{Binding Grades.Average}" Percent="{Binding Percent}" Mode="CompactGauge"
                                                                   VerticalAlignment="Center"
                                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>

@@ -81,7 +81,8 @@ public sealed class GradeChartTests
         Assert.True(charts.History.Available);
         Assert.Equal(2, charts.History.OmittedCount);
         Assert.Equal(2.5m, Assert.Single(charts.History.Points).Average);
-        Assert.Contains("included subjects: 2; excluded: 4", charts.Coverage);
+        Assert.Equal("Average history uses 2 of 6 subjects. Assessments skipped: 2.", charts.Coverage);
+        Assert.Contains(charts.Period, charts.History.Explanation);
         Assert.Contains("no-average: " + OBK.Core.Localization.SharedStrings.MarksHistoryUnchecked, charts.Details);
         Assert.Contains("percentage:", charts.Details);
         Assert.Contains("mismatch:", charts.Details);
@@ -323,6 +324,108 @@ public sealed class GradeChartTests
         var dense = GradeChart.Place(many, 300, 3, 2);
         Assert.All(dense, x => Assert.InRange(x, 1.5, 298.5));
         Assert.All(dense.Zip(dense.Skip(1)), pair => Assert.True(pair.Second > pair.First));
+    }
+
+    [Theory]
+    [InlineData("1.50", 1)]
+    [InlineData("1.51", 2)]
+    [InlineData("2.50", 2)]
+    [InlineData("2.51", 3)]
+    [InlineData("3.50", 3)]
+    [InlineData("3.51", 4)]
+    [InlineData("4.50", 4)]
+    [InlineData("4.51", 5)]
+    public void SemesterEndRoundsEachSubjectHalfDown(string average, int expected)
+    {
+        var owner = new Login("https://school.example", "anna");
+        var archive = new MarksArchive
+        {
+            Data = new() { Subjects = [Subject(average, Mark("a", "1", 1, 2))] },
+            SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var catalog = new MarksCatalog([new(owner, archive, null)]);
+        var result = Assert.Single(GradeScale.Overall(catalog, roundSubjectAverages: true));
+        Assert.Equal(expected, result.Average!.Value);
+        Assert.True(result.SemesterEndEstimate);
+        Assert.False(result.Average.Calculated);
+    }
+
+    [Fact]
+    public void SemesterEndUsesSameEligibleSourcesPerChildWithoutChangingPercentages()
+    {
+        SubjectMarks Entry(string id, string average, params Mark[] marks) =>
+            Subject(average, marks) with { Subject = new() { Id = id, Name = id } };
+        MarksArchive Archive(params SubjectMarks[] subjects) => new()
+        {
+            Data = new() { Subjects = subjects.ToList() },
+            SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var first = Archive(
+            Entry("math", "1.42", Mark("a", "1", 1, 2)),
+            Entry("science", "2.18", Mark("b", "2", 10, 2)),
+            Entry("english", "1.20", Mark("c", "1", 1, 2)),
+            Entry("points", "80 %", Mark("p", "80", null, 2, points: true)),
+            Entry("missing", "-", Mark("u", "N", 1, 2)),
+            Entry("other-scale", "2", Mark("o", "6", 1, 2)));
+        var second = Archive(Entry("calculated", "", Mark("d", "3-", 1, 2)));
+        var catalog = new MarksCatalog([
+            new(new("https://school.example", "anna"), first, null),
+            new(new("https://school.example", "tom"), second, null),
+            new(new("https://school.example", "offline"), null, "offline")]);
+        var original = System.Text.Json.JsonSerializer.Serialize(first);
+        var current = GradeScale.Overall(catalog);
+        var rounded = GradeScale.Overall(catalog, roundSubjectAverages: true);
+        Assert.Equal([1.60m, 3.50m], current.Where(row => row.Average is not null).Select(row => row.Average!.Value));
+        Assert.Equal([1.33m, 3m], rounded.Where(row => row.Average is not null).Select(row => row.Average!.Value));
+        Assert.Equal(current.Single(row => row.Percent is not null), rounded.Single(row => row.Percent is not null));
+        Assert.All(rounded, row => Assert.True(row.ShowOwner));
+        Assert.True(rounded.Last().Average!.Calculated);
+        Assert.Contains(OBK.Core.Localization.SharedStrings.MarksSemesterEndEstimate, rounded[0].Text);
+        Assert.Contains(OBK.Core.Localization.SharedStrings.MarksCurrentAverage, current[0].Text);
+        Assert.Equal(original, System.Text.Json.JsonSerializer.Serialize(first));
+        var disabled = new MarksCatalog(catalog.Accounts,
+            new GradeEstimationSettings { Shared = GradeEstimation.Disabled });
+        Assert.Equal(2, GradeScale.Overall(disabled, roundSubjectAverages: true).Count);
+        Assert.Empty(GradeScale.Overall(new MarksCatalog([]), roundSubjectAverages: true));
+        Assert.Empty(GradeScale.Overall(new MarksCatalog([new(new("https://school.example", "empty"),
+            Archive(Entry("text", "-", Mark("x", "N", 1, 2))), null)]), roundSubjectAverages: true));
+    }
+
+    [Theory]
+    [InlineData("2.80", "3")]
+    [InlineData("1.50", "1")]
+    [InlineData("1.51", "2")]
+    public void RoundedSubjectPresentationKeepsOriginalAverageAndAssessmentValues(string average, string rounded)
+    {
+        var subject = Subject(average, Mark("a", "2", 1, 2));
+        var archive = new MarksArchive
+        {
+            Data = new() { Subjects = [subject] }, SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var entry = new MarksEntry(new("https://school.example", "anna"), subject, archive);
+        Assert.True(entry.CanShowRoundedValue);
+        Assert.Equal(rounded, entry.RoundedValue);
+        Assert.Equal(average, entry.Value);
+        Assert.Contains(average, entry.RoundedValueHint);
+        Assert.Contains(rounded, entry.RoundedValueHint);
+        Assert.Contains(entry.RoundedValueHint, entry.RoundedAccessibleName);
+        var assessment = Assert.Single(entry.Assessments);
+        Assert.False(assessment.CanShowRoundedValue);
+        Assert.Equal("", assessment.RoundedValue);
+        Assert.Equal("2", assessment.Value);
+        Assert.Equal(assessment.AccessibleName, assessment.RoundedAccessibleName);
+        foreach (var excluded in new[]
+        {
+            Subject("80 %", Mark("p", "80", null, 2, points: true)),
+            Subject("-", Mark("u", "N", 1, 2)),
+            Subject("2.80", Mark("o", "6", 1, 2))
+        })
+        {
+            var unsupported = entry with { Subject = excluded };
+            Assert.False(unsupported.CanShowRoundedValue);
+            Assert.Equal("", unsupported.RoundedValue);
+            Assert.Equal(unsupported.AccessibleName, unsupported.RoundedAccessibleName);
+        }
     }
 
     [Fact]

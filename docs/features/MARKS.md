@@ -91,6 +91,50 @@ colors. Color follows the average value, not elapsed time or the graph's
 visible axis range. Numeric labels and accessible summaries remain available
 without relying on color.
 
+## Overall average modes (#158)
+
+Use the **Semester end** checkbox beside the overall results in Marks.
+Android also has it on the separate child overview page. Unchecked (the default) shows
+**Current average**; checked shows **Semester-end estimate**. The choice is
+saved per device and shared by all children and both screens.
+
+On Windows, the checkbox appears only in the left Marks pane; the right
+overview follows it without a duplicate control. Android keeps a checkbox on
+each of its separate Marks and child overview pages.
+
+Current average takes the unweighted mean of eligible subject averages.
+Semester-end estimate first rounds each subject average to a whole grade, then
+takes the unweighted mean. Midpoints round toward the better grade:
+`1.50 → 1`, `1.51 → 2`, and likewise at `2.50`, `3.50` and `4.50`.
+For `1.42, 2.18, 1.20`, current mode gives `1.60`; semester-end mode uses
+`1, 2, 1` and gives `1.33`.
+
+Both modes use the same school-supplied or calculated subject averages,
+including enabled minus-grade estimates. Missing and incompatible values stay
+excluded, never zero-filled. This is an estimate for the loaded current period,
+not official report-card grades; teacher-assigned grades may differ.
+Subject averages, percentages, child separation and history remain unchanged.
+
+In Semester-end estimate mode, eligible subject rows in Marks and child
+overviews show the rounded single-digit grade to the left of the original
+average. The rounded grade uses the same theme-aware colors as the chart bars,
+from green 1 to red 5, and is enlarged visually without changing row height;
+only rounded grade **1** is bold, while grades 2–5 use normal weight;
+the original average is
+smaller and uses muted theme text. For example, `2.80` appears as **3** `2.80`.
+Tooltips/accessibility descriptions identify both values as an estimate and
+the current average. Current mode, individual assessments, percentage subjects
+and unsupported/missing grades keep their original presentation.
+
+The Windows overview's top title names the child when showing a single child.
+It does not repeat that title or the reconstructed-average summary below the
+upper overall gauge. The header omits the school-provided Period dates and
+explains history coverage as, for example, **Average history uses 10 of 11
+subjects. Assessments skipped: 9.** Skipped assessments are counted only within
+the subjects used in the history calculation. Semester metadata remains in
+stored data and detailed history information. Multi-child overviews retain child section headings, and
+history graphs and their information remain available.
+
 ## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.

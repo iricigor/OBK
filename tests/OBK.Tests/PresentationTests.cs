@@ -327,6 +327,9 @@ public sealed class PresentationTests
                     Assert.Equal(Colors.White, ((SolidColorBrush)surface.Background).Color);
                     var settingsPath = Path.Combine(directory, "appearance.json");
                     Assert.True(theme.MessageTranslationEnabled);
+                    Assert.False(theme.RoundSubjectAverages);
+                    await theme.SetRoundSubjectAveragesAsync(true);
+                    Assert.True(vm.Marks.RoundSubjectAverages);
                     await theme.SetMessageTranslationEnabledAsync(false);
                     Assert.False(theme.AlwaysRefreshAllChildren);
                     Assert.Equal(0, theme.RefreshIntervalMinutes);
@@ -338,6 +341,9 @@ public sealed class PresentationTests
                     Assert.Equal(16.0, (double)application.Resources["ReaderBodySize"]);
                     Assert.Equal(new Thickness(12, 4, 12, 4), (Thickness)application.Resources["ListRowPadding"]);
                     var restored = new ThemeManager(settingsPath);
+                    var preferenceVm = new MainViewModel(store, restored, (_, _) => { },
+                        (_, _) => Task.CompletedTask, _ => Task.CompletedTask);
+                    Assert.False(preferenceVm.Marks.RoundSubjectAverages);
                     var refreshSetting = new CheckBox();
                     refreshSetting.SetBinding(CheckBox.IsCheckedProperty,
                         new System.Windows.Data.Binding(nameof(ThemeManager.AlwaysRefreshAllChildren))
@@ -346,6 +352,8 @@ public sealed class PresentationTests
                         });
                     await restored.InitializeAsync();
                     Assert.Equal(MarksSort.Title, restored.MarksSort);
+                    Assert.True(restored.RoundSubjectAverages);
+                    Assert.True(preferenceVm.Marks.RoundSubjectAverages);
                     Assert.Equal(MarksGrouping.Child, restored.MarksGrouping);
                     Assert.False(restored.MessageTranslationEnabled);
                     Assert.False(restored.TranslationAvailable);
@@ -386,6 +394,8 @@ public sealed class PresentationTests
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
                     await restored.InitializeAsync();
                     Assert.Equal(MarksSort.Date, restored.MarksSort);
+                    Assert.False(restored.RoundSubjectAverages);
+                    Assert.False(preferenceVm.Marks.RoundSubjectAverages);
                     Assert.Equal(MarksGrouping.None, restored.MarksGrouping);
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"MarksSort\":999}");
                     await Assert.ThrowsAsync<ObkException>(() => restored.InitializeAsync());
@@ -1094,13 +1104,15 @@ public sealed class PresentationTests
                         foreach (var owner in compactScope)
                             store.SaveMarks(owner.Url, owner.Username, new(new MarksData
                             {
-                                Subjects = new[] { "English", "Mathematics" }.Select(subject => new SubjectMarks
+                                Subjects = Enumerable.Range(1, 5).Select(grade => new SubjectMarks
                                 {
-                                    Subject = new() { Id = subject, Name = subject }, AverageText = "2",
+                                    Subject = new() { Id = "grade-" + grade, Name = "Subject " + grade },
+                                    AverageText = grade.ToString(CultureInfo.InvariantCulture),
                                     Marks = [new()
                                     {
-                                        Id = "assessment", SubjectId = subject, Caption = "Fictional assessment",
-                                        MarkText = "2", Weight = 1, MarkDate = "2026-11-27T12:00:00Z", EditDate = "2026-11-27T12:00:00Z"
+                                        Id = "assessment", SubjectId = "grade-" + grade, Caption = "Fictional assessment",
+                                        MarkText = grade.ToString(CultureInfo.InvariantCulture), Weight = 1,
+                                        MarkDate = "2026-11-27T12:00:00Z", EditDate = "2026-11-27T12:00:00Z"
                                     }]
                                 }).ToList()
                             }, null));
@@ -1145,6 +1157,28 @@ public sealed class PresentationTests
                                     lastGauge.TranslatePoint(new Point(0, lastGauge.ActualHeight), compactPage).Y, 0, 16);
                                 Assert.True(marksList.ActualHeight >= 4 * compactFirstRow.ActualHeight,
                                     $"List height {marksList.ActualHeight}, row height {compactFirstRow.ActualHeight}, summaries height {links.ActualHeight}.");
+                                var relaxedRowHeights = RowContainers(marksList).ToDictionary(row => row, row => row.ActualHeight);
+                                compactModel.RoundSubjectAverages = true;
+                                main.UpdateLayout();
+                                foreach (var (row, height) in relaxedRowHeights) Assert.Equal(height, row.ActualHeight);
+                                foreach (var grade in Enumerable.Range(1, 5))
+                                {
+                                    var entry = compactModel.Entries.First(entry => entry.RoundedValue == grade.ToString(CultureInfo.InvariantCulture));
+                                    marksList.ScrollIntoView(entry);
+                                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                    main.UpdateLayout();
+                                    var row = Assert.IsType<ListBoxItem>(marksList.ItemContainerGenerator.ContainerFromItem(entry));
+                                    var coloredGrade = Within<TextBlock>(row).Single(text => text.Name == "RoundedSubjectMark");
+                                    Assert.Equal(entry.RoundedValue, coloredGrade.Text);
+                                    Assert.Same(application.Resources["Grade" + grade], coloredGrade.Foreground);
+                                    Assert.Equal(grade == 1 ? FontWeights.Bold : FontWeights.Normal, coloredGrade.FontWeight);
+                                }
+                                marksList.ScrollIntoView(compactModel.Entries.First());
+                                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                                main.UpdateLayout();
+                                compactModel.RoundSubjectAverages = false;
+                                main.UpdateLayout();
+                                foreach (var (row, height) in relaxedRowHeights) Assert.Equal(height, row.ActualHeight);
                                 compactModel.Status = "Fictional refresh status";
                                 main.UpdateLayout();
                                 Assert.True(status.IsVisible);
@@ -1227,10 +1261,76 @@ public sealed class PresentationTests
                                 ((TextBlock)marksView.FindName("OverviewHeading")).Text);
                             var overviewCharts = (ItemsControl)marksView.FindName("ChildWideCharts");
                             var childChart = Assert.Single(marksVm.OverviewCharts);
+                            Assert.Equal(childChart.Title, ((TextBlock)marksView.FindName("OverviewHeading")).Text);
+                            Assert.Equal(Visibility.Collapsed, Within<TextBlock>(overviewCharts)
+                                .Single(text => text.Name == "ChildOverviewTitle").Visibility);
+                            Assert.DoesNotContain(Within<TextBlock>(overviewCharts),
+                                text => childChart.HistoryValueLabel.Length > 0 && text.Text == childChart.HistoryValueLabel);
+                            var coverageText = Within<TextBlock>(overviewCharts).Single(text => text.Name == "OverviewCoverage");
+                            Assert.Equal(childChart.Coverage, coverageText.Text);
+                            Assert.DoesNotContain(Within<TextBlock>(overviewCharts), text => text.Name == "OverviewPeriod");
+                            Assert.DoesNotContain(Within<TextBlock>(overviewCharts), text => text.Text == childChart.Period);
+                            foreach (var grade in marksVm.OverviewOverall)
+                                Assert.Contains(Within<TextBlock>((ScrollViewer)marksView.FindName("OverviewHeaderScroll")),
+                                    text => text.Text == grade.Text);
                             var overviewGraph = Within<GradeChartView>(overviewCharts).Single(chart => chart.Mode == GradeChartMode.History);
                             Assert.Same(childChart.History, overviewGraph.History);
                             Assert.Same(childChart.Bars, Within<GradeChartView>(overviewCharts)
                                 .Single(chart => chart.Mode == GradeChartMode.Timeline).Grades);
+                            var averageSelectors = Within<CheckBox>(marksView)
+                                .Where(box => box.Name == "SemesterEndCheckBox").ToArray();
+                            Assert.Single(averageSelectors);
+                            Assert.All(averageSelectors, box => Assert.False(box.IsChecked));
+                            Assert.DoesNotContain(Within<CheckBox>((Grid)marksView.FindName("OverviewPane")),
+                                box => box.Name == "SemesterEndCheckBox");
+                            var semesterEnd = averageSelectors.Single();
+                            var rowHeights = RowContainers(marksList).ToDictionary(row => row, row => row.ActualHeight);
+                            var overviewRows = Within<Button>((ScrollViewer)marksView.FindName("OverviewSubjectsScroll"))
+                                .ToDictionary(row => row, row => row.ActualHeight);
+                            semesterEnd.IsChecked = true;
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.True(marksVm.RoundSubjectAverages);
+                            Assert.All(averageSelectors, box => Assert.True(box.IsChecked));
+                            foreach (var (row, height) in rowHeights) Assert.Equal(height, row.ActualHeight);
+                            foreach (var (row, height) in overviewRows) Assert.Equal(height, row.ActualHeight);
+                            Assert.All(marksVm.OverviewOverall.Where(grade => grade.Average is not null),
+                                grade => Assert.True(grade.SemesterEndEstimate));
+                            Assert.True(main.ViewModel.Theme.RoundSubjectAverages);
+                            var rowValues = Within<TextBlock>(marksList)
+                                .Where(text => text.Name == "RoundedSubjectMark").ToArray();
+                            Assert.NotEmpty(rowValues);
+                            foreach (var roundedValue in rowValues)
+                            {
+                                var entry = (MarksEntry)roundedValue.DataContext;
+                                Assert.Equal(entry.CanShowRoundedValue ? Visibility.Visible : Visibility.Collapsed,
+                                    roundedValue.Visibility);
+                                if (!entry.CanShowRoundedValue) continue;
+                                var valuePair = (StackPanel)roundedValue.Parent;
+                                var currentValue = Within<TextBlock>(valuePair).Single(text => text.Name == "CurrentSubjectAverage");
+                                Assert.Equal(entry.RoundedValue, roundedValue.Text);
+                                Assert.Same(application.Resources["Grade" + entry.RoundedValue], roundedValue.Foreground);
+                                Assert.Equal(entry.Value, currentValue.Text);
+                                var scale = Assert.IsType<ScaleTransform>(roundedValue.RenderTransform);
+                                Assert.True(roundedValue.FontSize * scale.ScaleY > 1.5 * (double)application.Resources["ListSubjectSize"]);
+                                Assert.True(currentValue.FontSize < (double)application.Resources["ListSubjectSize"]);
+                                Assert.Equal(application.Resources["TextSecondary"], currentValue.Foreground);
+                                Assert.True(roundedValue.TranslatePoint(new Point(), valuePair).X <
+                                    currentValue.TranslatePoint(new Point(), valuePair).X);
+                            }
+                            Assert.Contains(Within<TextBlock>((ScrollViewer)marksView.FindName("OverviewSubjectsScroll")),
+                                text => text.Name == "RoundedSubjectMark" && text.Visibility == Visibility.Visible);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Same(childChart.History, Assert.Single(marksVm.OverviewCharts).History);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            Assert.Equal("2", marksVm.Search);
+                            semesterEnd.IsChecked = false;
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            Assert.All(averageSelectors, box => Assert.False(box.IsChecked));
+                            foreach (var (row, height) in rowHeights) Assert.Equal(height, row.ActualHeight);
+                            foreach (var (row, height) in overviewRows) Assert.Equal(height, row.ActualHeight);
+                            Assert.All(rowValues, text => Assert.Equal(Visibility.Collapsed, text.Visibility));
                             var overviewScroll = (ScrollViewer)marksView.FindName("OverviewSubjectsScroll");
                             Assert.DoesNotContain(overviewGraph, Within<GradeChartView>(overviewScroll));
                             Assert.Equal(GradeChart.HistoryHeight, overviewGraph.ActualHeight);

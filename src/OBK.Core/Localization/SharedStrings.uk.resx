@@ -594,9 +594,17 @@
   <data name="TranslationLongMessage" xml:space="preserve"><value>Повідомлення задовге для посилання із заповненим текстом. Продовження скопіює повну тему й текст у буфер обміну та відкриє Google Перекладач без тексту. Вставте його там; якщо Google відхилить довжину, вставляйте менші частини вручну. Інші програми можуть мати доступ до буфера обміну.</value></data>
   <data name="TranslationErrorBrowser" xml:space="preserve"><value>Не вдалося відкрити Google Перекладач у браузері. Перевірте, чи встановлено браузер, і спробуйте ще раз.</value></data>
   <data name="TranslationErrorClipboard" xml:space="preserve"><value>Не вдалося скопіювати повідомлення в буфер обміну. Google Перекладач не було відкрито. Спробуйте ще раз.</value></data>
-  <data name="MarksChildCoverage" xml:space="preserve"><value>Історія: включено предметів: {0}, виключено: {1}; пропущено оцінювань із включених предметів: {2}.</value></data>
+  <data name="MarksChildCoverage" xml:space="preserve"><value>Історія середньої: використано предметів {0} із {1}. Пропущені оцінювання: {2}.</value><comment>{0} = subjects used; {1} = all subjects; {2} = skipped assessments within the subjects used.</comment></data>
   <data name="MarksChildCalculation" xml:space="preserve"><value>Обчислена реконструкція: кожен предмет має однакову вагу. Усередині предмета враховуються ваги оцінювань. Предмет додається з дати першого придатного оцінювання. Оцінювання за один день утворюють одну точку. Виключення та зміни охоплення предметів можуть впливати на лінію. Використовується лише завантажений поточний період, а не історичні дані школи; зміни, видалення й пізні записи відновити неможливо. Кінцеве значення може відрізнятися від загального підсумку чи шкільних середніх.</value></data>
   <data name="MarksChildIncompatible" xml:space="preserve"><value>Виключено: бали, відсотки або несумісна шкала оцінювання.</value></data>
   <data name="MarksChildIncluded" xml:space="preserve"><value>Включено до реконструйованої історії.</value></data>
   <data name="MarksChildHistoryValue" xml:space="preserve"><value>Реконструйоване загальне середнє: {0}</value></data>
+  <data name="MarksAverageMode" xml:space="preserve"><value>Загальна середня</value></data>
+  <data name="MarksCurrentAverage" xml:space="preserve"><value>Поточна середня</value></data>
+  <data name="MarksSemesterEndEstimate" xml:space="preserve"><value>Орієнтовна оцінка на кінець семестру</value></data>
+  <data name="MarksAverageHelp" xml:space="preserve"><value>Поточна середня використовує середні оцінки предметів без округлення. Оцінка на кінець семестру спочатку округлює середню кожного предмета до цілої оцінки; при .50 вниз (1,50 → 1). Усі предмети мають однакову вагу. Використовується завантажений поточний період; остаточні оцінки вчителів можуть відрізнятися.</value></data>
+  <data name="MarksOverallMode" xml:space="preserve"><value>{0} (обчислено): {1}</value></data>
+  <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (обчислено): {2}</value></data>
+  <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Орієнтовна оцінка на кінець семестру {0}; поточна середня {1}. Не є офіційною підсумковою оцінкою.</value></data>
+  <data name="MarksSemesterEnd" xml:space="preserve"><value>Кінець семестру</value></data>
 </root>
