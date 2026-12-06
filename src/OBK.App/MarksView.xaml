@@ -7,6 +7,16 @@
     xmlns:local="clr-namespace:OBK.App">
     <UserControl.Resources>
         <local:SameTextConverter x:Key="SameText"/>
+        <DataTemplate x:Key="AverageModeControls">
+            <StackPanel>
+                <ComboBox x:Name="AverageModeBox" ItemsSource="{Binding AverageOptions}"
+                          SelectedValuePath="Value" SelectedValue="{Binding RoundSubjectAverages, Mode=TwoWay}"
+                          FontSize="12"
+                          AutomationProperties.Name="{x:Static shared:SharedStrings.MarksAverageMode}"
+                          AutomationProperties.HelpText="{x:Static shared:SharedStrings.MarksAverageHelp}"
+                          ToolTip="{x:Static shared:SharedStrings.MarksAverageHelp}"/>
+            </StackPanel>
+        </DataTemplate>
         <Style x:Key="ChartToggle" TargetType="ToggleButton">
             <Setter Property="Background" Value="{DynamicResource Surface}"/>
             <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
@@ -137,10 +147,15 @@
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
                         </Button>
                     </Grid>
-                    <StackPanel x:Name="MarksTabs" Orientation="Horizontal" Margin="0,4,0,0">
+                    <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="160"/></Grid.ColumnDefinitions>
+                    <StackPanel x:Name="MarksTabs" Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksSubjects}" IsChecked="{Binding IsSubjects}" Margin="0,0,18,0" Style="{StaticResource MarksTab}"/>
                         <RadioButton Content="{x:Static shared:SharedStrings.MarksRecent}" IsChecked="{Binding IsRecent}" Style="{StaticResource MarksTab}"/>
                     </StackPanel>
+                    <ContentControl x:Name="ListAverageMode" Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource AverageModeControls}"
+                                    Visibility="{Binding HasOverall, Converter={StaticResource VisibleIf}}"/>
+                    </Grid>
                     <Grid Margin="0,8,0,0" Visibility="{Binding IsRecent, Converter={StaticResource VisibleIf}}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
                         <TextBlock Text="{x:Static loc:AppStrings.MainSortLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -315,6 +330,7 @@
                     <StackPanel Margin="24,24,24,0">
                         <TextBlock x:Name="OverviewHeading" Text="{Binding OverviewTitle}" FontSize="20" FontWeight="SemiBold"/>
                         <TextBlock Text="{x:Static shared:SharedStrings.MarksNoSelection}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,16"/>
+                        <ContentControl x:Name="OverviewAverageMode" Content="{Binding}" ContentTemplate="{StaticResource AverageModeControls}"/>
                         <ItemsControl ItemsSource="{Binding OverviewOverall}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

@@ -599,4 +599,10 @@
   <data name="MarksChildIncompatible" xml:space="preserve"><value>Виключено: бали, відсотки або несумісна шкала оцінювання.</value></data>
   <data name="MarksChildIncluded" xml:space="preserve"><value>Включено до реконструйованої історії.</value></data>
   <data name="MarksChildHistoryValue" xml:space="preserve"><value>Реконструйоване загальне середнє: {0}</value></data>
+  <data name="MarksAverageMode" xml:space="preserve"><value>Загальна середня</value></data>
+  <data name="MarksCurrentAverage" xml:space="preserve"><value>Поточна середня</value></data>
+  <data name="MarksSemesterEndEstimate" xml:space="preserve"><value>Орієнтовна оцінка на кінець семестру</value></data>
+  <data name="MarksAverageHelp" xml:space="preserve"><value>Поточна середня використовує середні оцінки предметів без округлення. Оцінка на кінець семестру спочатку округлює середню кожного предмета до цілої оцінки; при .50 вниз (1,50 → 1). Усі предмети мають однакову вагу. Використовується завантажений поточний період; остаточні оцінки вчителів можуть відрізнятися.</value></data>
+  <data name="MarksOverallMode" xml:space="preserve"><value>{0} (обчислено): {1}</value></data>
+  <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (обчислено): {2}</value></data>
 </root>

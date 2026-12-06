@@ -599,4 +599,10 @@
   <data name="MarksChildIncompatible" xml:space="preserve"><value>Excluded: points, percentages or an incompatible grading scale.</value></data>
   <data name="MarksChildIncluded" xml:space="preserve"><value>Included in reconstructed history.</value></data>
   <data name="MarksChildHistoryValue" xml:space="preserve"><value>Reconstructed overall average: {0}</value></data>
+  <data name="MarksAverageMode" xml:space="preserve"><value>Overall average</value></data>
+  <data name="MarksCurrentAverage" xml:space="preserve"><value>Current average</value></data>
+  <data name="MarksSemesterEndEstimate" xml:space="preserve"><value>Semester-end estimate</value></data>
+  <data name="MarksAverageHelp" xml:space="preserve"><value>Current average uses subject averages directly. Semester-end estimate rounds each subject average to a whole grade first; .50 rounds down (1.50 → 1). Each subject counts equally. Uses the loaded current period; official teacher-assigned grades may differ.</value></data>
+  <data name="MarksOverallMode" xml:space="preserve"><value>{0} (calculated): {1}</value></data>
+  <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (calculated): {2}</value></data>
 </root>

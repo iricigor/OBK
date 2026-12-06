@@ -33,10 +33,16 @@ public sealed record SubjectGrades(GradeAverage Average, IReadOnlyList<GradeItem
     public string EstimationNotice => HasEstimates ? SharedStrings.MarksEstimatedNotice : "";
 }
 
-public sealed record OverallGrade(string OwnerLabel, GradeAverage? Average, bool ShowOwner, PercentAverage? Percent = null)
+public sealed record OverallGrade(string OwnerLabel, GradeAverage? Average, bool ShowOwner, PercentAverage? Percent = null,
+    bool SemesterEndEstimate = false)
 {
     private string Value => Average?.DisplayText ?? Percent!.DisplayText;
-    public string Text => ShowOwner
+    private string Mode => SemesterEndEstimate ? SharedStrings.MarksSemesterEndEstimate : SharedStrings.MarksCurrentAverage;
+    public string Text => Average is not null
+        ? ShowOwner
+            ? Localized.Format(SharedStrings.MarksOverallModeOwner, OwnerLabel, Mode, Value)
+            : Localized.Format(SharedStrings.MarksOverallMode, Mode, Value)
+        : ShowOwner
         ? Localized.Format(SharedStrings.MarksOverallOwner, OwnerLabel, Value)
         : Localized.Format(SharedStrings.MarksOverall, Value);
 }
@@ -139,7 +145,7 @@ public static class GradeScale
             2, MidpointRounding.AwayFromZero);
     }
 
-    public static IReadOnlyList<OverallGrade> Overall(MarksCatalog catalog)
+    public static IReadOnlyList<OverallGrade> Overall(MarksCatalog catalog, bool roundSubjectAverages = false)
     {
         var accounts = catalog.Accounts.Where(account => account.Archive is not null).ToArray();
         return accounts.SelectMany(account =>
@@ -151,8 +157,9 @@ public static class GradeScale
             var percents = subjects.Select(Percent).OfType<PercentAverage>().Select(percent => percent.Value).ToArray();
             static decimal Mean(decimal[] values) => Math.Round(values.Average(), 2, MidpointRounding.AwayFromZero);
             var result = new List<OverallGrade>();
-            if (averages.Length > 0) result.Add(new(label, new(Mean(averages.Select(average => average.Value).ToArray()),
-                averages.Any(average => average.Calculated)), accounts.Length > 1));
+            if (averages.Length > 0) result.Add(new(label, new(Mean(averages.Select(average =>
+                roundSubjectAverages ? Band(average.Value) : average.Value).ToArray()),
+                averages.Any(average => average.Calculated)), accounts.Length > 1, SemesterEndEstimate: roundSubjectAverages));
             if (percents.Length > 0) result.Add(new(label, null, accounts.Length > 1, new(Mean(percents))));
             return result;
         }).ToArray();

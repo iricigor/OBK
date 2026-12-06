@@ -599,4 +599,10 @@
   <data name="MarksChildIncompatible" xml:space="preserve"><value>Ausgeschlossen: Punkte, Prozente oder eine inkompatible Notenskala.</value></data>
   <data name="MarksChildIncluded" xml:space="preserve"><value>Im rekonstruierten Verlauf enthalten.</value></data>
   <data name="MarksChildHistoryValue" xml:space="preserve"><value>Rekonstruierter Gesamtdurchschnitt: {0}</value></data>
+  <data name="MarksAverageMode" xml:space="preserve"><value>Gesamtdurchschnitt</value></data>
+  <data name="MarksCurrentAverage" xml:space="preserve"><value>Aktueller Durchschnitt</value></data>
+  <data name="MarksSemesterEndEstimate" xml:space="preserve"><value>Schätzung zum Halbjahresende</value></data>
+  <data name="MarksAverageHelp" xml:space="preserve"><value>Der aktuelle Durchschnitt verwendet die Fachdurchschnitte direkt. Die Schätzung zum Halbjahresende rundet zuerst jeden Fachdurchschnitt auf eine ganze Note; bei .50 wird abgerundet (1,50 → 1). Jedes Fach zählt gleich. Grundlage ist der geladene aktuelle Zeitraum; die endgültigen Lehrernoten können abweichen.</value></data>
+  <data name="MarksOverallMode" xml:space="preserve"><value>{0} (berechnet): {1}</value></data>
+  <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (berechnet): {2}</value></data>
 </root>

@@ -271,6 +271,17 @@ target line and carry an asterisk in its explanation.
 Estimated bars, subject notices, assessment details and history information
 distinguish configured numeric estimates from school data.
 
+The saved `RoundSubjectAverages` boolean in Windows `appearance.json` and
+Android `round_subject_averages` preference defaults to false. Both Marks and
+child overview selectors use it for `GradeScale.Overall` only. False keeps
+the arithmetic mean of eligible subject averages; true maps each average
+through the half-down `GradeScale.Band` rule before taking the mean. Both
+modes retain equal subject weighting, separate accounts, existing eligibility
+and two-decimal result rounding. Percentage results and reconstructed history
+do not use this preference. Switching recomputes summaries from loaded data
+without a network request. The UI calls true mode Semester-end estimate,
+not an official final grade.
+
 ## School directory maintenance
 
 `data\schools.json.gz` is a gzip-compressed UTF-8 JSON snapshot of the public

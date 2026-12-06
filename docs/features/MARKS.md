@@ -86,14 +86,27 @@ colors. Color follows the average value, not elapsed time or the graph's
 visible axis range. Numeric labels and accessible summaries remain available
 without relying on color.
 
-## Grade estimation (#107)
+## Overall average modes (#158)
 
-Planned in #158: a saved **Current average / Semester-end estimate** selector
-beside overall averages on Windows and Android. The estimate rounds each
-eligible subject average to a whole grade first (.50 rounds down), then takes
-their unweighted mean. It is not an official report-card result. Subject
-averages, percentages and history remain unchanged; Current average stays the
-default.
+Use **Overall average** beside the overall results in Marks or a child overview
+on Windows and Android to choose **Current average** (the default) or
+**Semester-end estimate**. The choice is saved per device and shared by all
+children and both screens.
+
+Current average takes the unweighted mean of eligible subject averages.
+Semester-end estimate first rounds each subject average to a whole grade, then
+takes the unweighted mean. Midpoints round toward the better grade:
+`1.50 → 1`, `1.51 → 2`, and likewise at `2.50`, `3.50` and `4.50`.
+For `1.42, 2.18, 1.20`, current mode gives `1.60`; semester-end mode uses
+`1, 2, 1` and gives `1.33`.
+
+Both modes use the same school-supplied or calculated subject averages,
+including enabled minus-grade estimates. Missing and incompatible values stay
+excluded, never zero-filled. This is an estimate for the loaded current period,
+not official report-card grades; teacher-assigned grades may differ.
+Subject averages, percentages, child separation and history remain unchanged.
+
+## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.
 The **Minus-grade offset** starts at **0.50**: `1-` counts as `1.50`.

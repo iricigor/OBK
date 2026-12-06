@@ -599,4 +599,10 @@
   <data name="MarksChildIncompatible" xml:space="preserve"><value>Vynecháno: body, procenta nebo neslučitelná stupnice.</value></data>
   <data name="MarksChildIncluded" xml:space="preserve"><value>Zahrnuto do rekonstruované historie.</value></data>
   <data name="MarksChildHistoryValue" xml:space="preserve"><value>Rekonstruovaný celkový průměr: {0}</value></data>
+  <data name="MarksAverageMode" xml:space="preserve"><value>Celkový průměr</value></data>
+  <data name="MarksCurrentAverage" xml:space="preserve"><value>Průběžný průměr</value></data>
+  <data name="MarksSemesterEndEstimate" xml:space="preserve"><value>Odhad na konci pololetí</value></data>
+  <data name="MarksAverageHelp" xml:space="preserve"><value>Průběžný průměr používá přímo průměry předmětů. Odhad na konci pololetí nejprve zaokrouhlí průměr každého předmětu na celou známku; při .50 dolů (1,50 → 1). Každý předmět má stejnou váhu. Používá načtené aktuální období; výsledné známky od učitelů se mohou lišit.</value></data>
+  <data name="MarksOverallMode" xml:space="preserve"><value>{0} (vypočteno): {1}</value></data>
+  <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (vypočteno): {2}</value></data>
 </root>

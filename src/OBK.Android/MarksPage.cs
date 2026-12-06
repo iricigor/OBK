@@ -211,7 +211,18 @@ internal sealed class MarksPage : ContentPage
         scopeLabel.Text = SharedStrings.MarksCurrentPeriod;
         notice.Text = catalog.Notice;
         notice.IsVisible = notice.Text.Length > 0;
+        UpdateOverall();
+        ApplyList();
+        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } restoredRow)
+            Dispatcher.Dispatch(() => entries.ScrollTo(restoredRow, position: ScrollToPosition.Start, animate: false));
+    }
+
+    private void UpdateOverall()
+    {
+        var estimation = catalog.Estimation;
         overall.Children.Clear();
+        if (catalog.Accounts.Any(account => account.Archive is not null))
+            overall.Add(CreateAverageSelector(this, UpdateOverall));
         calculatedOverall = false;
         foreach (var marksAccount in catalog.Accounts)
         {
@@ -225,7 +236,7 @@ internal sealed class MarksPage : ContentPage
                 if (!Busy) await Navigation.PushAsync(new MarksOverviewPage(session, marksAccount.Owner));
             };
             overall.Add(link);
-            foreach (var grade in GradeScale.Overall(new MarksCatalog([marksAccount], estimation)))
+            foreach (var grade in GradeScale.Overall(new MarksCatalog([marksAccount], estimation), ReaderPreferences.RoundSubjectAverages))
             {
                 calculatedOverall |= grade.Average?.Calculated == true || grade.Percent?.Calculated == true;
                 var row = new VerticalStackLayout
@@ -241,9 +252,43 @@ internal sealed class MarksPage : ContentPage
                 overall.Add(row);
             }
         }
-        ApplyList();
-        if (anchor is not null && listItems.FirstOrDefault(item => RowKey(item) == anchor) is { } restoredRow)
-            Dispatcher.Dispatch(() => entries.ScrollTo(restoredRow, position: ScrollToPosition.Start, animate: false));
+    }
+
+    internal static View CreateAverageSelector(ContentPage owner, Action changed)
+    {
+        var picker = new Picker
+        {
+            Title = SharedStrings.MarksAverageMode,
+            ItemsSource = new[] { SharedStrings.MarksCurrentAverage, SharedStrings.MarksSemesterEndEstimate },
+            SelectedIndex = ReaderPreferences.RoundSubjectAverages ? 1 : 0
+        };
+        SemanticProperties.SetDescription(picker, SharedStrings.MarksAverageMode);
+        SemanticProperties.SetHint(picker, SharedStrings.MarksAverageHelp);
+        picker.SelectedIndexChanged += async (_, _) =>
+        {
+            if (picker.SelectedIndex < 0) return;
+            try
+            {
+                ReaderPreferences.RoundSubjectAverages = picker.SelectedIndex == 1;
+                changed();
+            }
+            catch (ObkException error)
+            {
+                await owner.DisplayAlertAsync(AppStrings.ReaderOperationFailedAlertTitle, error.Message, AppStrings.AlertOkButton);
+            }
+        };
+        return new VerticalStackLayout
+        {
+            Spacing = 4,
+            Children =
+            {
+                picker,
+                ReaderTheme.Metadata(new Label
+                {
+                    Text = SharedStrings.MarksAverageHelp, FontSize = 11, LineBreakMode = LineBreakMode.WordWrap
+                })
+            }
+        };
     }
 
     private void UpdateChild()

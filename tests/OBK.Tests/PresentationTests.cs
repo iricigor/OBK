@@ -327,6 +327,9 @@ public sealed class PresentationTests
                     Assert.Equal(Colors.White, ((SolidColorBrush)surface.Background).Color);
                     var settingsPath = Path.Combine(directory, "appearance.json");
                     Assert.True(theme.MessageTranslationEnabled);
+                    Assert.False(theme.RoundSubjectAverages);
+                    await theme.SetRoundSubjectAveragesAsync(true);
+                    Assert.True(vm.Marks.RoundSubjectAverages);
                     await theme.SetMessageTranslationEnabledAsync(false);
                     Assert.False(theme.AlwaysRefreshAllChildren);
                     Assert.Equal(0, theme.RefreshIntervalMinutes);
@@ -338,6 +341,9 @@ public sealed class PresentationTests
                     Assert.Equal(16.0, (double)application.Resources["ReaderBodySize"]);
                     Assert.Equal(new Thickness(12, 4, 12, 4), (Thickness)application.Resources["ListRowPadding"]);
                     var restored = new ThemeManager(settingsPath);
+                    var preferenceVm = new MainViewModel(store, restored, (_, _) => { },
+                        (_, _) => Task.CompletedTask, _ => Task.CompletedTask);
+                    Assert.False(preferenceVm.Marks.RoundSubjectAverages);
                     var refreshSetting = new CheckBox();
                     refreshSetting.SetBinding(CheckBox.IsCheckedProperty,
                         new System.Windows.Data.Binding(nameof(ThemeManager.AlwaysRefreshAllChildren))
@@ -346,6 +352,8 @@ public sealed class PresentationTests
                         });
                     await restored.InitializeAsync();
                     Assert.Equal(MarksSort.Title, restored.MarksSort);
+                    Assert.True(restored.RoundSubjectAverages);
+                    Assert.True(preferenceVm.Marks.RoundSubjectAverages);
                     Assert.Equal(MarksGrouping.Child, restored.MarksGrouping);
                     Assert.False(restored.MessageTranslationEnabled);
                     Assert.False(restored.TranslationAvailable);
@@ -386,6 +394,8 @@ public sealed class PresentationTests
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"ReadingSize\":\"huge\",\"ListDensity\":\"tiny\"}");
                     await restored.InitializeAsync();
                     Assert.Equal(MarksSort.Date, restored.MarksSort);
+                    Assert.False(restored.RoundSubjectAverages);
+                    Assert.False(preferenceVm.Marks.RoundSubjectAverages);
                     Assert.Equal(MarksGrouping.None, restored.MarksGrouping);
                     await File.WriteAllTextAsync(settingsPath, "{\"Theme\":\"Light\",\"MarksSort\":999}");
                     await Assert.ThrowsAsync<ObkException>(() => restored.InitializeAsync());
@@ -1231,6 +1241,24 @@ public sealed class PresentationTests
                             Assert.Same(childChart.History, overviewGraph.History);
                             Assert.Same(childChart.Bars, Within<GradeChartView>(overviewCharts)
                                 .Single(chart => chart.Mode == GradeChartMode.Timeline).Grades);
+                            var averageSelectors = Within<ComboBox>(marksView)
+                                .Where(box => box.Name == "AverageModeBox").ToArray();
+                            Assert.Equal(2, averageSelectors.Length);
+                            var overviewSelector = Within<ComboBox>((ContentControl)marksView.FindName("OverviewAverageMode")).Single();
+                            overviewSelector.SelectedValue = true;
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.True(marksVm.RoundSubjectAverages);
+                            Assert.All(averageSelectors, box => Assert.Equal(true, box.SelectedValue));
+                            Assert.All(marksVm.OverviewOverall.Where(grade => grade.Average is not null),
+                                grade => Assert.True(grade.SemesterEndEstimate));
+                            Assert.True(main.ViewModel.Theme.RoundSubjectAverages);
+                            Assert.Same(preservedRows, marksVm.Entries);
+                            Assert.Same(childChart.History, Assert.Single(marksVm.OverviewCharts).History);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            Assert.Equal("2", marksVm.Search);
+                            overviewSelector.SelectedValue = false;
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.All(averageSelectors, box => Assert.Equal(false, box.SelectedValue));
                             var overviewScroll = (ScrollViewer)marksView.FindName("OverviewSubjectsScroll");
                             Assert.DoesNotContain(overviewGraph, Within<GradeChartView>(overviewScroll));
                             Assert.Equal(GradeChart.HistoryHeight, overviewGraph.ActualHeight);

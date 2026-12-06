@@ -310,6 +310,71 @@ public sealed class GradeChartTests
         Assert.All(dense.Zip(dense.Skip(1)), pair => Assert.True(pair.Second > pair.First));
     }
 
+    [Theory]
+    [InlineData("1.50", 1)]
+    [InlineData("1.51", 2)]
+    [InlineData("2.50", 2)]
+    [InlineData("2.51", 3)]
+    [InlineData("3.50", 3)]
+    [InlineData("3.51", 4)]
+    [InlineData("4.50", 4)]
+    [InlineData("4.51", 5)]
+    public void SemesterEndRoundsEachSubjectHalfDown(string average, int expected)
+    {
+        var owner = new Login("https://school.example", "anna");
+        var archive = new MarksArchive
+        {
+            Data = new() { Subjects = [Subject(average, Mark("a", "1", 1, 2))] },
+            SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var catalog = new MarksCatalog([new(owner, archive, null)]);
+        var result = Assert.Single(GradeScale.Overall(catalog, roundSubjectAverages: true));
+        Assert.Equal(expected, result.Average!.Value);
+        Assert.True(result.SemesterEndEstimate);
+        Assert.False(result.Average.Calculated);
+    }
+
+    [Fact]
+    public void SemesterEndUsesSameEligibleSourcesPerChildWithoutChangingPercentages()
+    {
+        SubjectMarks Entry(string id, string average, params Mark[] marks) =>
+            Subject(average, marks) with { Subject = new() { Id = id, Name = id } };
+        MarksArchive Archive(params SubjectMarks[] subjects) => new()
+        {
+            Data = new() { Subjects = subjects.ToList() },
+            SyncedAt = "2026-11-29T00:00:00+01:00", Acknowledged = []
+        };
+        var first = Archive(
+            Entry("math", "1.42", Mark("a", "1", 1, 2)),
+            Entry("science", "2.18", Mark("b", "2", 10, 2)),
+            Entry("english", "1.20", Mark("c", "1", 1, 2)),
+            Entry("points", "80 %", Mark("p", "80", null, 2, points: true)),
+            Entry("missing", "-", Mark("u", "N", 1, 2)),
+            Entry("other-scale", "2", Mark("o", "6", 1, 2)));
+        var second = Archive(Entry("calculated", "", Mark("d", "3-", 1, 2)));
+        var catalog = new MarksCatalog([
+            new(new("https://school.example", "anna"), first, null),
+            new(new("https://school.example", "tom"), second, null),
+            new(new("https://school.example", "offline"), null, "offline")]);
+        var original = System.Text.Json.JsonSerializer.Serialize(first);
+        var current = GradeScale.Overall(catalog);
+        var rounded = GradeScale.Overall(catalog, roundSubjectAverages: true);
+        Assert.Equal([1.60m, 3.50m], current.Where(row => row.Average is not null).Select(row => row.Average!.Value));
+        Assert.Equal([1.33m, 3m], rounded.Where(row => row.Average is not null).Select(row => row.Average!.Value));
+        Assert.Equal(current.Single(row => row.Percent is not null), rounded.Single(row => row.Percent is not null));
+        Assert.All(rounded, row => Assert.True(row.ShowOwner));
+        Assert.True(rounded.Last().Average!.Calculated);
+        Assert.Contains(OBK.Core.Localization.SharedStrings.MarksSemesterEndEstimate, rounded[0].Text);
+        Assert.Contains(OBK.Core.Localization.SharedStrings.MarksCurrentAverage, current[0].Text);
+        Assert.Equal(original, System.Text.Json.JsonSerializer.Serialize(first));
+        var disabled = new MarksCatalog(catalog.Accounts,
+            new GradeEstimationSettings { Shared = GradeEstimation.Disabled });
+        Assert.Equal(2, GradeScale.Overall(disabled, roundSubjectAverages: true).Count);
+        Assert.Empty(GradeScale.Overall(new MarksCatalog([]), roundSubjectAverages: true));
+        Assert.Empty(GradeScale.Overall(new MarksCatalog([new(new("https://school.example", "empty"),
+            Archive(Entry("text", "-", Mark("x", "N", 1, 2))), null)]), roundSubjectAverages: true));
+    }
+
     [Fact]
     public void MissingSchoolAverageIsCalculatedOnlyFromUnmodifiedWeightedGrades()
     {
