@@ -88,6 +88,13 @@ without relying on color.
 
 ## Grade estimation (#107)
 
+Planned in #158: a saved **Current average / Semester-end estimate** selector
+beside overall averages on Windows and Android. The estimate rounds each
+eligible subject average to a whole grade first (.50 rounds down), then takes
+their unweighted mean. It is not an official report-card result. Subject
+averages, percentages and history remain unchanged; Current average stays the
+default.
+
 **Settings > Grade estimation** enables **Estimate minus grades** by default.
 The **Minus-grade offset** starts at **0.50**: `1-` counts as `1.50`.
 Type an offset or use **− / +** to adjust it by **0.01**, within **0.01–0.99**.
