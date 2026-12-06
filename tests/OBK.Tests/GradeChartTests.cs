@@ -66,7 +66,8 @@ public sealed class GradeChartTests
         Assert.True(charts.History.Available);
         Assert.Equal(2, charts.History.OmittedCount);
         Assert.Equal(2.5m, Assert.Single(charts.History.Points).Average);
-        Assert.Contains("included subjects: 2; excluded: 4", charts.Coverage);
+        Assert.Equal("Average history uses 2 of 6 subjects. Assessments skipped: 2.", charts.Coverage);
+        Assert.Contains(charts.Period, charts.History.Explanation);
         Assert.Contains("no-average: " + OBK.Core.Localization.SharedStrings.MarksHistoryUnchecked, charts.Details);
         Assert.Contains("percentage:", charts.Details);
         Assert.Contains("mismatch:", charts.Details);

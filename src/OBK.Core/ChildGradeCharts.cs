@@ -71,7 +71,7 @@ public sealed class ChildGradeCharts
             foreach (var item in day) current[item.Index] = item.Point.Average;
             points.Add(new(day.Key, current.Values.Average()));
         }
-        Coverage = Localized.Format(SharedStrings.MarksChildCoverage, histories.Count, Subjects.Count - histories.Count,
+        Coverage = Localized.Format(SharedStrings.MarksChildCoverage, histories.Count, Subjects.Count,
             histories.Sum(history => history.OmittedCount));
         Details = string.Join(Environment.NewLine, details);
         History = new(points, points.Count == 0 ? GradeHistoryUnavailable.NoGrades : GradeHistoryUnavailable.None)

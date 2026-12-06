@@ -123,8 +123,11 @@ and unsupported/missing grades keep their original presentation.
 
 The Windows overview's top title names the child when showing a single child.
 It does not repeat that title or the reconstructed-average summary below the
-upper overall gauge. Period and History coverage share one row, with wrapping
-when necessary. Multi-child overviews retain child section headings, and
+upper overall gauge. The header omits the school-provided Period dates and
+explains history coverage as, for example, **Average history uses 10 of 11
+subjects. Assessments skipped: 9.** Skipped assessments are counted only within
+the subjects used in the history calculation. Semester metadata remains in
+stored data and detailed history information. Multi-child overviews retain child section headings, and
 history graphs and their information remain available.
 
 ## Grade estimation (#107)

@@ -1266,10 +1266,10 @@ public sealed class PresentationTests
                                 .Single(text => text.Name == "ChildOverviewTitle").Visibility);
                             Assert.DoesNotContain(Within<TextBlock>(overviewCharts),
                                 text => childChart.HistoryValueLabel.Length > 0 && text.Text == childChart.HistoryValueLabel);
-                            var periodText = Within<TextBlock>(overviewCharts).Single(text => text.Name == "OverviewPeriod");
                             var coverageText = Within<TextBlock>(overviewCharts).Single(text => text.Name == "OverviewCoverage");
-                            Assert.Equal(periodText.TranslatePoint(new Point(), overviewCharts).Y,
-                                coverageText.TranslatePoint(new Point(), overviewCharts).Y);
+                            Assert.Equal(childChart.Coverage, coverageText.Text);
+                            Assert.DoesNotContain(Within<TextBlock>(overviewCharts), text => text.Name == "OverviewPeriod");
+                            Assert.DoesNotContain(Within<TextBlock>(overviewCharts), text => text.Text == childChart.Period);
                             foreach (var grade in marksVm.OverviewOverall)
                                 Assert.Contains(Within<TextBlock>((ScrollViewer)marksView.FindName("OverviewHeaderScroll")),
                                     text => text.Text == grade.Text);
