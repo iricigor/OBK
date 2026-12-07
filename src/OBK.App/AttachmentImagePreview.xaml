@@ -1,0 +1,48 @@
+<UserControl x:Class="OBK.App.AttachmentImagePreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OBK.App.Localization"
+             SizeChanged="PreviewSizeChanged">
+    <Grid x:Name="ImageArea" HorizontalAlignment="Left">
+        <Image x:Name="Preview" Source="{Binding Preview, NotifyOnTargetUpdated=True}"
+               Binding.TargetUpdated="PreviewSourceUpdated" Stretch="Uniform" MaxHeight="360"
+               HorizontalAlignment="Left" AutomationProperties.Name="{Binding Name}"/>
+        <Canvas ClipToBounds="True">
+            <Border x:Name="Overlay" Canvas.Right="8" Canvas.Top="8" Padding="4" CornerRadius="6"
+                    MaxWidth="{Binding ActualWidth, ElementName=ImageArea}"
+                    Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Opacity" Value="0"/>
+                        <Setter Property="IsHitTestVisible" Value="False"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="Opacity" Value="1"/>
+                                <Setter Property="IsHitTestVisible" Value="True"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="Opacity" Value="1"/>
+                                <Setter Property="IsHitTestVisible" Value="True"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <WrapPanel>
+                    <Button x:Name="OpenButton" Style="{StaticResource IconButton}" Command="{Binding Owner.OpenAttachmentCommand}"
+                            CommandParameter="{Binding}" ToolTip="{x:Static loc:AppStrings.AttachmentOpen}"
+                            AutomationProperties.Name="{x:Static loc:AppStrings.AttachmentOpen}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="16"/>
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Command="{Binding Owner.SaveAttachmentCommand}"
+                            CommandParameter="{Binding}" ToolTip="{x:Static loc:AppStrings.AttachmentSaveAs}"
+                            AutomationProperties.Name="{x:Static loc:AppStrings.AttachmentSaveAs}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="16"/>
+                    </Button>
+                    <Button x:Name="ZoomButton" Style="{StaticResource IconButton}" Click="ToggleZoom" Visibility="Collapsed">
+                        <TextBlock x:Name="ZoomIcon" Style="{StaticResource Icon}" Text="&#xE740;" FontSize="16"/>
+                    </Button>
+                </WrapPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>

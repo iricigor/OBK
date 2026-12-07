@@ -62,6 +62,7 @@ public sealed class MainViewModel : ObservableObject
     private int folderVersion;
     private int listVersion;
     private int messageVersion;
+    private CancellationTokenSource previewCancellation = new();
 
     /// <summary>One child's archive for the shown school year and the IDs of messages already opened on this PC.</summary>
     private sealed record ChildArchive(Login Login, bool Listed, bool PasswordSaved, Archive? Archive,
@@ -194,7 +195,12 @@ public sealed class MainViewModel : ObservableObject
         NotifyGradeSettings();
         Marks.UpdateEstimation();
     }
-    internal void DetachSettings() => Theme.PropertyChanged -= GradeSettingsChanged;
+    internal void DetachSettings()
+    {
+        Theme.PropertyChanged -= GradeSettingsChanged;
+        previewCancellation.Cancel();
+        foreach (var attachment in attachments) attachment.SetPreview(null);
+    }
     public ICommand ToggleMessageTranslationCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ICommand CloseSettingsCommand { get; }
@@ -329,6 +335,7 @@ public sealed class MainViewModel : ObservableObject
         : initialDownloads.Status;
     public string DownloadDetails => initialDownloads.Details;
     public Task AttachmentAvailabilityReady { get; private set; } = Task.CompletedTask;
+    public Task ImagePreviewsReady { get; private set; } = Task.CompletedTask;
     public bool AttachmentsPendingFor(Login owner) => initialDownload is { } download &&
         Same(download.Account, owner) && download.State is { MessagesReady: true, Running: true };
     public string Status { get => status; private set => Set(ref status, value); }
@@ -346,6 +353,7 @@ public sealed class MainViewModel : ObservableObject
     }
     public bool HasRelated => related.Count > 0;
     public bool HasAttachments => attachments.Count > 0;
+    public IReadOnlyList<AttachmentRow> ImageAttachments => attachments.Where(row => row.SupportsPreview).ToArray();
     public bool MultipleAttachments => attachments.Count > 1;
     public IReadOnlyList<AttachmentRow> VisibleAttachments => attachments.Count > 4 && !expanded ? attachments.Take(3).ToArray() : attachments;
     public bool HasMoreAttachments => attachments.Count > 4;
@@ -884,6 +892,11 @@ public sealed class MainViewModel : ObservableObject
     private void ClearMessage()
     {
         ++messageVersion;
+        previewCancellation.Cancel();
+        previewCancellation.Dispose();
+        previewCancellation = new();
+        ImagePreviewsReady = Task.CompletedTask;
+        foreach (var attachment in attachments) attachment.SetPreview(null);
         Subject = AppStrings.ReaderNoSelection;
         Sender = AppStrings.ReaderNoSelectionSender;
         Initials = "OB";
@@ -940,6 +953,7 @@ public sealed class MainViewModel : ObservableObject
             Body = result.parts.Count == 0 ? [new(AppStrings.ReaderNoContent, false, false, false, false)] : result.parts;
             SetAttachments(result.files);
             Related = RelatedRow.Build(this, result.related, row.Message.Date, DateTime.Today);
+            QueueImagePreviews();
         }
         catch (ObkException error) { if (version == messageVersion) ReportError(error.Message); }
     }
@@ -949,6 +963,7 @@ public sealed class MainViewModel : ObservableObject
         attachments = value;
         expanded = false;
         Notify(nameof(VisibleAttachments));
+        Notify(nameof(ImageAttachments));
         Notify(nameof(HasAttachments));
         Notify(nameof(MultipleAttachments));
         Notify(nameof(HasMoreAttachments));
@@ -956,6 +971,35 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(AttachmentsExpanded));
         UpdateActions();
     }
+
+    private async Task LoadImagePreviewsAsync(int version, CancellationToken cancellation)
+    {
+        var images = ImageAttachments;
+        var edge = AttachmentPreview.EdgeFor(images.Count);
+        foreach (var row in images)
+        {
+            if (cancellation.IsCancellationRequested || version != messageVersion) return;
+            if (!row.Cached || row.PreviewAttempted) continue;
+            row.PreviewAttempted = true;
+            try
+            {
+                var preview = await AttachmentPreviewDecoder.LoadAsync(store, row.Account, row.Attachment, edge, cancellation);
+                if (!cancellation.IsCancellationRequested && version == messageVersion)
+                    row.SetPreview(preview);
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return; }
+            catch (Exception error) when (error is ObkException or IOException or NotSupportedException or
+                System.Runtime.InteropServices.COMException or ArgumentException or InvalidOperationException or
+                System.IO.FileFormatException)
+            {
+                if (!cancellation.IsCancellationRequested && version == messageVersion)
+                    row.SetPreview(null, error is ObkException ? error.Message : SharedStrings.AttachmentPreviewFailed);
+            }
+        }
+    }
+
+    private void QueueImagePreviews() =>
+        ImagePreviewsReady = Task.WhenAll(ImagePreviewsReady, LoadImagePreviewsAsync(messageVersion, previewCancellation.Token));
 
     /// <summary>Refreshes one account's messages, attachments and current marks.</summary>
     private async Task DownloadAsync(KomensClient client, string token, string url, string username,
@@ -1131,6 +1175,7 @@ public sealed class MainViewModel : ObservableObject
                 if (!ReferenceEquals(initialDownload, download) || !archives.Contains(child)) return;
                 foreach (var entry in info) child.Info[entry.Key] = entry.Value;
                 foreach (var row in rows) row.UpdateInfo(info.GetValueOrDefault(row.Attachment.Identifier));
+                QueueImagePreviews();
                 UpdateActions();
             }
             catch (ObkException error) { ReportError(error.Message); }

@@ -56,6 +56,12 @@
     <value>Не завантажено</value>
     <comment>Shown instead of the file size for attachments that are not cached.</comment>
   </data>
+  <data name="AttachmentPreviewExpand" xml:space="preserve">
+    <value>Збільшити зображення до ширини області читання</value>
+  </data>
+  <data name="AttachmentPreviewRestore" xml:space="preserve">
+    <value>Відновити розмір попереднього перегляду</value>
+  </data>
   <data name="AttachmentOpen" xml:space="preserve">
     <value>Відкрити</value>
     <comment>Attachment context menu item and Open button tooltip.</comment>

@@ -60,6 +60,43 @@ After deployment, verify the workflow's URL and all three public routes before
 treating live publication as complete. The checker does not fetch external
 URLs, so release and source-document links also need a manual review.
 
+## Attachment previews
+
+Windows and Android automatically preview cached `.jpg`, `.jpeg` and `.png`
+attachments below message text. Windows keeps its compact attachment strip
+above the text; the lower preview cards are independent of **Show more**.
+Windows image actions appear in an overlay on hover or keyboard focus.
+Its expand/restore control removes the display-height cap to fill reader width
+only when the cached thumbnail has sufficient pixels, without decoding again.
+Resize recalculates availability; small/already full-width images have no
+expand button. Failed previews retain visible fallback Open/Save actions.
+Android uses its existing attachment cards. Opening a message does not fetch
+missing attachments or remote HTML images. Existing download progress updates
+the previews when files become available.
+
+`LocalStore.ReadAttachment` shares chunk-order, length and SHA-256 verification
+with export, but returns bounded in-memory bytes without creating plaintext
+files. Account URL, username and attachment ID scope every read.
+`AttachmentPreview` allows only JPEG/PNG filenames and signatures. Native
+decoders also verify the format and dimensions before allocating preview
+pixels: at most 20 MiB encoded input, 32 million source pixels, and a
+2,048-pixel decoded edge. The message's images divide an eight-million-pixel
+budget (32 MiB at four bytes per pixel); temporary decoder/encoded buffers
+are additional. Decodes are serialized per platform.
+
+WPF uses a detached, frozen thumbnail; Android samples the native decode and
+hands MAUI a thumbnail PNG stream. Navigation cancels queued reads and drops
+image references; stale completions cannot update another message. Oversized
+or invalid images show localized preview errors without disabling existing
+Open/Save/Share actions. Full-size viewing remains an explicit external action.
+
+The WPF presentation test uses generated JPEG/PNG files and checks both themes.
+Set `OBK_PREVIEW_CAPTURE_DIR` to an isolated directory to capture that fixture.
+For Android, use the isolated Debug verification package described below and
+pass `--ez obk_verification_previews true` with `--ez obk_verification true`.
+This adds a fictional image message and checks native decode bounds and
+corrupt-image rejection; it does not contact a school.
+
 ## Documentation screenshots
 
 For focused translation verification without opening a browser or modifying

@@ -29,9 +29,13 @@ internal sealed class MessagePage : ContentPage
     private bool loaded;
     private bool busy;
     private bool loading;
+    private CancellationTokenSource previewCancellation = new();
     private sealed record FileCard(Attachment Attachment, Label Availability, Button Open, Button Share, Grid Actions)
     {
         public AttachmentInfo? Info { get; set; }
+        public Image? Preview { get; init; }
+        public Label? PreviewStatus { get; init; }
+        public bool PreviewAttempted { get; set; }
     }
     internal bool Busy => busy || loading;
     internal MessagePage Rebuild(Func<Login, MessageRef, Task> open) => new(session, account, item, archive, open);
@@ -118,6 +122,11 @@ internal sealed class MessagePage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (previewCancellation.IsCancellationRequested)
+        {
+            previewCancellation.Dispose();
+            previewCancellation = new();
+        }
         // Settings can be opened on top of this page and change the density.
         UpdateHeader();
         translationBand.IsVisible = MessageTranslation.IsAvailable(ReaderPreferences.MessageTranslationEnabled, LanguageSettings.Code);
@@ -182,7 +191,20 @@ internal sealed class MessagePage : ContentPage
                 var open = new Button { Text = AppStrings.MessageOpenAttachment, IsVisible = FileNames.CanOpen(attachment.SafeName), LineBreakMode = LineBreakMode.WordWrap };
                 var share = ReaderTheme.Subtle(new Button { Text = AppStrings.MessageShareAttachment, LineBreakMode = LineBreakMode.WordWrap });
                 var fileActions = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 8, IsVisible = false };
-                var card = new FileCard(attachment, availability, open, share, fileActions);
+                Image? preview = null;
+                Label? previewStatus = null;
+                if (AttachmentPreview.Supports(attachment.SafeName))
+                {
+                    preview = new Image { Aspect = Aspect.AspectFit, HeightRequest = 320, IsVisible = false };
+                    SemanticProperties.SetDescription(preview, attachment.SafeName);
+                    previewStatus = ReaderTheme.Metadata(new Label { Text = SharedStrings.AttachmentPreviewLoading });
+                    fileContent.Add(preview);
+                    fileContent.Add(previewStatus);
+                }
+                var card = new FileCard(attachment, availability, open, share, fileActions)
+                {
+                    Preview = preview, PreviewStatus = previewStatus
+                };
                 fileCards.Add(card);
                 open.Clicked += async (_, _) => await PerformAsync(async () =>
                 {
@@ -221,6 +243,14 @@ internal sealed class MessagePage : ContentPage
         base.OnDisappearing();
         session.DownloadChanged -= DownloadChanged;
         availabilityVersion++;
+        previewCancellation.Cancel();
+        foreach (var card in fileCards)
+        {
+            if (card.Preview is not { } preview) continue;
+            preview.Source = null;
+            preview.IsVisible = false;
+            card.PreviewAttempted = false;
+        }
     }
 
     private void DownloadChanged() => MainThread.BeginInvokeOnMainThread(async () =>
@@ -272,6 +302,41 @@ internal sealed class MessagePage : ContentPage
             {
                 actions.Add(card.Open);
                 actions.Add(card.Share);
+            }
+        }
+        await RefreshPreviewsAsync(previewCancellation.Token);
+    }
+
+    private async Task RefreshPreviewsAsync(CancellationToken cancellation)
+    {
+        var images = fileCards.Where(card => card.Preview is not null).ToArray();
+        var edge = AttachmentPreview.EdgeFor(images.Length);
+        foreach (var card in images)
+        {
+            if (cancellation.IsCancellationRequested) return;
+            if (card.Info is null)
+            {
+                card.PreviewStatus!.IsVisible = false;
+                continue;
+            }
+            if (card.PreviewAttempted) continue;
+            card.PreviewAttempted = true;
+            card.PreviewStatus!.Text = SharedStrings.AttachmentPreviewLoading;
+            card.PreviewStatus.IsVisible = true;
+            try
+            {
+                var bytes = await AttachmentPreviewDecoder.LoadAsync(session.Store, account, card.Attachment, edge, cancellation);
+                if (cancellation.IsCancellationRequested) return;
+                card.Preview!.Source = ImageSource.FromStream(() => new MemoryStream(bytes, writable: false));
+                card.Preview.IsVisible = true;
+                card.PreviewStatus.IsVisible = false;
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return; }
+            catch (Exception error) when (error is ObkException or IOException or ArgumentException or
+                Java.Lang.RuntimeException)
+            {
+                if (cancellation.IsCancellationRequested) return;
+                card.PreviewStatus.Text = error is ObkException ? error.Message : SharedStrings.AttachmentPreviewFailed;
             }
         }
     }

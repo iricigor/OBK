@@ -44,6 +44,8 @@ public sealed class MigrationTests : IDisposable
         Assert.Equal("portable", Assert.Single(reopened.LoadArchive(Url, "child", year)!.Folders["received"]).Id);
         var exported = reopened.ExportAttachment(Url, "child", "file", Path.Combine(directory, "note.txt"));
         Assert.Equal(payload, File.ReadAllBytes(exported));
+        Assert.Equal(payload, reopened.ReadAttachment(Url, "child", "file", payload.Length));
+        Assert.Throws<ObkException>(() => reopened.ReadAttachment(Url, "sibling", "file", payload.Length));
     }
 
     [Fact]
@@ -754,6 +756,23 @@ public sealed class MigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task CachedReadsEnforceLimitsAndCancellationWithoutExportingPlaintext()
+    {
+        var store = Store;
+        var payload = new byte[AttachmentPreview.MaximumBytes];
+        var attachment = new Attachment { Id = "large-image", Name = "large.jpg" };
+        await store.SaveAttachmentAsync(Url, "child", attachment, new MemoryStream(payload));
+        var before = Directory.GetFiles(directory).Order().ToArray();
+        Assert.Throws<ObkException>(() => store.ReadAttachment(Url, "child", attachment.Id, payload.Length - 1));
+        Assert.Equal(payload.Length, store.ReadAttachment(Url, "child", attachment.Id, payload.Length).Length);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            store.ReadAttachment(Url, "child", attachment.Id, payload.Length, cancellation.Token));
+        Assert.Equal(before, Directory.GetFiles(directory).Order().ToArray());
+    }
+
+    [Fact]
     public async Task FailedReplacementRollsBackAndCorruptExportPreservesDestination()
     {
         var store = Store;
@@ -769,10 +788,11 @@ public sealed class MigrationTests : IDisposable
             connection.Open();
             using var command = connection.CreateCommand();
             command.CommandText = "UPDATE attachment_chunks SET payload = $payload";
-            command.Parameters.AddWithValue("$payload", LocalStore.Protect("bad"u8.ToArray()));
+            command.Parameters.AddWithValue("$payload", LocalStore.Protect("tampered"u8.ToArray()));
             command.ExecuteNonQuery();
         }
         Assert.Throws<ObkException>(() => store.ExportAttachment(Url, "u", "file", destination));
+        Assert.Throws<ObkException>(() => store.ReadAttachment(Url, "u", "file", 100));
         Assert.Equal("original", File.ReadAllText(destination));
         Assert.Empty(Directory.GetFiles(directory, ".obk-*"));
     }

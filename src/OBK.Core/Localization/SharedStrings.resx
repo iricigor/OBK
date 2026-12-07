@@ -12,6 +12,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AttachmentPreviewLoading" xml:space="preserve">
+    <value>Loading image preview...</value>
+  </data>
+  <data name="AttachmentPreviewFailed" xml:space="preserve">
+    <value>Image preview unavailable. You can still open or save the attachment.</value>
+  </data>
+  <data name="AttachmentPreviewTooLarge" xml:space="preserve">
+    <value>This image is too large to preview. Open the attachment to view it.</value>
+  </data>
   <data name="ErrorAccountNotSaved" xml:space="preserve">
     <value>This account is no longer saved.</value>
   </data>

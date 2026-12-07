@@ -56,6 +56,12 @@
     <value>Not downloaded</value>
     <comment>Shown instead of the file size for attachments that are not cached.</comment>
   </data>
+  <data name="AttachmentPreviewExpand" xml:space="preserve">
+    <value>Expand image to reader width</value>
+  </data>
+  <data name="AttachmentPreviewRestore" xml:space="preserve">
+    <value>Restore image preview size</value>
+  </data>
   <data name="AttachmentOpen" xml:space="preserve">
     <value>Open</value>
     <comment>Attachment context menu item and Open button tooltip.</comment>

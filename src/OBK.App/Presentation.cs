@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Threading;
+using System.Windows.Media;
 
 namespace OBK.App;
 
@@ -287,6 +288,9 @@ public static class LinkOpener
 public sealed class AttachmentRow(MainViewModel owner, Attachment attachment, AttachmentInfo? info, Login account) : ObservableObject
 {
     private AttachmentInfo? metadata = info;
+    private ImageSource? preview;
+    private string? previewError;
+    internal bool PreviewAttempted { get; set; }
     public MainViewModel Owner { get; } = owner;
     /// <summary>The child account whose encrypted cache holds the file.</summary>
     public Login Account { get; } = account;
@@ -294,6 +298,18 @@ public sealed class AttachmentRow(MainViewModel owner, Attachment attachment, At
     public string Name => metadata?.Name ?? Attachment.SafeName;
     public bool Cached => metadata is not null;
     public bool CanOpen => Cached && FileNames.CanOpen(Name);
+    public bool SupportsPreview => AttachmentPreview.Supports(Name);
+    public ImageSource? Preview => preview;
+    public bool HasPreview => preview is not null;
+    public string PreviewStatus => previewError ?? (Cached ? SharedStrings.AttachmentPreviewLoading : Size);
+    internal void SetPreview(ImageSource? value, string? error = null)
+    {
+        preview = value;
+        previewError = error;
+        Notify(nameof(Preview));
+        Notify(nameof(HasPreview));
+        Notify(nameof(PreviewStatus));
+    }
     public string BadgeKey => Palette.FileKey(System.IO.Path.GetExtension(Name));
     public string Size => metadata is null ? Owner.AttachmentsPendingFor(Account) ? SharedStrings.DownloadAttachmentPending :
         AppStrings.AttachmentNotDownloaded : FormatSize(metadata.Size);
@@ -314,6 +330,7 @@ public sealed class AttachmentRow(MainViewModel owner, Attachment attachment, At
     {
         Notify(nameof(Size));
         Notify(nameof(Availability));
+        Notify(nameof(PreviewStatus));
     }
     public static string FormatSize(long bytes) => bytes switch
     {

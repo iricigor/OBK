@@ -35,6 +35,21 @@ from the normal releases above.
 
 ![OBK on Windows in light mode](images/obk-main.png)
 
+## Image attachments
+
+Downloaded JPEG and PNG attachments appear automatically as previews below
+the message text, including when an ongoing download finishes. The compact
+attachment strip stays above the text; **Show more** does not hide the lower
+image previews. Hover over an image, or focus its controls with Tab, to reveal
+**Open**, **Save as**, and an expand/restore button inside the image. Expand
+fills the reading pane's width when the image has enough resolution and is
+not already full-width; restore returns to the bounded preview. Use **Open**
+for full-size external viewing or **Save as** to keep a copy.
+
+Previews work offline and do not create decrypted files or start downloads.
+Very large or damaged images show a preview-unavailable message; their normal
+attachment actions remain available. Other file types are unchanged.
+
 ## Marks
 
 Choose **Marks** in navigation.

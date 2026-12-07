@@ -92,7 +92,59 @@ internal static class VerificationData
                 store.SaveArchive(url, "anna", year, "Fictional school", archive.Folders);
             }
         }
+        if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_previews", false) == true)
+            await PreparePreviewsAsync(store, url, year);
         global::Android.Util.Log.Info("OBK.Verify", "Keystore nonce/tamper checks and encrypted archive/attachment round-trip passed.");
+    }
+
+    private static async Task PreparePreviewsAsync(LocalStore store, string url, SchoolYear year)
+    {
+        byte[] ImageBytes(int width, int height, bool jpeg)
+        {
+            using var bitmap = global::Android.Graphics.Bitmap.CreateBitmap(width, height,
+                global::Android.Graphics.Bitmap.Config.Argb8888!)!;
+            bitmap.EraseColor(new global::Android.Graphics.Color(35, 155, 190, jpeg ? 255 : 160));
+            using var output = new MemoryStream();
+            if (!bitmap.Compress(jpeg ? global::Android.Graphics.Bitmap.CompressFormat.Jpeg! :
+                global::Android.Graphics.Bitmap.CompressFormat.Png!, 90, output))
+                throw new ObkException("Preview fixture encoding failed.");
+            return output.ToArray();
+        }
+        var files = new[]
+        {
+            new Attachment { Id = "preview-landscape", Name = "Landscape.PNG" },
+            new Attachment { Id = "preview-portrait", Name = "Portrait.jpg" },
+            new Attachment { Id = "preview-corrupt", Name = "Damaged.png" },
+            new Attachment { Id = "preview-pending", Name = "Pending.png" }
+        };
+        var payloads = new[] { ImageBytes(3000, 1500, false), ImageBytes(600, 900, true), "Not an image."u8.ToArray() };
+        for (var index = 0; index < payloads.Length; index++)
+            await store.SaveAttachmentAsync(url, "anna", files[index], new MemoryStream(payloads[index]));
+        var login = new Login(url, "anna");
+        foreach (var file in files.Take(2))
+        {
+            var bytes = await AttachmentPreviewDecoder.LoadAsync(store, login, file, 256, CancellationToken.None);
+            using var bounds = new global::Android.Graphics.BitmapFactory.Options { InJustDecodeBounds = true };
+            using var bitmap = global::Android.Graphics.BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, bounds);
+            if (bounds.OutWidth <= 0 || bounds.OutHeight <= 0 || bounds.OutWidth > 256 || bounds.OutHeight > 256)
+                throw new ObkException("Preview fixture exceeded its native decoded-pixel bound.");
+        }
+        try
+        {
+            await AttachmentPreviewDecoder.LoadAsync(store, login, files[2], 256, CancellationToken.None);
+            throw new InvalidOperationException("Preview fixture accepted a corrupt image.");
+        }
+        catch (ObkException) { }
+        var archive = store.LoadArchive(url, "anna", year)!;
+        archive.Folders["received"].RemoveAll(message => message.Id == "preview-images");
+        archive.Folders["received"].Add(new Message
+        {
+            Id = "preview-images", Title = "Fictional image attachments",
+            Text = "<p>Images appear below this message. These are generated test pictures, not school data.</p>",
+            SentDate = DateTimeOffset.Now.ToString("O"), Attachments = files.ToList()
+        });
+        store.SaveArchive(url, "anna", year, "Fictional school", archive.Folders);
+        global::Android.Util.Log.Info("OBK.Verify", "Native JPEG/PNG preview bounds and corrupt-image rejection passed.");
     }
 
     private static void PrepareGuideFolders(LocalStore store, SchoolYear year)
