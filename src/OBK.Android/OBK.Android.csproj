@@ -37,6 +37,7 @@
     <ProjectReference Include="..\OBK.Core\OBK.Core.csproj" />
     <Compile Include="..\..\tests\InitialDownloadFixture.cs" Link="Verification\InitialDownloadFixture.cs" Condition="'$(Configuration)' == 'Debug'" />
     <Compile Include="..\..\tests\MarksFixture.cs" Link="Verification\MarksFixture.cs" Condition="'$(Configuration)' == 'Debug'" />
+    <Compile Include="..\..\tests\PdfFixture.cs" Link="Verification\PdfFixture.cs" Condition="'$(Configuration)' == 'Debug'" />
     <EmbeddedResource Include="..\..\data\schools.json.gz" LogicalName="OBK.schools.json.gz" />
   </ItemGroup>
 </Project>

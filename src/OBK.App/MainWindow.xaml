@@ -825,6 +825,20 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding PdfAttachments}" Margin="0,16,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource AttachmentSurface}" BorderBrush="{DynamicResource Stroke}"
+                                                BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                                <local:AttachmentPdfPreview Item="{Binding}" Cached="{Binding Cached}"
+                                                    Mode="{Binding Owner.Theme.PdfDisplayMode}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -911,6 +925,21 @@
                         </StackPanel>
                     </Expander>
 
+                    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                            CornerRadius="8" Margin="0,0,0,12">
+                        <Grid Margin="20,14">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static shared:SharedStrings.PdfDisplaySetting}" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Style="{StaticResource SegmentButton}" Content="{x:Static shared:SharedStrings.PdfFirstPage}"
+                                        Command="{Binding SetPdfDisplayModeCommand}" CommandParameter="{x:Static core:PdfDisplayMode.FirstPage}"
+                                        Tag="{Binding Theme.PdfFirstPage}"/>
+                                <Button Style="{StaticResource SegmentButton}" Content="{x:Static shared:SharedStrings.PdfFullDocument}"
+                                        Command="{Binding SetPdfDisplayModeCommand}" CommandParameter="{x:Static core:PdfDisplayMode.FullDocument}"
+                                        Tag="{Binding Theme.PdfFullDocument}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                     <Expander x:Name="GradeEstimationSection" Style="{StaticResource SettingsExpander}"
                               AutomationProperties.Name="{x:Static shared:SharedStrings.GradeEstimationTitle}">
                         <Expander.Header>

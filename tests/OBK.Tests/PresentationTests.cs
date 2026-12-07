@@ -426,6 +426,7 @@ public sealed class PresentationTests
                     application.Resources["AnyTrue"] = new AnyTrueConverter();
                     application.Resources["ThemeBrush"] = new ThemeBrushConverter();
                     await AttachmentPreviewTests.VerifyWindowAsync(directory);
+                    await PdfPreviewTests.VerifyWindowAsync(directory);
                     var wrapReader = new RichTextBox
                     {
                         IsReadOnly = true, IsDocumentEnabled = true, BorderThickness = new Thickness(0),
@@ -1675,7 +1676,7 @@ public sealed class PresentationTests
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(60));
         thread.Join();
     }
 

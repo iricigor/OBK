@@ -97,6 +97,8 @@ public sealed class MainViewModel : ObservableObject
         SetThemeCommand = new AsyncCommand(p => Theme.SetAsync(p as string ?? ""), ReportError);
         SetReadingSizeCommand = new AsyncCommand(p => Theme.SetReadingSizeAsync(p as string ?? ""), ReportError);
         SetListDensityCommand = new AsyncCommand(p => Theme.SetListDensityAsync(p as string ?? ""), ReportError);
+        SetPdfDisplayModeCommand = new AsyncCommand(p => Theme.SetPdfDisplayModeAsync(p is PdfDisplayMode mode
+            ? mode : throw new ObkException(SharedStrings.PdfPreviewFailed)), ReportError);
         ToggleAlwaysRefreshAllChildrenCommand = new AsyncCommand(
             _ => Theme.SetAlwaysRefreshAllChildrenAsync(!Theme.AlwaysRefreshAllChildren), ReportError);
         ToggleGradePerChildCommand = new AsyncCommand(_ => Theme.SetGradeEstimationAsync(
@@ -151,6 +153,7 @@ public sealed class MainViewModel : ObservableObject
             p => CanUseAttachments && p is AttachmentRow { Cached: true });
 
     public ThemeManager Theme { get; }
+    internal LocalStore Store => store;
     public MarksViewModel Marks { get; }
     public ICommand ShowMarksOverviewCommand { get; }
     public Func<Login, Task<string?>>? RequestMarksPassword { get; set; }
@@ -161,6 +164,7 @@ public sealed class MainViewModel : ObservableObject
     public ICommand SetThemeCommand { get; }
     public ICommand SetReadingSizeCommand { get; }
     public ICommand SetListDensityCommand { get; }
+    public ICommand SetPdfDisplayModeCommand { get; }
     public ICommand ToggleAlwaysRefreshAllChildrenCommand { get; }
     public ICommand ToggleGradePerChildCommand { get; }
     public ICommand ToggleGradeEstimationCommand { get; }
@@ -354,6 +358,7 @@ public sealed class MainViewModel : ObservableObject
     public bool HasRelated => related.Count > 0;
     public bool HasAttachments => attachments.Count > 0;
     public IReadOnlyList<AttachmentRow> ImageAttachments => attachments.Where(row => row.SupportsPreview).ToArray();
+    public IReadOnlyList<AttachmentRow> PdfAttachments => attachments.Where(row => PdfPreview.Supports(row.Name)).ToArray();
     public bool MultipleAttachments => attachments.Count > 1;
     public IReadOnlyList<AttachmentRow> VisibleAttachments => attachments.Count > 4 && !expanded ? attachments.Take(3).ToArray() : attachments;
     public bool HasMoreAttachments => attachments.Count > 4;
@@ -964,6 +969,7 @@ public sealed class MainViewModel : ObservableObject
         expanded = false;
         Notify(nameof(VisibleAttachments));
         Notify(nameof(ImageAttachments));
+        Notify(nameof(PdfAttachments));
         Notify(nameof(HasAttachments));
         Notify(nameof(MultipleAttachments));
         Notify(nameof(HasMoreAttachments));

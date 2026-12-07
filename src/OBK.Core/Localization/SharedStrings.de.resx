@@ -12,6 +12,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="PdfDisplaySetting" xml:space="preserve"><value>PDF-Vorschauen</value></data>
+  <data name="PdfFirstPage" xml:space="preserve"><value>Erste Seite</value></data>
+  <data name="PdfFullDocument" xml:space="preserve"><value>Ganzes Dokument</value></data>
+  <data name="PdfPageNumber" xml:space="preserve"><value>Seite {0} von {1}</value></data>
+  <data name="PdfPreviewLoading" xml:space="preserve"><value>PDF-Vorschau wird geladen...</value></data>
+  <data name="PdfPreviewFailed" xml:space="preserve"><value>PDF-Vorschau nicht verfügbar. Die Datei ist möglicherweise beschädigt, passwortgeschützt oder nicht unterstützt. Sie können sie weiterhin öffnen oder speichern.</value></data>
+  <data name="PdfPreviewTooLarge" xml:space="preserve"><value>Diese PDF überschreitet die Vorschaugrenzen. Öffnen Sie den Anhang, um sie anzusehen.</value></data>
   <data name="AttachmentPreviewLoading" xml:space="preserve">
     <value>Bildvorschau wird geladen...</value>
   </data>

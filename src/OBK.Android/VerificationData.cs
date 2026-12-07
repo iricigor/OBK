@@ -94,7 +94,52 @@ internal static class VerificationData
         }
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_previews", false) == true)
             await PreparePreviewsAsync(store, url, year);
+        if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_pdfs", false) == true)
+            await PreparePdfsAsync(store, url, year);
         global::Android.Util.Log.Info("OBK.Verify", "Keystore nonce/tamper checks and encrypted archive/attachment round-trip passed.");
+    }
+
+    private static async Task PreparePdfsAsync(LocalStore store, string url, SchoolYear year)
+    {
+        var files = new[]
+        {
+            new Attachment { Id = "pdf-long", Name = "Fictional 40 pages.pdf" },
+            new Attachment { Id = "pdf-protected", Name = "Password protected.pdf" },
+            new Attachment { Id = "pdf-corrupt", Name = "Damaged.pdf" },
+            new Attachment { Id = "pdf-pending", Name = "Pending.pdf" }
+        };
+        var payloads = new[] { OBK.Verification.PdfFixture.Create(40),
+            OBK.Verification.PdfFixture.Create(passwordProtected: true), "Not a PDF."u8.ToArray() };
+        for (var index = 0; index < payloads.Length; index++)
+            await store.SaveAttachmentAsync(url, "anna", files[index], new MemoryStream(payloads[index]));
+        var owner = new Login(url, "anna");
+        var pages = await PdfPreviewDecoder.DescribeAsync(store, owner, files[0], CancellationToken.None);
+        if (pages.Length != 40) throw new ObkException("PDF fixture page count failed.");
+        var rendered = await PdfPreviewDecoder.RenderAsync(store, owner, files[0], [0, 39], 256, CancellationToken.None);
+        foreach (var bytes in rendered.Values)
+        {
+            using var bounds = new global::Android.Graphics.BitmapFactory.Options { InJustDecodeBounds = true };
+            using var bitmap = global::Android.Graphics.BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, bounds);
+            if (bounds.OutWidth <= 0 || bounds.OutHeight <= 0 || bounds.OutWidth > 256 || bounds.OutHeight > 256)
+                throw new ObkException("PDF fixture exceeded its native decoded-pixel bound.");
+        }
+        foreach (var file in files.Skip(1).Take(2))
+        {
+            var rejected = false;
+            try { await PdfPreviewDecoder.DescribeAsync(store, owner, file, CancellationToken.None); }
+            catch (Exception error) when (error is Java.IO.IOException or Java.Lang.SecurityException) { rejected = true; }
+            if (!rejected) throw new ObkException("PDF fixture accepted a protected/corrupt PDF.");
+        }
+        var archive = store.LoadArchive(url, "anna", year)!;
+        archive.Folders["received"].RemoveAll(message => message.Id == "preview-pdfs");
+        archive.Folders["received"].Add(new Message
+        {
+            Id = "preview-pdfs", Title = "Fictional PDF attachments",
+            Text = "<p>PDFs appear below this message. Only fictional generated documents are used.</p>",
+            SentDate = DateTimeOffset.Now.ToString("O"), Attachments = files.ToList()
+        });
+        store.SaveArchive(url, "anna", year, "Fictional school", archive.Folders);
+        global::Android.Util.Log.Info("OBK.Verify", "PDF native memory-only rendering: 40 pages, first/last page bounds, protected/corrupt rejection passed.");
     }
 
     private static async Task PreparePreviewsAsync(LocalStore store, string url, SchoolYear year)
