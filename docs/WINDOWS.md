@@ -53,7 +53,9 @@ attachment actions remain available.
 Cached PDFs also preview below the text. In Settings, **PDF previews** selects
 **First page** (the default) or **Full document**. Pages fit the message width;
 scroll to read the full document. Only visible pages are rendered, with no
-separate reader screen or preview files on disk. Password-protected, damaged,
+separate reader screen or preview files on disk. Hover over a PDF page, or
+focus its controls with Tab, to reveal **Open** and **Save as** buttons, just
+like image previews. Password-protected, damaged,
 unsupported, or oversized PDFs show a preview error; **Open** and **Save as**
 remain available. PDF search, text selection, and zoom are not included.
 Other file types are unchanged.

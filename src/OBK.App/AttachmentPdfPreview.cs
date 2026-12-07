@@ -1,9 +1,11 @@
 using OBK.Core;
 using OBK.Core.Localization;
+using OBK.App.Localization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -181,12 +183,57 @@ public sealed class AttachmentPdfPreview : Canvas
             Children.Add(number);
             var page = new Border
             {
-                Background = Brushes.White, Width = geometry.Width, Height = geometry.PageHeight(index),
-                Child = new Image { Source = images.GetValueOrDefault(index), Stretch = Stretch.Fill }
+                Background = Brushes.White, Width = geometry.Width, Height = geometry.PageHeight(index)
             };
+            var content = new Grid();
+            content.Children.Add(new Image { Source = images.GetValueOrDefault(index), Stretch = Stretch.Fill });
+            content.Children.Add(CreateActions(page));
+            page.Child = content;
             System.Windows.Automation.AutomationProperties.SetName(page, label);
             SetTop(page, geometry.Top(index) + PdfPreview.LabelHeight);
             Children.Add(page);
         }
+    }
+
+    private Canvas CreateActions(Border page)
+    {
+        var overlay = new Border
+        {
+            DataContext = Item, Padding = new Thickness(4), CornerRadius = new CornerRadius(6),
+            BorderThickness = new Thickness(1)
+        };
+        overlay.SetResourceReference(BackgroundProperty, "AppBackground");
+        overlay.SetResourceReference(Border.BorderBrushProperty, "Stroke");
+        var style = new Style(typeof(Border));
+        style.Setters.Add(new Setter(OpacityProperty, 0d));
+        style.Setters.Add(new Setter(IsHitTestVisibleProperty, false));
+        foreach (var property in new[] { nameof(IsMouseOver), nameof(IsKeyboardFocusWithin) })
+        {
+            var trigger = new DataTrigger { Binding = new Binding(property) { Source = page }, Value = true };
+            trigger.Setters.Add(new Setter(OpacityProperty, 1d));
+            trigger.Setters.Add(new Setter(IsHitTestVisibleProperty, true));
+            style.Triggers.Add(trigger);
+        }
+        overlay.Style = style;
+        var buttons = new WrapPanel();
+        foreach (var (command, label, icon) in new[]
+        {
+            (nameof(MainViewModel.OpenAttachmentCommand), AppStrings.AttachmentOpen, "\uE8A7"),
+            (nameof(MainViewModel.SaveAttachmentCommand), AppStrings.AttachmentSaveAs, "\uE74E")
+        })
+        {
+            var button = new Button { Style = (Style)FindResource("IconButton"), ToolTip = label };
+            button.SetBinding(Button.CommandProperty, new Binding($"Owner.{command}"));
+            button.SetBinding(Button.CommandParameterProperty, new Binding());
+            System.Windows.Automation.AutomationProperties.SetName(button, label);
+            button.Content = new TextBlock { Style = (Style)FindResource("Icon"), Text = icon, FontSize = 16 };
+            buttons.Children.Add(button);
+        }
+        overlay.Child = buttons;
+        SetRight(overlay, 8);
+        SetTop(overlay, 8);
+        var canvas = new Canvas { ClipToBounds = true };
+        canvas.Children.Add(overlay);
+        return canvas;
     }
 }

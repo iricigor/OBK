@@ -120,7 +120,16 @@ public sealed class PdfPreviewTests
             var body = (RichTextBox)window.FindName("ContentReader");
             Assert.True(preview.TranslatePoint(new Point(), window).Y >= body.TranslatePoint(new Point(0, body.ActualHeight), window).Y);
             preview.BringIntoView();
-            await WaitForAsync(() => preview.Children.OfType<Border>().Any(b => b.Child is Image { Source: not null }));
+            await WaitForAsync(() => Descendants(preview).OfType<Image>().Any(image => image.Source is not null));
+            var actions = Descendants(preview).OfType<Button>().ToArray();
+            Assert.Equal(2, actions.Length);
+            Assert.Same(vm.OpenAttachmentCommand, actions[0].Command);
+            Assert.Same(vm.SaveAttachmentCommand, actions[1].Command);
+            Assert.All(actions, button => Assert.Same(vm.PdfAttachments[0], button.CommandParameter));
+            var overlay = (Border)((WrapPanel)actions[0].Parent).Parent;
+            Assert.Equal(0d, overlay.Opacity);
+            Assert.True(actions[0].Focus());
+            await WaitForAsync(() => overlay.Opacity == 1 && overlay.IsHitTestVisible);
             Assert.Equal(PdfDisplayMode.FirstPage, vm.Theme.PdfDisplayMode);
             Assert.Equal(SharedStrings.PdfPageNumber.Replace("{0}", "1").Replace("{1}", "40"),
                 Assert.Single(preview.Children.OfType<TextBlock>()).Text);
@@ -136,7 +145,8 @@ public sealed class PdfPreviewTests
             window.UpdateLayout();
             await WaitForAsync(() => preview.Children.OfType<TextBlock>().Any(label =>
                 label.Text == Localized.Format(SharedStrings.PdfPageNumber, 40, 40)) &&
-                preview.Children.OfType<Border>().Any(b => b.Child is Image { Source: not null }));
+                Descendants(preview).OfType<Image>().Any(image => image.Source is not null));
+            Assert.Equal(2 * preview.Children.OfType<Border>().Count(), Descendants(preview).OfType<Button>().Count());
             Assert.InRange(preview.Children.Count, 2, 8);
             Assert.True(vm.OpenAttachmentCommand.CanExecute(vm.PdfAttachments[0]));
             Assert.False(vm.OpenAttachmentCommand.CanExecute(vm.PdfAttachments[1]));
@@ -144,7 +154,7 @@ public sealed class PdfPreviewTests
             window.UpdateLayout();
             preview.BringIntoView();
             await WaitForAsync(() => Math.Abs(preview.ActualHeight - firstHeight) < 1 &&
-                preview.Children.OfType<Border>().Any(b => b.Child is Image { Source: not null }));
+                Descendants(preview).OfType<Image>().Any(image => image.Source is not null));
             vm.SettingsOpen = true;
             await WaitForAsync(() => preview.Children.Count == 0);
             await restored.InitializeAsync();
@@ -156,7 +166,7 @@ public sealed class PdfPreviewTests
             var downloaded = Descendants(window).OfType<AttachmentPdfPreview>().Last();
             window.UpdateLayout();
             downloaded.BringIntoView();
-            await WaitForAsync(() => downloaded.Children.OfType<Border>().Any(b => b.Child is Image { Source: not null }),
+            await WaitForAsync(() => Descendants(downloaded).OfType<Image>().Any(image => image.Source is not null),
                 () => $"Cached={downloaded.Cached}, loaded={downloaded.IsLoaded}, visible={downloaded.IsVisible}, " +
                     $"size={downloaded.ActualWidth}x{downloaded.ActualHeight}, y={downloaded.TranslatePoint(new Point(), scroll).Y}, " +
                     $"viewport={scroll.ViewportHeight}, offset={scroll.VerticalOffset}, " +
