@@ -316,7 +316,14 @@ internal sealed class MarksPage : ContentPage
         };
         SemanticProperties.SetDescription(checkbox, SharedStrings.MarksSemesterEnd);
         SemanticProperties.SetHint(checkbox, SharedStrings.MarksAverageHelp);
-        var label = new Label { Text = SharedStrings.MarksSemesterEnd, VerticalOptions = LayoutOptions.Center };
+        var label = new Label
+        {
+            Text = SharedStrings.MarksSemesterEnd, VerticalOptions = LayoutOptions.Center,
+            LineBreakMode = LineBreakMode.WordWrap
+        };
+        var info = ReaderTheme.Icon("info", SharedStrings.MarksAverageInfo);
+        info.Clicked += async (_, _) => await owner.DisplayAlertAsync(
+            SharedStrings.MarksSemesterEnd, SharedStrings.MarksAverageHelp, AppStrings.AlertOkButton);
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => checkbox.IsChecked = !checkbox.IsChecked;
         label.GestureRecognizers.Add(tap);
@@ -332,18 +339,15 @@ internal sealed class MarksPage : ContentPage
                 await owner.DisplayAlertAsync(AppStrings.ReaderOperationFailedAlertTitle, error.Message, AppStrings.AlertOkButton);
             }
         };
-        return new VerticalStackLayout
+        var row = new Grid
         {
-            Spacing = 4,
-            Children =
-            {
-                new HorizontalStackLayout { Spacing = 4, Children = { checkbox, label } },
-                ReaderTheme.Metadata(new Label
-                {
-                    Text = SharedStrings.MarksAverageHelp, FontSize = 11, LineBreakMode = LineBreakMode.WordWrap
-                })
-            }
+            ColumnSpacing = 4,
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)]
         };
+        row.Add(checkbox);
+        row.Add(label, 1);
+        row.Add(info, 2);
+        return row;
     }
 
     private void UpdateChild()

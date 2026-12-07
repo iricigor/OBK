@@ -606,5 +606,6 @@
   <data name="MarksOverallMode" xml:space="preserve"><value>{0} (обчислено): {1}</value></data>
   <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (обчислено): {2}</value></data>
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Орієнтовна оцінка на кінець семестру {0}; поточна середня {1}. Не є офіційною підсумковою оцінкою.</value></data>
+  <data name="MarksAverageInfo" xml:space="preserve"><value>Інформація про обчислення середньої оцінки</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Кінець семестру</value></data>
 </root>

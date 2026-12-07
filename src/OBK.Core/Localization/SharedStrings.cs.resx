@@ -606,5 +606,6 @@
   <data name="MarksOverallMode" xml:space="preserve"><value>{0} (vypočteno): {1}</value></data>
   <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (vypočteno): {2}</value></data>
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Odhad známky na konci pololetí {0}; průběžný průměr {1}. Nejde o oficiální výslednou známku.</value></data>
+  <data name="MarksAverageInfo" xml:space="preserve"><value>Informace o výpočtu průměru</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Konec pololetí</value></data>
 </root>

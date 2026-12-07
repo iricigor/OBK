@@ -102,6 +102,11 @@ On Windows, the checkbox appears only in the left Marks pane; the right
 overview follows it without a duplicate control. Android keeps a checkbox on
 each of its separate Marks and child overview pages.
 
+On Android, tap the info button beside **Semester end** to read the calculation
+explanation in a dialog; it is no longer shown below the checkbox. Opening or
+dismissing the explanation does not change the selected mode. On Windows, the
+same explanation remains available in the checkbox tooltip.
+
 Current average takes the unweighted mean of eligible subject averages.
 Semester-end estimate first rounds each subject average to a whole grade, then
 takes the unweighted mean. Midpoints round toward the better grade:
