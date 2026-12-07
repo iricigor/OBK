@@ -453,6 +453,7 @@
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Installierte Version: {0}</value></data>
   <data name="UpdateManualNotice" xml:space="preserve"><value>Nach Updates suchen, die Google Play Ihnen anbietet. Während ein bestätigtes Update heruntergeladen wird, können Sie weiterlesen.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Update verfügbar</value></data>
   <data name="UpdateChecking" xml:space="preserve"><value>Google Play wird geprüft...</value></data>
   <data name="UpdateCurrent" xml:space="preserve"><value>Sie sind auf dem neuesten Stand. Google Play bietet für dieses Konto und Gerät kein Update an.</value></data>
   <data name="UpdateConsent" xml:space="preserve"><value>Das Update in Google Play bestätigen oder ablehnen.</value></data>

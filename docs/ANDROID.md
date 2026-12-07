@@ -89,6 +89,13 @@ testing or grant access: use the approved Google account and join through the
 track's opt-in link first. The existing GitHub repository link remains available.
 If no app can open either link, OBK shows an error.
 
+OBK also checks Play when returning to the app, without starting an update.
+When Play confirms an eligible flexible update, an orange dot appears beside
+**Settings** in the sidebar and **Check for updates** inside Settings. Opening
+Settings or declining consent does not clear the dots; starting the download
+or a later successful check clearing eligibility does. A failed check does not
+invent availability or clear a previously confirmed indicator.
+
 In **Settings > App updates**, tap **Check for updates** to ask Google Play
 whether it offers an update to your account and device. If a flexible update
 is eligible, Play asks for consent. You can decline or keep reading while it

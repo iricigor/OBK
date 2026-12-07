@@ -24,6 +24,7 @@
             <p>The implementation baseline is <a href="https://github.com/iricigor/OBK/commit/1b083053efd8da895ea6901044c732357917f0fd"><code>1b08305</code></a> from 29 November 2026, including Marks and both help menus. Captures use actual native controls, not mockups. Only isolated fictional children, schools, messages, passwords and marks appear.</p>
             <p>Windows images come from the actual WPF controls with production-style build metadata and a temporary encrypted archive. Android images come from a dedicated Android 10 emulator and isolated Debug package. Debug-only fixtures add fictional Sent/Excuses items, choose the real Light/Dark theme, and open the real transfer-unlock page without scanning a private code. These fixture entry routes are not user-facing release features.</p>
             <p>The download examples drive the real download controls against an in-memory fictional school, paused at committed attachment milestones. Windows update-menu examples use a checksum-verified non-executable fixture; no installer runs. Scanner examples show the dedicated emulator's scanner screen without a private QR code. Different themes can show different local acknowledgement states or positions.</p>
+            <p>Android orange update-indicator examples use the actual sidebar and Settings controls with an opt-in Debug fake-Play client. They do not verify real Play eligibility, consent, download or installation.</p>
             <p>Select an image in a topic to see it at full size. The <a href="captures.json">machine-readable inventory</a> maps each individual capture ID to its topic. Its image names are <code>images/&lt;id&gt;-light.png</code> and <code>images/&lt;id&gt;-dark.png</code>; publication checks require both valid, distinct PNGs and their matching guide galleries.</p>
 
             <h2 id="windows">Windows coverage</h2>
@@ -77,6 +78,7 @@
                     <tr><td>Settings: Appearance and Reading</td><td><a href="android-settings.html#appearance">Top of Settings</a></td></tr>
                     <tr><td>Settings: Refresh and Scheduled checks</td><td><a href="android-settings.html#checks">Middle of Settings</a></td></tr>
                     <tr><td>Settings: App updates and About</td><td><a href="android-settings.html#updates">Bottom of Settings</a></td></tr>
+                    <tr><td>Update availability dots in sidebar and Settings</td><td><a href="android-settings.html#updates">Both indicator surfaces</a></td></tr>
                     <tr><td>Help and feedback menu</td><td><a href="android-settings.html#help">Help menu</a></td></tr>
                 </tbody>
             </table>

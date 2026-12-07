@@ -11,6 +11,7 @@ internal sealed class SettingsPage : ContentPage
     private readonly Button installUpdate = ReaderTheme.Primary(new Button { Text = AppStrings.UpdateInstall, IsVisible = false });
     private readonly Label updateStatus = ReaderTheme.Metadata(new Label { Text = AppStrings.UpdateManualNotice });
     private readonly ActivityIndicator updateProgress = new() { IsVisible = false };
+    private readonly UpdateIndicatorView checkUpdateIndicator;
     private readonly Picker refreshInterval = new() { Title = SharedStrings.RefreshInterval, MinimumHeightRequest = 48 };
     private readonly SwitchRow alwaysRefreshAllChildren =
         CreateSwitchRow(AppStrings.SettingsAlwaysRefreshAllChildren, AppStrings.SettingsAlwaysRefreshAllChildrenDescription);
@@ -73,6 +74,7 @@ internal sealed class SettingsPage : ContentPage
         checkUpdate.LineBreakMode = installUpdate.LineBreakMode = LineBreakMode.WordWrap;
         checkUpdate.CornerRadius = 20;
         checkUpdate.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+        checkUpdateIndicator = new UpdateIndicatorView(checkUpdate);
         refreshInterval.ItemsSource = RefreshIntervals.Minutes.Select(RefreshIntervals.Label).ToArray();
         SemanticProperties.SetDescription(refreshInterval, SharedStrings.RefreshInterval);
         refreshInterval.SelectedIndexChanged += (_, _) =>
@@ -135,7 +137,7 @@ internal sealed class SettingsPage : ContentPage
                         emptyNotifications.View, ReaderTheme.Metadata(new Label { Text = AppStrings.SettingsChecksNote, FontSize = 12 })),
                     Section(AppStrings.UpdateHeading,
                         new Label { Text = Localized.Format(AppStrings.UpdateInstalledVersion, AppInfo.Current.VersionString), FontSize = 15, FontAttributes = FontAttributes.Bold },
-                        updateStatus, updateProgress, checkUpdate, installUpdate),
+                        updateStatus, updateProgress, checkUpdateIndicator, installUpdate),
                     CompanionSection(scanAccount),
                     Section(AppStrings.SettingsSectionAbout, repository, googlePlay)
                 }
@@ -476,6 +478,7 @@ internal sealed class SettingsPage : ContentPage
             SemanticScreenReader.Default.Announce(text);
         }
         checkUpdate.IsEnabled = !requestingNotifications && updates?.CanCheck == true;
+        checkUpdateIndicator.Update(updates?.HasAvailableUpdate == true);
         installUpdate.IsVisible = updates?.CanRestart == true;
         updateProgress.IsVisible = updateProgress.IsRunning = updates?.Busy == true ||
             updates?.State is PlayUpdateState.Downloading or PlayUpdateState.Installing;

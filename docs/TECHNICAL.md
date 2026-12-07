@@ -1264,6 +1264,16 @@ missing Play/ownership/API support, cancellation, and check/download/install
 failures are not reported as no update. Expected native failures are logged
 without school data and surfaced as localized status text.
 
+Resume checks also expose confirmed flexible eligibility through
+`HasAvailableUpdate`, independently of transient check/consent states.
+An orange dot beside sidebar **Settings** and the Settings **Check for updates**
+button reflects that shared state, with localized accessibility descriptions.
+Opening Settings and declining consent retain the dots. Download/install
+transitions and successful checks clearing eligibility remove them; failed
+checks retain previous confirmed availability. The activity refreshes the
+current navigation indicator, including after language/navigation rebuilds,
+without subscribing obsolete sidebar views.
+
 The install-state listener is registered before consent and unregistered when
 the activity is destroyed. Downloads belong to Play, not Settings: users can
 navigate and read while downloading. On `DOWNLOADED`, Settings and an indefinite
@@ -1280,6 +1290,36 @@ Android no longer has a GitHub update client, APK installer/provider, or
 GitHub fallback. GitHub APKs can still be downloaded and installed manually with
 a compatible signing identity/version code; Play App Signing compatibility must
 not be assumed. Windows retains its existing GitHub update behavior.
+
+#### Isolated Debug indicator verification
+
+Build an isolated Debug package as in [Android preview](#android-preview), using
+`ApplicationId=cz.obk.update.preview`. On a dedicated emulator, launch the
+resolved activity with the existing fictional-data flags and an update scenario:
+
+```powershell
+& $adb -s <serial> shell am start -n $activity `
+  --ez obk_verification true --ez obk_verification_guide true `
+  --ez obk_verification_guide_dark false --ez obk_verification_saved_password true `
+  --es obk_verification_updates available
+```
+
+`available` shows both real indicator views; tapping **Check for updates**
+simulates declined consent and retains the dots. `current` and `unavailable`
+show no dot, and `failed` simulates a logged check failure without claiming an
+update. `download` starts eligible, then simulates immediate download completion
+on the check action: dots disappear and the existing **Restart to update**
+message appears. `ready` starts with a downloaded update. The restart action
+simulates completion only; it never installs or restarts the package.
+Force-stop this isolated package before relaunching with a different scenario.
+Use `obk_verification_guide_dark true` for native Dark captures.
+
+The fake client is Debug-only and requires both verification flags; it never
+constructs a real Play client or performs Play operations. Release builds do
+not contain it. Capture actual sidebar/Settings views with the documented
+`adb screencap`/`pull` commands and stop the dedicated emulator afterwards.
+These fixture checks and guide captures verify OBK's indicators, not real
+Play eligibility, consent, download or installation.
 
 #### Internal-track verification
 

@@ -34,6 +34,7 @@ public sealed class PlayUpdateManagerTests
         Assert.False(updates.Busy);
         Assert.False(updates.CanRestart);
         Assert.Equal(consent != PlayConsentResult.Accepted, updates.CanCheck);
+        Assert.Equal(consent != PlayConsentResult.Accepted, updates.HasAvailableUpdate);
     }
 
     [Fact]
@@ -64,6 +65,7 @@ public sealed class PlayUpdateManagerTests
         using var updates = new PlayUpdateManager(client);
         await updates.ResumeAsync();
         Assert.Equal(PlayUpdateState.Ready, updates.State);
+        Assert.False(updates.HasAvailableUpdate);
         Assert.True(updates.CanRestart);
         Assert.Equal(0, client.Starts);
         Assert.Equal(0, client.Completions);
@@ -76,7 +78,65 @@ public sealed class PlayUpdateManagerTests
         using var updates = new PlayUpdateManager(client);
         await updates.ResumeAsync();
         Assert.Equal(PlayUpdateState.Idle, updates.State);
+        Assert.True(updates.HasAvailableUpdate);
         Assert.Equal(0, client.Starts);
+    }
+
+    [Theory]
+    [InlineData(PlayUpdateAvailability.NotAvailable, true, false)]
+    [InlineData(PlayUpdateAvailability.Unknown, true, false)]
+    [InlineData(PlayUpdateAvailability.Available, false, false)]
+    [InlineData(PlayUpdateAvailability.Available, true, true)]
+    internal async Task ResumeIndicatorsReflectConfirmedFlexibleEligibility(
+        PlayUpdateAvailability availability, bool allowed, bool expected)
+    {
+        var client = new FakeClient();
+        using var updates = new PlayUpdateManager(client);
+        await updates.ResumeAsync();
+        Assert.True(updates.HasAvailableUpdate);
+        client.Info = new(availability, allowed, PlayInstallStatus.None);
+        await updates.ResumeAsync();
+        Assert.Equal(expected, updates.HasAvailableUpdate);
+        Assert.Equal(0, client.Starts);
+        Assert.Equal(0, client.Completions);
+    }
+
+    [Fact]
+    public async Task FailedRecheckKeepsConfirmedAvailabilityButDoesNotInventIt()
+    {
+        var fail = false;
+        var client = new FakeClient
+        {
+            Check = () => fail ? throw new PlayUpdateException(false) :
+                Task.FromResult(new PlayUpdateInfo(PlayUpdateAvailability.Available, true, PlayInstallStatus.None))
+        };
+        using var updates = new PlayUpdateManager(client);
+        fail = true;
+        await updates.ResumeAsync();
+        Assert.False(updates.HasAvailableUpdate);
+        fail = false;
+        await updates.ResumeAsync();
+        fail = true;
+        await updates.ResumeAsync();
+        Assert.True(updates.HasAvailableUpdate);
+        Assert.Equal(PlayUpdateState.CheckFailed, updates.State);
+    }
+
+    [Theory]
+    [InlineData(PlayInstallStatus.Downloading)]
+    [InlineData(PlayInstallStatus.Downloaded)]
+    [InlineData(PlayInstallStatus.Installing)]
+    [InlineData(PlayInstallStatus.Installed)]
+    internal async Task DownloadAndInstallTransitionsClearAvailability(PlayInstallStatus status)
+    {
+        var client = new FakeClient();
+        using var updates = new PlayUpdateManager(client);
+        await updates.ResumeAsync();
+        client.Emit(status);
+        Assert.False(updates.HasAvailableUpdate);
+        client.Info = new(PlayUpdateAvailability.Available, true, status);
+        await updates.ResumeAsync();
+        Assert.False(updates.HasAvailableUpdate);
     }
 
     [Fact]
@@ -101,6 +161,7 @@ public sealed class PlayUpdateManagerTests
         await updates.CheckAsync();
         await updates.ResumeAsync();
         Assert.Equal(PlayUpdateState.Cancelled, updates.State);
+        Assert.True(updates.HasAvailableUpdate);
         await updates.CheckAsync();
         Assert.Equal(3, client.Checks);
         Assert.Equal(2, client.Starts);
@@ -187,6 +248,7 @@ public sealed class PlayUpdateManagerTests
         Assert.Equal(1, client.Checks);
         Assert.Equal(1, client.Starts);
         Assert.Equal(PlayUpdateState.Ready, updates.State);
+        Assert.False(updates.HasAvailableUpdate);
         Assert.True(updates.CanRestart);
     }
 
@@ -201,6 +263,7 @@ public sealed class PlayUpdateManagerTests
         info.SetResult(new(PlayUpdateAvailability.Available, true, PlayInstallStatus.Downloading));
         await resume;
         Assert.Equal(PlayUpdateState.Ready, updates.State);
+        Assert.False(updates.HasAvailableUpdate);
         Assert.True(updates.CanRestart);
     }
 
@@ -221,6 +284,7 @@ public sealed class PlayUpdateManagerTests
         Assert.True(client.Disposed);
         Assert.Equal(before, notifications);
         Assert.False(updates.CanRestart);
+        Assert.False(updates.HasAvailableUpdate);
     }
 
     private sealed class FakeClient : IPlayUpdateClient
