@@ -606,5 +606,6 @@
   <data name="MarksOverallMode" xml:space="preserve"><value>{0} (calculated): {1}</value></data>
   <data name="MarksOverallModeOwner" xml:space="preserve"><value>{0} · {1} (calculated): {2}</value></data>
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Estimated semester-end grade {0}; current average {1}. Not an official final grade.</value></data>
+  <data name="MarksAverageInfo" xml:space="preserve"><value>Average calculation information</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Semester end</value></data>
 </root>
