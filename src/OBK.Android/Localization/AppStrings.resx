@@ -456,6 +456,7 @@
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Installed version: {0}</value></data>
   <data name="UpdateManualNotice" xml:space="preserve"><value>Check for updates offered to you by Google Play. You can keep reading while an approved update downloads.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Update available</value></data>
   <data name="UpdateChecking" xml:space="preserve"><value>Checking Google Play...</value></data>
   <data name="UpdateCurrent" xml:space="preserve"><value>You're up to date. Google Play offers no update for this account and device.</value></data>
   <data name="UpdateConsent" xml:space="preserve"><value>Confirm or decline the update in Google Play.</value></data>

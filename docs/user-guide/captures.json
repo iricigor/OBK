@@ -11,6 +11,13 @@
     "windows_method": "Existing GuideCapture harness with a temporary fictional archive.",
     "android_method": "Session-owned Android 10 emulator at 360x800 dp, isolated cz.obk.sidebar.preview Debug package and fictional guide verification data."
   },
+  "android_update_indicators": {
+    "captured_on": "2026-12-07",
+    "screens": ["android-update-indicator-drawer", "android-update-indicator-settings"],
+    "scope": "Actual orange indicator views from PR #163; other captures retain their recorded baselines.",
+    "android_method": "Session-owned read-only Android 10 emulator at 360x800 dp, isolated cz.obk.update.preview Debug package, fictional guide data and opt-in available fake-Play scenario. Native adb screencap PNGs.",
+    "verification_boundary": "OBK indicator UI only; real Play eligibility, consent, download and installation are not verified by these fixtures."
+  },
   "screens": [
     {"id": "windows-inbox", "title": "Inbox", "page": "windows-messages.html#inbox"},
     {"id": "windows-noticeboard", "title": "Noticeboard", "page": "windows-messages.html#noticeboard"},
@@ -64,6 +71,8 @@
     {"id": "android-settings-appearance", "title": "Appearance and Reading", "page": "android-settings.html#appearance"},
     {"id": "android-settings-checks", "title": "Refresh and Scheduled checks", "page": "android-settings.html#checks"},
     {"id": "android-settings-updates", "title": "App updates and About", "page": "android-settings.html#updates"},
+    {"id": "android-update-indicator-drawer", "title": "Sidebar update availability indicator", "page": "android-settings.html#updates"},
+    {"id": "android-update-indicator-settings", "title": "Settings update availability indicator", "page": "android-settings.html#updates"},
     {"id": "android-help", "title": "Help menu", "page": "android-settings.html#help"}
   ]
 }

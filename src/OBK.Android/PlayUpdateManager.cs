@@ -31,6 +31,7 @@ internal sealed class PlayUpdateManager : IDisposable
     private readonly IPlayUpdateClient client;
     private bool disposed;
     private bool downloaded;
+    private bool available;
     private int revision;
 
     internal PlayUpdateManager(IPlayUpdateClient client)
@@ -42,6 +43,7 @@ internal sealed class PlayUpdateManager : IDisposable
     internal event Action? Changed;
     internal PlayUpdateState State { get; private set; }
     internal bool Busy { get; private set; }
+    internal bool HasAvailableUpdate => !disposed && available;
     internal bool CanRestart => !disposed && downloaded && !Busy && State != PlayUpdateState.Installing;
     internal bool CanCheck => !disposed && !Busy && !downloaded &&
         State is not (PlayUpdateState.Downloading or PlayUpdateState.Installing);
@@ -60,6 +62,7 @@ internal sealed class PlayUpdateManager : IDisposable
         {
             var info = await client.CheckAsync();
             if (disposed || observed != revision) return;
+            available = info.Availability == PlayUpdateAvailability.Available && info.FlexibleAllowed;
             if ((info.Status is not (PlayInstallStatus.Cancelled or PlayInstallStatus.Failed) || !requestConsent) &&
                 ApplyStatus(info.Status)) return;
             if (!requestConsent)
@@ -93,6 +96,7 @@ internal sealed class PlayUpdateManager : IDisposable
                 PlayConsentResult.Cancelled => PlayUpdateState.Cancelled,
                 _ => PlayUpdateState.DownloadFailed
             };
+            if (result == PlayConsentResult.Accepted) available = false;
         }
         catch (PlayUpdateException error)
         {
@@ -141,10 +145,10 @@ internal sealed class PlayUpdateManager : IDisposable
     {
         switch (status)
         {
-            case PlayInstallStatus.Downloading: downloaded = false; State = PlayUpdateState.Downloading; break;
-            case PlayInstallStatus.Downloaded: downloaded = true; State = PlayUpdateState.Ready; break;
-            case PlayInstallStatus.Installing: State = PlayUpdateState.Installing; break;
-            case PlayInstallStatus.Installed: downloaded = false; State = PlayUpdateState.Idle; break;
+            case PlayInstallStatus.Downloading: available = false; downloaded = false; State = PlayUpdateState.Downloading; break;
+            case PlayInstallStatus.Downloaded: available = false; downloaded = true; State = PlayUpdateState.Ready; break;
+            case PlayInstallStatus.Installing: available = false; State = PlayUpdateState.Installing; break;
+            case PlayInstallStatus.Installed: available = false; downloaded = false; State = PlayUpdateState.Idle; break;
             case PlayInstallStatus.Cancelled: downloaded = false; State = PlayUpdateState.Cancelled; break;
             case PlayInstallStatus.Failed:
                 State = downloaded || State == PlayUpdateState.Installing ? PlayUpdateState.InstallFailed : PlayUpdateState.DownloadFailed;

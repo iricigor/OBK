@@ -97,6 +97,12 @@ public sealed class App : Application
     /// <summary>A scheduled check updated cached data; a running reader reloads without contacting the school.</summary>
     internal Task ArchivesChangedAsync() => CurrentReader?.ReloadFromStoreAsync() ?? Task.CompletedTask;
 
+    internal void UpdateAvailabilityIndicator()
+    {
+        if (Windows.FirstOrDefault()?.Page is ReaderNavigation navigation)
+            navigation.UpdateAvailabilityIndicator();
+    }
+
     internal async Task SwitchLanguageAsync(ContentPage source)
     {
         if (switchingLanguage) throw new ObkException(SharedStrings.ErrorLanguageBusy);
@@ -149,6 +155,9 @@ public sealed class App : Application
         navigation.SetAppThemeColor(NavigationPage.BarBackgroundColorProperty, Color.FromArgb("#EAEFF5"), Color.FromArgb("#1B2129"));
         navigation.SetAppThemeColor(NavigationPage.BarTextColorProperty, Color.FromArgb("#1A1A1A"), Colors.White);
         var settings = ReaderTheme.StartAlignedButton(new Button { Text = AppStrings.SettingsPageTitle });
+        var settingsIndicator = new UpdateIndicatorView(settings);
+        flyout.SettingsIndicator = settingsIndicator;
+        flyout.UpdateAvailabilityIndicator();
         settings.Clicked += async (_, _) =>
         {
             flyout.IsPresented = false;
@@ -284,7 +293,7 @@ public sealed class App : Application
                         },
                         ReaderTheme.Metadata(new Label { Text = AppStrings.ReaderDrawerChildren, FontSize = 12, FontAttributes = FontAttributes.Bold }),
                         children, addChild, new BoxView { HeightRequest = 1 },
-                        folders, new BoxView { HeightRequest = 1 }, accounts, settings
+                        folders, new BoxView { HeightRequest = 1 }, accounts, settingsIndicator
                     }
                 }
             }
@@ -295,6 +304,10 @@ public sealed class App : Application
 
     private sealed class ReaderNavigation : FlyoutPage, IFlyoutView
     {
+        internal UpdateIndicatorView? SettingsIndicator { get; set; }
+        internal void UpdateAvailabilityIndicator() =>
+            SettingsIndicator?.Update((Platform.CurrentActivity as MainActivity)?.Updates?.HasAvailableUpdate == true);
+
         double IFlyoutView.FlyoutWidth => 280;
 
         protected override bool OnBackButtonPressed()

@@ -450,6 +450,7 @@
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Nainstalovaná verze: {0}</value></data>
   <data name="UpdateManualNotice" xml:space="preserve"><value>Zkontrolujte aktualizace, které vám nabízí Google Play. Během stahování schválené aktualizace můžete dál číst.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Zkontrolovat aktualizace</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Aktualizace je dostupná</value></data>
   <data name="UpdateChecking" xml:space="preserve"><value>Kontroluji Google Play...</value></data>
   <data name="UpdateCurrent" xml:space="preserve"><value>Máte aktuální verzi. Google Play pro tento účet a zařízení nenabízí aktualizaci.</value></data>
   <data name="UpdateConsent" xml:space="preserve"><value>Potvrďte nebo odmítněte aktualizaci v Google Play.</value></data>

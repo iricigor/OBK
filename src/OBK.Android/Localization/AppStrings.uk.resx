@@ -453,6 +453,7 @@
   <data name="UpdateInstalledVersion" xml:space="preserve"><value>Установлена версія: {0}</value></data>
   <data name="UpdateManualNotice" xml:space="preserve"><value>Перевірте оновлення, які пропонує вам Google Play. Під час завантаження підтвердженого оновлення можна продовжувати читати.</value></data>
   <data name="UpdateCheck" xml:space="preserve"><value>Перевірити оновлення</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Доступне оновлення</value></data>
   <data name="UpdateChecking" xml:space="preserve"><value>Перевірка Google Play...</value></data>
   <data name="UpdateCurrent" xml:space="preserve"><value>У вас актуальна версія. Google Play не пропонує оновлень для цього облікового запису й пристрою.</value></data>
   <data name="UpdateConsent" xml:space="preserve"><value>Підтвердьте або відхиліть оновлення в Google Play.</value></data>

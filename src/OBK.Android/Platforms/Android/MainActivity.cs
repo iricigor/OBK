@@ -25,8 +25,16 @@ public sealed class MainActivity : MauiAppCompatActivity
         if (savedInstanceState is null || (Intent?.DataString ?? CheckNotifier.OpenInboxAction) != handledNotification)
             RequestNotification(Intent);
         base.OnCreate(savedInstanceState);
-        Updates = new PlayUpdateManager(new PlayUpdateClient(this));
-        Updates.Changed += ShowUpdatePrompt;
+        IPlayUpdateClient client;
+#if DEBUG
+        client = Intent?.GetBooleanExtra("obk_verification", false) == true &&
+            Intent.GetStringExtra("obk_verification_updates") is { } scenario
+            ? new PlayUpdateFixture(scenario) : new PlayUpdateClient(this);
+#else
+        client = new PlayUpdateClient(this);
+#endif
+        Updates = new PlayUpdateManager(client);
+        Updates.Changed += OnUpdatesChanged;
     }
 
     protected override void OnSaveInstanceState(Bundle outState)
@@ -89,6 +97,12 @@ public sealed class MainActivity : MauiAppCompatActivity
         updatePrompt.Show();
     }
 
+    private void OnUpdatesChanged()
+    {
+        (Microsoft.Maui.Controls.Application.Current as App)?.UpdateAvailabilityIndicator();
+        ShowUpdatePrompt();
+    }
+
     protected override void OnPause()
     {
         resumed = false;
@@ -98,7 +112,7 @@ public sealed class MainActivity : MauiAppCompatActivity
 
     protected override void OnDestroy()
     {
-        Updates.Changed -= ShowUpdatePrompt;
+        Updates.Changed -= OnUpdatesChanged;
         Updates.Dispose();
         updatePrompt?.Dismiss();
         updatePrompt?.Dispose();
