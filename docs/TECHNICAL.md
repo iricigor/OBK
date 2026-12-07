@@ -1841,6 +1841,17 @@ delete them when no longer needed. Copies receive Windows' Internet-zone
 marking to retain downloaded-file security prompts. Only open files you trust,
 even if they came from school.
 
+### Planned inline PDF previews
+
+The follow-up to cached image previews will add a per-installation PDF display
+setting on Windows and Android: **First page** (default) or **Full document**.
+Pages stay below message text, fit the reader width, and render on demand;
+there is no separate PDF reader screen. Existing external attachment actions
+remain available. Previewing must use verified cached bytes without downloads
+or plaintext PDF/page files. Native memory-backed rendering, including Android
+API 29 compatibility and resource bounds, must be proved before UI integration.
+This describes planned work, not an available feature.
+
 ### Existing Python-client archives
 
 The .NET client uses the same database path, table schema, JSON field names,
