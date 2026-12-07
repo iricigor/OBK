@@ -834,12 +834,6 @@
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                                 <local:AttachmentPdfPreview Item="{Binding}" Cached="{Binding Cached}"
                                                     Mode="{Binding Owner.Theme.PdfDisplayMode}"/>
-                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                    <Button Content="{x:Static loc:AppStrings.AttachmentOpen}" Command="{Binding Owner.OpenAttachmentCommand}"
-                                                            CommandParameter="{Binding}" Margin="0,0,8,0"/>
-                                                    <Button Content="{x:Static loc:AppStrings.AttachmentSaveAs}" Command="{Binding Owner.SaveAttachmentCommand}"
-                                                            CommandParameter="{Binding}" Style="{StaticResource SubtleButton}"/>
-                                                </StackPanel>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

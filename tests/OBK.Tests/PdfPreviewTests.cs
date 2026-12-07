@@ -123,6 +123,7 @@ public sealed class PdfPreviewTests
             await WaitForAsync(() => Descendants(preview).OfType<Image>().Any(image => image.Source is not null));
             var actions = Descendants(preview).OfType<Button>().ToArray();
             Assert.Equal(2, actions.Length);
+            Assert.Equal(actions, Descendants((StackPanel)preview.Parent).OfType<Button>().ToArray());
             Assert.Same(vm.OpenAttachmentCommand, actions[0].Command);
             Assert.Same(vm.SaveAttachmentCommand, actions[1].Command);
             Assert.All(actions, button => Assert.Same(vm.PdfAttachments[0], button.CommandParameter));
