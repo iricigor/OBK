@@ -62,6 +62,13 @@ URLs, so release and source-document links also need a manual review.
 
 ## Documentation screenshots
 
+### Planned attachment previews
+
+Issue #166 tracks automatic cached JPEG/PNG previews below message text on
+Windows and Android. The implementation must preserve existing attachment
+actions, use bounded in-memory decoding without plaintext preview files, and
+leave remote HTML images and attachment download policy unchanged.
+
 For focused translation verification without opening a browser or modifying
 real accounts, use the same native harness with an isolated output directory:
 
