@@ -35,7 +35,7 @@ from the normal releases above.
 
 ![OBK on Windows in light mode](images/obk-main.png)
 
-## Image attachments
+## Image and PDF attachments
 
 Downloaded JPEG and PNG attachments appear automatically as previews below
 the message text, including when an ongoing download finishes. The compact
@@ -48,7 +48,15 @@ for full-size external viewing or **Save as** to keep a copy.
 
 Previews work offline and do not create decrypted files or start downloads.
 Very large or damaged images show a preview-unavailable message; their normal
-attachment actions remain available. Other file types are unchanged.
+attachment actions remain available.
+
+Cached PDFs also preview below the text. In Settings, **PDF previews** selects
+**First page** (the default) or **Full document**. Pages fit the message width;
+scroll to read the full document. Only visible pages are rendered, with no
+separate reader screen or preview files on disk. Password-protected, damaged,
+unsupported, or oversized PDFs show a preview error; **Open** and **Save as**
+remain available. PDF search, text selection, and zoom are not included.
+Other file types are unchanged.
 
 ## Marks
 

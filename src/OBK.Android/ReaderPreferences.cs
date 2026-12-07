@@ -63,6 +63,20 @@ internal static class ReaderPreferences
         get => Preferences.Default.Get(MessageTranslationPreference, true);
         set => Preferences.Default.Set(MessageTranslationPreference, value);
     }
+    internal static PdfDisplayMode PdfDisplayMode
+    {
+        get
+        {
+            var mode = (PdfDisplayMode)Preferences.Default.Get("pdf_display_mode", (int)OBK.Core.PdfDisplayMode.FirstPage);
+            PdfPreview.Validate(mode);
+            return mode;
+        }
+        set
+        {
+            PdfPreview.Validate(value);
+            Preferences.Default.Set("pdf_display_mode", (int)value);
+        }
+    }
     internal static ListGrouping Grouping
     {
         get => Enum.TryParse<ListGrouping>(Preferences.Default.Get(GroupingPreference, nameof(ListGrouping.Date)), out var value)

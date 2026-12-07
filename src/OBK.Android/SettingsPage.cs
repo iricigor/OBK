@@ -53,6 +53,9 @@ internal sealed class SettingsPage : ContentPage
             [AppStrings.SettingsListDensityCompact, AppStrings.SettingsListDensityRelaxed],
             Math.Max(0, Array.IndexOf(ReaderPreferences.ListDensities, ReaderPreferences.ListDensity)),
             index => ReaderPreferences.SetListDensity(ReaderPreferences.ListDensities[index]));
+        var pdfMode = ReaderTheme.Segmented(
+            [SharedStrings.PdfFirstPage, SharedStrings.PdfFullDocument], (int)ReaderPreferences.PdfDisplayMode,
+            index => ReaderPreferences.PdfDisplayMode = (PdfDisplayMode)index);
         alwaysRefreshAllChildren.Toggle.IsToggled = ReaderPreferences.AlwaysRefreshAllChildren;
         alwaysRefreshAllChildren.Toggle.Toggled += (_, args) =>
             ReaderPreferences.AlwaysRefreshAllChildren = args.Value;
@@ -126,7 +129,9 @@ internal sealed class SettingsPage : ContentPage
                     Section(AppStrings.SettingsSectionReading,
                         RowTitle(AppStrings.SettingsReadingSize, AppStrings.SettingsReadingSizeDescription), readingSize,
                         new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
-                        RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density),
+                        RowTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density,
+                        new BoxView { HeightRequest = 1, Margin = new Thickness(0, 8) },
+                        new Label { Text = SharedStrings.PdfDisplaySetting, FontAttributes = FontAttributes.Bold }, pdfMode),
                     translationSection,
                     Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View),
                     GradeSettings(accounts),

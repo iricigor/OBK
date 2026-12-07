@@ -38,6 +38,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
     public MarksSort MarksSort { get; private set; } = MarksSort.Date;
     public MarksGrouping MarksGrouping { get; private set; } = MarksGrouping.None;
     public bool RoundSubjectAverages { get; private set; }
+    public PdfDisplayMode PdfDisplayMode { get; private set; }
+    public bool PdfFirstPage => PdfDisplayMode == PdfDisplayMode.FirstPage;
+    public bool PdfFullDocument => PdfDisplayMode == PdfDisplayMode.FullDocument;
     public bool MessageTranslationEnabled => messageTranslationEnabled;
     public bool TranslationAvailable => MessageTranslation.IsAvailable(messageTranslationEnabled, LanguageSettings.Code);
     public bool TranslationSettingVisible => MessageTranslation.TargetCodes.Contains(LanguageSettings.Code);
@@ -59,6 +62,9 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
             }
         });
         RefreshIntervals.Validate(loaded.RefreshIntervalMinutes);
+        PdfPreview.Validate(loaded.PdfDisplayMode);
+        PdfDisplayMode = loaded.PdfDisplayMode;
+        NotifyPdfMode();
         (loaded.GradeEstimation ?? new()).Validate();
         if (!Enum.IsDefined(loaded.MarksSort) || !Enum.IsDefined(loaded.MarksGrouping))
             throw new ObkException(AppStrings.ThemeErrorInvalid);
@@ -128,7 +134,7 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         try
         {
             var settings = new ThemeSettings(theme, readingSize, listDensity, allChildren, alwaysRefreshAllChildren,
-                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled, MarksSort, MarksGrouping, RoundSubjectAverages);
+                refreshIntervalMinutes, GradeEstimation, messageTranslationEnabled, MarksSort, MarksGrouping, RoundSubjectAverages, PdfDisplayMode);
             await Task.Run(() =>
             {
                 var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -179,6 +185,22 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         Notify(nameof(MessageTranslationEnabled));
         Notify(nameof(TranslationAvailable));
         await SaveAsync();
+    }
+
+    public async Task SetPdfDisplayModeAsync(PdfDisplayMode selected)
+    {
+        PdfPreview.Validate(selected);
+        if (PdfDisplayMode == selected) return;
+        PdfDisplayMode = selected;
+        NotifyPdfMode();
+        await SaveAsync();
+    }
+
+    private void NotifyPdfMode()
+    {
+        Notify(nameof(PdfDisplayMode));
+        Notify(nameof(PdfFirstPage));
+        Notify(nameof(PdfFullDocument));
     }
 
     public async Task SetMarksArrangementAsync(MarksSort sort, MarksGrouping grouping)
@@ -254,5 +276,5 @@ public sealed class ThemeManager(string settingsPath) : ObservableObject
         bool? AllChildren = null, bool AlwaysRefreshAllChildren = false, int RefreshIntervalMinutes = 0,
         GradeEstimationSettings? GradeEstimation = null, bool MessageTranslationEnabled = true,
         MarksSort MarksSort = MarksSort.Date, MarksGrouping MarksGrouping = MarksGrouping.None,
-        bool RoundSubjectAverages = false);
+        bool RoundSubjectAverages = false, PdfDisplayMode PdfDisplayMode = PdfDisplayMode.FirstPage);
 }

@@ -191,7 +191,7 @@ the local development banner is not included:
 
 ```powershell
 dotnet build .\src\OBK.App\OBK.App.csproj -c Release -p:LocalBuild=false
-.\src\OBK.App\bin\Release\net10.0-windows\OBK.exe --screenshot "$PWD\docs\images\obk-main.png"
+.\src\OBK.App\bin\Release\net10.0-windows10.0.19041.0\OBK.exe --screenshot "$PWD\docs\images\obk-main.png"
 ```
 
 The command uses a temporary archive that is deleted afterwards.
@@ -1841,16 +1841,56 @@ delete them when no longer needed. Copies receive Windows' Internet-zone
 marking to retain downloaded-file security prompts. Only open files you trust,
 even if they came from school.
 
-### Planned inline PDF previews
+### Inline PDF previews
 
-The follow-up to cached image previews will add a per-installation PDF display
-setting on Windows and Android: **First page** (default) or **Full document**.
-Pages stay below message text, fit the reader width, and render on demand;
-there is no separate PDF reader screen. Existing external attachment actions
-remain available. Previewing must use verified cached bytes without downloads
-or plaintext PDF/page files. Native memory-backed rendering, including Android
-API 29 compatibility and resource bounds, must be proved before UI integration.
-This describes planned work, not an available feature.
+Windows and Android Settings have a per-installation **PDF previews** preference:
+**First page** (default) or **Full document**. Pages appear below message text,
+fit the message width with their original aspect ratio, and show their position
+in the document. Full document uses the message's existing scroll area, with
+only viewport-intersecting pages materialized; offscreen page images are released.
+There is no separate reader, PDF zoom, text selection/search, form filling,
+annotation, or PDF password prompt. Existing external attachment actions remain
+available when a preview fails.
+
+Both platforms read the existing account-scoped, integrity-verified encrypted
+cache. Previews never download attachments or export plaintext PDF/page files.
+Windows uses `Windows.Data.Pdf` and random-access memory streams. Its WPF/test/
+capture projects target the Windows 10 SDK (`net10.0-windows10.0.19041.0`) while
+retaining .NET 10's Windows 10 1809 minimum. Android uses `PdfRenderer` with a
+read-only `StorageManager.OpenProxyFileDescriptor`: AppFuse satisfies seeks,
+size queries, and reads from verified in-memory bytes. This public API works on
+API 29; shared-memory/ashmem descriptors were rejected by that renderer and
+`Os.memfd_create` alone would require API 30. The descriptor callback runs on a
+dedicated HandlerThread to avoid deadlocking the native reader.
+
+PDF input is limited to 20 MiB and 10,000 pages. A document whose laid-out height
+exceeds 16 million device-independent units is rejected rather than truncated.
+Each platform serializes PDF parsing/render batches on a background worker,
+with native documents/streams/descriptors scoped to that operation. Output is
+limited to a 2,048-pixel longest edge and an aggregate eight-million-pixel page
+image budget divided across PDF attachments and visible pages (up to 32 MiB of
+retained RGBA pixels, in addition to the existing JPEG/PNG budget). Encoded
+buffers, native parser allocations, and transient decoded images are additional
+memory; this is not a bound on total process memory. Views coalesce viewport
+updates, cancel obsolete requests, and reject results after navigation,
+mode/width changes, or a changed visible-page range.
+
+Rendering uses OS-native parsers inside the app process, not a new sandbox or
+security boundary. Cancellation is checked between native calls; it cannot
+interrupt a hung native parser. Documents can still be expensive or malicious;
+the input/output limits do not prove that native parsing has bounded CPU or
+memory cost. A password-protected, corrupt, unsupported, or resource-limited PDF
+shows a localized failure and keeps external Open/Save/Share available.
+
+The shared fictional PDF generator and Windows native/reader tests cover both
+modes, variable page sizes, first/last-page rendering, password/corrupt rejection,
+bounded viewport materialization, settings persistence, and hidden-view cleanup.
+For Android, use an isolated Debug package and launch with
+`--ez obk_verification true --ez obk_verification_pdfs true`. It creates a
+40-page fictional document plus protected, damaged, and missing attachments,
+checks native first/last-page rendering and failures, and logs results under
+`OBK.Verify`. Change **PDF previews** in Settings and return to the message to
+verify both modes. All PDF verification hooks/fixtures are excluded from Release.
 
 ### Existing Python-client archives
 

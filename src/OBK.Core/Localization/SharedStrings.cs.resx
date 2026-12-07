@@ -12,6 +12,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="PdfDisplaySetting" xml:space="preserve"><value>Náhledy PDF</value></data>
+  <data name="PdfFirstPage" xml:space="preserve"><value>První stránka</value></data>
+  <data name="PdfFullDocument" xml:space="preserve"><value>Celý dokument</value></data>
+  <data name="PdfPageNumber" xml:space="preserve"><value>Stránka {0} z {1}</value></data>
+  <data name="PdfPreviewLoading" xml:space="preserve"><value>Načítání náhledu PDF...</value></data>
+  <data name="PdfPreviewFailed" xml:space="preserve"><value>Náhled PDF není dostupný. Soubor může být poškozený, chráněný heslem nebo nepodporovaný. Můžete jej stále otevřít nebo uložit.</value></data>
+  <data name="PdfPreviewTooLarge" xml:space="preserve"><value>PDF překračuje limity náhledu. Pro zobrazení otevřete přílohu.</value></data>
   <data name="AttachmentPreviewLoading" xml:space="preserve">
     <value>Načítání náhledu obrázku...</value>
   </data>

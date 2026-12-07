@@ -12,6 +12,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="PdfDisplaySetting" xml:space="preserve"><value>Попередній перегляд PDF</value></data>
+  <data name="PdfFirstPage" xml:space="preserve"><value>Перша сторінка</value></data>
+  <data name="PdfFullDocument" xml:space="preserve"><value>Увесь документ</value></data>
+  <data name="PdfPageNumber" xml:space="preserve"><value>Сторінка {0} з {1}</value></data>
+  <data name="PdfPreviewLoading" xml:space="preserve"><value>Завантаження попереднього перегляду PDF...</value></data>
+  <data name="PdfPreviewFailed" xml:space="preserve"><value>Попередній перегляд PDF недоступний. Файл може бути пошкоджений, захищений паролем або непідтримуваний. Його можна відкрити або зберегти.</value></data>
+  <data name="PdfPreviewTooLarge" xml:space="preserve"><value>Цей PDF перевищує межі попереднього перегляду. Відкрийте вкладення для перегляду.</value></data>
   <data name="AttachmentPreviewLoading" xml:space="preserve">
     <value>Завантаження попереднього перегляду зображення...</value>
   </data>

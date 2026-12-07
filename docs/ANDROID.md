@@ -31,7 +31,7 @@ not that the account was unlocked or signed in. The moving line is disabled
 when Android animations are turned off, and scanning pauses when you leave
 the screen or the app loses focus.
 
-## Image attachments
+## Image and PDF attachments
 
 Downloaded JPEG and PNG attachments appear automatically inside their
 attachment cards below the message text. Previews also appear as an ongoing
@@ -39,7 +39,15 @@ download finishes. Use **Open** for full-size viewing or **Share** for other app
 
 Previews work offline and do not create decrypted files or start downloads.
 Very large or damaged images show a preview-unavailable message without
-removing the normal attachment actions. Other file types are unchanged.
+removing the normal attachment actions.
+
+Cached PDFs also preview inside their attachment cards. In Settings,
+**PDF previews** selects **First page** (the default) or **Full document**.
+Pages fit the message width; scroll to read the full document. Only visible
+pages are rendered, without a separate reader or plaintext preview files.
+Password-protected, damaged, unsupported, or oversized PDFs show a preview
+error while **Open** and **Share** remain available. PDF search, text selection,
+and zoom are not included. Other file types are unchanged.
 
 ## Marks
 

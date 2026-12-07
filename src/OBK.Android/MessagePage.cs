@@ -30,12 +30,14 @@ internal sealed class MessagePage : ContentPage
     private bool busy;
     private bool loading;
     private CancellationTokenSource previewCancellation = new();
+    private readonly ScrollView readingScroll = new();
     private sealed record FileCard(Attachment Attachment, Label Availability, Button Open, Button Share, Grid Actions)
     {
         public AttachmentInfo? Info { get; set; }
         public Image? Preview { get; init; }
         public Label? PreviewStatus { get; init; }
         public bool PreviewAttempted { get; set; }
+        public InlinePdfPreview? Pdf { get; init; }
     }
     internal bool Busy => busy || loading;
     internal MessagePage Rebuild(Func<Login, MessageRef, Task> open) => new(session, account, item, archive, open);
@@ -73,7 +75,11 @@ internal sealed class MessagePage : ContentPage
         content.Add(header);
         content.Add(status);
         var layout = new Grid { RowDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
-        layout.Add(new ScrollView { Content = content });
+        readingScroll.Content = content;
+        readingScroll.Scrolled += (_, _) => RefreshPdfViewports();
+        readingScroll.SizeChanged += (_, _) => RefreshPdfViewports();
+        content.SizeChanged += (_, _) => RefreshPdfViewports();
+        layout.Add(readingScroll);
         layout.Add(new DownloadStatusView(this) { Session = session }, 0, 1);
         Content = layout;
         ReaderTheme.Apply(this);
@@ -203,8 +209,15 @@ internal sealed class MessagePage : ContentPage
                 }
                 var card = new FileCard(attachment, availability, open, share, fileActions)
                 {
-                    Preview = preview, PreviewStatus = previewStatus
+                    Preview = preview, PreviewStatus = previewStatus,
+                    Pdf = PdfPreview.Supports(attachment.SafeName) ? new InlinePdfPreview(session.Store, account, attachment,
+                        message.Attachments.Count(file => PdfPreview.Supports(file.SafeName)), readingScroll) : null
                 };
+                if (card.Pdf is { } pdf)
+                {
+                    pdf.SizeChanged += (_, _) => pdf.Refresh();
+                    fileContent.Add(pdf);
+                }
                 fileCards.Add(card);
                 open.Clicked += async (_, _) => await PerformAsync(async () =>
                 {
@@ -246,6 +259,7 @@ internal sealed class MessagePage : ContentPage
         previewCancellation.Cancel();
         foreach (var card in fileCards)
         {
+            card.Pdf?.Stop();
             if (card.Preview is not { } preview) continue;
             preview.Source = null;
             preview.IsVisible = false;
@@ -294,6 +308,7 @@ internal sealed class MessagePage : ContentPage
         {
             var card = cards[index];
             card.Info = info[index];
+            card.Pdf?.Configure(card.Info is not null, ReaderPreferences.PdfDisplayMode);
             card.Actions.IsVisible = card.Info is not null;
             card.Availability.IsVisible = card.Info is null;
             card.Availability.Text = pending ? SharedStrings.DownloadAttachmentPending : AppStrings.MessageAttachmentNotDownloaded;
@@ -305,6 +320,11 @@ internal sealed class MessagePage : ContentPage
             }
         }
         await RefreshPreviewsAsync(previewCancellation.Token);
+    }
+
+    private void RefreshPdfViewports()
+    {
+        foreach (var card in fileCards) card.Pdf?.Refresh();
     }
 
     private async Task RefreshPreviewsAsync(CancellationToken cancellation)
