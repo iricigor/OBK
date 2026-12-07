@@ -786,6 +786,45 @@
                                          SelectionBrush="{DynamicResource Accent}" Padding="0" FontSize="14"
                                          VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
                                          AutomationProperties.Name="{x:Static loc:AppStrings.ReaderContentName}"/>
+                            <ItemsControl ItemsSource="{Binding ImageAttachments}" Margin="0,16,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource AttachmentSurface}" BorderBrush="{DynamicResource Stroke}"
+                                                BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                                <local:AttachmentImagePreview Visibility="{Binding HasPreview, Converter={StaticResource VisibleIf}}"/>
+                                                <TextBlock Text="{Binding PreviewStatus}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasPreview}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                    <StackPanel.Style>
+                                                        <Style TargetType="StackPanel">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasPreview}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </StackPanel.Style>
+                                                    <Button Content="{x:Static loc:AppStrings.AttachmentOpen}" Command="{Binding Owner.OpenAttachmentCommand}"
+                                                            CommandParameter="{Binding}" Margin="0,0,8,0"/>
+                                                    <Button Content="{x:Static loc:AppStrings.AttachmentSaveAs}" Command="{Binding Owner.SaveAttachmentCommand}"
+                                                            CommandParameter="{Binding}" Style="{StaticResource SubtleButton}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

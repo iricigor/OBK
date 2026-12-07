@@ -31,6 +31,16 @@ not that the account was unlocked or signed in. The moving line is disabled
 when Android animations are turned off, and scanning pauses when you leave
 the screen or the app loses focus.
 
+## Image attachments
+
+Downloaded JPEG and PNG attachments appear automatically inside their
+attachment cards below the message text. Previews also appear as an ongoing
+download finishes. Use **Open** for full-size viewing or **Share** for other apps.
+
+Previews work offline and do not create decrypted files or start downloads.
+Very large or damaged images show a preview-unavailable message without
+removing the normal attachment actions. Other file types are unchanged.
+
 ## Marks
 
 Choose **Marks** in the drawer.

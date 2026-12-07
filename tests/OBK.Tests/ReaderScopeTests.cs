@@ -97,6 +97,54 @@ public sealed class ReaderScopeTests
     }
 
     [Fact]
+    public Task ImagePreviewsFollowDownloadCompletionAndDiscardOldMessageResults() => RunAsync(async (store, directory) =>
+    {
+        var fixture = new OBK.Verification.InitialDownloadFixture(previewImage: AttachmentPreviewTests.ImageBytes(3000, 1500));
+        var vm = Reader(store, directory);
+        vm.ClientFactory = url => new KomensClient(url, fixture);
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var download = vm.SynchronizeAsync(School, "anna", "fictional-password", false, false, "Anna", null,
+            state => { if (state.CanContinueInBackground) ready.TrySetResult(); });
+        try
+        {
+            fixture.ContinueMessages();
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await vm.ReadWhileDownloadingAsync();
+            await SettleAsync(vm);
+            await vm.ImagePreviewsReady;
+            Assert.True(vm.ImageAttachments[0].HasPreview);
+            Assert.False(vm.ImageAttachments[1].HasPreview);
+            var pending = vm.ImageAttachments[1];
+            fixture.ContinueAfterOne();
+            await fixture.ThreeAttachmentsReady.WaitAsync(TimeSpan.FromSeconds(10));
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            await vm.AttachmentAvailabilityReady;
+            await vm.ImagePreviewsReady;
+            Assert.True(pending.HasPreview);
+            Assert.True(vm.OpenAttachmentCommand.CanExecute(pending));
+            Assert.Equal("trip", vm.SelectedMessage?.Message.Id);
+            vm.SelectedMessage = Row(vm, "anna", "lunch");
+            await vm.MessageReady;
+            Assert.Empty(vm.ImageAttachments);
+            Assert.False(pending.HasPreview);
+            vm.SelectedMessage = Row(vm, "anna", "trip");
+            await vm.MessageReady;
+            var stale = vm.ImageAttachments;
+            var staleLoading = vm.ImagePreviewsReady;
+            vm.SelectedMessage = Row(vm, "anna", "lunch");
+            await vm.MessageReady;
+            await staleLoading;
+            Assert.Empty(vm.ImageAttachments);
+            Assert.All(stale, row => Assert.False(row.HasPreview));
+        }
+        finally
+        {
+            fixture.ContinueAll();
+            await download;
+        }
+    });
+
+    [Fact]
     public Task AddingAChildDuringAttachmentsKeepsTheReaderAndDownloadsConsecutively() => RunAsync(async (store, directory) =>
     {
         var annaFiles = new OBK.Verification.InitialDownloadFixture();

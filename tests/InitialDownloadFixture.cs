@@ -6,7 +6,8 @@ using System.Text.Json;
 
 namespace OBK.Verification;
 
-internal sealed class InitialDownloadFixture(bool automatic = false, bool failMarks = false, bool failMessages = false) : HttpMessageHandler
+internal sealed class InitialDownloadFixture(bool automatic = false, bool failMarks = false, bool failMessages = false,
+    byte[]? previewImage = null) : HttpMessageHandler
 {
     internal const string Url = "https://login-verification.example";
     internal int SignIns { get; private set; }
@@ -84,7 +85,8 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
                         Make("trip", "School trip to Brno", 4, Enumerable.Range(1, 17).Select(index => new Attachment
                         {
                             Id = $"file-{index}",
-                            Name = index == 1 ? "welcome.txt" : index == 2 ? "trip-details.txt" : $"trip-note-{index:00}.txt"
+                            Name = previewImage is not null && index <= 2 ? $"image-{index}.png" :
+                                index == 1 ? "welcome.txt" : index == 2 ? "trip-details.txt" : $"trip-note-{index:00}.txt"
                         }).ToList()),
                         Make("lunch", "Change to the lunch menu", 3),
                         Make("evaluation", "Mathematics evaluation", 2),
@@ -107,6 +109,8 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
                 three.TrySetResult();
                 await PauseAsync(allowThree, TimeSpan.FromSeconds(60), cancellationToken);
             }
+            if (previewImage is not null && index <= 2)
+                return new(HttpStatusCode.OK) { Content = new ByteArrayContent(previewImage) };
             return new(HttpStatusCode.OK) { Content = new StringContent("Fictional attachment content.", Encoding.UTF8, "text/plain") };
         }
         throw new ObkException("Unexpected request in the isolated login verification fixture.");

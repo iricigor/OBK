@@ -425,6 +425,7 @@ public sealed class PresentationTests
                     application.Resources["VisibleIf"] = new BooleanVisibilityConverter();
                     application.Resources["AnyTrue"] = new AnyTrueConverter();
                     application.Resources["ThemeBrush"] = new ThemeBrushConverter();
+                    await AttachmentPreviewTests.VerifyWindowAsync(directory);
                     var wrapReader = new RichTextBox
                     {
                         IsReadOnly = true, IsDocumentEnabled = true, BorderThickness = new Thickness(0),

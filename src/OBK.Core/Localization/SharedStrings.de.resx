@@ -12,6 +12,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AttachmentPreviewLoading" xml:space="preserve">
+    <value>Bildvorschau wird geladen...</value>
+  </data>
+  <data name="AttachmentPreviewFailed" xml:space="preserve">
+    <value>Bildvorschau nicht verfügbar. Sie können den Anhang weiterhin öffnen oder speichern.</value>
+  </data>
+  <data name="AttachmentPreviewTooLarge" xml:space="preserve">
+    <value>Dieses Bild ist zu groß für die Vorschau. Öffnen Sie den Anhang, um es anzusehen.</value>
+  </data>
   <data name="ErrorAccountNotSaved" xml:space="preserve">
     <value>Dieses Konto ist nicht mehr gespeichert.</value>
   </data>

@@ -569,6 +569,44 @@ public sealed class LocalStore
         catch (SqliteException) { throw new ObkException(SharedStrings.ErrorAttachmentCacheFailed); }
     }
 
+    public byte[] ReadAttachment(string url, string username, string id, int maximumBytes,
+        CancellationToken cancellation = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
+        cancellation.ThrowIfCancellationRequested();
+        var info = AttachmentInfo(url, username, id) ??
+            throw new ObkException(SharedStrings.ErrorAttachmentNotDownloaded);
+        if (info.Size > maximumBytes) throw new ObkException(SharedStrings.AttachmentPreviewTooLarge);
+        using var output = new MemoryStream((int)info.Size);
+        CopyAttachment(url, username, id, info, output, cancellation);
+        return output.ToArray();
+    }
+
+    private void CopyAttachment(string url, string username, string id, AttachmentInfo info, Stream output,
+        CancellationToken cancellation = default) => Access(connection =>
+    {
+        using var command = Command(connection,
+            "SELECT chunk_index, payload FROM attachment_chunks WHERE url = $url AND username = $user AND id = $id ORDER BY chunk_index",
+            parameters: [("$url", KomensClient.NormalizeUrl(url)), ("$user", username), ("$id", id)]);
+        using var reader = command.ExecuteReader();
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var index = 0;
+        long size = 0;
+        while (reader.Read())
+        {
+            cancellation.ThrowIfCancellationRequested();
+            if (reader.GetInt32(0) != index++) throw new ObkException(SharedStrings.ErrorAttachmentCacheIncomplete);
+            var chunk = protection.Unprotect((byte[])reader[1]);
+            size += chunk.Length;
+            if (size > info.Size) throw new ObkException(SharedStrings.ErrorAttachmentIntegrity);
+            digest.AppendData(chunk);
+            output.Write(chunk);
+        }
+        if (size != info.Size || Convert.ToHexString(digest.GetHashAndReset()).ToLowerInvariant() != info.Sha256)
+            throw new ObkException(SharedStrings.ErrorAttachmentIntegrity);
+        return true;
+    });
+
     public string ExportAttachment(string url, string username, string id, string destination)
     {
         var info = AttachmentInfo(url, username, id) ??
@@ -578,29 +616,7 @@ public sealed class LocalStore
         try
         {
             using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
-            {
-                Access(connection =>
-                {
-                    using var command = Command(connection,
-                        "SELECT chunk_index, payload FROM attachment_chunks WHERE url = $url AND username = $user AND id = $id ORDER BY chunk_index",
-                        parameters: [("$url", KomensClient.NormalizeUrl(url)), ("$user", username), ("$id", id)]);
-                    using var reader = command.ExecuteReader();
-                    using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                    var index = 0;
-                    long size = 0;
-                    while (reader.Read())
-                    {
-                        if (reader.GetInt32(0) != index++) throw new ObkException(SharedStrings.ErrorAttachmentCacheIncomplete);
-                        var chunk = protection.Unprotect((byte[])reader[1]);
-                        digest.AppendData(chunk);
-                        size += chunk.Length;
-                        output.Write(chunk);
-                    }
-                    if (size != info.Size || Convert.ToHexString(digest.GetHashAndReset()).ToLowerInvariant() != info.Sha256)
-                        throw new ObkException(SharedStrings.ErrorAttachmentIntegrity);
-                    return true;
-                });
-            }
+                CopyAttachment(url, username, id, info, output);
             if (OperatingSystem.IsWindows())
                 File.WriteAllText(temporary + ":Zone.Identifier", "[ZoneTransfer]\nZoneId=3\n", Encoding.ASCII);
             File.Move(temporary, destination, overwrite: true);

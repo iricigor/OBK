@@ -12,6 +12,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AttachmentPreviewLoading" xml:space="preserve">
+    <value>Завантаження попереднього перегляду зображення...</value>
+  </data>
+  <data name="AttachmentPreviewFailed" xml:space="preserve">
+    <value>Попередній перегляд зображення недоступний. Ви все ще можете відкрити або зберегти вкладення.</value>
+  </data>
+  <data name="AttachmentPreviewTooLarge" xml:space="preserve">
+    <value>Це зображення завелике для попереднього перегляду. Відкрийте вкладення для перегляду.</value>
+  </data>
   <data name="ErrorAccountNotSaved" xml:space="preserve">
     <value>Цей обліковий запис більше не збережено.</value>
   </data>
