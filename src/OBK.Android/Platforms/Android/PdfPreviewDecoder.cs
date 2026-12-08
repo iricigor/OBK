@@ -1,7 +1,7 @@
 using Android.Graphics;
 using Android.Graphics.Pdf;
 using Android.OS;
-using Android.OS.Storage;
+using Android.Systems;
 using OBK.Core;
 using OBK.Core.Localization;
 
@@ -10,12 +10,7 @@ namespace OBK.AndroidApp;
 internal static class PdfPreviewDecoder
 {
     private static readonly SemaphoreSlim Decoder = new(1);
-    private static readonly Lazy<Handler> Reads = new(() =>
-    {
-        var thread = new HandlerThread("obk-pdf-cache");
-        thread.Start();
-        return new Handler(thread.Looper!);
-    });
+    internal static bool IsSupported => OperatingSystem.IsAndroidVersionAtLeast(30);
 
     internal static Task<PdfPageSize[]> DescribeAsync(LocalStore store, Login account, Attachment attachment,
         CancellationToken cancellation) => ReadAsync(store, account, attachment, document =>
@@ -61,6 +56,7 @@ internal static class PdfPreviewDecoder
     private static async Task<T> ReadAsync<T>(LocalStore store, Login account, Attachment attachment,
         Func<PdfRenderer, T> read, CancellationToken cancellation)
     {
+        if (!IsSupported) throw new ObkException(SharedStrings.PdfPreviewFailed);
         await Decoder.WaitAsync(cancellation);
         try
         {
@@ -68,40 +64,41 @@ internal static class PdfPreviewDecoder
             {
                 var bytes = store.ReadAttachment(account.Url, account.Username, attachment.Identifier,
                     AttachmentPreview.MaximumBytes, cancellation);
-                var callback = new MemoryFile(bytes);
-                using var manager = (StorageManager)global::Android.App.Application.Context.GetSystemService(
-                    global::Android.Content.Context.StorageService)!;
-                using var descriptor = manager.OpenProxyFileDescriptor(ParcelFileMode.ReadOnly, callback, Reads.Value) ??
+                if (!OperatingSystem.IsAndroidVersionAtLeast(30))
                     throw new ObkException(SharedStrings.PdfPreviewFailed);
-                PdfRenderer? document = null;
+                using var file = Os.Memfd_create("obk-pdf", 0);
                 try
                 {
+                    for (var offset = 0; offset < bytes.Length;)
+                    {
+                        cancellation.ThrowIfCancellationRequested();
+                        var written = Os.Write(file, bytes, offset, bytes.Length - offset);
+                        if (written <= 0) throw new ObkException(SharedStrings.PdfPreviewFailed);
+                        offset += written;
+                    }
+                    Os.Lseek(file, 0, OsConstants.SeekSet);
                     cancellation.ThrowIfCancellationRequested();
-                    document = new PdfRenderer(descriptor);
-                    return read(document);
+                    using var descriptor = ParcelFileDescriptor.Dup(file) ??
+                        throw new ObkException(SharedStrings.PdfPreviewFailed);
+                    PdfRenderer? document = null;
+                    try
+                    {
+                        document = new PdfRenderer(descriptor);
+                        return read(document);
+                    }
+                    finally
+                    {
+                        if (document is null) descriptor.Close();
+                        else { document.Close(); document.Dispose(); }
+                    }
                 }
-                finally
-                {
-                    if (document is null) descriptor.Close();
-                    else { document.Close(); document.Dispose(); }
-                }
+                finally { Os.Close(file); }
             }, cancellation);
         }
-        finally { Decoder.Release(); }
-    }
-
-    // AppFuse supplies a seekable descriptor from these bytes; no decrypted file is exported.
-    private sealed class MemoryFile(byte[] bytes) : ProxyFileDescriptorCallback
-    {
-        public override long OnGetSize() => bytes.Length;
-        public override int OnRead(long offset, int size, byte[]? data)
+        catch (ErrnoException error)
         {
-            if (offset < 0 || data is null) throw new global::Android.Systems.ErrnoException("read", global::Android.Systems.OsConstants.Einval);
-            var count = (int)Math.Min(Math.Min(size, data.Length), Math.Max(0, bytes.Length - offset));
-            if (count == 0) return 0;
-            Array.Copy(bytes, offset, data, 0, count);
-            return count;
+            throw new ObkException(SharedStrings.PdfPreviewFailed, error);
         }
-        public override void OnRelease() => bytes = [];
+        finally { Decoder.Release(); }
     }
 }
