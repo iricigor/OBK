@@ -1856,12 +1856,10 @@ Both platforms read the existing account-scoped, integrity-verified encrypted
 cache. Previews never download attachments or export plaintext PDF/page files.
 Windows uses `Windows.Data.Pdf` and random-access memory streams. Its WPF/test/
 capture projects target the Windows 10 SDK (`net10.0-windows10.0.19041.0`) while
-retaining .NET 10's Windows 10 1809 minimum. Android uses `PdfRenderer` with a
-read-only `StorageManager.OpenProxyFileDescriptor`: AppFuse satisfies seeks,
-size queries, and reads from verified in-memory bytes. This public API works on
-API 29; shared-memory/ashmem descriptors were rejected by that renderer and
-`Os.memfd_create` alone would require API 30. The descriptor callback runs on a
-dedicated HandlerThread to avoid deadlocking the native reader.
+retaining .NET 10's Windows 10 1809 minimum. On Android 11 (API 30) and later,
+`PdfRenderer` reads the verified bytes from a seekable `Os.memfd_create`
+descriptor, without an AppFuse callback or a plaintext preview file. On Android
+10 (API 29), inline PDF previews are unavailable; Open and Share still work.
 
 PDF input is limited to 20 MiB and 10,000 pages. A document whose laid-out height
 exceeds 16 million device-independent units is rejected rather than truncated.
@@ -1887,10 +1885,13 @@ modes, variable page sizes, first/last-page rendering, password/corrupt rejectio
 bounded viewport materialization, settings persistence, and hidden-view cleanup.
 For Android, use an isolated Debug package and launch with
 `--ez obk_verification true --ez obk_verification_pdfs true`. It creates a
-40-page fictional document plus protected, damaged, and missing attachments,
-checks native first/last-page rendering and failures, and logs results under
-`OBK.Verify`. Change **PDF previews** in Settings and return to the message to
-verify both modes. All PDF verification hooks/fixtures are excluded from Release.
+40-page fictional document plus protected, damaged, and missing attachments.
+On API 30+, it checks repeated native first/last-page rendering, cancellation,
+failures, and absence of preview files. On API 29, it checks that the decoder
+is disabled. Results are logged under `OBK.Verify`. Verify both API levels and
+the attachment actions; on API 30+, change **PDF previews** in Settings and
+return to the message to verify both modes. All PDF verification hooks/fixtures
+are excluded from Release.
 
 ### Existing Python-client archives
 

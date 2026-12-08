@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="PdfPreviewRequiresAndroid11" xml:space="preserve"><value>Для попереднього перегляду PDF потрібна Android 11 або новіша версія. Ви можете відкрити вкладення або поділитися ним.</value></data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

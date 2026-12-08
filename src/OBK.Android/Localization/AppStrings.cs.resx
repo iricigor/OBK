@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="PdfPreviewRequiresAndroid11" xml:space="preserve"><value>Náhledy PDF vyžadují Android 11 nebo novější. Přílohu můžete i nadále otevřít nebo sdílet.</value></data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

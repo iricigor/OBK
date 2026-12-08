@@ -1,5 +1,6 @@
 using OBK.Core;
 using OBK.Core.Localization;
+using OBK.AndroidApp.Localization;
 
 namespace OBK.AndroidApp;
 
@@ -86,6 +87,13 @@ internal sealed class InlinePdfPreview(LocalStore store, Login account, Attachme
     private async Task RefreshAsync(CancellationToken token)
     {
         if (!active || !available || failed || Width <= 1 || scroll.Height <= 0) return;
+        if (!PdfPreviewDecoder.IsSupported)
+        {
+            failed = true;
+            HeightRequest = 100;
+            ShowStatus(AppStrings.PdfPreviewRequiresAndroid11);
+            return;
+        }
         var viewport = Viewport();
         if (viewport.Bottom <= 0 || viewport.Top >= HeightRequest)
         {

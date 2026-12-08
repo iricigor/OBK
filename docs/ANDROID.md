@@ -41,13 +41,15 @@ Previews work offline and do not create decrypted files or start downloads.
 Very large or damaged images show a preview-unavailable message without
 removing the normal attachment actions.
 
-Cached PDFs also preview inside their attachment cards. In Settings,
+On Android 11 and later, cached PDFs also preview inside their attachment cards. In Settings,
 **PDF previews** selects **First page** (the default) or **Full document**.
 Pages fit the message width; scroll to read the full document. Only visible
 pages are rendered, without a separate reader or plaintext preview files.
 Password-protected, damaged, unsupported, or oversized PDFs show a preview
 error while **Open** and **Share** remain available. PDF search, text selection,
 and zoom are not included. Other file types are unchanged.
+On Android 10, PDF previews are unavailable, but **Open** and **Share** remain
+available for downloaded attachments.
 
 ## Marks
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="PdfPreviewRequiresAndroid11" xml:space="preserve"><value>PDF-Vorschauen erfordern Android 11 oder neuer. Sie können den Anhang weiterhin öffnen oder teilen.</value></data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
