@@ -1000,7 +1000,8 @@ Notifications are local; OBK has no push service.
 For manual verification, enable scheduled checks and notifications, then check
 one child's Inbox arrivals, Noticeboard-only arrivals, and arrivals for two of
 three saved children. Expect one card per run with the matching single/group
-avatar, and a tap to open exactly the affected scope in the first arrival folder.
+avatar, no child labels in single-account arrival text, and child labels on
+mixed-account arrival lines. A tap opens exactly the affected scope in the first arrival folder.
 Post a later card and tap the older one to verify its destination is unchanged.
 Repeat with OBK backgrounded and after stopping its process, with duplicate or
 renamed child labels, in Android light/dark mode, and with lock-screen sensitive

@@ -149,7 +149,8 @@ internal static class CheckNotifier
 
     private static CheckTexts Texts() => new(
         AppStrings.NotificationNewMessagesOne, AppStrings.NotificationNewMessagesFew, AppStrings.NotificationNewMessagesMany,
-        AppStrings.NotificationArrival, AppStrings.NotificationArrivalFrom, AppStrings.NotificationMoreOne, AppStrings.NotificationMoreFew, AppStrings.NotificationMoreMany,
+        AppStrings.NotificationArrival, AppStrings.NotificationArrivalFrom, AppStrings.NotificationArrivalFromWithoutChild,
+        AppStrings.NotificationMoreOne, AppStrings.NotificationMoreFew, AppStrings.NotificationMoreMany,
         AppStrings.NotificationNotCheckedSignIn, AppStrings.NotificationNotCheckedFailed, AppStrings.NotificationNoNewTitle,
         AppStrings.NotificationNotCheckedTitle, AppStrings.NotificationChecked, AppStrings.NotificationListAnd);
 }

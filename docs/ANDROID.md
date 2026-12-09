@@ -10,7 +10,9 @@ notifications in **Settings > Scheduled checks**.
 
 Notifications use a monochrome layered-pages/bookmark small icon matching the
 app icon; Android supplies its tint. New-message notifications can also show
-an account avatar as their larger image.
+an account avatar as their larger image. When arrivals belong to one account,
+the avatar identifies the child without repeating their name in the arrival text;
+summaries for multiple accounts keep child names on each arrival line.
 
 ![Android message list in light mode](images/android-light-messages.png)
 

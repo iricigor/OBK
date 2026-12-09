@@ -10,7 +10,7 @@ namespace OBK.Tests;
 public sealed class ScheduledCheckReportTests
 {
     private static readonly CheckTexts English = new(
-        "{0} new message", "{0} new messages", "{0} new messages", "{0} · {1}", "{0} · {1}: {2}", "+{0} more", "+{0} more", "+{0} more",
+        "{0} new message", "{0} new messages", "{0} new messages", "{0} · {1}", "{0} · {1}: {2}", "{0}: {1}", "+{0} more", "+{0} more", "+{0} more",
         "Not checked: {0} (sign-in needed)", "Not checked: {0} (check failed)", "No new messages",
         "Messages were not checked", "Checked {0} at {1}.", "{0} and {1}");
 
@@ -88,7 +88,7 @@ public sealed class ScheduledCheckReportTests
         var notification = InEnglish(() =>
             ScheduledCheckReport.Compose([Check("Anna", CheckOutcome.Checked, arrivals)], false, "16:05", English))!;
         Assert.Equal(ScheduledCheckReport.MaxArrivalLines, notification.Lines.Count);
-        Assert.Equal("Anna · Subject m7", notification.Lines[0].Text);
+        Assert.Equal("Subject m7", notification.Lines[0].Text);
         Assert.Equal("+3 more", notification.Lines[^1].Text);
     }
 
@@ -114,28 +114,46 @@ public sealed class ScheduledCheckReportTests
     }
 
     [Fact]
-    public void SingleArrivalShowsChildAndSenderAboveTheSubjectButNotOnTheLockScreen()
+    public void SingleArrivalShowsOnlySenderAboveTheSubjectButNotOnTheLockScreen()
     {
         var notification = InEnglish(() => ScheduledCheckReport.Compose(
         [
             Check("Marko", CheckOutcome.Checked, [new CheckArrival(Make("m", sender: "Veronika  Lachnitová"), "received")]),
             Check("Petr", CheckOutcome.Failed, [])
         ], false, "16:05", English))!;
-        Assert.Equal("Marko · Veronika Lachnitová", notification.Title);
+        Assert.Equal("Veronika Lachnitová", notification.Title);
         Assert.Equal("1 new message", notification.PublicTitle);
         Assert.Equal(["Subject m", "Not checked: Petr (check failed)"], notification.Lines.Select(line => line.Text));
         var anonymous = InEnglish(() => ScheduledCheckReport.Compose(
             [Check("Marko", CheckOutcome.Checked, [Arrival("m")])], false, "16:05", English))!;
-        Assert.Equal("Marko", anonymous.Title);
+        Assert.Equal("1 new message", anonymous.Title);
     }
 
     [Fact]
-    public void SeveralArrivalsListSendersWhenSupplied()
+    public void SingleAccountSummaryOmitsChildNamesEvenWhenOtherAccountsAreChecked()
     {
         var notification = InEnglish(() => ScheduledCheckReport.Compose(
-            [Check("Anna", CheckOutcome.Checked, [new CheckArrival(Make("a", 10, "Eva Novak"), "received"), Arrival("b", 9)])],
+            [
+                Check("Anna", CheckOutcome.Checked, [new CheckArrival(Make("a", 10, "Eva  Novak"), "received"), Arrival("b", 9)]),
+                Check("Petr", CheckOutcome.Checked, []),
+                Check("Eva", CheckOutcome.Failed, [])
+            ],
             false, "16:05", English))!;
-        Assert.Equal(["Anna · Eva Novak: Subject a", "Anna · Subject b"], notification.Lines.Select(line => line.Text));
+        Assert.Equal(["Eva Novak: Subject a", "Subject b", "Not checked: Eva (check failed)"],
+            notification.Lines.Select(line => line.Text));
+        Assert.All(notification.Lines, line => Assert.Null(line.Child));
+    }
+
+    [Fact]
+    public void MixedAccountSummaryRetainsChildrenAlongsideSendersAndSubjects()
+    {
+        var notification = InEnglish(() => ScheduledCheckReport.Compose(
+        [
+            Check("Anna", CheckOutcome.Checked, [new CheckArrival(Make("a", 10, "Eva Novak"), "received")]),
+            Check("Petr", CheckOutcome.Checked, [Arrival("b", 9)])
+        ], false, "16:05", English))!;
+        Assert.Equal(["Anna · Eva Novak: Subject a", "Petr · Subject b"], notification.Lines.Select(line => line.Text));
+        Assert.Equal(["Anna", "Petr"], notification.Lines.Select(line => line.Child));
     }
 
     [Fact]
@@ -179,6 +197,8 @@ public sealed class ScheduledCheckReportTests
         Assert.Equal([NotificationDestination.AccountId(anna.Account), NotificationDestination.AccountId(tomas.Account)],
             notification.Destination.AccountIds);
         Assert.DoesNotContain(notification.Lines, line => line.Text.Contains("old-inbox"));
+        Assert.All(notification.Lines.Take(ScheduledCheckReport.MaxArrivalLines - 1),
+            line => Assert.Equal("Anna", line.Child));
     }
 
     [Fact]
@@ -198,6 +218,11 @@ public sealed class ScheduledCheckReportTests
         var notification = InEnglish(() => ScheduledCheckReport.Compose([first, second], false, "16:05", English))!;
         Assert.Equal(2, notification.Destination.AccountIds.Count);
         Assert.Equal([first.Account, second.Account], notification.Destination.ResolveAccounts([first.Account, second.Account]));
+        Assert.All(notification.Lines, line =>
+        {
+            Assert.Equal("Anna", line.Child);
+            Assert.Equal("Anna · Subject a", line.Text);
+        });
     }
 
     [Fact]
