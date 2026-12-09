@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Absence API investigation and fictional Windows and Android concepts. Not a shipped OBK feature.">
+  <title>Absences investigation and concepts - OBK</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #202020; background: #f4f6f8; line-height: 1.5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #075eaf; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #075eaf; outline-offset: 4px; }
+    .skip { position: absolute; top: -80px; background: white; padding: 12px; z-index: 1; }
+    .skip:focus { top: 0; }
+    header, main, footer { max-width: 1220px; margin: auto; padding: 24px; }
+    header { padding-top: 40px; }
+    h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 10px 0 16px; }
+    h2 { margin: 36px 0 12px; }
+    h3 { margin: 0 0 12px; }
+    p { max-width: 90ch; }
+    nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .eyebrow { color: #525960; font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+    .notice { padding: 16px 20px; border: 1px solid #c3d9ee; border-radius: 6px; background: #eaf3fb; margin: 20px 0; }
+    .notice p { margin: 0; }
+    .research, .state { background: white; padding: 24px; border: 1px solid #d6dce1; border-radius: 8px; }
+    .research h2:first-child { margin-top: 0; }
+    code { font-size: .92em; overflow-wrap: anywhere; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 12px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e0e3e6; }
+    th { color: #4a5056; font-size: 13px; }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll table { min-width: 610px; }
+    .caption { color: #525960; margin: 10px 0 24px; font-size: 14px; }
+    .desktop { border: 1px solid #c9d1da; border-radius: 8px; overflow: hidden; background: #f3f3f3; margin-top: 24px; }
+    .titlebar { padding: 10px 16px; background: #e9eff5; font-size: 13px; }
+    .desktop-body { display: grid; grid-template-columns: 170px minmax(0, 1fr); min-height: 360px; }
+    .sidebar { padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+    .sidebar span { padding: 8px 12px; }
+    .sidebar .selected { color: #075eaf; border-left: 3px solid #126fc1; border-radius: 4px; background: #eaf3fb; font-weight: 600; }
+    .workspace { background: white; margin: 14px 14px 14px 0; border: 1px solid #e1e1e1; border-radius: 8px; padding: 24px; min-width: 0; }
+    .screen-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .screen-heading h3 { font-size: 23px; margin: 0; }
+    .scope, .muted { color: #595959; font-size: 13px; }
+    .tabs { display: flex; gap: 24px; border-bottom: 1px solid #dedede; margin: 20px 0; padding-bottom: 10px; }
+    .tabs a { text-decoration: none; font-size: 14px; }
+    .tabs [aria-current] { color: #075eaf; font-weight: 700; border-bottom: 3px solid #126fc1; padding-bottom: 11px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+    .tile { border: 1px solid #dce1e6; border-radius: 8px; padding: 16px; }
+    .tile strong { display: block; font-size: 27px; color: #075eaf; }
+    .tile span { font-size: 13px; color: #535353; }
+    .row { padding: 14px 0; border-bottom: 1px solid #e2e2e2; display: flex; justify-content: space-between; gap: 12px; }
+    .row strong, .row small { display: block; }
+    .row small { color: #595959; }
+    .save-status { padding: 8px 16px; border-top: 1px solid #ddd; color: #555; font-size: 12px; }
+    .phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+    .phone { border: 2px solid #34495c; border-radius: 22px; overflow: hidden; background: #f3f3f3; min-width: 0; }
+    .phone-status { background: #1c344b; color: white; padding: 8px 18px; font-size: 12px; }
+    .phone-title { background: #e9eff5; padding: 20px; font-size: 22px; font-weight: 600; }
+    .phone-content { padding: 18px; min-height: 535px; }
+    .phone .tabs { gap: 14px; flex-wrap: wrap; }
+    .phone .tile { background: white; margin-bottom: 12px; }
+    .phone .row { background: white; padding: 14px 10px; }
+    .phone .notice { padding: 12px; font-size: 13px; }
+    .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .state h3 { font-size: 18px; }
+    .state p { margin-bottom: 0; }
+    section, article { scroll-margin-top: 18px; }
+    footer { color: #555; font-size: 14px; padding-bottom: 48px; }
+    @media (max-width: 850px) {
+      .phones { grid-template-columns: 1fr; max-width: 400px; margin: auto; }
+      .phone-content { min-height: 0; }
+      .desktop-body { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; flex-wrap: wrap; }
+      .workspace { margin: 0 12px 12px; padding: 16px; }
+    }
+    @media (max-width: 500px) {
+      header, main, footer { padding: 18px; }
+      .research, .state { padding: 16px; }
+      .tiles, .states { grid-template-columns: 1fr; }
+      .tabs { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="eyebrow">OBK / Investigation 174 / Design concepts</div>
+    <h1>Absences, without mixing them with messages</h1>
+    <p>A separate, read-only Absences destination, following the existing Windows navigation and Android page patterns. Excuses remains the Komens message folder.</p>
+    <div class="notice"><p><strong>Concepts only, not a shipped feature.</strong> All names, dates and numbers in the mockup screens are fictional. These are HTML wireframes, not native app screenshots. Links move between concepts; account selection and refresh are not implemented.</p></div>
+    <nav aria-label="Investigation sections"><a href="#findings">API findings</a><a href="#windows">Windows concepts</a><a href="#android">Android concepts</a><a href="#states">Unavailable states</a><a href="#decisions">Open decisions</a></nav>
+  </header>
+  <main id="content">
+    <section class="research" id="findings">
+      <h2>API findings</h2>
+      <p><strong>Live check: 9 December 2026.</strong> A single selected saved account successfully returned an object from <code>GET /api/3/absence/student</code>. Both daily and subject arrays contained entries. The account advertised the Absence module and <code>ShowAbsencePercentage</code> right. This verifies availability for that account at that time, not every school, account role or period.</p>
+      <p>The check opened the local database with SQLite <code>mode=ro</code>, decrypted the selected saved credentials only in memory using Windows DPAPI, and called <code>POST /api/login</code>, <code>GET /api/3/user</code>, then <code>GET /api/3/absence/student</code>. It did not modify the database or call school data modification endpoints. Only structural results were emitted; no credentials, tokens, school/account identities or absence records were retained in this investigation.</p>
+      <div class="table-scroll" role="region" aria-label="API evidence table" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Field</th><th scope="col">Evidence</th><th scope="col">Design consequence</th></tr></thead>
+          <tbody>
+            <tr><td><code>Absences[]</code></td><td>Live: nonempty array; dates parse. <code>Unsolved, Ok, Missed, Late, Soon, School, DistanceTeaching</code> were nonnegative numbers.</td><td>Daily list and counter breakdown are feasible. Friendly labels are provisional until checked against the school's UI.</td></tr>
+            <tr><td><code>AbsencesPerSubject[]</code></td><td>Live: nonempty array with subject names and nonnegative <code>LessonsCount, Base, Late, Soon, School, DistanceTeaching</code>.</td><td>Show subject totals separately. Do not equate Base with excused/unexcused counts or sum categories without verifying semantics.</td></tr>
+            <tr><td><code>PercentageThreshold</code></td><td>Live: numeric value between 0 and 1. Community documentation gives an example, but no calculation contract.</td><td>Do not invent a subject absence percentage, warning formula or threshold policy.</td></tr>
+            <tr><td><code>ShowAbsencePercentage</code></td><td>Community documentation says that without this right, <code>AbsencesPerSubject</code> is empty. The tested account had the right.</td><td>Distinguish unavailable subject data from zero absences. Permission-denied and empty-data cases were not live-tested.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Source: <a href="https://github.com/bakalari-api/bakalari-api-v3/blob/ebcfb7c0ad8e9a916488860ae7815ebec55486ce/moduly/absence.md">community absence documentation at the inspected revision</a> (unofficial, not a vendor contract). Its illustrative JSON includes an impossible date, so it is not suitable as a literal test fixture. It documents expired-token HTTP 401 and POST-to-absence HTTP 405; neither failure was deliberately triggered against the school.</p>
+      <p><strong>Not established:</strong> historical-period selection, date filters, pagination/completeness guarantees, exact counter semantics, category overlap, percentage numerator/denominator, role differences or absence-specific offline storage. The documented request has no period parameters; absence of documentation does not prove that none exist.</p>
+    </section>
+
+    <section id="windows">
+      <h2>Windows / three proposed pages</h2>
+      <p>Retain the account sidebar and introduce Absences beside Marks, not inside Excuses. These examples select one fictional child. An All children view would keep children separate, never combine their totals or percentages.</p>
+      <article class="desktop" id="windows-overview" aria-label="Windows absence overview concept">
+        <div class="titlebar">OBK - Offline Komens / fictional Windows concept</div>
+        <div class="desktop-body">
+          <div class="sidebar" aria-label="Illustrative app navigation"><span>All children</span><span class="selected">Alex</span><span>Noticeboard</span><span>Inbox</span><span>Sent</span><span>Excuses</span><span>Marks</span><span class="selected">Absences</span></div>
+          <div class="workspace">
+            <div class="screen-heading"><h3>Absences</h3><span class="scope">Alex / Refresh control proposed</span></div>
+            <p class="scope">School-provided snapshot / period not confirmed</p>
+            <nav class="tabs" aria-label="Windows overview concepts"><a href="#windows-overview" aria-current="page">Overview</a><a href="#windows-days">By day</a><a href="#windows-subjects">By subject</a></nav>
+            <div class="tiles"><div class="tile"><strong>3</strong><span>Days with records</span></div><div class="tile"><strong>3</strong><span>Subjects returned</span></div><div class="tile"><strong>Available</strong><span>Subject breakdown</span></div></div>
+            <div class="row"><div><strong>Most recent recorded day</strong><small>7 December 2026 / open By day for counters</small></div><a href="#windows-days">View days</a></div>
+            <div class="row"><div><strong>Subject totals</strong><small>Reported lesson count and Base counter</small></div><a href="#windows-subjects">View subjects</a></div>
+            <p class="muted">No combined missed-lesson total until the meaning and overlap of daily counters are verified.</p>
+          </div>
+        </div>
+        <div class="save-status">Concept: a future saved snapshot would show its timestamp here. Offline persistence is not implemented.</div>
+      </article>
+      <p class="caption">W1 / A restrained landing page: data coverage first, no invented attendance score or calendar period picker.</p>
+
+      <article class="desktop" id="windows-days" aria-label="Windows daily absences concept">
+        <div class="titlebar">OBK - Offline Komens / fictional Windows concept</div>
+        <div class="desktop-body">
+          <div class="sidebar"><span class="selected">Alex</span><span>Excuses</span><span>Marks</span><span class="selected">Absences</span></div>
+          <div class="workspace">
+            <div class="screen-heading"><h3>Absences by day</h3><span class="scope">Alex</span></div>
+            <nav class="tabs" aria-label="Windows daily concepts"><a href="#windows-overview">Overview</a><a href="#windows-days" aria-current="page">By day</a><a href="#windows-subjects">By subject</a></nav>
+            <div class="table-scroll" role="region" aria-label="Fictional daily counters" tabindex="0"><table>
+              <thead><tr><th scope="col">Date</th><th scope="col">Unsolved</th><th scope="col">Ok</th><th scope="col">Missed</th><th scope="col">Late</th><th scope="col">Soon</th><th scope="col">School</th><th scope="col">DistanceTeaching</th></tr></thead>
+              <tbody><tr><td>7 Dec 2026</td><td>0</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>3 Dec 2026</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1 Dec 2026</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody>
+            </table></div>
+            <div class="notice"><p>API counter names are shown deliberately. Their exact school labels and units still need confirmation. A zero is a returned value, not missing data.</p></div>
+          </div>
+        </div>
+      </article>
+      <p class="caption">W2 / Date-based records, not a lesson timetable. No lesson numbers, absence reasons, teacher names or excuse actions are inferred.</p>
+
+      <article class="desktop" id="windows-subjects" aria-label="Windows subject absences concept">
+        <div class="titlebar">OBK - Offline Komens / fictional Windows concept</div>
+        <div class="desktop-body">
+          <div class="sidebar"><span class="selected">Alex</span><span>Excuses</span><span>Marks</span><span class="selected">Absences</span></div>
+          <div class="workspace">
+            <div class="screen-heading"><h3>Absences by subject</h3><span class="scope">Alex</span></div>
+            <nav class="tabs" aria-label="Windows subject concepts"><a href="#windows-overview">Overview</a><a href="#windows-days">By day</a><a href="#windows-subjects" aria-current="page">By subject</a></nav>
+            <div class="table-scroll" role="region" aria-label="Fictional subject counters" tabindex="0"><table>
+              <thead><tr><th scope="col">Subject</th><th scope="col">LessonsCount</th><th scope="col">Base</th><th scope="col">Late</th><th scope="col">Soon</th><th scope="col">School</th><th scope="col">DistanceTeaching</th></tr></thead>
+              <tbody><tr><td>Mathematics</td><td>30</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>English</td><td>24</td><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Science</td><td>18</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody>
+            </table></div>
+            <p class="muted">Percentages and threshold colours intentionally omitted: the endpoint supplies counters, not a documented per-subject percentage formula. Subject rows do not imply a drill-down to dated lessons.</p>
+          </div>
+        </div>
+      </article>
+      <p class="caption">W3 / Subject totals remain useful without claiming that Base / LessonsCount reproduces the school's percentage.</p>
+    </section>
+
+    <section id="android">
+      <h2>Android / the same information, stacked</h2>
+      <p>Proposed drawer destination: Absences. Reuse the child selector and refresh placement of Marks; use vertically stacked records instead of wide tables. All controls below are conceptual except the links between mockups.</p>
+      <div class="phones">
+        <article id="android-overview">
+          <div class="phone"><div class="phone-status">9:41 / fictional preview</div><div class="phone-title">Absences</div><div class="phone-content">
+            <p class="scope">Alex / Refresh proposed</p>
+            <nav class="tabs" aria-label="Android overview concepts"><a href="#android-overview" aria-current="page">Overview</a><a href="#android-days">By day</a><a href="#android-subjects">By subject</a></nav>
+            <div class="tile"><strong>3</strong><span>Days with records</span></div>
+            <div class="tile"><strong>3</strong><span>Subjects returned</span></div>
+            <div class="row"><div><strong>7 December 2026</strong><small>Latest recorded day</small></div></div>
+            <p><a href="#android-days">Browse daily records</a></p><p><a href="#android-subjects">Browse subject totals</a></p>
+            <div class="notice"><p>School-provided snapshot. Period and counter meanings need confirmation.</p></div>
+          </div></div>
+          <p class="caption">A1 / One child at a time; no combined family attendance score.</p>
+        </article>
+        <article id="android-days">
+          <div class="phone"><div class="phone-status">9:41 / fictional preview</div><div class="phone-title">Absences by day</div><div class="phone-content">
+            <p class="scope">Alex / 3 returned days</p>
+            <nav class="tabs" aria-label="Android daily concepts"><a href="#android-overview">Overview</a><a href="#android-days" aria-current="page">By day</a><a href="#android-subjects">By subject</a></nav>
+            <div class="row"><div><strong>7 December 2026</strong><small>Ok 5 / Unsolved 0 / Missed 0<br>Late 0 / Soon 0 / School 0<br>DistanceTeaching 0</small></div></div>
+            <div class="row"><div><strong>3 December 2026</strong><small>Ok 0 / Unsolved 0 / Missed 0<br>Late 1 / Soon 0 / School 0<br>DistanceTeaching 0</small></div></div>
+            <div class="row"><div><strong>1 December 2026</strong><small>Ok 0 / Unsolved 2 / Missed 0<br>Late 0 / Soon 0 / School 0<br>DistanceTeaching 0</small></div></div>
+            <p class="muted">Raw counter names pending school-UI comparison. No send-excuse action.</p>
+          </div></div>
+          <p class="caption">A2 / Daily cards preserve every documented counter without horizontal scrolling.</p>
+        </article>
+        <article id="android-subjects">
+          <div class="phone"><div class="phone-status">9:41 / fictional preview</div><div class="phone-title">Absences by subject</div><div class="phone-content">
+            <p class="scope">Alex / 3 returned subjects</p>
+            <nav class="tabs" aria-label="Android subject concepts"><a href="#android-overview">Overview</a><a href="#android-days">By day</a><a href="#android-subjects" aria-current="page">By subject</a></nav>
+            <div class="row"><div><strong>Mathematics</strong><small>LessonsCount 30 / Base 3<br>Late 0 / Soon 0 / School 0<br>DistanceTeaching 0</small></div></div>
+            <div class="row"><div><strong>English</strong><small>LessonsCount 24 / Base 2<br>Late 1 / Soon 0 / School 0<br>DistanceTeaching 0</small></div></div>
+            <div class="row"><div><strong>Science</strong><small>LessonsCount 18 / Base 0<br>Late 0 / Soon 0 / School 0<br>DistanceTeaching 0</small></div></div>
+            <div class="notice"><p>No calculated percentages or warning colours until their rules are verified.</p></div>
+          </div></div>
+          <p class="caption">A3 / The same fictional subject data as Windows, without implying dated subject history exists.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="states">
+      <h2>Unavailable and partial-data states / both platforms</h2>
+      <p>Proposed messages, not live-tested failure scenarios. Empty arrays, missing permissions, invalid payloads and transport failures must not all appear as zero absences.</p>
+      <div class="states">
+        <article class="state"><h3>No daily records returned</h3><p>The school returned an empty daily list. This does not establish perfect attendance or a complete historical record. Keep any available subject data visible.</p></article>
+        <article class="state"><h3>Subject breakdown unavailable</h3><p>If capability inspection confirms the percentage right is absent, explain that the account lacks access to subject totals. Keep daily records visible. An empty subject array with the right present instead says the school returned no subject records.</p></article>
+        <article class="state"><h3>Absences cannot be loaded</h3><p>Distinguish sign-in failure, denied access, unsupported endpoint, network failure and malformed data. Do not replace these with an empty list. A future implementation needs explicit retry and account-specific status.</p></article>
+        <article class="state"><h3>Offline / last saved snapshot</h3><p>Only show a saved timestamp if a real successful snapshot exists. Retain it on refresh failure, label it stale, and keep each child's status separate. Without a snapshot, say absences have not been downloaded.</p></article>
+      </div>
+    </section>
+
+    <section class="research" id="decisions" style="margin-top: 36px">
+      <h2>Decisions and implementation boundary</h2>
+      <p><strong>Agreed:</strong> investigate first; require a read-only live check; provide Windows and Android mockups. Saved database credentials were explicitly authorized for the check. The live-availability prerequisite is now satisfied for the tested account.</p>
+      <p><strong>Still to verify:</strong> compare each counter with the school's normal attendance page, confirm reporting period/completeness, and determine whether any percentage formula matches the school's display. No threshold warnings, historic selectors, calendar drill-down or production integration are approved by this investigation.</p>
+      <p><strong>For design review:</strong> agree the separate navigation destination, the Overview / By day / By subject structure, the child scope, and which counter labels can be safely translated. The current technical labels prioritize honesty over a production-ready vocabulary.</p>
+      <p><strong>Not implemented:</strong> native UI, localization, refresh scheduling, credential handling changes, absence models/storage, offline retention, school writes, excuse submission or historical-period support. Those require a separately agreed implementation scope.</p>
+      <p>Review locally by opening this file in a browser; no build, dependencies or network access are required. Follow the three Windows and three Android concepts, check the narrow layout, and review the unavailable states. This file is intentionally outside the published user guide so proposed features are not presented as available functionality.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/iricigor/OBK/issues/174">Issue #174</a> /
+    <a href="https://github.com/iricigor/OBK/pull/175">Draft PR #175</a> /
+    <a href="../../user-guide/windows-marks.html">Existing Windows marks patterns</a> /
+    <a href="../../user-guide/android-marks.html">Existing Android marks patterns</a>
+  </footer>
+</body>
+</html>
