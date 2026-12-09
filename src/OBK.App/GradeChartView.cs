@@ -14,6 +14,7 @@ public enum GradeChartMode { Gauge, CompactGauge, Timeline, PercentGauge, Histor
 public sealed class GradeChartView : FrameworkElement
 {
     public static readonly DependencyProperty GradesProperty = Register(nameof(Grades), typeof(SubjectGrades));
+    public static readonly DependencyProperty PercentagesProperty = Register(nameof(Percentages), typeof(SubjectPercentages));
     public static readonly DependencyProperty AverageProperty = Register(nameof(Average), typeof(GradeAverage));
     public static readonly DependencyProperty PercentProperty = Register(nameof(Percent), typeof(PercentAverage));
     public static readonly DependencyProperty HistoryProperty = Register(nameof(History), typeof(GradeHistory));
@@ -26,6 +27,7 @@ public sealed class GradeChartView : FrameworkElement
     private GradeChartLayout? layout;
 
     public SubjectGrades? Grades { get => (SubjectGrades?)GetValue(GradesProperty); set => SetValue(GradesProperty, value); }
+    public SubjectPercentages? Percentages { get => (SubjectPercentages?)GetValue(PercentagesProperty); set => SetValue(PercentagesProperty, value); }
     public GradeAverage? Average { get => (GradeAverage?)GetValue(AverageProperty); set => SetValue(AverageProperty, value); }
     public PercentAverage? Percent { get => (PercentAverage?)GetValue(PercentProperty); set => SetValue(PercentProperty, value); }
     public GradeHistory? History { get => (GradeHistory?)GetValue(HistoryProperty); set => SetValue(HistoryProperty, value); }
@@ -46,7 +48,7 @@ public sealed class GradeChartView : FrameworkElement
 
     private void UpdateName() => AutomationProperties.SetName(this, Mode switch
     {
-        GradeChartMode.Timeline => Grades?.TimelineName ?? "",
+        GradeChartMode.Timeline => Percentages?.AccessibleName ?? Grades?.TimelineName ?? "",
         GradeChartMode.History => History?.AccessibleName ?? "",
         GradeChartMode.PercentGauge => Percent?.GaugeName ?? "",
         _ => Grades?.GaugeName ?? GaugeAverage?.Text ?? ""
@@ -54,6 +56,7 @@ public sealed class GradeChartView : FrameworkElement
 
     private GradeChartLayout? Build(double width) => Mode switch
     {
+        GradeChartMode.Timeline when Percentages is { } percentages => GradeChart.PercentTimeline(percentages, width, SelectedId, HoveredId),
         GradeChartMode.Timeline => Grades is { } grades ? GradeChart.Timeline(grades, width, SelectedId, HoveredId) : null,
         GradeChartMode.History => History is { Available: true } history ? GradeChart.History(history, width) : null,
         GradeChartMode.PercentGauge => Percent is { } percent ? GradeChart.PercentGauge(percent, width) : null,
@@ -65,7 +68,7 @@ public sealed class GradeChartView : FrameworkElement
     {
         var height = Mode switch
         {
-            GradeChartMode.Timeline => Grades is null ? 0 : GradeChart.Timeline(Grades, 1).Height,
+            GradeChartMode.Timeline => Grades is null && Percentages is null ? 0 : GradeChart.TimelineHeight,
             GradeChartMode.History => History?.Available == true ? GradeChart.HistoryHeight : 0,
             GradeChartMode.CompactGauge => GaugeAverage is null && Percent is null ? 0 : GradeChart.CompactGaugeHeight,
             GradeChartMode.PercentGauge => Percent is null ? 0 : GradeChart.GaugeHeight,

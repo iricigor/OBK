@@ -124,7 +124,7 @@ public static class GradeScale
         return new(Math.Round(earned / maximum * 100, 2, MidpointRounding.AwayFromZero), Calculated: true);
     }
 
-    private static (decimal? Earned, decimal? Max) Points(Mark mark)
+    internal static (decimal? Earned, decimal? Max) Points(Mark mark)
     {
         static decimal? Number(string? text) => decimal.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
             CultureInfo.InvariantCulture, out var value) ? value : null;
@@ -272,7 +272,6 @@ public static class GradeChart
         var labels = barWidth >= 14;
         var baseline = labelTop + plot;
         shapes.Add(new(ChartShapeKind.Line, 0, baseline, width, 0, ChartInk.Grid));
-        var last = items[^1].Mark.Date;
         var bars = new List<ChartBar>();
         for (var index = 0; index < items.Count; index++)
         {
@@ -301,20 +300,75 @@ public static class GradeChart
             shapes.Add(Label(centers[index], baseline + 2, text + (item.Estimated ? "*" : ""), ChartAlign.Center,
                 item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Band, Bold = true });
         }
+        AddTimelineAxis(shapes, items.Select(item => item.Mark.Date).ToArray(), centers, width, baseline, below);
+        return new(shapes, bars, height);
+    }
+
+    public static GradeChartLayout PercentTimeline(SubjectPercentages percentages, double width,
+        string? selectedId = null, string? hoveredId = null)
+    {
+        var shapes = new List<ChartShape>();
+        var bars = new List<ChartBar>();
+        const double left = 44, top = 14, plot = 56, baseline = top + plot;
+        var items = percentages.Items;
+        if (width <= left + 3 || items.Count == 0) return new(shapes, bars, TimelineHeight);
+        var plotWidth = width - left;
+        var gap = items.Count > 20 ? 2.0 : 6.0;
+        var barWidth = Math.Clamp((plotWidth - gap * (items.Count - 1)) / items.Count, 3, 24);
+        var dates = items.Select(item => item.Mark.Date).ToArray();
+        var firstDate = new DateTime(dates[0].Year, dates[0].Month, 1);
+        var centers = Place(dates, plotWidth, barWidth, gap, firstDate).Select(x => x + left).ToArray();
+        foreach (var percent in new[] { 0, 50, 100 })
+        {
+            var y = baseline - percent / 100.0 * plot;
+            shapes.Add(new(ChartShapeKind.Line, left, y, plotWidth, 0, ChartInk.Grid));
+            shapes.Add(new(ChartShapeKind.Text, 0, y - 8, left - 6, 16, ChartInk.Secondary)
+                { Text = percent.ToString(LanguageSettings.Culture) + "%", Align = ChartAlign.End, FontSize = 10 });
+        }
+        var labels = centers.Zip(centers.Skip(1), (a, b) => b - a).All(distance => distance >= 56);
+        for (var index = 0; index < items.Count; index++)
+        {
+            var item = items[index];
+            var x = centers[index] - barWidth / 2;
+            var height = item.Percent is { } percent ? Math.Max(2, (double)percent / 100 * plot) : 14;
+            shapes.Add(new(ChartShapeKind.Rect, x, baseline - height, barWidth, height,
+                item.Percent is null ? ChartInk.Unknown : ChartInk.GradeValue)
+                { GradeValue = item.Percent is { } value ? PercentColorValue(value) : 1, Hatched = item.Percent is null, Radius = 2 });
+            if (item.Mark.Id == hoveredId && item.Mark.Id != selectedId)
+                shapes.Add(new(ChartShapeKind.Rect, x - 3, baseline - height - 3, barWidth + 6, height + 3, ChartInk.Hover) { Radius = 3 });
+            if (item.Mark.Id == selectedId)
+                shapes.Add(new(ChartShapeKind.Rect, x - 3, baseline - height - 3, barWidth + 6, height + 3, ChartInk.Selection) { Radius = 3 });
+            bars.Add(new(item.Mark.Id, x, barWidth));
+            if (labels)
+                shapes.Add(Label(centers[index], baseline - height - 14,
+                    item.Percent is { } labelPercent ? labelPercent.ToString("0.##", LanguageSettings.Culture) + "%" : item.Mark.DisplayText,
+                    ChartAlign.Center, ChartInk.Text, 10));
+        }
+        AddTimelineAxis(shapes, dates, centers, width, baseline, 17, left);
+        return new(shapes, bars, TimelineHeight);
+    }
+
+    // Reuse the continuous palette, not the numeric grade calculation.
+    private static decimal PercentColorValue(decimal percent) => 1 + (100 - percent) / 25;
+
+    private static void AddTimelineAxis(List<ChartShape> shapes, DateTimeOffset[] dates, double[] centers,
+        double width, double baseline, double below, double left = 0)
+    {
+        var monthStart = new DateTime(dates[0].Year, dates[0].Month, 1);
+        var last = dates[^1];
         var axisTop = baseline + below;
-        var start = Label(0, axisTop, monthStart.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.Start, ChartInk.Secondary);
+        var start = Label(left, axisTop, monthStart.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.Start, ChartInk.Secondary);
         var end = Label(width, axisTop, last.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture), ChartAlign.End, ChartInk.Secondary);
         shapes.Add(start);
         if (last.Date != monthStart) shapes.Add(end);
         for (var month = monthStart; month <= last.Date; month = month.AddMonths(1))
         {
-            var x = month == monthStart ? 0 : Interpolate(centers, items.Select(item => item.Mark.Date.Date).ToArray(), month);
+            var x = month == monthStart ? left : Interpolate(centers, dates.Select(date => date.Date).ToArray(), month);
             shapes.Add(new(ChartShapeKind.Line, x, 0, 0, baseline, ChartInk.Grid));
             if (x > 70 && x < width - 70)
                 shapes.Add(Label(x, axisTop, month.ToString("MMMM", LanguageSettings.Culture), ChartAlign.Center, ChartInk.Secondary) with { Bold = true });
             if (month.Year == last.Year && month.Month == last.Month) break;
         }
-        return new(shapes, bars, height);
     }
 
     public static GradeChartLayout History(GradeHistory history, double width)
@@ -332,9 +386,11 @@ public static class GradeChart
         double X(GradeHistoryPoint point) => left + (span == 0 ? 0 :
             (point.Date - firstDate).TotalDays / span * plotWidth);
         var maximum = history.Maximum;
-        double Y(decimal average) => top + (double)((average - 1) / (maximum - 1)) * plot;
+        double Y(decimal average) => history.IsPercent ? top + (double)((100 - average) / 100) * plot :
+            top + (double)((average - 1) / (maximum - 1)) * plot;
         var ticks = new List<decimal>();
-        for (decimal grade = 1, step = maximum <= 3 ? 0.5m : 1; grade <= maximum; grade += step)
+        for (decimal grade = history.IsPercent ? 0 : 1, step = history.IsPercent ? 50 : maximum <= 3 ? 0.5m : 1;
+            grade <= maximum; grade += step)
             ticks.Add(grade);
         if (ticks[^1] != maximum) ticks.Add(maximum);
         foreach (var grade in ticks)
@@ -343,7 +399,8 @@ public static class GradeChart
             shapes.Add(new(ChartShapeKind.Line, left, y, plotWidth, 0, ChartInk.Grid));
             if (grade != maximum && maximum - grade < 0.25m) continue;
             shapes.Add(new(ChartShapeKind.Text, 0, y - 8, left - 8, 16, ChartInk.Secondary)
-                { Text = GradeScale.Format(grade), Align = ChartAlign.End, FontSize = 11 });
+                { Text = history.IsPercent ? grade.ToString(LanguageSettings.Culture) + " %" : GradeScale.Format(grade),
+                    Align = ChartAlign.End, FontSize = 11 });
         }
         var month = firstDate;
         while (month <= lastDate)
@@ -356,7 +413,7 @@ public static class GradeChart
             if (month.Year == lastDate.Year && month.Month == lastDate.Month) break;
             month = month.AddMonths(1);
         }
-        if (history.Target is { } target)
+        if (!history.IsPercent && history.Target is { } target)
             shapes.Add(new(ChartShapeKind.Line, left, Y(target), plotWidth, 0, ChartInk.Target) { Dashed = true });
         for (var index = 0; index < points.Count; index++)
         {
@@ -368,15 +425,16 @@ public static class GradeChart
                 var previous = points[index - 1];
                 shapes.Add(new(ChartShapeKind.Line, X(previous), Y(previous.Average),
                     x - X(previous), y - Y(previous.Average), ChartInk.Gradient)
-                    { Bold = true, GradientTop = Y(1), GradientHeight = Y(5) - Y(1) });
+                    { Bold = true, GradientTop = history.IsPercent ? top : Y(1),
+                        GradientHeight = history.IsPercent ? plot : Y(5) - Y(1) });
             }
             shapes.Add(new(ChartShapeKind.Rect, x - 3, y - 3, 6, 6, ChartInk.GradeValue)
-                { Radius = 3, GradeValue = point.Average });
+                { Radius = 3, GradeValue = history.IsPercent ? PercentColorValue(point.Average) : point.Average });
         }
         var last = points[^1];
         var lastY = Y(last.Average);
         shapes.Add(new(ChartShapeKind.Text, Math.Max(0, X(last) - 68), lastY >= 20 ? lastY - 20 : lastY + 4, 64, 16, ChartInk.Text)
-            { Text = GradeScale.Format(last.Average), Bold = true, FontSize = 11, Align = ChartAlign.End });
+            { Text = history.Format(last.Average), Bold = true, FontSize = 11, Align = ChartAlign.End });
         var dateTop = top + plot + 2;
         var dateWidth = Math.Min(100, plotWidth / 2);
         shapes.Add(new(ChartShapeKind.Text, left, dateTop, dateWidth, 16, ChartInk.Secondary)

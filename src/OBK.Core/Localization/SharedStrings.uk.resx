@@ -624,4 +624,9 @@
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Орієнтовна оцінка на кінець семестру {0}; поточна середня {1}. Не є офіційною підсумковою оцінкою.</value></data>
   <data name="MarksAverageInfo" xml:space="preserve"><value>Інформація про обчислення середньої оцінки</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Кінець семестру</value></data>
+  <data name="MarksPercentTimelineName" xml:space="preserve"><value>Часова шкала {0} оцінювань; висота стовпця показує відсоток від 0 до 100 %; заштриховані стовпці не мають відомого відсотка</value></data>
+  <data name="MarksPercentMixedScale" xml:space="preserve"><value>Відсоткові діаграми недоступні: предмет поєднує бали або відсотки зі звичайними числовими оцінками. Перетворення не припускається.</value></data>
+  <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Відсоткова історія недоступна: кожне оцінювання потребує коректних отриманих і максимальних балів (максимум більший за нуль, отримані бали від нуля до максимуму). Самі відсотки не визначають внесок оцінювання.</value></data>
+  <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Не перевірено: школа не надала відсоткового середнього для порівняння з цим обчисленням.</value></data>
+  <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Реконструйовано як накопичені отримані бали / накопичені максимальні бали × 100 за датою оцінювання. Шкала 0–100 %; вищі відсотки піднімаються. Ваги оцінювань і звичайні оцінки не використовуються. Зміни, видалення та пізні записи можуть змінити попередні точки. Це не запис середніх, які школа показувала раніше.</value></data>
 </root>

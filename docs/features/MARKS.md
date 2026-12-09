@@ -66,12 +66,29 @@ and Android.
 - **Percentage subjects:** subjects graded only in points get a continuous
   gauge from 100 % (left, grade-1 green) to 0 % (right, grade-5 red), using the
   same colours as the grade bands, with a pin at the percentage and no 1–5
-  bands or timeline. The school's percentage is used when supplied; otherwise
+  bands. The school's percentage is used when supplied; otherwise
   OBK calculates total points / total maximum points, but only if every
   assessment has known earned and maximum points (from `MaxPoints` or an
   `x/y` points text). Calculated values carry `*` with an explanation. A school
   average written with `%` also uses this gauge when points are mixed with
   other marks; OBK calculates a percentage only for all-points subjects.
+- **Percentage charts (Windows and Android):** subject **Bars** use a fixed
+  0–100% height scale and continuous colours from red (0%) to green (100%).
+  School percentage labels take precedence for individual bars; otherwise
+  earned/max points determine height. Status-only entries such as S/N remain
+  selectable hatched bars, and every assessment stays in the list. Subjects
+  mixing points/percentages with ordinary numeric grades do not get percentage
+  charts; no grade conversion is assumed.
+  **Graph** reconstructs cumulative earned / cumulative maximum points × 100,
+  grouping assessments by their own calendar date. Larger maximum-point totals
+  therefore contribute more; ordinary assessment weights are not applied.
+  Every assessment needs valid earned and maximum points: percentage text alone
+  does not establish its contribution. Missing/invalid points or a final result
+  outside the school's displayed rounding precision make history unavailable;
+  the graph's information button explains why. Without a school percentage
+  average, history is labeled unchecked. The axis stays at 0–100%, with higher
+  percentages at the top. This reconstructs current data, not past school-displayed
+  averages. Child-wide charts remain limited to compatible 1–5 subjects.
 - **Overall percentage:** children with any percentage subject also get a
   compact continuous overall gauge: the unweighted mean of those subjects'
   percentages (school-supplied or calculated), labelled as calculated.

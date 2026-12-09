@@ -135,8 +135,9 @@ public sealed class MarksViewModel : ObservableObject
         get => chart == SubjectChartMode.Graph;
         set => SetChart(value ? SubjectChartMode.Graph : ShowGraph ? SubjectChartMode.Hidden : chart);
     }
-    public bool HasBars => ShowBars && SelectedSubject?.HasGrades == true;
+    public bool HasBars => ShowBars && (SelectedSubject?.HasGrades == true || SelectedSubject?.Percentages?.Items.Count > 0);
     public bool BarsUnavailable => ShowBars && HasSubject && !HasBars;
+    public string BarsUnavailableExplanation => SelectedSubject?.BarsUnavailableExplanation ?? "";
     private void SetChart(SubjectChartMode value)
     {
         if (chart == value) return;
@@ -200,6 +201,7 @@ public sealed class MarksViewModel : ObservableObject
             Notify(nameof(History));
             Notify(nameof(HasBars));
             Notify(nameof(BarsUnavailable));
+            Notify(nameof(BarsUnavailableExplanation));
             CommandManager.InvalidateRequerySuggested();
         }
     }

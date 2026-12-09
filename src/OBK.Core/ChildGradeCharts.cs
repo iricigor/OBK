@@ -35,7 +35,7 @@ public sealed class ChildGradeCharts
         foreach (var subject in Subjects)
         {
             var history = subject.History;
-            var compatible = !GradeScale.IsPointsSubject(subject.Subject) &&
+            var compatible = !SubjectPercentages.IsSubject(subject.Subject) && !GradeScale.IsPointsSubject(subject.Subject) &&
                 subject.Subject.AverageText?.Contains('%') != true &&
                 (!GradeScale.HasSchoolAverage(subject.Subject.AverageText) ||
                     GradeScale.ParseAverage(subject.Subject.AverageText) is not null) &&
