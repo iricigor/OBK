@@ -12,6 +12,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     private static readonly string[] LightGradeText = ["#107C10", "#4F6B00", "#7A5C00", "#A84A0A", "#B32515"];
     private static readonly string[] DarkGradeText = ["#7EE08F", "#D7EC8A", "#F5D36B", "#F9AC74", "#FF9486"];
     private readonly SubjectGrades? grades;
+    private readonly SubjectPercentages? percentages;
     private readonly GradeAverage? average;
     private readonly bool timeline;
     private readonly bool compact;
@@ -22,16 +23,19 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
     internal string? SelectedId { get; set; }
     internal event Action<string>? MarkTapped;
 
-    private GradeChartView(SubjectGrades? grades, GradeAverage? average, bool timeline, bool compact)
+    private GradeChartView(SubjectGrades? grades, GradeAverage? average, bool timeline, bool compact,
+        SubjectPercentages? percentages = null)
     {
         this.grades = grades;
+        this.percentages = percentages;
         this.average = average ?? grades?.Average;
         this.timeline = timeline;
         this.compact = compact;
         Drawable = this;
-        HeightRequest = timeline ? GradeChart.Timeline(grades!, 1).Height :
+        HeightRequest = timeline ? GradeChart.TimelineHeight :
             compact ? GradeChart.CompactGaugeHeight : GradeChart.GaugeHeight;
-        SemanticProperties.SetDescription(this, timeline ? grades!.TimelineName : grades?.GaugeName ?? this.average?.Text ?? "");
+        SemanticProperties.SetDescription(this, timeline ? percentages?.AccessibleName ?? grades!.TimelineName :
+            grades?.GaugeName ?? this.average?.Text ?? "");
         if (timeline)
         {
             var tap = new TapGestureRecognizer();
@@ -65,6 +69,7 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
         return new VerticalStackLayout { Spacing = 0, Children = { chart, scale } };
     }
     internal static GradeChartView Timeline(SubjectGrades grades) => new(grades, null, true, false);
+    internal static GradeChartView Timeline(SubjectPercentages percentages) => new(null, null, true, false, percentages);
     internal static GradeChartView History(GradeHistory history)
     {
         var view = new GradeChartView(null, null, false, false) { history = history, HeightRequest = GradeChart.HistoryHeight };
@@ -83,7 +88,8 @@ internal sealed class GradeChartView : GraphicsView, IDrawable
         var width = dirtyRect.Width;
         layout = history is { } past ? GradeChart.History(past, width) :
             percent is { } share ? GradeChart.PercentGauge(share, width, compact) :
-            timeline ? GradeChart.Timeline(grades!, width, SelectedId) :
+            timeline ? percentages is { } values ? GradeChart.PercentTimeline(values, width, SelectedId) :
+                GradeChart.Timeline(grades!, width, SelectedId) :
             average is { } value ? GradeChart.Gauge(value, width, compact) : null;
         if (layout is null) return;
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;

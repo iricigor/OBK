@@ -1474,6 +1474,27 @@ public sealed class PresentationTests
                             Assert.DoesNotContain(Within<TextBlock>(marksView), text => text.IsVisible &&
                                 (text.Text == marksVm.History.Brief || text.Text == SharedStrings.MarksHistoryTitle));
                             Assert.Equal(marksVm.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
+                            marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "english");
+                            main.UpdateLayout();
+                            Assert.True(historyChart.IsVisible);
+                            Assert.True(historyChart.History!.IsPercent);
+                            Assert.Equal(85m, Assert.Single(historyChart.History.Points).Average);
+                            Assert.Equal(historyChart.History.Explanation, new ButtonAutomationPeer(historyInfo).GetHelpText());
+                            ((IToggleProvider)barsPeer.GetPattern(PatternInterface.Toggle)).Toggle();
+                            main.UpdateLayout();
+                            Assert.True(barsChart.IsVisible);
+                            Assert.True(marksVm.HasBars);
+                            Assert.False(marksVm.BarsUnavailable);
+                            Assert.Null(barsChart.Grades);
+                            Assert.Equal(85m, Assert.Single(barsChart.Percentages!.Items).Percent);
+                            Assert.Equal(barsChart.Percentages.AccessibleName,
+                                UIElementAutomationPeer.CreatePeerForElement(barsChart).GetName());
+                            Assert.Equal(GradeChart.TimelineHeight, barsChart.ActualHeight);
+                            await marksVm.OpenAsync(marksVm.SelectedSubject!.Assessments[0]);
+                            main.UpdateLayout();
+                            Assert.Equal("points", barsChart.SelectedId);
+                            Assert.True(marksVm.ShowBars);
+                            ((IToggleProvider)graphPeer.GetPattern(PatternInterface.Toggle)).Toggle();
                             marksVm.SelectedEntry = marksVm.Entries.Single(entry => entry.Subject.Subject.Id == "science");
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             main.UpdateLayout();
@@ -1684,9 +1705,11 @@ public sealed class PresentationTests
     {
         foreach (var width in new[] { 220, 600 })
         foreach (var values in new decimal[][] { [1, 5], [5, 1], [1.25m, 1.75m], [2.5m, 2.5m], [1], [5] })
+        foreach (var percent in new[] { false, true })
         {
             var history = new GradeHistory(values.Select((value, index) =>
-                new GradeHistoryPoint(new DateTime(2026, 11, 2 + index * 10), value)).ToArray(), GradeHistoryUnavailable.None);
+                new GradeHistoryPoint(new DateTime(2026, 11, 2 + index * 10), percent ? 100 - (value - 1) * 25 : value)).ToArray(),
+                GradeHistoryUnavailable.None) { IsPercent = percent };
             var chart = new GradeChartView { Mode = GradeChartMode.History, History = history };
             for (var grade = 1; grade <= 5; grade++)
                 chart.Resources["Grade" + grade] = host.FindResource("Grade" + grade);

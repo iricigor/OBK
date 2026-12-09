@@ -624,4 +624,9 @@
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Odhad známky na konci pololetí {0}; průběžný průměr {1}. Nejde o oficiální výslednou známku.</value></data>
   <data name="MarksAverageInfo" xml:space="preserve"><value>Informace o výpočtu průměru</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Konec pololetí</value></data>
+  <data name="MarksPercentTimelineName" xml:space="preserve"><value>Časová osa {0} hodnocení; výška sloupce ukazuje procenta od 0 do 100 %; šrafované sloupce nemají známou procentní hodnotu</value></data>
+  <data name="MarksPercentMixedScale" xml:space="preserve"><value>Procentní grafy nejsou dostupné: předmět kombinuje body či procenta s běžnými číselnými známkami. Žádný převod se nepředpokládá.</value></data>
+  <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Procentní vývoj není dostupný: každé hodnocení vyžaduje platné získané a maximální body (maximum větší než nula, získané body mezi nulou a maximem). Samotná procentní hodnota neurčuje příspěvek hodnocení.</value></data>
+  <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Neověřeno: škola neposkytla procentní průměr pro porovnání s tímto výpočtem.</value></data>
+  <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstrukce jako součet získaných bodů / součet maximálních bodů × 100 podle data hodnocení. Stupnice je 0–100 %; vyšší procenta stoupají. Váhy hodnocení ani běžné známky se nepoužívají. Úpravy, odstranění a pozdě zadaná hodnocení mohou změnit dřívější body. Nejde o záznam dřívějších průměrů zobrazovaných školou.</value></data>
 </root>

@@ -7,7 +7,7 @@ namespace OBK.AndroidApp;
 internal sealed class MarksChartPanel : VerticalStackLayout
 {
     internal MarksChartPanel(ReaderSession session, SubjectGrades? grades, GradeHistory history,
-        Action<string> open, string? selectedId = null)
+        Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null)
     {
         Spacing = 0;
         var host = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
@@ -43,14 +43,14 @@ internal sealed class MarksChartPanel : VerticalStackLayout
             host.IsVisible = showBars || showGraph;
             if (showBars)
             {
-                if (grades is not null)
+                if (percentages?.Items.Count > 0 || grades is not null)
                 {
-                    var timeline = GradeChartView.Timeline(grades);
+                    var timeline = percentages is not null ? GradeChartView.Timeline(percentages) : GradeChartView.Timeline(grades!);
                     timeline.SelectedId = selectedId;
                     timeline.MarkTapped += open;
                     host.Add(timeline);
                 }
-                else host.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksBarsUnavailable,
+                else host.Add(ReaderTheme.Metadata(new Label { Text = barsUnavailable ?? SharedStrings.MarksBarsUnavailable,
                     FontSize = 12, HeightRequest = GradeChart.TimelineHeight }));
             }
             if (showGraph)

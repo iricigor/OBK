@@ -257,6 +257,22 @@ or partial-history notice; only an unavailable history shows a brief notice in
 the tile, and accessible graph summaries retain the full detail.
 Edits and late entries affect this
 reconstruction; it is not a record of past school-displayed values.
+Percentage subjects use `SubjectPercentages` for assessment values and the
+same `GradeHistory`/`GradeChart` renderers with `IsPercent` set on history.
+Both clients use the same fixed 0–100% layouts. Bars prefer school percentage
+labels, falling back to valid earned/max points; status-only assessments stay
+unknown and selectable. Ordinary numeric grades mixed into a percentage
+subject disable percentage charts, including modified numeric grades.
+Percentage history requires valid earned and maximum points for every
+assessment, then calculates cumulative earned / cumulative maximum × 100 per
+calendar date, without applying grade weights. Missing points and school-average
+mismatches have explicit unavailable reasons; validation reuses the grade
+history's displayed-precision tolerance. Missing school averages yield unchecked
+histories. Percentage text alone is never treated as an equal-weight contribution.
+The continuous palette maps 100% to green and 0% to red for bars, lines and
+markers; this is colour interpolation only, not conversion to numeric grades.
+Percentage histories have no provisional-grade target and stay excluded from
+child-wide 1–5 aggregation.
 Child-wide charts reuse these exact renderers on each child's overview, with
 equal weighting of eligible subject cumulative weighted averages (not pooled
 assessment weights). Subjects join on their first eligible assessment date;

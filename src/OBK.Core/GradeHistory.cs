@@ -4,18 +4,19 @@ namespace OBK.Core;
 
 public sealed record GradeHistoryPoint(DateTime Date, decimal Average);
 
-public enum GradeHistoryUnavailable { None, NoGrades, Mismatch }
+public enum GradeHistoryUnavailable { None, NoGrades, Mismatch, MixedScale, MissingPoints }
 
 public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, GradeHistoryUnavailable Unavailable)
 {
     public bool Available => Unavailable == GradeHistoryUnavailable.None;
+    public bool IsPercent { get; init; }
     public int OmittedCount { get; init; }
     public decimal? Target { get; init; }
     public bool HasEstimates { get; init; }
     public bool EstimatedTarget { get; init; }
     public string ScopeExplanation { get; init; } = "";
     public bool Unchecked { get; init; }
-    public decimal Maximum => decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
+    public decimal Maximum => IsPercent ? 100 : decimal.Ceiling(Math.Clamp(Math.Max(Points.Count == 0 ? 2 : Points.Max(point => point.Average) * 1.20m,
         Target ?? 1), 2, 5) * 10) / 10;
     public string Brief => !Available ? SharedStrings.MarksHistoryUnavailableBrief : OmittedCount > 0
         ? Localized.Format(SharedStrings.MarksHistoryPartialBrief, OmittedCount) : "";
@@ -23,20 +24,27 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
     {
         GradeHistoryUnavailable.NoGrades => SharedStrings.MarksHistoryNoGrades,
         GradeHistoryUnavailable.Mismatch => SharedStrings.MarksHistoryMismatch,
-        _ => (Unchecked ? SharedStrings.MarksHistoryUnchecked + " " : "") + SharedStrings.MarksHistoryReconstructed
+        GradeHistoryUnavailable.MixedScale => SharedStrings.MarksPercentMixedScale,
+        GradeHistoryUnavailable.MissingPoints => SharedStrings.MarksPercentMissingPoints,
+        _ => IsPercent
+            ? (Unchecked ? SharedStrings.MarksPercentHistoryUnchecked + " " : "") + SharedStrings.MarksPercentHistoryReconstructed
+            : (Unchecked ? SharedStrings.MarksHistoryUnchecked + " " : "") + SharedStrings.MarksHistoryReconstructed
     };
     public string Explanation => (ScopeExplanation.Length > 0 ? ScopeExplanation + Environment.NewLine : "") +
         (Available && OmittedCount > 0 ? Localized.Format(SharedStrings.MarksHistoryOmitted, OmittedCount) + " " : "") +
-        Status + (HasEstimates ? " " + SharedStrings.MarksEstimatedNotice : "") + (Available && ScopeExplanation.Length == 0 ? " " + (Target is { } target
+        Status + (HasEstimates ? " " + SharedStrings.MarksEstimatedNotice : "") + (Available && !IsPercent && ScopeExplanation.Length == 0 ? " " + (Target is { } target
             ? Localized.Format(SharedStrings.MarksHistoryTarget, GradeScale.Format(target) + (EstimatedTarget ? "*" : ""))
             : SharedStrings.MarksHistoryTargetUnavailable) : "");
     public string AccessibleName => Available
         ? Explanation + " " + string.Join("; ", Points.Select(point =>
-            point.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture) + ": " + GradeScale.Format(point.Average)))
+            point.Date.ToString(SharedStrings.DateShortFormat, LanguageSettings.Culture) + ": " + Format(point.Average)))
         : Explanation;
+
+    public string Format(decimal value) => GradeScale.Format(value) + (IsPercent ? " %" : "");
 
     public static GradeHistory For(SubjectMarks subject, GradeEstimation? estimation = null)
     {
+        if (SubjectPercentages.IsSubject(subject)) return SubjectPercentages.History(subject);
         var omitted = subject.Marks.Count(mark => mark.Weight != 0 &&
             (subject.PointsOnly || mark.Weight is null or < 0 || GradeScale.Grade(mark, estimation) is null));
         GradeHistory Missing(GradeHistoryUnavailable reason) => new([], reason)
@@ -75,13 +83,18 @@ public sealed record GradeHistory(IReadOnlyList<GradeHistoryPoint> Points, Grade
         // Without a school average the calculation is still shown, but labeled as unchecked.
         if (GradeScale.ParseAverage(subject.AverageText) is not { } schoolAverage)
             return history with { Unchecked = true };
-        var text = subject.AverageText!.Trim().Replace(',', '.');
+        return MatchesSchoolAverage(points[^1].Average, schoolAverage, subject.AverageText!)
+            ? history
+            : Missing(GradeHistoryUnavailable.Mismatch);
+    }
+
+    internal static bool MatchesSchoolAverage(decimal calculated, decimal schoolAverage, string averageText)
+    {
+        var text = averageText.Trim().Replace(',', '.');
         var separator = text.IndexOf('.');
         var decimals = separator < 0 ? 0 : text.Length - separator - 1;
         var tolerance = 0.5m;
         for (var index = 0; index < decimals; index++) tolerance /= 10;
-        return Math.Abs(points[^1].Average - schoolAverage) <= tolerance
-            ? history
-            : Missing(GradeHistoryUnavailable.Mismatch);
+        return Math.Abs(calculated - schoolAverage) <= tolerance;
     }
 }

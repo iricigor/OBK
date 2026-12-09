@@ -471,6 +471,144 @@ public sealed class GradeChartTests
     }
 
     [Fact]
+    public void PercentageHistoryUsesCumulativePointsNotMeanPercentagesOrWeightsAndGroupsLocalDates()
+    {
+        var first = Mark("first", "50%", 0, 2, true) with
+        {
+            PointsText = "1/2", MarkDate = "2026-11-02T00:30:00+14:00"
+        };
+        var second = Mark("second", "90%", 100, 3, true) with { PointsText = "9", MaxPoints = 10 };
+        var third = Mark("third", "1", null, 3, true) with { MaxPoints = 8, EditDate = "2026-12-01T00:00:00Z" };
+        var subject = Subject("55,00 %", third, second, first);
+        var history = GradeHistory.For(subject);
+        Assert.True(history.Available);
+        Assert.True(history.IsPercent);
+        Assert.False(history.Unchecked);
+        Assert.Equal([2, 3], history.Points.Select(point => point.Date.Day));
+        Assert.Equal([50m, 55m], history.Points.Select(point => point.Average));
+        Assert.Equal([50m, 90m, 12.5m], SubjectPercentages.For(subject)!.Items.Select(item => item.Percent!.Value));
+        Assert.Contains("55.00 %", history.AccessibleName);
+        Assert.Null(history.Target);
+        Assert.DoesNotContain("1–5", history.Explanation);
+        Assert.Equal("55,00 %", subject.AverageText);
+        Assert.Equal("1/2", first.PointsText);
+        Assert.Null(ChildCharts(subject).Bars);
+        Assert.False(ChildCharts(subject).History.Available);
+    }
+
+    [Theory]
+    [InlineData("83.33%", true)]
+    [InlineData("83,3 %", true)]
+    [InlineData("83.34 %", false)]
+    [InlineData("83.3333 %", true)]
+    [InlineData("83.3334 %", false)]
+    [InlineData("", true)]
+    public void PercentageHistoryChecksDisplayedSchoolPrecisionAndLabelsUncheckedResults(string average, bool available)
+    {
+        var subject = Subject(average,
+            Mark("a", "1", null, 2, true) with { MaxPoints = 2 },
+            Mark("b", "9", null, 3, true) with { MaxPoints = 10 });
+        var history = GradeHistory.For(subject);
+        Assert.Equal(available, history.Available);
+        Assert.Equal(string.IsNullOrEmpty(average), history.Unchecked);
+        if (available)
+        {
+            Assert.Equal(10m / 12 * 100, history.Points[^1].Average);
+            Assert.Equal(history.Points, GradeHistory.For(subject with { Marks = subject.Marks.AsEnumerable().Reverse().ToList() }).Points);
+        }
+        else
+        {
+            Assert.Equal(GradeHistoryUnavailable.Mismatch, history.Unavailable);
+            Assert.Empty(history.Points);
+        }
+    }
+
+    [Theory]
+    [InlineData("2")]
+    [InlineData("1-")]
+    [InlineData("1−")]
+    [InlineData("6")]
+    public void PercentageChartsRejectMixedNumericGradesWithoutChangingTheGauge(string numericGrade)
+    {
+        var subject = Subject("80 %", Mark("p", "80%", null, 2, true) with { PointsText = "8/10" },
+            Mark("grade", numericGrade, 1, 3));
+        Assert.Null(SubjectPercentages.For(subject));
+        var history = GradeHistory.For(subject);
+        Assert.Equal(GradeHistoryUnavailable.MixedScale, history.Unavailable);
+        Assert.Contains(OBK.Core.Localization.SharedStrings.MarksPercentMixedScale, history.Explanation);
+        Assert.Equal(80m, GradeScale.Percent(subject)!.Value);
+        Assert.Equal(2, subject.Marks.Count);
+    }
+
+    [Fact]
+    public void PercentageBarsKeepStatusesUnknownAndRespectSchoolPercentageLabels()
+    {
+        var percent = Mark("p", "73%", null, 2, true) with { PointsText = "100", MaxPoints = 100 };
+        var status = Mark("status", "S", 3, 3);
+        var subject = Subject("73%", percent, status);
+        var percentages = SubjectPercentages.For(subject)!;
+        Assert.Equal(73m, percentages.Items[0].Percent);
+        Assert.Null(percentages.Items[1].Percent);
+        Assert.NotNull(SubjectPercentages.For(subject with { AverageText = "" }));
+        Assert.Contains("73%", percentages.AccessibleName);
+        Assert.Contains("S", percentages.AccessibleName);
+        var layout = GradeChart.PercentTimeline(percentages, 600, "status", "p");
+        Assert.Equal(2, layout.Bars.Count);
+        Assert.Contains(layout.Shapes, shape => shape.Hatched && shape.Ink == ChartInk.Unknown);
+        Assert.Contains(layout.Shapes, shape => shape.Ink == ChartInk.Selection);
+        Assert.Contains(layout.Shapes, shape => shape.Ink == ChartInk.Hover);
+        Assert.Equal("status", layout.Hit(layout.Bars[1].X + layout.Bars[1].Width / 2));
+        Assert.Contains(layout.Shapes, shape => shape.Text == "73%");
+        Assert.Equal(GradeHistoryUnavailable.MissingPoints, GradeHistory.For(subject).Unavailable);
+    }
+
+    [Theory]
+    [InlineData("80%", null, 0)]
+    [InlineData("8", null, 0)]
+    [InlineData("11", null, 10)]
+    [InlineData("-1", null, 10)]
+    [InlineData("8", "8/0", 0)]
+    public void PercentageHistoryExplainsMissingOrInvalidPointsWithoutGuessingContributions(string text, string? points, int max)
+    {
+        var subject = Subject("80%", Mark("p", text, null, 2, true) with { PointsText = points, MaxPoints = max });
+        var history = GradeHistory.For(subject);
+        Assert.False(history.Available);
+        Assert.Equal(GradeHistoryUnavailable.MissingPoints, history.Unavailable);
+        Assert.Empty(history.Points);
+        Assert.Contains(OBK.Core.Localization.SharedStrings.MarksPercentMissingPoints, history.Explanation);
+        Assert.NotNull(SubjectPercentages.For(subject));
+    }
+
+    [Fact]
+    public void PercentageLayoutsUseFixedScaleAndPaletteWithHigherResultsAtTheTop()
+    {
+        var subject = Subject("50%",
+            Mark("zero", "0%", null, 2, true) with { PointsText = "0/10" },
+            Mark("half", "50%", null, 3, true) with { PointsText = "5/10" },
+            Mark("full", "100%", null, 4, true) with { PointsText = "10/10" });
+        var bars = GradeChart.PercentTimeline(SubjectPercentages.For(subject)!, 600);
+        var rectangles = bars.Shapes.Where(shape => shape.Ink == ChartInk.GradeValue).ToArray();
+        Assert.Equal([2d, 28d, 56d], rectangles.Select(shape => shape.Height));
+        Assert.Equal([5m, 3m, 1m], rectangles.Select(shape => shape.GradeValue));
+        Assert.Equal(GradeChart.TimelineHeight, bars.Height);
+        Assert.All(new[] { 0d, 44d }, width => Assert.Empty(GradeChart.PercentTimeline(SubjectPercentages.For(subject)!, width).Shapes));
+        Assert.Empty(GradeChart.PercentTimeline(new([]), 600).Shapes);
+        var history = new GradeHistory([new(new(2026, 11, 2), 0), new(new(2026, 11, 3), 100)],
+            GradeHistoryUnavailable.None) { IsPercent = true };
+        var graph = GradeChart.History(history, 600);
+        var dots = graph.Shapes.Where(shape => shape.Ink == ChartInk.GradeValue).ToArray();
+        Assert.Equal([81d, 11d], dots.Select(shape => shape.Y));
+        Assert.Equal([5m, 1m], dots.Select(shape => shape.GradeValue));
+        var line = Assert.Single(graph.Shapes, shape => shape.Ink == ChartInk.Gradient);
+        Assert.Equal(14, line.GradientTop);
+        Assert.Equal(70, line.GradientHeight);
+        Assert.Contains(graph.Shapes, shape => shape.Text == "0 %");
+        Assert.Contains(graph.Shapes, shape => shape.Text == "100 %");
+        Assert.Contains(graph.Shapes, shape => shape.Text == "100.00 %");
+        Assert.Empty(graph.Bars);
+    }
+
+    [Fact]
     public void HistoryGroupsAssessmentDatesExcludesZeroWeightsAndRetainsRawAverages()
     {
         var subject = Subject("1,44", Mark("new", "1", 5, 27), Mark("old", "2", 3, 24),
@@ -528,7 +666,7 @@ public sealed class GradeChartTests
             Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("1,00", unsupported), GradeEstimation.Disabled).Unavailable);
         }
         Assert.True(GradeHistory.For(Subject("", numeric, Mark("unknown", "1-", 1, 3)), GradeEstimation.Disabled).Available);
-        foreach (var average in new[] { "", "-", "N", "80%", "5.5" })
+        foreach (var average in new[] { "", "-", "N", "5.5" })
         {
             var noAverage = GradeHistory.For(Subject(average, numeric));
             Assert.True(noAverage.Available);
@@ -537,6 +675,7 @@ public sealed class GradeChartTests
             Assert.Contains(OBK.Core.Localization.SharedStrings.MarksHistoryUnchecked, noAverage.Explanation);
         }
         Assert.False(GradeHistory.For(Subject("2", numeric)).Unchecked);
+        Assert.Equal(GradeHistoryUnavailable.MixedScale, GradeHistory.For(Subject("80%", numeric)).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2")).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2", numeric with { Weight = 0 })).Unavailable);
         Assert.Equal(GradeHistoryUnavailable.NoGrades, GradeHistory.For(Subject("2", numeric) with { PointsOnly = true }).Unavailable);

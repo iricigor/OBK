@@ -624,4 +624,9 @@
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Estimated semester-end grade {0}; current average {1}. Not an official final grade.</value></data>
   <data name="MarksAverageInfo" xml:space="preserve"><value>Average calculation information</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Semester end</value></data>
+  <data name="MarksPercentTimelineName" xml:space="preserve"><value>Timeline of {0} assessments; bar height shows percentage from 0 to 100%; hatched bars have no known percentage</value></data>
+  <data name="MarksPercentMixedScale" xml:space="preserve"><value>Percentage charts are unavailable: this subject mixes points or percentages with ordinary numeric grades. No conversion is assumed.</value></data>
+  <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Percentage history is unavailable: every assessment needs valid earned and maximum points (maximum greater than zero, earned between zero and maximum). Percentage labels alone do not establish the assessment's contribution.</value></data>
+  <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Not checked: the school did not provide a percentage average to compare with this calculation.</value></data>
+  <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Reconstructed as cumulative earned points / cumulative maximum points × 100 by assessment date. The scale is 0–100%; higher percentages move upward. Assessment weights and ordinary grades are not used. Edits, removals and late entries can change past points. This is not a record of past school-displayed averages.</value></data>
 </root>

@@ -539,12 +539,13 @@
                                     </StackPanel>
                                 </ToggleButton>
                             </StackPanel>
-                            <local:GradeChartView x:Name="AssessmentBars" Grades="{Binding SelectedSubject.Grades}" Mode="Timeline" Margin="0,0,0,16"
+                            <local:GradeChartView x:Name="AssessmentBars" Grades="{Binding SelectedSubject.Grades}"
+                                                  Percentages="{Binding SelectedSubject.Percentages}" Mode="Timeline" Margin="0,0,0,16"
                                                   Visibility="{Binding HasBars, Converter={StaticResource VisibleIf}}"
                                                   SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
                                                   HoveredId="{Binding HoveredMarkId}"
                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            <TextBlock Text="{x:Static shared:SharedStrings.MarksBarsUnavailable}" Foreground="{DynamicResource TextSecondary}"
+                            <TextBlock Text="{Binding BarsUnavailableExplanation}" Foreground="{DynamicResource TextSecondary}"
                                        FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" Height="{x:Static core:GradeChart.TimelineHeight}"
                                        Visibility="{Binding BarsUnavailable, Converter={StaticResource VisibleIf}}"/>
                             <Grid x:Name="HistoryTile" Height="{x:Static core:GradeChart.HistoryHeight}" Margin="0,0,0,16"

@@ -624,4 +624,9 @@
   <data name="MarksRoundedSubjectValue" xml:space="preserve"><value>Geschätzte Halbjahresnote {0}; aktueller Durchschnitt {1}. Keine offizielle Abschlussnote.</value></data>
   <data name="MarksAverageInfo" xml:space="preserve"><value>Informationen zur Durchschnittsberechnung</value></data>
   <data name="MarksSemesterEnd" xml:space="preserve"><value>Halbjahresende</value></data>
+  <data name="MarksPercentTimelineName" xml:space="preserve"><value>Zeitachse mit {0} Bewertungen; die Balkenhöhe zeigt den Prozentsatz von 0 bis 100 %; schraffierte Balken haben keinen bekannten Prozentsatz</value></data>
+  <data name="MarksPercentMixedScale" xml:space="preserve"><value>Prozentdiagramme sind nicht verfügbar: Dieses Fach kombiniert Punkte oder Prozente mit gewöhnlichen numerischen Noten. Es wird keine Umrechnung angenommen.</value></data>
+  <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Der Prozentverlauf ist nicht verfügbar: Jede Bewertung benötigt gültige erreichte und maximale Punkte (Maximum größer als null, erreichte Punkte zwischen null und Maximum). Prozentangaben allein bestimmen den Beitrag einer Bewertung nicht.</value></data>
+  <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Nicht geprüft: Die Schule hat keinen Prozentdurchschnitt zum Vergleich mit dieser Berechnung angegeben.</value></data>
+  <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstruiert als kumulierte erreichte Punkte / kumulierte maximale Punkte × 100 nach Bewertungsdatum. Die Skala reicht von 0–100 %; höhere Prozentsätze steigen. Bewertungsgewichte und gewöhnliche Noten werden nicht verwendet. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern. Dies ist keine Aufzeichnung früher von der Schule angezeigter Durchschnitte.</value></data>
 </root>
