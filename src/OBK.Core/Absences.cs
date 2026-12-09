@@ -73,7 +73,7 @@ public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot
     private static JsonException Invalid() => new(SharedStrings.AbsencesInvalid);
 }
 
-public enum AbsenceRateLevel { None, Normal, Warning, Danger }
+public enum AbsenceRateLevel { None, Zero, Normal, Warning, Danger }
 
 public sealed record AbsenceRow(string Title, IReadOnlyDictionary<string, long> Counters, bool IsTotal = false,
     IReadOnlyList<AbsenceRow>? Days = null)
@@ -89,6 +89,7 @@ public sealed record AbsenceRow(string Title, IReadOnlyDictionary<string, long> 
     public AbsenceRateLevel RateLevel => Rate switch
     {
         null => AbsenceRateLevel.None,
+        0 => AbsenceRateLevel.Zero,
         > DangerRate => AbsenceRateLevel.Danger,
         > WarningRate => AbsenceRateLevel.Warning,
         _ => AbsenceRateLevel.Normal
@@ -97,6 +98,8 @@ public sealed record AbsenceRow(string Title, IReadOnlyDictionary<string, long> 
     public string RateText => Rate is { } rate ? rate.ToString("P1", LanguageSettings.Culture) : AbsenceTable.Empty;
 
     public string Text(string key) => AbsenceTable.Format(Counters[key]);
+
+    public double SortValue(string key) => key == "AbsenceRate" ? Rate ?? -1 : Counters[key];
 }
 
 public sealed record AbsenceTable(string RowHeading, IReadOnlyList<string> Columns, IReadOnlyList<AbsenceRow> Rows,
@@ -110,6 +113,18 @@ public sealed record AbsenceTable(string RowHeading, IReadOnlyList<string> Colum
     public bool HasSummary => HasRows && Columns.Any(IsSummaryColumn);
 
     public static string Format(long value) => value == 0 ? Empty : value.ToString("N0", LanguageSettings.Culture);
+
+    public bool IsSortable(string key) => Columns.Contains(key) && Rows.Any(row => !row.IsTotal && row.SortValue(key) > 0);
+
+    // Totals stay last and days stay inside their month; ties keep the school's order.
+    public AbsenceTable Sorted(string? key, bool descending)
+    {
+        if (key is null || !IsSortable(key)) return this;
+        IReadOnlyList<AbsenceRow> Order(IEnumerable<AbsenceRow> rows) => (descending
+            ? rows.OrderByDescending(row => row.SortValue(key)) : rows.OrderBy(row => row.SortValue(key)))
+            .Select(row => row.IsGroup ? row with { Days = Order(row.Days!) } : row).ToArray();
+        return this with { Rows = [.. Order(Rows.Where(row => !row.IsTotal)), .. Rows.Where(row => row.IsTotal)] };
+    }
 
     public static bool IsSummaryColumn(string key) => key is "LessonsCount" or "TotalAbsences" or "AbsenceRate";
 

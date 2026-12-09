@@ -13,6 +13,7 @@ namespace OBK.App;
 public partial class AbsencesView : UserControl
 {
     private static readonly ConditionalWeakTable<DataGrid, HashSet<string>> ExpandedMonths = new();
+    private static readonly ConditionalWeakTable<AbsenceTable, SortState> Sorts = new();
 
     public AbsencesView() => InitializeComponent();
 
@@ -64,12 +65,40 @@ public partial class AbsencesView : UserControl
         }
     }
 
+    private void SortTable(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is not DataGrid { DataContext: AbsenceTable table } || e.Column.SortMemberPath is not { Length: > 0 } key) return;
+        var state = Sorts.GetOrCreateValue(table);
+        if (state.Key != key) (state.Key, state.Descending) = (key, true);
+        else if (state.Descending) state.Descending = false;
+        else state.Key = null;
+        foreach (var grid in Descendants<DataGrid>(this).Where(grid => ReferenceEquals(grid.DataContext, table)).ToArray())
+        {
+            ConfigureTable(grid, table);
+            if (grid == sender) grid.Focus();
+        }
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T match) yield return match;
+            foreach (var nested in Descendants<T>(child)) yield return nested;
+        }
+    }
+
+    private static AbsenceTable Sorted(AbsenceTable table) =>
+        Sorts.TryGetValue(table, out var state) ? table.Sorted(state.Key, state.Descending) : table;
+
     private static void Toggle(DataGrid grid, AbsenceGridItem item)
     {
         if (!item.Row.IsGroup || grid.DataContext is not AbsenceTable table) return;
         var expanded = ExpandedMonths.GetOrCreateValue(grid);
         if (!expanded.Remove(item.Row.Title)) expanded.Add(item.Row.Title);
-        grid.ItemsSource = Items(table, expanded);
+        grid.ItemsSource = Items(Sorted(table), expanded);
         grid.SelectedItem = grid.CurrentItem = ((IEnumerable<AbsenceGridItem>)grid.ItemsSource).First(row => row.Row == item.Row);
         grid.Focus();
     }
@@ -101,25 +130,27 @@ public partial class AbsencesView : UserControl
         if (table is null) return;
         var summary = grid.Name == "SummaryGrid";
         if (summary && !table.HasSummary) return;
-        grid.ItemsSource = Items(table, ExpandedMonths.GetOrCreateValue(grid));
+        Sorts.TryGetValue(table, out var sort);
+        grid.ItemsSource = Items(Sorted(table), ExpandedMonths.GetOrCreateValue(grid));
         if (summary || !table.HasSummary)
             grid.Columns.Add(new DataGridTemplateColumn
             {
                 Header = Header(table.RowHeading, null, TextAlignment.Left),
                 HeaderStyle = HeaderStyle(HorizontalAlignment.Left),
                 CellTemplate = (DataTemplate)grid.FindResource("AbsenceTitleCell"),
-                MinWidth = summary ? 150 : 190, Width = DataGridLength.Auto
+                MinWidth = summary ? 150 : 190, Width = DataGridLength.Auto, CanUserSort = false
             });
         var palette = 0;
         foreach (var key in summary ? table.SummaryColumns : table.DetailColumns)
         {
-            var label = AbsenceTable.ColumnLabel(key);
+            var sortable = table.IsSortable(key);
+            var label = AbsenceTable.ColumnLabel(key) + (sort?.Key != key ? "" : sort.Descending ? " \u25BE" : " \u25B4");
             if (key == "AbsenceRate")
             {
                 grid.Columns.Add(new DataGridTemplateColumn
                 {
-                    Header = Header(label, null, TextAlignment.Center), HeaderStyle = HeaderStyle(HorizontalAlignment.Stretch),
-                    CellTemplate = (DataTemplate)grid.FindResource("AbsenceRateCell"), MinWidth = 104
+                    Header = Header(label, null, TextAlignment.Center), HeaderStyle = HeaderStyle(HorizontalAlignment.Stretch, sortable),
+                    SortMemberPath = key, CanUserSort = sortable, CellTemplate = (DataTemplate)grid.FindResource("AbsenceRateCell"), MinWidth = 104
                 });
                 continue;
             }
@@ -131,8 +162,8 @@ public partial class AbsencesView : UserControl
             int? color = summary ? null : palette++ % 6;
             grid.Columns.Add(new DataGridTextColumn
             {
-                Header = Header(label, color, TextAlignment.Center), HeaderStyle = HeaderStyle(HorizontalAlignment.Stretch),
-                Binding = new Binding($"Cells[{key}]"), ElementStyle = cell,
+                Header = Header(label, color, TextAlignment.Center), HeaderStyle = HeaderStyle(HorizontalAlignment.Stretch, sortable),
+                SortMemberPath = key, CanUserSort = sortable, Binding = new Binding($"Cells[{key}]"), ElementStyle = cell,
                 MinWidth = summary ? 84 : 104, Width = summary ? DataGridLength.Auto : new DataGridLength(1, DataGridLengthUnitType.Star)
             });
         }
@@ -147,9 +178,14 @@ public partial class AbsencesView : UserControl
             return pill;
         }
 
-        static Style HeaderStyle(HorizontalAlignment alignment)
+        static Style HeaderStyle(HorizontalAlignment alignment, bool sortable = false)
         {
             var style = new Style(typeof(DataGridColumnHeader));
+            if (sortable)
+            {
+                style.Setters.Add(new Setter(CursorProperty, Cursors.Hand));
+                style.Setters.Add(new Setter(ToolTipProperty, SharedStrings.AbsencesSortHint));
+            }
             style.Setters.Add(new Setter(BackgroundProperty, new DynamicResourceExtension("HeaderSurface")));
             style.Setters.Add(new Setter(PaddingProperty, new Thickness(alignment == HorizontalAlignment.Left ? 10 : 4, 6, 4, 6)));
             style.Setters.Add(new Setter(HorizontalContentAlignmentProperty, alignment));
@@ -158,6 +194,12 @@ public partial class AbsencesView : UserControl
             return style;
         }
     }
+}
+
+internal sealed class SortState
+{
+    public string? Key { get; set; }
+    public bool Descending { get; set; }
 }
 
 public sealed record AbsenceSection(ChildAbsences Child, AbsenceTable Table, bool ShowName);

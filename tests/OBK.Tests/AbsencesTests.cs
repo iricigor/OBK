@@ -137,6 +137,21 @@ public sealed class AbsencesTests : IDisposable
         var noLessons = new AbsenceRow("Empty", new Dictionary<string, long> { ["LessonsCount"] = 0, ["TotalAbsences"] = 0 });
         Assert.Equal(AbsenceRateLevel.None, noLessons.RateLevel);
         Assert.Equal(AbsenceTable.Empty, noLessons.RateText);
+        var noAbsences = new AbsenceRow("Clean", new Dictionary<string, long> { ["LessonsCount"] = 10, ["TotalAbsences"] = 0 });
+        Assert.Equal(AbsenceRateLevel.Zero, noAbsences.RateLevel);
+        Assert.Equal(0d.ToString("P1", LanguageSettings.Culture), noAbsences.RateText);
+
+        Assert.False(detail.IsSortable("Soon"));
+        Assert.Same(detail, detail.Sorted("Soon", descending: true));
+        Assert.Equal(["Mathematics", "History", SharedStrings.AbsencesAllSubjects],
+            detail.Sorted("Late", descending: false).Rows.Select(row => row.Title));
+        Assert.Equal(["History", "Mathematics", SharedStrings.AbsencesAllSubjects],
+            detail.Sorted("Late", descending: true).Rows.Select(row => row.Title));
+        Assert.Equal(["Mathematics", "History", SharedStrings.AbsencesAllSubjects],
+            detail.Sorted("AbsenceRate", descending: true).Rows.Select(row => row.Title));
+        var byOk = monthly.Sorted("Ok", descending: false);
+        Assert.Equal(monthly.Rows[1].Title, byOk.Rows[0].Title);
+        Assert.Equal(new DateOnly(2026, 1, 10).ToString("d", LanguageSettings.Culture), byOk.Rows[1].Days![0].Title);
 
         static Dictionary<string, int> Daily(int ok, int late) => new()
         {

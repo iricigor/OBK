@@ -36,7 +36,7 @@
             <Setter Property="RowHeight" Value="34"/>
             <Setter Property="ColumnHeaderHeight" Value="42"/>
             <Setter Property="SelectionMode" Value="Single"/>
-            <Setter Property="CanUserSortColumns" Value="False"/>
+            <Setter Property="CanUserSortColumns" Value="True"/>
             <Setter Property="CanUserReorderColumns" Value="False"/>
             <Setter Property="CanUserResizeRows" Value="False"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
@@ -113,6 +113,9 @@
                     <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AbsenceDangerBg}"/>
                     <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource AbsenceDangerFg}"/>
                 </DataTrigger>
+                <DataTrigger Binding="{Binding Row.RateLevel}" Value="{x:Static core:AbsenceRateLevel.Zero}">
+                    <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource AbsenceMuted}"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding Row.RateLevel}" Value="{x:Static core:AbsenceRateLevel.None}">
                     <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource AbsenceMuted}"/>
                 </DataTrigger>
@@ -184,13 +187,13 @@
                                                 <TextBlock Text="{x:Static shared:SharedStrings.AbsencesSummaryHeading}"
                                                            Style="{StaticResource AbsenceSectionLabel}"/>
                                                 <DataGrid x:Name="SummaryGrid" Style="{StaticResource AbsenceGrid}"
-                                                          DataContext="{Binding Table}" Loaded="LoadTable" DataContextChanged="ChangeTable"
+                                                          DataContext="{Binding Table}" Loaded="LoadTable" DataContextChanged="ChangeTable" Sorting="SortTable"
                                                           AutomationProperties.Name="{x:Static shared:SharedStrings.AbsencesSummaryHeading}"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{Binding Table.DetailHeading}" Style="{StaticResource AbsenceSectionLabel}"/>
                                                 <DataGrid x:Name="DetailGrid" Style="{StaticResource AbsenceGrid}"
-                                                          DataContext="{Binding Table}" Loaded="LoadTable" DataContextChanged="ChangeTable"
+                                                          DataContext="{Binding Table}" Loaded="LoadTable" DataContextChanged="ChangeTable" Sorting="SortTable"
                                                           MouseLeftButtonUp="ClickRow" PreviewKeyDown="PressRow"
                                                           AutomationProperties.Name="{Binding DetailHeading}"/>
                                             </StackPanel>

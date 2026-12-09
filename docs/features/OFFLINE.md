@@ -49,7 +49,11 @@ rate) next to the always-visible counter details. The absences total adds
 the five reported counters (base, late arrivals, early departures, school
 activities and remote learning), and the rate divides it by lessons. Rates
 above 12.5 % are orange and above 25 % red. The emphasized **All subjects**
-row totals every column. Zero values appear as a muted dash. The school may
+row totals every column. Zero values appear as a muted dash and a zero rate
+as a muted 0.0 %. Columns with at least one value above zero can be sorted:
+click or tap the header to sort descending, again for ascending and a third
+time to restore the original order. Totals stay last and, by date, days sort
+within their month. The school may
 calculate its official rate differently; the info icon explains this.
 
 The regular account **Refresh** updates absences alongside messages and

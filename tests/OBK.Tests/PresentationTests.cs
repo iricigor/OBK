@@ -868,6 +868,16 @@ public sealed class PresentationTests
                         Assert.Equal(AbsenceTable.Empty, zero.Text);
                         Assert.Equal(main.FindResource("AbsenceMuted"), zero.Foreground);
                         Assert.Equal(AbsenceRateLevel.Warning, subjectRow.Row.RateLevel);
+                        Assert.True(subjectTable.Columns[0].CanUserSort);
+                        Assert.False(subjectTable.Columns[2].CanUserSort);
+                        Assert.False(summaryTable.Columns[0].CanUserSort);
+                        var baseHeader = Within<DataGridColumnHeader>(subjectTable).First(header => header.Column == subjectTable.Columns[0]);
+                        typeof(DataGridColumnHeader).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                            .Invoke(baseHeader, null);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.Equal("Base count \u25BE", Headers("DetailGrid").First());
+                        Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate"], Headers("SummaryGrid"));
                         Assert.Equal(2, main.ViewModel.AbsenceSections.Count());
                         main.ViewModel.SelectedFolder = previousFolder;
                         await main.ViewModel.FolderReady;

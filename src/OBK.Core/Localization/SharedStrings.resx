@@ -668,4 +668,5 @@
   <data name="AbsencesByDateTitle" xml:space="preserve"><value>By date</value></data>
   <data name="AbsencesToggleMonth" xml:space="preserve"><value>Show or hide days in {0}</value></data>
   <data name="AbsencesRateLegend" xml:space="preserve"><value>Absence rate: orange above 12.5 %, red above 25 %.</value></data>
+  <data name="AbsencesSortHint" xml:space="preserve"><value>Sort by this column; select again to reverse or clear</value></data>
 </root>

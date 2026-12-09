@@ -19,6 +19,7 @@ internal sealed class AbsencesPage : ContentPage
     private bool byMonth;
     private readonly Label viewTitle = new() { FontSize = 16, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center };
     private readonly HashSet<string> expandedMonths = [];
+    private readonly Dictionary<string, (string Key, bool Descending)> sorts = [];
     private int loadVersion;
 
     internal AbsencesPage(ReaderSession session, ReaderPage reader, bool bySubject = false, bool byMonth = true)
@@ -190,6 +191,9 @@ internal sealed class AbsencesPage : ContentPage
     private View CreateTable(string childName, AbsenceTable table)
     {
         var grid = new Grid { ColumnSpacing = 0, RowSpacing = 0, Margin = new Thickness(0, 4, 0, 0) };
+        var sortName = $"{childName}|{bySubject}";
+        var sort = sorts.TryGetValue(sortName, out var current) && table.IsSortable(current.Key) ? current : default;
+        table = table.Sorted(sort.Key, sort.Descending);
         var headers = new[] { table.RowHeading }.Concat(table.Columns.Select(AbsenceTable.ColumnLabel)).ToArray();
         foreach (var _ in headers) grid.ColumnDefinitions.Add(new(GridLength.Auto));
         var line = 0;
@@ -222,6 +226,22 @@ internal sealed class AbsencesPage : ContentPage
                     HorizontalTextAlignment = TextAlignment.Center, LineBreakMode = LineBreakMode.WordWrap };
                 label.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb(palette.LightText), Color.FromArgb(palette.DarkText));
                 heading = Pill(label, Color.FromArgb(palette.LightBackground), Color.FromArgb(palette.DarkBackground));
+            }
+            if (column > 0 && table.IsSortable(table.Columns[column - 1]))
+            {
+                var key = table.Columns[column - 1];
+                if (sort.Key == key && heading is Label sortedLabel) sortedLabel.Text += sort.Descending ? " \u25BE" : " \u25B4";
+                if (sort.Key == key && heading is Border { Content: Label pillLabel }) pillLabel.Text += sort.Descending ? " \u25BE" : " \u25B4";
+                var tap = new TapGestureRecognizer();
+                tap.Tapped += (_, _) =>
+                {
+                    if (sort.Key != key) sorts[sortName] = (key, true);
+                    else if (sort.Descending) sorts[sortName] = (key, false);
+                    else sorts.Remove(sortName);
+                    RenderRows();
+                };
+                heading.GestureRecognizers.Add(tap);
+                SemanticProperties.SetHint(heading, SharedStrings.AbsencesSortHint);
             }
             grid.Add(heading, column, line);
         }
@@ -279,7 +299,7 @@ internal sealed class AbsencesPage : ContentPage
                 {
                     AbsenceRateLevel.Danger => (ReaderTheme.Danger, ReaderTheme.DarkDanger, ReaderTheme.DangerSurface, ReaderTheme.DarkDangerSurface),
                     AbsenceRateLevel.Warning => (Color.FromArgb("#8A4B00"), Color.FromArgb("#FFC98A"), Color.FromArgb("#FFF1DC"), Color.FromArgb("#4A3417")),
-                    AbsenceRateLevel.None => (ReaderTheme.DisabledForeground, ReaderTheme.DarkDisabledForeground, Colors.Transparent, Colors.Transparent),
+                    AbsenceRateLevel.None or AbsenceRateLevel.Zero => (ReaderTheme.DisabledForeground, ReaderTheme.DarkDisabledForeground, Colors.Transparent, Colors.Transparent),
                     _ => (ReaderTheme.Foreground, ReaderTheme.DarkForeground, Colors.Transparent, Colors.Transparent)
                 };
                 rate.SetAppThemeColor(Label.TextColorProperty, lightText, darkText);

@@ -683,7 +683,11 @@ Rates strictly above 12.5 % are flagged as warning and above 25 % as danger.
 The [Bakaláři help](https://napoveda.bakalari.cz/wa_absence_zames.htm)
 describes configurable inclusion of some absence types that the mobile API
 does not expose, so the info text notes the school may calculate its rate
-differently. Zero counters are rendered as a muted en dash. Test fixtures
+differently. Zero counters are rendered as a muted en dash and zero rates as
+a muted 0.0 %. `AbsenceTable.Sorted` performs a stable sort on columns with
+at least one non-total value above zero, keeps total rows last and sorts day
+rows inside each month; the sort cycles descending, ascending and off, and is
+kept per table instance, so it resets when the tables are rebuilt. Test fixtures
 contain fictional data only.
 
 ### Android implementation milestone

@@ -668,4 +668,5 @@
   <data name="AbsencesByDateTitle" xml:space="preserve"><value>Nach Datum</value></data>
   <data name="AbsencesToggleMonth" xml:space="preserve"><value>Tage in {0} ein- oder ausblenden</value></data>
   <data name="AbsencesRateLegend" xml:space="preserve"><value>Fehlquote: orange über 12,5 %, rot über 25 %.</value></data>
+  <data name="AbsencesSortHint" xml:space="preserve"><value>Nach dieser Spalte sortieren; erneut auswählen zum Umkehren oder Aufheben</value></data>
 </root>
