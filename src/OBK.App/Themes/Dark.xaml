@@ -35,6 +35,10 @@
     <SolidColorBrush x:Key="BadgeXlsxBg" Color="#1B3326"/><SolidColorBrush x:Key="BadgeXlsxFg" Color="#4ADE80"/>
     <SolidColorBrush x:Key="BadgeFileBg" Color="#2A313B"/><SolidColorBrush x:Key="BadgeFileFg" Color="#94A3B8"/>
     <SolidColorBrush x:Key="Grade1" Color="#4CC36B"/><SolidColorBrush x:Key="Grade2" Color="#CBE36A"/><SolidColorBrush x:Key="Grade3" Color="#F2C744"/><SolidColorBrush x:Key="Grade4" Color="#F7934C"/><SolidColorBrush x:Key="Grade5" Color="#FF6B5B"/>
+    <SolidColorBrush x:Key="AbsenceWarningBg" Color="#4A3417"/><SolidColorBrush x:Key="AbsenceWarningFg" Color="#FFC98A"/>
+    <SolidColorBrush x:Key="AbsenceDangerBg" Color="#442726"/><SolidColorBrush x:Key="AbsenceDangerFg" Color="#FF9E8A"/>
+    <SolidColorBrush x:Key="AbsenceTotalBg" Color="#23384F"/><SolidColorBrush x:Key="AbsenceMuted" Color="#6E6E6E"/>
+    <SolidColorBrush x:Key="AbsenceDayBg" Color="#262A30"/>
     <SolidColorBrush x:Key="OnGrade1" Color="#1A1A1A"/><SolidColorBrush x:Key="OnGrade2" Color="#1A1A1A"/><SolidColorBrush x:Key="OnGrade3" Color="#1A1A1A"/><SolidColorBrush x:Key="OnGrade4" Color="#1A1A1A"/><SolidColorBrush x:Key="OnGrade5" Color="#1A1A1A"/>
     <SolidColorBrush x:Key="GradeText1" Color="#7EE08F"/><SolidColorBrush x:Key="GradeText2" Color="#D7EC8A"/><SolidColorBrush x:Key="GradeText3" Color="#F5D36B"/><SolidColorBrush x:Key="GradeText4" Color="#F9AC74"/><SolidColorBrush x:Key="GradeText5" Color="#FF9486"/>
     <SolidColorBrush x:Key="GradeUnknown" Color="#9AA2AD"/>

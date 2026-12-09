@@ -645,9 +645,9 @@
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Dieses Konto darf keine Fachdaten anzeigen.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Fachdaten sind nicht verfügbar; eine leere Liste konnte nicht bestätigt werden.</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
-  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Die Monatszeilen summieren jeden Wert einzeln für die angezeigten Tage. Die Schul-API bestätigt weder den Berichtszeitraum noch, welche Werte die Schule in die Fehlquote einbezieht.</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Fehlstunden addieren reguläre Fehlzeiten, Verspätungen, frühere Abgänge, Schulveranstaltungen und Fernunterricht. Die Fehlquote teilt sie durch die Stunden; orange über 12,5 %, rot über 25 %. Ihre Schule kann die offizielle Quote anders berechnen.</value></data>
   <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Nach Monat gruppieren</value></data>
-  <data name="AbsencesShowDetails" xml:space="preserve"><value>Details anzeigen</value></data>
+  <data name="AbsencesDetailsHeading" xml:space="preserve"><value>Einzelwerte</value></data>
   <data name="AbsencesMonth" xml:space="preserve"><value>Monat</value></data>
   <data name="AbsencesPending" xml:space="preserve"><value>Offen</value></data>
   <data name="AbsencesApproved" xml:space="preserve"><value>Genehmigt</value></data>
@@ -661,5 +661,11 @@
   <data name="AbsencesTotal" xml:space="preserve"><value>Fehlstunden</value></data>
   <data name="AbsencesRate" xml:space="preserve"><value>Fehlquote</value></data>
   <data name="AbsencesAllSubjects" xml:space="preserve"><value>Alle Fächer</value></data>
-  <data name="AbsencesRateUnavailable" xml:space="preserve"><value>Gesamte Fehlstunden und Fehlquoten sind nicht verfügbar: Die API liefert keine Berechnungsregeln der Schule.</value></data>
+  <data name="AbsencesSummaryHeading" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="AbsencesMonthlyOverview" xml:space="preserve"><value>Monatsübersicht</value></data>
+  <data name="AbsencesDailyOverview" xml:space="preserve"><value>Tagesübersicht</value></data>
+  <data name="AbsencesBySubjectTitle" xml:space="preserve"><value>Nach Fach</value></data>
+  <data name="AbsencesByDateTitle" xml:space="preserve"><value>Nach Datum</value></data>
+  <data name="AbsencesToggleMonth" xml:space="preserve"><value>Tage in {0} ein- oder ausblenden</value></data>
+  <data name="AbsencesRateLegend" xml:space="preserve"><value>Fehlquote: orange über 12,5 %, rot über 25 %.</value></data>
 </root>

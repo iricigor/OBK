@@ -825,34 +825,49 @@ public sealed class PresentationTests
                         Assert.True(absences.IsVisible);
                         var bySubject = Assert.IsType<CheckBox>(absences.FindName("BySubject"));
                         var byMonth = Assert.IsType<CheckBox>(absences.FindName("ByMonth"));
-                        var details = Assert.IsType<CheckBox>(absences.FindName("CounterDetails"));
+                        Assert.Null(absences.FindName("CounterDetails"));
+                        Assert.True(byMonth.TranslatePoint(new Point(), absences).X < bySubject.TranslatePoint(new Point(), absences).X);
                         Assert.False(bySubject.IsChecked);
                         Assert.True(byMonth.IsChecked);
-                        DataGrid Table() => Assert.Single(Within<DataGrid>(absences), grid => grid.IsVisible);
-                        IEnumerable<string> Headers() => Table().Columns.Select(column => Assert.IsType<TextBlock>(column.Header).Text);
-                        Assert.Equal(["Month", "Pending", "Approved", "Missed", "Late arrivals", "Early departures", "School activities", "Remote learning"], Headers());
+                        DataGrid Table(string name) => Assert.Single(Within<DataGrid>(absences), grid => grid.IsVisible && grid.Name == name);
+                        IEnumerable<string> Headers(string name) => Table(name).Columns.Select(column => column.Header switch
+                        {
+                            Border { Child: TextBlock pill } => pill.Text,
+                            var header => Assert.IsType<TextBlock>(header).Text
+                        });
+                        Assert.DoesNotContain(Within<DataGrid>(absences), grid => grid.IsVisible && grid.Name == "SummaryGrid");
+                        Assert.Equal(["Month", "Pending", "Approved", "Missed", "Late arrivals", "Early departures", "School activities", "Remote learning"], Headers("DetailGrid"));
+                        var months = Table("DetailGrid");
+                        var month = Assert.IsType<AbsenceGridItem>(months.Items[0]);
+                        Assert.True(month.Row.IsGroup);
+                        Assert.DoesNotContain(months.Items.Cast<AbsenceGridItem>(), item => item.IsDay);
+                        months.CurrentItem = month;
+                        months.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(months),
+                            Environment.TickCount, Key.Enter) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                        Assert.Equal(month.Row.Days!.Count, months.Items.Cast<AbsenceGridItem>().Count(item => item.IsDay));
+                        Assert.True(Assert.IsType<AbsenceGridItem>(months.Items[0]).IsExpanded);
                         byMonth.SetCurrentValue(CheckBox.IsCheckedProperty, false);
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         main.UpdateLayout();
-                        Assert.Equal("Date", Headers().First());
+                        Assert.Equal("Date", Headers("DetailGrid").First());
                         bySubject.SetCurrentValue(CheckBox.IsCheckedProperty, true);
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         main.UpdateLayout();
                         Assert.True(main.ViewModel.AbsencesBySubject);
                         Assert.False(byMonth.IsVisible);
-                        Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate"], Headers());
-                        Assert.True(details.IsVisible);
-                        details.SetCurrentValue(CheckBox.IsCheckedProperty, true);
-                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                        main.UpdateLayout();
-                        var subjectTable = Table();
-                        Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate", "Base count", "Late arrivals", "Early departures", "School activities", "Remote learning"], Headers());
-                        var subjectRow = Assert.Single(subjectTable.Items.Cast<AbsenceRow>(), row => !row.IsTotal);
-                        Assert.Single(subjectTable.Items.Cast<AbsenceRow>(), row => row.IsTotal);
-                        var baseCell = Assert.IsType<TextBlock>(subjectTable.Columns[4].GetCellContent(subjectRow));
-                        Assert.Equal("2", baseCell.Text);
-                        var unavailable = Assert.IsType<TextBlock>(subjectTable.Columns[3].GetCellContent(subjectRow));
-                        Assert.Equal("\u2014", unavailable.Text);
+                        Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate"], Headers("SummaryGrid"));
+                        var subjectTable = Table("DetailGrid");
+                        Assert.Equal(["Base count", "Late arrivals", "Early departures", "School activities", "Remote learning"], Headers("DetailGrid"));
+                        var subjectRow = Assert.Single(subjectTable.Items.Cast<AbsenceGridItem>(), row => !row.Row.IsTotal);
+                        var summaryTable = Table("SummaryGrid");
+                        Assert.Single(summaryTable.Items.Cast<AbsenceGridItem>(), row => row.Row.IsTotal);
+                        var summaryRow = Assert.Single(summaryTable.Items.Cast<AbsenceGridItem>(), row => !row.Row.IsTotal);
+                        Assert.Equal("3", Assert.IsType<TextBlock>(summaryTable.Columns[2].GetCellContent(summaryRow)).Text);
+                        Assert.Equal("2", Assert.IsType<TextBlock>(subjectTable.Columns[0].GetCellContent(subjectRow)).Text);
+                        var zero = Assert.IsType<TextBlock>(subjectTable.Columns[2].GetCellContent(subjectRow));
+                        Assert.Equal(AbsenceTable.Empty, zero.Text);
+                        Assert.Equal(main.FindResource("AbsenceMuted"), zero.Foreground);
+                        Assert.Equal(AbsenceRateLevel.Warning, subjectRow.Row.RateLevel);
                         Assert.Equal(2, main.ViewModel.AbsenceSections.Count());
                         main.ViewModel.SelectedFolder = previousFolder;
                         await main.ViewModel.FolderReady;

@@ -56,12 +56,17 @@ public sealed class AbsencesTests : IDisposable
         var daily = sameNames[0].Table(bySubject: false);
         Assert.Equal(["Unsolved", "Ok", "Missed", "Late", "Soon", "School", "DistanceTeaching"], daily.Columns);
         var dailyRow = Assert.Single(daily.Rows);
-        Assert.Equal<long?>([0, 2, 0, 1, 0, 0, 0], daily.Columns.Select(key => dailyRow.Counters[key]));
-        var subjects = sameNames[0].Table(bySubject: true, showDetails: true);
+        Assert.Equal<long>([0, 2, 0, 1, 0, 0, 0], daily.Columns.Select(key => dailyRow.Counters[key]));
+        Assert.Equal(AbsenceTable.Empty, dailyRow.Text("Unsolved"));
+        Assert.False(dailyRow.IsGroup);
+        var subjects = sameNames[0].Table(bySubject: true);
         Assert.Equal(["LessonsCount", "TotalAbsences", "AbsenceRate", "Base", "Late", "Soon", "School", "DistanceTeaching"], subjects.Columns);
         var subjectRow = Assert.Single(subjects.Rows, row => !row.IsTotal);
         Assert.Equal("Fictional mathematics", subjectRow.Title);
-        Assert.Equal<long?>([18, null, null, 2, 1, 0, 0, 0], subjects.Columns.Select(key => subjectRow.Counters[key]));
+        Assert.Equal<long>([18, 3, 2, 1, 0, 0, 0],
+            subjects.Columns.Where(key => key != "AbsenceRate").Select(key => subjectRow.Counters[key]));
+        Assert.Equal(["LessonsCount", "TotalAbsences", "AbsenceRate"], subjects.SummaryColumns);
+        Assert.Equal(AbsenceRateLevel.Warning, subjectRow.RateLevel);
 
         using var connection = new SqliteConnection($"Data Source={database};Pooling=False");
         connection.Open();
@@ -97,18 +102,41 @@ public sealed class AbsencesTests : IDisposable
                 Assert.Equal(new DateOnly(2026, 1, 1).ToString("Y", LanguageSettings.Culture), january.Title);
                 Assert.Equal((long)int.MaxValue + 2, january.Counters["Ok"]);
                 Assert.Equal(1, january.Counters["Late"]);
+                Assert.True(january.IsGroup);
+                Assert.Equal([new DateOnly(2026, 1, 12).ToString("d", LanguageSettings.Culture),
+                    new DateOnly(2026, 1, 10).ToString("d", LanguageSettings.Culture)], january.Days!.Select(day => day.Title));
+                Assert.Equal(2, january.Days![1].Counters["Ok"]);
             },
             december => Assert.Equal(4, december.Counters["Ok"]));
         Assert.Equal(3, child.Table(bySubject: false).Rows.Count);
 
-        var summary = child.Table(bySubject: true);
-        Assert.Equal(["LessonsCount", "TotalAbsences", "AbsenceRate"], summary.Columns);
-        Assert.Equal(SharedStrings.AbsencesRateUnavailable, summary.Notice);
-        var detail = child.Table(bySubject: true, showDetails: true);
-        var total = detail.Rows[^1];
-        Assert.True(total.IsTotal);
-        Assert.Equal(SharedStrings.AbsencesAllSubjects, total.Title);
-        Assert.Equal<long?>([48, null, null, 5, 5, 0, 0, 0], detail.Columns.Select(key => total.Counters[key]));
+        var detail = child.Table(bySubject: true);
+        Assert.Empty(detail.Notice);
+        Assert.Equal(["Base", "Late", "Soon", "School", "DistanceTeaching"], detail.DetailColumns);
+        Assert.Collection(detail.Rows,
+            mathematics =>
+            {
+                Assert.Equal(6, mathematics.Counters["TotalAbsences"]);
+                Assert.Equal(0.375, mathematics.Rate);
+                Assert.Equal(AbsenceRateLevel.Danger, mathematics.RateLevel);
+            },
+            history =>
+            {
+                Assert.Equal(4, history.Counters["TotalAbsences"]);
+                Assert.Equal(AbsenceRateLevel.Normal, history.RateLevel);
+                Assert.Equal(0.125.ToString("P1", LanguageSettings.Culture), history.RateText);
+            },
+            total =>
+            {
+                Assert.True(total.IsTotal);
+                Assert.Equal(SharedStrings.AbsencesAllSubjects, total.Title);
+                Assert.Equal<long>([48, 10, 5, 5, 0, 0, 0],
+                    detail.Columns.Where(key => key != "AbsenceRate").Select(key => total.Counters[key]));
+                Assert.Equal(AbsenceRateLevel.Warning, total.RateLevel);
+            });
+        var noLessons = new AbsenceRow("Empty", new Dictionary<string, long> { ["LessonsCount"] = 0, ["TotalAbsences"] = 0 });
+        Assert.Equal(AbsenceRateLevel.None, noLessons.RateLevel);
+        Assert.Equal(AbsenceTable.Empty, noLessons.RateText);
 
         static Dictionary<string, int> Daily(int ok, int late) => new()
         {

@@ -73,11 +73,43 @@ public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot
     private static JsonException Invalid() => new(SharedStrings.AbsencesInvalid);
 }
 
-public sealed record AbsenceRow(string Title, IReadOnlyDictionary<string, long?> Counters, bool IsTotal = false);
-public sealed record AbsenceTable(string RowHeading, IReadOnlyList<string> Columns, IReadOnlyList<AbsenceRow> Rows,
-    string Notice = "")
+public enum AbsenceRateLevel { None, Normal, Warning, Danger }
+
+public sealed record AbsenceRow(string Title, IReadOnlyDictionary<string, long> Counters, bool IsTotal = false,
+    IReadOnlyList<AbsenceRow>? Days = null)
 {
+    public const double WarningRate = 0.125;
+    public const double DangerRate = 0.25;
+
+    public bool IsGroup => Days is { Count: > 0 };
+
+    public double? Rate => Counters.TryGetValue("LessonsCount", out var lessons) && lessons > 0 &&
+        Counters.TryGetValue("TotalAbsences", out var total) ? (double)total / lessons : null;
+
+    public AbsenceRateLevel RateLevel => Rate switch
+    {
+        null => AbsenceRateLevel.None,
+        > DangerRate => AbsenceRateLevel.Danger,
+        > WarningRate => AbsenceRateLevel.Warning,
+        _ => AbsenceRateLevel.Normal
+    };
+
+    public string RateText => Rate is { } rate ? rate.ToString("P1", LanguageSettings.Culture) : AbsenceTable.Empty;
+
+    public string Text(string key) => AbsenceTable.Format(Counters[key]);
+}
+
+public sealed record AbsenceTable(string RowHeading, IReadOnlyList<string> Columns, IReadOnlyList<AbsenceRow> Rows,
+    string Notice = "", string DetailHeading = "")
+{
+    public const string Empty = "\u2013";
+
     public bool HasRows => Rows.Count > 0;
+    public IReadOnlyList<string> SummaryColumns => Columns.Where(IsSummaryColumn).ToArray();
+    public IReadOnlyList<string> DetailColumns => Columns.Where(key => !IsSummaryColumn(key)).ToArray();
+    public bool HasSummary => HasRows && Columns.Any(IsSummaryColumn);
+
+    public static string Format(long value) => value == 0 ? Empty : value.ToString("N0", LanguageSettings.Culture);
 
     public static bool IsSummaryColumn(string key) => key is "LessonsCount" or "TotalAbsences" or "AbsenceRate";
 
@@ -121,23 +153,30 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
         }
     }
 
-    public AbsenceTable Table(bool bySubject, bool byMonth = false, bool showDetails = false)
+    public AbsenceTable Table(bool bySubject, bool byMonth = false)
     {
-        string[] summaryColumns = ["LessonsCount", "TotalAbsences", "AbsenceRate"];
         var table = bySubject
             ? new AbsenceTable(SharedStrings.MarksSubject,
-                showDetails ? [.. summaryColumns, .. AbsenceArchive.SubjectColumns.Skip(1)] : summaryColumns, [])
-            : new AbsenceTable(byMonth ? SharedStrings.AbsencesMonth : SharedStrings.AbsencesDate, AbsenceArchive.DailyColumns, []);
+                ["LessonsCount", "TotalAbsences", "AbsenceRate", .. AbsenceArchive.SubjectColumns.Skip(1)], [],
+                DetailHeading: SharedStrings.AbsencesDetailsHeading)
+            : new AbsenceTable(byMonth ? SharedStrings.AbsencesMonth : SharedStrings.AbsencesDate, AbsenceArchive.DailyColumns, [],
+                DetailHeading: byMonth ? SharedStrings.AbsencesMonthlyOverview : SharedStrings.AbsencesDailyOverview);
         if (Archive?.Snapshot is not { } snapshot) return table;
-        if (!bySubject) return table with
+        if (!bySubject)
         {
-            Rows = byMonth
-                ? snapshot.Days.GroupBy(day => new DateOnly(day.Date.Year, day.Date.Month, 1))
-                    .Select(month => new AbsenceRow(month.Key.ToString("Y", LanguageSettings.Culture),
-                        SumCounters(AbsenceArchive.DailyColumns, month.Select(day => day.Counters)))).ToArray()
-                : snapshot.Days.Select(day => new AbsenceRow(day.Date.ToString("d", LanguageSettings.Culture),
-                    SumCounters(AbsenceArchive.DailyColumns, [day.Counters]))).ToArray()
-        };
+            var days = snapshot.Days.Select(day => new AbsenceRow(day.Date.ToString("d", LanguageSettings.Culture),
+                SumCounters(AbsenceArchive.DailyColumns, [day.Counters]))).ToArray();
+            return table with
+            {
+                Rows = byMonth
+                    ? snapshot.Days.Select((day, index) => (day, row: days[index]))
+                        .GroupBy(item => new DateOnly(item.day.Date.Year, item.day.Date.Month, 1))
+                        .Select(month => new AbsenceRow(month.Key.ToString("Y", LanguageSettings.Culture),
+                            SumCounters(AbsenceArchive.DailyColumns, month.Select(item => item.day.Counters)),
+                            Days: month.Select(item => item.row).ToArray())).ToArray()
+                    : days
+            };
+        }
         return snapshot.SubjectStatus switch
         {
             AbsenceSubjectStatus.NotPermitted => table with { Notice = SharedStrings.AbsencesSubjectPermission },
@@ -145,7 +184,6 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
             _ when snapshot.Subjects.Count == 0 => table,
             _ => table with
             {
-                Notice = SharedStrings.AbsencesRateUnavailable,
                 Rows =
                 [
                     .. snapshot.Subjects.Select(subject => new AbsenceRow(subject.Name, SubjectCounters([subject.Counters]))),
@@ -154,19 +192,18 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
             }
         };
 
-        Dictionary<string, long?> SubjectCounters(IEnumerable<IReadOnlyDictionary<string, int>> rows)
+        static Dictionary<string, long> SubjectCounters(IEnumerable<IReadOnlyDictionary<string, int>> rows)
         {
-            var counts = SumCounters(showDetails ? AbsenceArchive.SubjectColumns : ["LessonsCount"], rows);
-            counts.Add("TotalAbsences", null);
-            counts.Add("AbsenceRate", null);
+            var counts = SumCounters(AbsenceArchive.SubjectColumns, rows);
+            counts.Add("TotalAbsences", AbsenceArchive.SubjectColumns.Skip(1).Sum(key => counts[key]));
             return counts;
         }
     }
 
-    private static Dictionary<string, long?> SumCounters(IReadOnlyList<string> keys,
+    private static Dictionary<string, long> SumCounters(IReadOnlyList<string> keys,
         IEnumerable<IReadOnlyDictionary<string, int>> rows)
     {
-        var result = keys.ToDictionary(key => key, _ => (long?)0);
+        var result = keys.ToDictionary(key => key, _ => 0L);
         foreach (var row in rows)
             foreach (var key in keys)
                 result[key] += row[key];

@@ -159,31 +159,26 @@ public sealed class MainViewModel : ObservableObject
     private IReadOnlyList<ChildAbsences> childAbsences = [];
     private bool absencesBySubject;
     private bool absencesByMonth = true;
-    private bool showAbsenceDetails;
     public bool AbsencesBySubject
     {
         get => absencesBySubject;
-        set { if (Set(ref absencesBySubject, value)) Notify(nameof(AbsenceSections)); }
+        set { if (Set(ref absencesBySubject, value)) { Notify(nameof(AbsenceSections)); Notify(nameof(AbsencesViewTitle)); } }
     }
     public bool AbsencesByMonth
     {
         get => absencesByMonth;
         set { if (Set(ref absencesByMonth, value)) Notify(nameof(AbsenceSections)); }
     }
-    public bool ShowAbsenceDetails
-    {
-        get => showAbsenceDetails;
-        set { if (Set(ref showAbsenceDetails, value)) Notify(nameof(AbsenceSections)); }
-    }
     public IEnumerable<AbsenceSection> AbsenceSections =>
         childAbsences.Select(child => new AbsenceSection(child,
-            child.Table(AbsencesBySubject, AbsencesByMonth, ShowAbsenceDetails), childAbsences.Count > 1));
+            child.Table(AbsencesBySubject, AbsencesByMonth), childAbsences.Count > 1));
     public string AbsencesTitle => childAbsences.Count switch
     {
         0 => SharedStrings.AbsencesTitle,
         1 => childAbsences[0].Name,
         _ => AppStrings.ScopeAllChildren
     };
+    public string AbsencesViewTitle => AbsencesBySubject ? SharedStrings.AbsencesBySubjectTitle : SharedStrings.AbsencesByDateTitle;
     public string AbsencesEmptyText => childAbsences.Count == 0 ? SharedStrings.AbsencesNoAccounts : "";
     public ICommand ShowMarksOverviewCommand { get; }
     public Func<Login, Task<string?>>? RequestMarksPassword { get; set; }
@@ -763,12 +758,12 @@ public sealed class MainViewModel : ObservableObject
         bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded,
         bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null,
         bool MarksBars = false, bool MarksGraph = false, Login? MarksOverviewAccount = null,
-        bool AbsencesBySubject = false, bool AbsencesByMonth = true, bool ShowAbsenceDetails = false);
+        bool AbsencesBySubject = false, bool AbsencesByMonth = true);
 
     public ReaderState CaptureState() => new(Account, year, SelectedFolder?.Key ?? "received", SearchText,
         Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded, Marks.IsRecent, Marks.Search,
         Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph, Marks.OverviewAccount,
-        AbsencesBySubject, AbsencesByMonth, ShowAbsenceDetails);
+        AbsencesBySubject, AbsencesByMonth);
 
     public async Task RestoreStateAsync(ReaderState state)
     {
@@ -790,7 +785,6 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(ShowAbsences));
         AbsencesBySubject = state.AbsencesBySubject;
         AbsencesByMonth = state.AbsencesByMonth;
-        ShowAbsenceDetails = state.ShowAbsenceDetails;
         Marks.IsRecent = state.MarksRecent;
         Marks.Search = state.MarksSearch;
         Marks.ShowOverview(state.MarksOverviewAccount);

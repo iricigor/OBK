@@ -674,13 +674,17 @@ Its snapshot (including the last successful timestamp) and latest refresh
 outcome are separately protected with the existing Windows DPAPI or Android
 Keystore-backed provider. A failed refresh updates only the outcome; opening
 Absences reads the local store. Forgetting the password keeps the offline
-archive. Dates preserve the school's calendar day. Month rows and the
-all-subjects footer add each reported counter independently. The
-[Bakaláři help](https://napoveda.bakalari.cz/wa_absence_zames.htm) describes
-configurable inclusion of some absence types, but the mobile API response
-does not document those rules. OBK leaves the overall absence count and rate
-unavailable rather than adding potentially overlapping counters or using the
-optional threshold as a calculation rule. Test fixtures contain fictional data only.
+archive. Dates preserve the school's calendar day. Month groups and the
+all-subjects footer add each reported counter independently; month groups
+carry their day rows and start collapsed. A subject's total absences is the
+sum of `Base`, `Late`, `Soon`, `School` and `DistanceTeaching`, and its rate
+is that total divided by `LessonsCount` (unavailable when lessons are zero).
+Rates strictly above 12.5 % are flagged as warning and above 25 % as danger.
+The [Bakaláři help](https://napoveda.bakalari.cz/wa_absence_zames.htm)
+describes configurable inclusion of some absence types that the mobile API
+does not expose, so the info text notes the school may calculate its rate
+differently. Zero counters are rendered as a muted en dash. Test fixtures
+contain fictional data only.
 
 ### Android implementation milestone
 

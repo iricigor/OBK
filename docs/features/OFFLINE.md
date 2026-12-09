@@ -37,15 +37,20 @@ confirm a school message.
 ## Absences
 
 Open **Absences** in the Windows sidebar or Android drawer, separately from
-the **Excuses** message folder. Each child has a header summarizing days
-with records and the number of reported subjects, where available. The list
-groups dated records by calendar month by default; clear **Group by month**
-to see individual dates. Check **Group by subject** to see the subject summary
-and **Show counter details** to reveal the school-reported breakdown. The
-**All subjects** row adds each available column separately. Overall absences
-and rates are unavailable because the API does not provide the school's
-calculation rules; OBK does not add different counters together or infer a
-reporting period. The info icon explains these limits.
+the **Excuses** message folder. The page title shows the child's name and the
+header summarizes days with records and the number of reported subjects.
+The controls sit inside the data box: **Group by subject** on the right and,
+in the date view, **Group by month** to its left. Month grouping is on by
+default and shows collapsible months; open a month to see its days, or clear
+the option to list individual dates.
+
+**Group by subject** shows a summary table (lessons, absences and absence
+rate) next to the always-visible counter details. The absences total adds
+the five reported counters (base, late arrivals, early departures, school
+activities and remote learning), and the rate divides it by lessons. Rates
+above 12.5 % are orange and above 25 % red. The emphasized **All subjects**
+row totals every column. Zero values appear as a muted dash. The school may
+calculate its official rate differently; the info icon explains this.
 
 The regular account **Refresh** updates absences alongside messages and
 marks, including during initial download and already-enabled automatic
