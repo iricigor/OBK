@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using OBK.Core;
+using OBK.Core.Localization;
 using System.Net;
 using Xunit;
 
@@ -55,12 +56,12 @@ public sealed class AbsencesTests : IDisposable
         var daily = sameNames[0].Table(bySubject: false);
         Assert.Equal(["Unsolved", "Ok", "Missed", "Late", "Soon", "School", "DistanceTeaching"], daily.Columns);
         var dailyRow = Assert.Single(daily.Rows);
-        Assert.Equal([0, 2, 0, 1, 0, 0, 0], daily.Columns.Select(key => dailyRow.Counters[key]));
-        var subjects = sameNames[0].Table(bySubject: true);
-        Assert.Equal(["LessonsCount", "Base", "Late", "Soon", "School", "DistanceTeaching"], subjects.Columns);
-        var subjectRow = Assert.Single(subjects.Rows);
+        Assert.Equal<long?>([0, 2, 0, 1, 0, 0, 0], daily.Columns.Select(key => dailyRow.Counters[key]));
+        var subjects = sameNames[0].Table(bySubject: true, showDetails: true);
+        Assert.Equal(["LessonsCount", "TotalAbsences", "AbsenceRate", "Base", "Late", "Soon", "School", "DistanceTeaching"], subjects.Columns);
+        var subjectRow = Assert.Single(subjects.Rows, row => !row.IsTotal);
         Assert.Equal("Fictional mathematics", subjectRow.Title);
-        Assert.Equal([18, 2, 1, 0, 0, 0], subjects.Columns.Select(key => subjectRow.Counters[key]));
+        Assert.Equal<long?>([18, null, null, 2, 1, 0, 0, 0], subjects.Columns.Select(key => subjectRow.Counters[key]));
 
         using var connection = new SqliteConnection($"Data Source={database};Pooling=False");
         connection.Open();
@@ -69,6 +70,56 @@ public sealed class AbsencesTests : IDisposable
         var payload = Assert.IsType<byte[]>(command.ExecuteScalar());
         Assert.DoesNotContain("Fictional mathematics", System.Text.Encoding.UTF8.GetString(payload));
         Assert.Contains("Fictional mathematics", System.Text.Encoding.UTF8.GetString(LocalStore.Unprotect(payload)));
+    }
+
+    [Fact]
+    public void MonthlyAndSubjectTotalsAddEachCounterSeparately()
+    {
+        var days = new[]
+        {
+            new DailyAbsence(new(2026, 1, 12), Daily(int.MaxValue, 1)),
+            new DailyAbsence(new(2026, 1, 10), Daily(2, 0)),
+            new DailyAbsence(new(2025, 12, 22), Daily(4, 1))
+        };
+        var subjects = new[]
+        {
+            new SubjectAbsence("Mathematics", Subject(16, 4, 2)),
+            new SubjectAbsence("History", Subject(32, 1, 3))
+        };
+        var child = new ChildAbsences("Alex", new(AbsenceRefreshStatus.Downloaded,
+            new(DateTimeOffset.UtcNow, days, subjects, AbsenceSubjectStatus.Available)));
+
+        var monthly = child.Table(bySubject: false, byMonth: true);
+        Assert.Equal(SharedStrings.AbsencesMonth, monthly.RowHeading);
+        Assert.Collection(monthly.Rows,
+            january =>
+            {
+                Assert.Equal(new DateOnly(2026, 1, 1).ToString("Y", LanguageSettings.Culture), january.Title);
+                Assert.Equal((long)int.MaxValue + 2, january.Counters["Ok"]);
+                Assert.Equal(1, january.Counters["Late"]);
+            },
+            december => Assert.Equal(4, december.Counters["Ok"]));
+        Assert.Equal(3, child.Table(bySubject: false).Rows.Count);
+
+        var summary = child.Table(bySubject: true);
+        Assert.Equal(["LessonsCount", "TotalAbsences", "AbsenceRate"], summary.Columns);
+        Assert.Equal(SharedStrings.AbsencesRateUnavailable, summary.Notice);
+        var detail = child.Table(bySubject: true, showDetails: true);
+        var total = detail.Rows[^1];
+        Assert.True(total.IsTotal);
+        Assert.Equal(SharedStrings.AbsencesAllSubjects, total.Title);
+        Assert.Equal<long?>([48, null, null, 5, 5, 0, 0, 0], detail.Columns.Select(key => total.Counters[key]));
+
+        static Dictionary<string, int> Daily(int ok, int late) => new()
+        {
+            ["Unsolved"] = 0, ["Ok"] = ok, ["Missed"] = 0, ["Late"] = late,
+            ["Soon"] = 0, ["School"] = 0, ["DistanceTeaching"] = 0
+        };
+        static Dictionary<string, int> Subject(int lessons, int count, int late) => new()
+        {
+            ["LessonsCount"] = lessons, ["Base"] = count, ["Late"] = late,
+            ["Soon"] = 0, ["School"] = 0, ["DistanceTeaching"] = 0
+        };
     }
 
     [Theory]

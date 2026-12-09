@@ -36,29 +36,30 @@ public partial class AbsencesView : UserControl
     {
         grid.Columns.Clear();
         if (table is null) return;
-        AddColumn(table.RowHeading, new Binding(nameof(AbsenceRow.Title)), 0);
+        AddColumn(table.RowHeading, new Binding(nameof(AbsenceRow.Title)), isLabel: true);
+        var palette = 0;
         for (var index = 0; index < table.Columns.Count; index++)
         {
             var key = table.Columns[index];
-            AddColumn(key, new Binding($"Counters[{key}]")
+            AddColumn(AbsenceTable.ColumnLabel(key), new Binding($"Counters[{key}]")
             {
-                StringFormat = "N0", ConverterCulture = LanguageSettings.Culture
-            }, index + 1);
+                StringFormat = "N0", ConverterCulture = LanguageSettings.Culture, TargetNullValue = "\u2014"
+            }, color: AbsenceTable.IsSummaryColumn(key) ? null : palette++ % 6);
         }
 
-        void AddColumn(string title, Binding binding, int index)
+        void AddColumn(string title, Binding binding, bool isLabel = false, int? color = null)
         {
             var header = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold };
-            var palette = index % 6;
-            header.SetResourceReference(TextBlock.ForegroundProperty, $"Avatar{palette}Fg");
+            header.SetResourceReference(TextBlock.ForegroundProperty, color is int n ? $"Avatar{n}Fg" : "TextPrimary");
             var headerStyle = new Style(typeof(DataGridColumnHeader));
-            headerStyle.Setters.Add(new Setter(BackgroundProperty, new DynamicResourceExtension($"Avatar{palette}Bg")));
+            headerStyle.Setters.Add(new Setter(BackgroundProperty,
+                new DynamicResourceExtension(color is int i ? $"Avatar{i}Bg" : "HeaderSurface")));
             headerStyle.Setters.Add(new Setter(PaddingProperty, new Thickness(10, 7, 10, 7)));
             grid.Columns.Add(new DataGridTextColumn
             {
-                Header = header, Binding = binding, MinWidth = index == 0 ? 120 : 66,
+                Header = header, Binding = binding, MinWidth = isLabel ? 120 : 66,
                 HeaderStyle = headerStyle,
-                ElementStyle = (Style)grid.FindResource(index == 0 ? "AbsenceRowLabel" : "AbsenceCounterCell"),
+                ElementStyle = (Style)grid.FindResource(isLabel ? "AbsenceRowLabel" : "AbsenceCounterCell"),
                 Width = DataGridLength.Auto
             });
         }

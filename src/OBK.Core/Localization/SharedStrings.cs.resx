@@ -645,5 +645,21 @@
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Tento účet nemá oprávnění zobrazit údaje podle předmětů.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Údaje podle předmětů nejsou dostupné; nelze potvrdit, že je seznam prázdný.</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
-  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Názvy počítadel pocházejí ze školního API. Sledované období ani význam počítadel nejsou ověřeny.</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Měsíční řádky sčítají každý údaj zvlášť za zobrazené dny. Školní API nepotvrzuje sledované období ani to, které údaje škola započítává do celkové zameškanosti.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Seskupit podle měsíce</value></data>
+  <data name="AbsencesShowDetails" xml:space="preserve"><value>Zobrazit podrobnosti</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Měsíc</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>Nevyřešeno</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Schváleno</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Zameškáno</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Pozdní příchody</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Brzké odchody</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>Školní akce</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Distanční výuka</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Vyučovací hodiny</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Základní počet</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Absence</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Zameškanost</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>Všechny předměty</value></data>
+  <data name="AbsencesRateUnavailable" xml:space="preserve"><value>Celková absence a zameškanost nejsou dostupné: API neposkytuje pravidla výpočtu dané školy.</value></data>
 </root>

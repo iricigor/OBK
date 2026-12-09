@@ -645,5 +645,21 @@
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>This account does not have permission to view subject data.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>No subject data is available; an empty list could not be confirmed.</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
-  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Counter names are shown as supplied by the school API. Reporting period and counter meanings are not confirmed.</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Monthly rows add each counter separately across the dates shown. The school API does not confirm the reporting period or which counters the school includes in its overall absence rate.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Group by month</value></data>
+  <data name="AbsencesShowDetails" xml:space="preserve"><value>Show counter details</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Month</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>Pending</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Missed</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Late arrivals</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Early departures</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>School activities</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Remote learning</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Base count</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Absences</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Absence rate</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>All subjects</value></data>
+  <data name="AbsencesRateUnavailable" xml:space="preserve"><value>Overall absences and rates are unavailable: the API does not provide the school's calculation rules.</value></data>
 </root>

@@ -674,9 +674,13 @@ Its snapshot (including the last successful timestamp) and latest refresh
 outcome are separately protected with the existing Windows DPAPI or Android
 Keystore-backed provider. A failed refresh updates only the outcome; opening
 Absences reads the local store. Forgetting the password keeps the offline
-archive. Dates preserve the school's calendar day. The app neither assumes
-counter meanings or a reporting period nor uses the optional threshold to
-calculate percentages. Test fixtures contain fictional data only.
+archive. Dates preserve the school's calendar day. Month rows and the
+all-subjects footer add each reported counter independently. The
+[Bakaláři help](https://napoveda.bakalari.cz/wa_absence_zames.htm) describes
+configurable inclusion of some absence types, but the mobile API response
+does not document those rules. OBK leaves the overall absence count and rate
+unavailable rather than adding potentially overlapping counters or using the
+optional threshold as a calculation rule. Test fixtures contain fictional data only.
 
 ### Android implementation milestone
 

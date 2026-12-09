@@ -645,5 +645,21 @@
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Цей обліковий запис не має дозволу на перегляд даних за предметами.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Дані за предметами недоступні; не вдалося підтвердити, що список порожній.</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
-  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Назви лічильників надано шкільним API. Звітний період і значення лічильників не підтверджено.</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Місячні рядки підсумовують кожен показник окремо за показані дні. Шкільний API не підтверджує звітний період або те, які показники школа враховує у відсотку пропусків.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Групувати за місяцем</value></data>
+  <data name="AbsencesShowDetails" xml:space="preserve"><value>Показати подробиці</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Місяць</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>На розгляді</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Схвалено</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Пропущено</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Запізнення</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Дострокові виходи</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>Шкільні заходи</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Дистанційне навчання</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Уроки</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Базова кількість</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Пропуски</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Відсоток пропусків</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>Усі предмети</value></data>
+  <data name="AbsencesRateUnavailable" xml:space="preserve"><value>Загальна кількість і відсоток пропусків недоступні: API не надає правил розрахунку школи.</value></data>
 </root>

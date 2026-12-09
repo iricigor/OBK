@@ -11,17 +11,30 @@
             <Setter Property="TextAlignment" Value="Center"/>
         </Style>
     </UserControl.Resources>
-    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}"
-            BorderThickness="1" CornerRadius="8" Padding="16" TextElement.Foreground="{DynamicResource TextPrimary}">
-        <DockPanel>
-            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding AbsencesTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
-                           VerticalAlignment="Center" Margin="0,0,8,0"
-                           AutomationProperties.HeadingLevel="Level1"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+    <DockPanel TextElement.Foreground="{DynamicResource TextPrimary}">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding AbsencesTitle}" FontSize="20" FontWeight="SemiBold"
+                   TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.HeadingLevel="Level1"/>
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}"
+                BorderThickness="1" CornerRadius="8" Padding="16">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" HorizontalAlignment="Right" Margin="0,0,0,12">
                     <CheckBox x:Name="BySubject" Content="{x:Static shared:SharedStrings.AbsencesGroupBySubject}"
-                              IsChecked="{Binding AbsencesBySubject}" VerticalAlignment="Center"/>
+                              IsChecked="{Binding AbsencesBySubject}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <CheckBox x:Name="ByMonth" Content="{x:Static shared:SharedStrings.AbsencesGroupByMonth}"
+                              IsChecked="{Binding AbsencesByMonth}" VerticalAlignment="Center">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AbsencesBySubject}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <CheckBox x:Name="CounterDetails" Content="{x:Static shared:SharedStrings.AbsencesShowDetails}"
+                              IsChecked="{Binding ShowAbsenceDetails}" VerticalAlignment="Center"
+                              Visibility="{Binding AbsencesBySubject, Converter={StaticResource VisibleIf}}"/>
                     <Button Style="{StaticResource SubtleButton}" Width="28" Height="28" MinHeight="0"
                             Padding="4" Margin="6,0,0,0" Click="ShowInfo"
                             AutomationProperties.Name="{x:Static shared:SharedStrings.AbsencesInfo}"
@@ -32,8 +45,7 @@
                                                 TextWrapping="Wrap" MaxWidth="360"/></ToolTip>
                         </Button.ToolTip>
                     </Button>
-                </StackPanel>
-            </Grid>
+                </WrapPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <TextBlock Text="{Binding AbsencesEmptyText}" TextWrapping="Wrap">
@@ -76,7 +88,18 @@
                                                   CanUserReorderColumns="False" CanUserResizeRows="False"
                                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                                   ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                                  AutomationProperties.Name="{Binding RowHeading}"/>
+                                                  AutomationProperties.Name="{Binding RowHeading}">
+                                            <DataGrid.RowStyle>
+                                                <Style TargetType="DataGridRow">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsTotal}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource HeaderSurface}"/>
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </DataGrid.RowStyle>
+                                        </DataGrid>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -84,6 +107,7 @@
                     </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
-        </DockPanel>
-    </Border>
+            </DockPanel>
+        </Border>
+    </DockPanel>
 </UserControl>

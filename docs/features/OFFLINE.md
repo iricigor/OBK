@@ -39,10 +39,13 @@ confirm a school message.
 Open **Absences** in the Windows sidebar or Android drawer, separately from
 the **Excuses** message folder. Each child has a header summarizing days
 with records and the number of reported subjects, where available. The list
-shows a table of dated records by default; check **Group by subject** to see
-a table of the counters the school made available for each subject. Use the
-info icon to learn why OBK uses the school's API field names. OBK does not calculate percentages,
-combine counters, assume a reporting period, or let you edit records.
+groups dated records by calendar month by default; clear **Group by month**
+to see individual dates. Check **Group by subject** to see the subject summary
+and **Show counter details** to reveal the school-reported breakdown. The
+**All subjects** row adds each available column separately. Overall absences
+and rates are unavailable because the API does not provide the school's
+calculation rules; OBK does not add different counters together or infer a
+reporting period. The info icon explains these limits.
 
 The regular account **Refresh** updates absences alongside messages and
 marks, including during initial download and already-enabled automatic

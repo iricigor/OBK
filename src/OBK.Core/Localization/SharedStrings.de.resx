@@ -645,5 +645,21 @@
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Dieses Konto darf keine Fachdaten anzeigen.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Fachdaten sind nicht verfügbar; eine leere Liste konnte nicht bestätigt werden.</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
-  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Die Namen der Zähler stammen aus der Schul-API. Berichtszeitraum und Bedeutung der Zähler sind nicht bestätigt.</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Die Monatszeilen summieren jeden Wert einzeln für die angezeigten Tage. Die Schul-API bestätigt weder den Berichtszeitraum noch, welche Werte die Schule in die Fehlquote einbezieht.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Nach Monat gruppieren</value></data>
+  <data name="AbsencesShowDetails" xml:space="preserve"><value>Details anzeigen</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Monat</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>Offen</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Genehmigt</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Versäumt</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Verspätungen</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Früheres Gehen</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>Schulveranstaltungen</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Distanzunterricht</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Unterrichtsstunden</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Basiswert</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Fehlstunden</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Fehlquote</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>Alle Fächer</value></data>
+  <data name="AbsencesRateUnavailable" xml:space="preserve"><value>Gesamte Fehlstunden und Fehlquoten sind nicht verfügbar: Die API liefert keine Berechnungsregeln der Schule.</value></data>
 </root>
