@@ -955,10 +955,13 @@ load, and announces nothing. A running app reloads its archives from the device
 after a check that changed them.
 
 With notifications on, a check with arrivals posts one summary for all children
-on the **New messages** channel. A single arrival is titled `Child · Sender`
-(only the child when no sender is supplied) with its subject as text. Several
-arrivals have a plural-aware title and up to five `Child · Sender: Subject` lines
-(`Child · Subject` without a sender), newest first; when more arrived, the last
+on the **New messages** channel. A single arrival is titled with its sender
+(the localized message count when no sender is supplied) with its subject as text.
+Several arrivals have a plural-aware title and up to five `Sender: Subject` lines
+(`Subject` without a sender) when all arrivals belong to one account; mixed-account
+summaries retain `Child · Sender: Subject` (`Child · Subject` without a sender).
+Account identity, not the display name, determines whether child labels are needed.
+Lines are newest first; when more arrived, the last
 line reads `+N more`. Children that could not be checked follow (sign-in needed
 or check failed). The notification time is the newest arrival's sent time. Each
 summary has its own ID, so earlier ones remain. With **Also notify
