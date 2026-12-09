@@ -11,7 +11,7 @@
                 <TextBlock Text="{x:Static shared:SharedStrings.AbsencesSourceNotice}" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0"/>
             </StackPanel>
-            <TabControl x:Name="AbsenceTabs" ItemsSource="{Binding AbsenceTabs}" SelectedValuePath="View"
+            <TabControl ItemsSource="{Binding AbsenceTabs}" SelectedValuePath="View"
                         SelectedValue="{Binding SelectedAbsenceView}" Background="{DynamicResource Surface}">
                 <TabControl.ItemContainerStyle>
                     <Style TargetType="TabItem">

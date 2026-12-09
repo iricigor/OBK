@@ -812,6 +812,20 @@ public sealed class PresentationTests
                         main.ViewModel.NavigationExpanded = originalNavigationExpanded;
                         main.ViewModel.Theme.Apply(originalTheme ? "Dark" : "Light");
                         main.UpdateLayout();
+                        var previousFolder = main.ViewModel.SelectedFolder;
+                        var absences = Within<AbsencesView>(main).Single();
+                        main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "absences");
+                        await main.ViewModel.FolderReady;
+                        main.UpdateLayout();
+                        Assert.True(absences.IsVisible);
+                        var absenceTabs = Assert.Single(Within<TabControl>(absences));
+                        Assert.Equal(AbsenceView.Overview, absenceTabs.SelectedValue);
+                        absenceTabs.SelectedIndex = 2;
+                        Assert.Equal(AbsenceView.BySubject, main.ViewModel.SelectedAbsenceView);
+                        Assert.Equal(2, Assert.IsType<AbsenceTab>(absenceTabs.SelectedItem).Children.Count());
+                        main.ViewModel.SelectedFolder = previousFolder;
+                        await main.ViewModel.FolderReady;
+                        Assert.False(absences.IsVisible);
                         foreach (var (from, to, key) in new[]
                         {
                             ("noticeboard", "received", Key.Down),

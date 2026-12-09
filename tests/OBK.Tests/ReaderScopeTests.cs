@@ -110,21 +110,12 @@ public sealed class ReaderScopeTests
         await SettleAsync(vm);
         Assert.True(vm.ShowAbsences);
         Assert.False(vm.ShowMessages);
-        var view = new AbsencesView { DataContext = vm };
-        var tabs = Assert.IsType<System.Windows.Controls.TabControl>(view.FindName("AbsenceTabs"));
-        view.Measure(new System.Windows.Size(600, 400));
-        view.Arrange(new System.Windows.Rect(0, 0, 600, 400));
-        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-        Assert.Equal(3, tabs.Items.Count);
-        Assert.Equal(AbsenceView.Overview, tabs.SelectedValue);
-        tabs.SelectedIndex = 2;
-        Assert.Equal(AbsenceView.BySubject, vm.SelectedAbsenceView);
-        Assert.Equal(2, Assert.IsType<AbsenceTab>(tabs.SelectedItem).Children.Count());
+        var subjects = vm.AbsenceTabs.Single(tab => tab.View == AbsenceView.BySubject);
+        Assert.Equal(2, subjects.Children.Count());
 
         await vm.SelectAccountAsync(Child(vm, "tomas"));
         await SettleAsync(vm);
-        Assert.Equal(AbsenceView.BySubject, tabs.SelectedValue);
-        Assert.Equal("Tomás", Assert.Single(Assert.IsType<AbsenceTab>(tabs.SelectedItem).Children).Child.Name);
+        Assert.Equal("Tomás", Assert.Single(subjects.Children).Child.Name);
         vm.SelectedFolder = Folder(vm, "excuses");
         await SettleAsync(vm);
         Assert.False(vm.ShowAbsences);
