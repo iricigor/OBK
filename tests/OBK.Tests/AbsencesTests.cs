@@ -103,8 +103,8 @@ public sealed class AbsencesTests : IDisposable
                 Assert.Equal((long)int.MaxValue + 2, january.Counters["Ok"]);
                 Assert.Equal(1, january.Counters["Late"]);
                 Assert.True(january.IsGroup);
-                Assert.Equal([new DateOnly(2026, 1, 12).ToString("d", LanguageSettings.Culture),
-                    new DateOnly(2026, 1, 10).ToString("d", LanguageSettings.Culture)], january.Days!.Select(day => day.Title));
+                Assert.Equal(["Mon 1/12/2026",
+                    "Sat 1/10/2026"], january.Days!.Select(day => day.Title));
                 Assert.Equal(2, january.Days![1].Counters["Ok"]);
             },
             december => Assert.Equal(4, december.Counters["Ok"]));
@@ -151,7 +151,7 @@ public sealed class AbsencesTests : IDisposable
             detail.Sorted("AbsenceRate", descending: true).Rows.Select(row => row.Title));
         var byOk = monthly.Sorted("Ok", descending: false);
         Assert.Equal(monthly.Rows[1].Title, byOk.Rows[0].Title);
-        Assert.Equal(new DateOnly(2026, 1, 10).ToString("d", LanguageSettings.Culture), byOk.Rows[1].Days![0].Title);
+        Assert.Equal("Sat 1/10/2026", byOk.Rows[1].Days![0].Title);
 
         static Dictionary<string, int> Daily(int ok, int late) => new()
         {

@@ -179,7 +179,7 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
         if (Archive?.Snapshot is not { } snapshot) return table;
         if (!bySubject)
         {
-            var days = snapshot.Days.Select(day => new AbsenceRow(day.Date.ToString("d", LanguageSettings.Culture),
+            var days = snapshot.Days.Select(day => new AbsenceRow(day.Date.ToString("ddd ", LanguageSettings.Culture) + day.Date.ToString("d", LanguageSettings.Culture),
                 SumCounters(AbsenceArchive.DailyColumns, [day.Counters]))).ToArray();
             return table with
             {

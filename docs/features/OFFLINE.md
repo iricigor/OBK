@@ -42,7 +42,8 @@ header summarizes days with records and the number of reported subjects.
 The controls sit inside the data box: **Group by subject** on the right and,
 in the date view, **Group by month** to its left. Month grouping is on by
 default and shows collapsible months; open a month to see its days, or clear
-the option to list individual dates.
+the option to list individual dates. Dates include the short weekday, such
+as "Tue 9/8/2026".
 
 **Group by subject** shows a summary table (lessons, absences and absence
 rate) next to the always-visible counter details. The absences total adds
