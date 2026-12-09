@@ -635,6 +635,9 @@
   <data name="NotificationArrivalFrom" xml:space="preserve">
     <value>{0} · {1}: {2}</value>
   </data>
+  <data name="NotificationArrivalFromWithoutChild" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="NotificationMoreOne" xml:space="preserve">
     <value>ще {0}</value>
   </data>

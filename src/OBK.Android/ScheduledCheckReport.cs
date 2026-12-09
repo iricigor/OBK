@@ -12,7 +12,8 @@ internal sealed record CheckArrival(Message Message, string Folder);
 
 /// <summary>Localized notification templates, passed in so the composition does not depend on Android resources.</summary>
 internal sealed record CheckTexts(
-    string NewOne, string NewFew, string NewMany, string Arrival, string ArrivalFrom, string MoreOne, string MoreFew, string MoreMany,
+    string NewOne, string NewFew, string NewMany, string Arrival, string ArrivalFrom, string ArrivalFromWithoutChild,
+    string MoreOne, string MoreFew, string MoreMany,
     string NotCheckedSignIn, string NotCheckedFailed, string NoNewTitle, string NotCheckedTitle, string Checked, string ListAnd);
 
 /// <summary>A notification line; <paramref name="Child"/> is the child label it starts with, shown in bold.</summary>
@@ -51,7 +52,8 @@ internal static class ScheduledCheckReport
 
     /// <summary>
     /// One summary of every child's arrivals, newest first, followed by the children that could not be checked.
-    /// A single arrival is titled with its child and sender, above its subject. Without arrivals, a status only
+    /// A single arrival is titled with its sender, above its subject; only mixed-account summaries name children.
+    /// Without arrivals, a status only
     /// when <paramref name="reportEmpty"/> is set; null when nothing should be posted.
     /// </summary>
     internal static CheckNotification? Compose(IReadOnlyList<ChildCheck> checks, bool reportEmpty, string time, CheckTexts texts)
@@ -65,30 +67,40 @@ internal static class ScheduledCheckReport
             .OrderByDescending(arrival => arrival.Message.Date).ToList();
         if (arrivals.Count > 0)
         {
+            var destination = new NotificationDestination(
+                checks.Where(check => check.Arrivals.Count > 0).Select(check => NotificationDestination.AccountId(check.Account))
+                    .Distinct(StringComparer.Ordinal).ToArray(),
+                arrivals.Any(arrival => arrival.Folder == "received") ? "received" : "noticeboard");
+            var showChild = destination.AccountIds.Count > 1;
             var count = Localized.Plural(arrivals.Count, texts.NewOne, texts.NewFew, texts.NewMany);
             var title = count;
             List<CheckLine> lines;
             if (arrivals.Count == 1)
             {
-                var (child, message, _) = arrivals[0];
+                var (_, message, _) = arrivals[0];
                 var sender = OneLine(message.SenderName);
-                title = sender.Length > 0 ? Localized.Format(texts.Arrival, child, sender) : child;
+                title = sender.Length > 0 ? sender : count;
                 lines = [new CheckLine(OneLine(message.Title))];
             }
             else
             {
                 var shown = arrivals.Count <= MaxArrivalLines ? arrivals.Count : MaxArrivalLines - 1;
-                lines = arrivals.Take(shown).Select(arrival => new CheckLine(OneLine(arrival.Message.SenderName) is { Length: > 0 } sender
-                        ? Localized.Format(texts.ArrivalFrom, arrival.Child, sender, OneLine(arrival.Message.Title))
-                        : Localized.Format(texts.Arrival, arrival.Child, OneLine(arrival.Message.Title)), arrival.Child))
-                    .ToList();
+                lines = arrivals.Take(shown).Select(arrival =>
+                {
+                    var sender = OneLine(arrival.Message.SenderName);
+                    var subject = OneLine(arrival.Message.Title);
+                    var text = showChild
+                        ? sender.Length > 0
+                            ? Localized.Format(texts.ArrivalFrom, arrival.Child, sender, subject)
+                            : Localized.Format(texts.Arrival, arrival.Child, subject)
+                        : sender.Length > 0
+                            ? Localized.Format(texts.ArrivalFromWithoutChild, sender, subject)
+                            : subject;
+                    return new CheckLine(text, showChild ? arrival.Child : null);
+                }).ToList();
                 if (shown < arrivals.Count)
                     lines.Add(new CheckLine(Localized.Plural(arrivals.Count - shown, texts.MoreOne, texts.MoreFew, texts.MoreMany)));
             }
-            var destination = new NotificationDestination(
-                checks.Where(check => check.Arrivals.Count > 0).Select(check => NotificationDestination.AccountId(check.Account))
-                    .Distinct(StringComparer.Ordinal).ToArray(),
-                arrivals.Any(arrival => arrival.Folder == "received") ? "received" : "noticeboard");
             return new(false, title, [.. lines, .. notChecked], destination, count, arrivals[0].Message.Date);
         }
         if (!reportEmpty || checks.Count == 0) return null;

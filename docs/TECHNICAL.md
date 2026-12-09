@@ -955,10 +955,13 @@ load, and announces nothing. A running app reloads its archives from the device
 after a check that changed them.
 
 With notifications on, a check with arrivals posts one summary for all children
-on the **New messages** channel. A single arrival is titled `Child · Sender`
-(only the child when no sender is supplied) with its subject as text. Several
-arrivals have a plural-aware title and up to five `Child · Sender: Subject` lines
-(`Child · Subject` without a sender), newest first; when more arrived, the last
+on the **New messages** channel. A single arrival is titled with its sender
+(the localized message count when no sender is supplied) with its subject as text.
+Several arrivals have a plural-aware title and up to five `Sender: Subject` lines
+(`Subject` without a sender) when all arrivals belong to one account; mixed-account
+summaries retain `Child · Sender: Subject` (`Child · Subject` without a sender).
+Account identity, not the display name, determines whether child labels are needed.
+Lines are newest first; when more arrived, the last
 line reads `+N more`. Children that could not be checked follow (sign-in needed
 or check failed). The notification time is the newest arrival's sent time. Each
 summary has its own ID, so earlier ones remain. With **Also notify
@@ -997,7 +1000,8 @@ Notifications are local; OBK has no push service.
 For manual verification, enable scheduled checks and notifications, then check
 one child's Inbox arrivals, Noticeboard-only arrivals, and arrivals for two of
 three saved children. Expect one card per run with the matching single/group
-avatar, and a tap to open exactly the affected scope in the first arrival folder.
+avatar, no child labels in single-account arrival text, and child labels on
+mixed-account arrival lines. A tap opens exactly the affected scope in the first arrival folder.
 Post a later card and tap the older one to verify its destination is unchanged.
 Repeat with OBK backgrounded and after stopping its process, with duplicate or
 renamed child labels, in Android light/dark mode, and with lock-screen sensitive
