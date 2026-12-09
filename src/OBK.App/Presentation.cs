@@ -150,7 +150,12 @@ public abstract class SidebarRow(string name) : ObservableObject
 public sealed class FolderRow(string key, string title, string icon) : SidebarRow(title)
 {
     public string Key { get; } = key;
-    public string NavigationGroup { get; } = key is "noticeboard" or "marks" ? key : "messages";
+    public string NavigationGroup { get; } = key switch
+    {
+        "noticeboard" => "noticeboard",
+        "marks" or "absences" => "marks",
+        _ => "messages"
+    };
     public string AccentKey { get; } = key switch { "sent" or "excuses" => "FolderSent", "noticeboard" => "FolderNotice", _ => "FolderInbox" };
     public string Title { get; } = title;
     public string Icon { get; } = icon;

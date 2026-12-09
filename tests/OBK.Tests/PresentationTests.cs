@@ -229,7 +229,7 @@ public sealed class PresentationTests
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "excuses");
                     await WaitForFolderAsync();
                     Assert.Equal("sent-excuse", Assert.Single(vm.Messages).Message.Id);
-                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"], vm.Navigation.Select(f => f.Key));
+                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences"], vm.Navigation.Select(f => f.Key));
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "noticeboard");
                     await WaitForFolderAsync();
                     Assert.Null(vm.SelectedMessage);
@@ -742,6 +742,10 @@ public sealed class PresentationTests
                                 });
                             store.SaveArchive("https://school.example", "other", SchoolYear.Current(), "Other account", archive.Folders);
                         });
+                        var absenceFixture = new OBK.Verification.InitialDownloadFixture();
+                        absenceFixture.ContinueAll();
+                        using (var client = new KomensClient("https://school.example", absenceFixture))
+                            await client.RefreshAccountAsync("fixture-token", store, "other", () => Task.CompletedTask);
                         // Changing the scope resets the remembered selection, so the newest message is selected again.
                         await main.ViewModel.SelectAccountAsync(main.ViewModel.Accounts.Single(account => account.Login.Username == "test"));
                         Assert.False(main.ViewModel.ShowingAllChildren);
@@ -781,7 +785,7 @@ public sealed class PresentationTests
                             main.ViewModel.NavigationExpanded = expanded;
                             main.UpdateLayout();
                             var navigationRows = Within<ListBoxItem>(folderList).ToArray();
-                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"],
+                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences"],
                                 navigationRows.Select(row => ((FolderRow)row.DataContext).Key));
                             var dividers = Within<Border>(folderList)
                                 .Where(border => border.Name == "NavigationDivider" && border.IsVisible).ToArray();
@@ -812,6 +816,72 @@ public sealed class PresentationTests
                         main.ViewModel.NavigationExpanded = originalNavigationExpanded;
                         main.ViewModel.Theme.Apply(originalTheme ? "Dark" : "Light");
                         main.UpdateLayout();
+                        var previousFolder = main.ViewModel.SelectedFolder;
+                        var absences = Within<AbsencesView>(main).Single();
+                        main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "absences");
+                        await main.ViewModel.FolderReady;
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.True(absences.IsVisible);
+                        var bySubject = Assert.IsType<CheckBox>(absences.FindName("BySubject"));
+                        var byMonth = Assert.IsType<CheckBox>(absences.FindName("ByMonth"));
+                        Assert.Null(absences.FindName("CounterDetails"));
+                        Assert.True(byMonth.TranslatePoint(new Point(), absences).X < bySubject.TranslatePoint(new Point(), absences).X);
+                        Assert.False(bySubject.IsChecked);
+                        Assert.True(byMonth.IsChecked);
+                        DataGrid Table(string name) => Assert.Single(Within<DataGrid>(absences), grid => grid.IsVisible && grid.Name == name);
+                        IEnumerable<string> Headers(string name) => Table(name).Columns.Select(column => column.Header switch
+                        {
+                            Border { Child: TextBlock pill } => pill.Text,
+                            var header => Assert.IsType<TextBlock>(header).Text
+                        });
+                        Assert.DoesNotContain(Within<DataGrid>(absences), grid => grid.IsVisible && grid.Name == "SummaryGrid");
+                        Assert.Equal(["Month", "Pending", "Approved", "Missed", "Late arrivals", "Early departures", "School activities", "Remote learning"], Headers("DetailGrid"));
+                        var months = Table("DetailGrid");
+                        var month = Assert.IsType<AbsenceGridItem>(months.Items[0]);
+                        Assert.True(month.Row.IsGroup);
+                        Assert.DoesNotContain(months.Items.Cast<AbsenceGridItem>(), item => item.IsDay);
+                        months.CurrentItem = month;
+                        months.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(months),
+                            Environment.TickCount, Key.Enter) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                        Assert.Equal(month.Row.Days!.Count, months.Items.Cast<AbsenceGridItem>().Count(item => item.IsDay));
+                        Assert.True(Assert.IsType<AbsenceGridItem>(months.Items[0]).IsExpanded);
+                        byMonth.SetCurrentValue(CheckBox.IsCheckedProperty, false);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.Equal("Date", Headers("DetailGrid").First());
+                        bySubject.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.True(main.ViewModel.AbsencesBySubject);
+                        Assert.False(byMonth.IsVisible);
+                        Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate"], Headers("SummaryGrid"));
+                        var subjectTable = Table("DetailGrid");
+                        Assert.Equal(["Base count", "Late arrivals", "Early departures", "School activities", "Remote learning"], Headers("DetailGrid"));
+                        var subjectRow = Assert.Single(subjectTable.Items.Cast<AbsenceGridItem>(), row => !row.Row.IsTotal);
+                        var summaryTable = Table("SummaryGrid");
+                        Assert.Single(summaryTable.Items.Cast<AbsenceGridItem>(), row => row.Row.IsTotal);
+                        var summaryRow = Assert.Single(summaryTable.Items.Cast<AbsenceGridItem>(), row => !row.Row.IsTotal);
+                        Assert.Equal("3", Assert.IsType<TextBlock>(summaryTable.Columns[2].GetCellContent(summaryRow)).Text);
+                        Assert.Equal("2", Assert.IsType<TextBlock>(subjectTable.Columns[0].GetCellContent(subjectRow)).Text);
+                        var zero = Assert.IsType<TextBlock>(subjectTable.Columns[2].GetCellContent(subjectRow));
+                        Assert.Equal(AbsenceTable.Empty, zero.Text);
+                        Assert.Equal(main.FindResource("AbsenceMuted"), zero.Foreground);
+                        Assert.Equal(AbsenceRateLevel.Warning, subjectRow.Row.RateLevel);
+                        Assert.True(subjectTable.Columns[0].CanUserSort);
+                        Assert.False(subjectTable.Columns[2].CanUserSort);
+                        Assert.False(summaryTable.Columns[0].CanUserSort);
+                        var baseHeader = Within<DataGridColumnHeader>(subjectTable).First(header => header.Column == subjectTable.Columns[0]);
+                        typeof(DataGridColumnHeader).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                            .Invoke(baseHeader, null);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.Equal("Base count \u25BE", Headers("DetailGrid").First());
+                        Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate"], Headers("SummaryGrid"));
+                        Assert.Equal(2, main.ViewModel.AbsenceSections.Count());
+                        main.ViewModel.SelectedFolder = previousFolder;
+                        await main.ViewModel.FolderReady;
+                        Assert.False(absences.IsVisible);
                         foreach (var (from, to, key) in new[]
                         {
                             ("noticeboard", "received", Key.Down),

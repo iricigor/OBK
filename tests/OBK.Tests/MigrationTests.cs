@@ -480,6 +480,10 @@ public sealed class MigrationTests : IDisposable
         }
         Assert.Equal(1, fixture.SignIns);
         Assert.Equal(1, fixture.MarksRequests);
+        Assert.Equal(1, fixture.AbsenceRequests);
+        var absences = store.LoadAbsences(Url, "u");
+        Assert.Equal(AbsenceRefreshStatus.Downloaded, absences?.Status);
+        Assert.Equal(new DateOnly(2026, 11, 27), Assert.Single(absences!.Snapshot!.Days).Date);
         Assert.Equal(!marksFail, store.LoadMarks(Url, "u") is not null);
         if (!marksFail)
         {

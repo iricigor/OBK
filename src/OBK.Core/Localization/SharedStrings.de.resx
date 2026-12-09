@@ -629,4 +629,44 @@
   <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Der Prozentverlauf ist nicht verfügbar: Jede Bewertung benötigt gültige erreichte und maximale Punkte (Maximum größer als null, erreichte Punkte zwischen null und Maximum). Prozentangaben allein bestimmen den Beitrag einer Bewertung nicht.</value></data>
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Nicht geprüft: Die Schule hat keinen Prozentdurchschnitt zum Vergleich mit dieser Berechnung angegeben.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstruiert als kumulierte erreichte Punkte / kumulierte maximale Punkte × 100 nach Bewertungsdatum. Die Skala reicht von 0–100 %; höhere Prozentsätze steigen. Bewertungsgewichte und gewöhnliche Noten werden nicht verwendet. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern. Dies ist keine Aufzeichnung früher von der Schule angezeigter Durchschnitte.</value></data>
+  <data name="AbsencesTitle" xml:space="preserve"><value>Fehlzeiten</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Nach Fach gruppieren</value></data>
+  <data name="AbsencesDate" xml:space="preserve"><value>Datum</value></data>
+  <data name="AbsencesInfo" xml:space="preserve"><value>Über Fehlzeitenzähler</value></data>
+  <data name="AbsencesNoAccounts" xml:space="preserve"><value>Fügen Sie ein Kind hinzu, um Fehlzeiten anzuzeigen.</value></data>
+  <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Fehlzeiten wurden noch nicht heruntergeladen.</value></data>
+  <data name="AbsencesUnsupported" xml:space="preserve"><value>Für dieses Konto sind keine Fehlzeitendaten verfügbar.</value></data>
+  <data name="AbsencesDenied" xml:space="preserve"><value>Die Schule hat den Zugriff auf Fehlzeiten verweigert.</value></data>
+  <data name="AbsencesInvalid" xml:space="preserve"><value>Die Schule hat ungültige Fehlzeitendaten zurückgegeben.</value></data>
+  <data name="AbsencesFailed" xml:space="preserve"><value>Fehlzeiten konnten nicht aktualisiert werden.</value></data>
+  <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>Das lokale Fehlzeitenarchiv konnte nicht gelesen werden.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Tage mit Einträgen: {0:N0} · Fächer: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Tage mit Einträgen: {0:N0}</value></data>
+  <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Dieses Konto darf keine Fachdaten anzeigen.</value></data>
+  <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Fachdaten sind nicht verfügbar; eine leere Liste konnte nicht bestätigt werden.</value></data>
+  <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Fehlstunden addieren reguläre Fehlzeiten, Verspätungen, frühere Abgänge, Schulveranstaltungen und Fernunterricht. Die Fehlquote teilt sie durch die Stunden; orange über 12,5 %, rot über 25 %. Ihre Schule kann die offizielle Quote anders berechnen.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Nach Monat gruppieren</value></data>
+  <data name="AbsencesDetailsHeading" xml:space="preserve"><value>Einzelwerte</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Monat</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>Offen</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Genehmigt</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Versäumt</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Verspätungen</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Früheres Gehen</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>Schulveranstaltungen</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Distanzunterricht</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Unterrichtsstunden</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Basiswert</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Fehlstunden</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Fehlquote</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>Alle Fächer</value></data>
+  <data name="AbsencesSummaryHeading" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="AbsencesMonthlyOverview" xml:space="preserve"><value>Monatsübersicht</value></data>
+  <data name="AbsencesDailyOverview" xml:space="preserve"><value>Tagesübersicht</value></data>
+  <data name="AbsencesBySubjectTitle" xml:space="preserve"><value>Nach Fach</value></data>
+  <data name="AbsencesByDateTitle" xml:space="preserve"><value>Nach Datum</value></data>
+  <data name="AbsencesToggleMonth" xml:space="preserve"><value>Tage in {0} ein- oder ausblenden</value></data>
+  <data name="AbsencesRateLegend" xml:space="preserve"><value>Fehlquote: orange über 12,5 %, rot über 25 %.</value></data>
+  <data name="AbsencesSortHint" xml:space="preserve"><value>Nach dieser Spalte sortieren; erneut auswählen zum Umkehren oder Aufheben</value></data>
 </root>

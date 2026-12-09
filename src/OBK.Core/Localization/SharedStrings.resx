@@ -629,4 +629,44 @@
   <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Percentage history is unavailable: every assessment needs valid earned and maximum points (maximum greater than zero, earned between zero and maximum). Percentage labels alone do not establish the assessment's contribution.</value></data>
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Not checked: the school did not provide a percentage average to compare with this calculation.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Reconstructed as cumulative earned points / cumulative maximum points × 100 by assessment date. The scale is 0–100%; higher percentages move upward. Assessment weights and ordinary grades are not used. Edits, removals and late entries can change past points. This is not a record of past school-displayed averages.</value></data>
+  <data name="AbsencesTitle" xml:space="preserve"><value>Absences</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Group by subject</value></data>
+  <data name="AbsencesDate" xml:space="preserve"><value>Date</value></data>
+  <data name="AbsencesInfo" xml:space="preserve"><value>About absence counters</value></data>
+  <data name="AbsencesNoAccounts" xml:space="preserve"><value>Add a child to view absences.</value></data>
+  <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Absences have not been downloaded yet.</value></data>
+  <data name="AbsencesUnsupported" xml:space="preserve"><value>Absences are not available for this account.</value></data>
+  <data name="AbsencesDenied" xml:space="preserve"><value>The school denied access to absences.</value></data>
+  <data name="AbsencesInvalid" xml:space="preserve"><value>The school returned invalid absence data.</value></data>
+  <data name="AbsencesFailed" xml:space="preserve"><value>Absences could not be refreshed.</value></data>
+  <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>The local absence archive could not be read.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Days with records: {0:N0} · Subjects: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Days with records: {0:N0}</value></data>
+  <data name="AbsencesSubjectPermission" xml:space="preserve"><value>This account does not have permission to view subject data.</value></data>
+  <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>No subject data is available; an empty list could not be confirmed.</value></data>
+  <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Absences add regular, late, early, school activity and remote counters. The rate divides them by lessons; orange above 12.5 %, red above 25 %. Your school may calculate its official rate differently.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Group by month</value></data>
+  <data name="AbsencesDetailsHeading" xml:space="preserve"><value>Counter details</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Month</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>Pending</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Missed</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Late arrivals</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Early departures</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>School activities</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Remote learning</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Base count</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Absences</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Absence rate</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>All subjects</value></data>
+  <data name="AbsencesSummaryHeading" xml:space="preserve"><value>Summary</value></data>
+  <data name="AbsencesMonthlyOverview" xml:space="preserve"><value>Monthly overview</value></data>
+  <data name="AbsencesDailyOverview" xml:space="preserve"><value>Daily overview</value></data>
+  <data name="AbsencesBySubjectTitle" xml:space="preserve"><value>By subject</value></data>
+  <data name="AbsencesByDateTitle" xml:space="preserve"><value>By date</value></data>
+  <data name="AbsencesToggleMonth" xml:space="preserve"><value>Show or hide days in {0}</value></data>
+  <data name="AbsencesRateLegend" xml:space="preserve"><value>Absence rate: orange above 12.5 %, red above 25 %.</value></data>
+  <data name="AbsencesSortHint" xml:space="preserve"><value>Sort by this column; select again to reverse or clear</value></data>
 </root>

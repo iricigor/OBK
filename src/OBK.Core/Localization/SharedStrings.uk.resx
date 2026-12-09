@@ -629,4 +629,44 @@
   <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Відсоткова історія недоступна: кожне оцінювання потребує коректних отриманих і максимальних балів (максимум більший за нуль, отримані бали від нуля до максимуму). Самі відсотки не визначають внесок оцінювання.</value></data>
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Не перевірено: школа не надала відсоткового середнього для порівняння з цим обчисленням.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Реконструйовано як накопичені отримані бали / накопичені максимальні бали × 100 за датою оцінювання. Шкала 0–100 %; вищі відсотки піднімаються. Ваги оцінювань і звичайні оцінки не використовуються. Зміни, видалення та пізні записи можуть змінити попередні точки. Це не запис середніх, які школа показувала раніше.</value></data>
+  <data name="AbsencesTitle" xml:space="preserve"><value>Відсутність</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Групувати за предметами</value></data>
+  <data name="AbsencesDate" xml:space="preserve"><value>Дата</value></data>
+  <data name="AbsencesInfo" xml:space="preserve"><value>Про лічильники відсутності</value></data>
+  <data name="AbsencesNoAccounts" xml:space="preserve"><value>Додайте дитину, щоб переглянути дані про відсутність.</value></data>
+  <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Дані про відсутність ще не завантажено.</value></data>
+  <data name="AbsencesUnsupported" xml:space="preserve"><value>Дані про відсутність недоступні для цього облікового запису.</value></data>
+  <data name="AbsencesDenied" xml:space="preserve"><value>Школа відмовила в доступі до даних про відсутність.</value></data>
+  <data name="AbsencesInvalid" xml:space="preserve"><value>Школа повернула некоректні дані про відсутність.</value></data>
+  <data name="AbsencesFailed" xml:space="preserve"><value>Не вдалося оновити дані про відсутність.</value></data>
+  <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>Не вдалося прочитати локальний архів даних про відсутність.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Дні із записами: {0:N0} · Предмети: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Дні із записами: {0:N0}</value></data>
+  <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Цей обліковий запис не має дозволу на перегляд даних за предметами.</value></data>
+  <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Дані за предметами недоступні; не вдалося підтвердити, що список порожній.</value></data>
+  <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Пропуски підсумовують звичайні пропуски, запізнення, ранні відходи, шкільні заходи та дистанційне навчання. Відсоток ділить їх на кількість уроків; помаранчевий понад 12,5 %, червоний понад 25 %. Школа може рахувати офіційний відсоток інакше.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Групувати за місяцем</value></data>
+  <data name="AbsencesDetailsHeading" xml:space="preserve"><value>Подробиці</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Місяць</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>На розгляді</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Схвалено</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Пропущено</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Запізнення</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Дострокові виходи</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>Шкільні заходи</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Дистанційне навчання</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Уроки</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Базова кількість</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Пропуски</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Відсоток пропусків</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>Усі предмети</value></data>
+  <data name="AbsencesSummaryHeading" xml:space="preserve"><value>Підсумок</value></data>
+  <data name="AbsencesMonthlyOverview" xml:space="preserve"><value>Огляд за місяцями</value></data>
+  <data name="AbsencesDailyOverview" xml:space="preserve"><value>Огляд за днями</value></data>
+  <data name="AbsencesBySubjectTitle" xml:space="preserve"><value>За предметами</value></data>
+  <data name="AbsencesByDateTitle" xml:space="preserve"><value>За датою</value></data>
+  <data name="AbsencesToggleMonth" xml:space="preserve"><value>Показати або приховати дні в {0}</value></data>
+  <data name="AbsencesRateLegend" xml:space="preserve"><value>Відсоток пропусків: помаранчевий понад 12,5 %, червоний понад 25 %.</value></data>
+  <data name="AbsencesSortHint" xml:space="preserve"><value>Сортувати за цим стовпцем; виберіть знову, щоб змінити порядок або скасувати</value></data>
 </root>

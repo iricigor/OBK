@@ -72,7 +72,6 @@ internal sealed class ReaderPage : ContentPage
         Navigation.NavigationStack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
         Navigation.NavigationStack.OfType<MarksDetailPage>().Any(page => page.Busy);
     internal MarksPage? CurrentMarks => Navigation.NavigationStack.OfType<MarksPage>().LastOrDefault();
-    internal IReadOnlyList<Login> MarksScope => ScopeAccounts;
     internal bool InitialDownloadRunning => session?.Downloads.Busy == true;
     internal bool AccountsAvailable => session is not null && !Busy && !InitialDownloadRunning;
     internal bool CanAddChild => session is not null && !Busy &&
@@ -84,9 +83,9 @@ internal sealed class ReaderPage : ContentPage
     internal bool ShowingAllChildren => ShowingMultipleChildren && ScopeAccounts.Count == known.Count;
     internal Login? ActiveAccount => ShowingMultipleChildren ? null : account;
     private bool ShowingMultipleChildren => ScopeAccounts.Count > 1;
-    private IReadOnlyList<Login> ScopeAccounts => notificationScope is { } destination ? destination.ResolveAccounts(known) :
+    internal IReadOnlyList<Login> ScopeAccounts => notificationScope is { } destination ? destination.ResolveAccounts(known) :
         allChildren ? known : known.Where(login => SameAccount(login, account)).ToArray();
-    private string ScopeLabel => ShowingAllChildren ? AppStrings.ReaderAllChildren :
+    internal string ScopeLabel => ShowingAllChildren ? AppStrings.ReaderAllChildren :
         string.Join(", ", ScopeAccounts.Select(AccountLabelConverter.Label));
     private readonly RefreshStatusTimeout refreshStatusTimeout = new(TimeProvider.System);
     private readonly IDispatcherTimer refreshStatusTimer;
@@ -421,6 +420,7 @@ internal sealed class ReaderPage : ContentPage
     internal Task OpenMarksAsync() => RunAsync(async () =>
     {
         if (session is null) throw new ObkException(AppStrings.ErrorArchiveNotOpen);
+        if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage) await Navigation.PopToRootAsync();
         if (CurrentMarks is { } existing)
         {
             while (Navigation.NavigationStack.Last() != existing) await Navigation.PopAsync();
@@ -428,6 +428,14 @@ internal sealed class ReaderPage : ContentPage
         }
         else await Navigation.PushAsync(new MarksPage(session, this));
     });
+    internal Task OpenAbsencesAsync() => RunAsync(async () =>
+    {
+        if (session is null) throw new ObkException(AppStrings.ErrorArchiveNotOpen);
+        if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage) return;
+        if (CurrentMarks is not null) await Navigation.PopToRootAsync();
+        await Navigation.PushAsync(new AbsencesPage(session, this));
+    });
+    internal Task RefreshAccountsAsync() => RunAsync(RefreshAsync);
     internal AccountPickerPage CreateAccountPickerPage() => new(known, ActiveAccount, ShowingAllChildren, login => RunAsync(async () =>
     {
         if (login is null) SelectAllChildren();
@@ -694,6 +702,8 @@ internal sealed class ReaderPage : ContentPage
             reloading = false;
             operationGate.Release();
         }
+        if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage absences)
+            await absences.LoadAsync();
     }
 
     private void SetBusy(bool value)

@@ -39,6 +39,8 @@ you can read, search, and organize them offline on Windows or Android.
 - [**Messages and attachments offline**](docs/features/OFFLINE.md) – keep
   downloaded content available without a school connection, then open or
   share attachments when needed.
+- [**Read-only absences**](docs/features/OFFLINE.md#absences) – see the school's
+  daily records and per-subject counters on Windows and Android, online or offline.
 - [**Comfortable on desktop and mobile**](docs/features/APPEARANCE.md) –
   light and dark themes, adjustable reading and list sizes, Czech/Ukrainian/
   German/English UI, and automatic Windows updates.

@@ -629,4 +629,44 @@
   <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Procentní vývoj není dostupný: každé hodnocení vyžaduje platné získané a maximální body (maximum větší než nula, získané body mezi nulou a maximem). Samotná procentní hodnota neurčuje příspěvek hodnocení.</value></data>
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Neověřeno: škola neposkytla procentní průměr pro porovnání s tímto výpočtem.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstrukce jako součet získaných bodů / součet maximálních bodů × 100 podle data hodnocení. Stupnice je 0–100 %; vyšší procenta stoupají. Váhy hodnocení ani běžné známky se nepoužívají. Úpravy, odstranění a pozdě zadaná hodnocení mohou změnit dřívější body. Nejde o záznam dřívějších průměrů zobrazovaných školou.</value></data>
+  <data name="AbsencesTitle" xml:space="preserve"><value>Absence</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Seskupit podle předmětu</value></data>
+  <data name="AbsencesDate" xml:space="preserve"><value>Datum</value></data>
+  <data name="AbsencesInfo" xml:space="preserve"><value>O počítadlech absence</value></data>
+  <data name="AbsencesNoAccounts" xml:space="preserve"><value>Pro zobrazení absence přidejte dítě.</value></data>
+  <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Absence zatím nebyla stažena.</value></data>
+  <data name="AbsencesUnsupported" xml:space="preserve"><value>Absence není pro tento účet dostupná.</value></data>
+  <data name="AbsencesDenied" xml:space="preserve"><value>Škola odmítla přístup k absenci.</value></data>
+  <data name="AbsencesInvalid" xml:space="preserve"><value>Škola vrátila neplatná data o absenci.</value></data>
+  <data name="AbsencesFailed" xml:space="preserve"><value>Absenci se nepodařilo aktualizovat.</value></data>
+  <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>Místní archiv absence nelze přečíst.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Dny se záznamy: {0:N0} · Předměty: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Dny se záznamy: {0:N0}</value></data>
+  <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Tento účet nemá oprávnění zobrazit údaje podle předmětů.</value></data>
+  <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Údaje podle předmětů nejsou dostupné; nelze potvrdit, že je seznam prázdný.</value></data>
+  <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Absence sčítá běžnou absenci, pozdní příchody, dřívější odchody, školní akce a distanční výuku. Zameškanost je dělí počtem hodin; oranžově nad 12,5 %, červeně nad 25 %. Škola může oficiální zameškanost počítat jinak.</value></data>
+  <data name="AbsencesGroupByMonth" xml:space="preserve"><value>Seskupit podle měsíce</value></data>
+  <data name="AbsencesDetailsHeading" xml:space="preserve"><value>Podrobnosti</value></data>
+  <data name="AbsencesMonth" xml:space="preserve"><value>Měsíc</value></data>
+  <data name="AbsencesPending" xml:space="preserve"><value>Nevyřešeno</value></data>
+  <data name="AbsencesApproved" xml:space="preserve"><value>Schváleno</value></data>
+  <data name="AbsencesMissed" xml:space="preserve"><value>Zameškáno</value></data>
+  <data name="AbsencesLate" xml:space="preserve"><value>Pozdní příchody</value></data>
+  <data name="AbsencesEarly" xml:space="preserve"><value>Brzké odchody</value></data>
+  <data name="AbsencesSchool" xml:space="preserve"><value>Školní akce</value></data>
+  <data name="AbsencesRemote" xml:space="preserve"><value>Distanční výuka</value></data>
+  <data name="AbsencesLessons" xml:space="preserve"><value>Vyučovací hodiny</value></data>
+  <data name="AbsencesBase" xml:space="preserve"><value>Základní počet</value></data>
+  <data name="AbsencesTotal" xml:space="preserve"><value>Absence</value></data>
+  <data name="AbsencesRate" xml:space="preserve"><value>Zameškanost</value></data>
+  <data name="AbsencesAllSubjects" xml:space="preserve"><value>Všechny předměty</value></data>
+  <data name="AbsencesSummaryHeading" xml:space="preserve"><value>Souhrn</value></data>
+  <data name="AbsencesMonthlyOverview" xml:space="preserve"><value>Přehled po měsících</value></data>
+  <data name="AbsencesDailyOverview" xml:space="preserve"><value>Přehled po dnech</value></data>
+  <data name="AbsencesBySubjectTitle" xml:space="preserve"><value>Podle předmětů</value></data>
+  <data name="AbsencesByDateTitle" xml:space="preserve"><value>Podle data</value></data>
+  <data name="AbsencesToggleMonth" xml:space="preserve"><value>Zobrazit nebo skrýt dny v období {0}</value></data>
+  <data name="AbsencesRateLegend" xml:space="preserve"><value>Zameškanost: oranžově nad 12,5 %, červeně nad 25 %.</value></data>
+  <data name="AbsencesSortHint" xml:space="preserve"><value>Seřadit podle tohoto sloupce; dalším výběrem pořadí obrátíte nebo zrušíte</value></data>
 </root>

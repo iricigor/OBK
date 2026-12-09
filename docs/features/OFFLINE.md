@@ -33,3 +33,33 @@ Use files only when you trust their source and delete unnecessary copies.
 
 Both apps remain read-only: an offline action cannot reply, send an excuse, or
 confirm a school message.
+
+## Absences
+
+Open **Absences** in the Windows sidebar or Android drawer, separately from
+the **Excuses** message folder. The page title shows the child's name and the
+header summarizes days with records and the number of reported subjects.
+The controls sit inside the data box: **Group by subject** on the right and,
+in the date view, **Group by month** to its left. Month grouping is on by
+default and shows collapsible months; open a month to see its days, or clear
+the option to list individual dates. Dates include the short weekday, such
+as "Tue 9/8/2026".
+
+**Group by subject** shows a summary table (lessons, absences and absence
+rate) next to the always-visible counter details. The absences total adds
+the five reported counters (base, late arrivals, early departures, school
+activities and remote learning), and the rate divides it by lessons. Rates
+above 12.5 % are orange and above 25 % red. The emphasized **All subjects**
+row totals every column. Zero values appear as a muted dash and a zero rate
+as a muted 0.0 %. Columns with at least one value above zero can be sorted:
+click or tap the header to sort descending, again for ascending and a third
+time to restore the original order. Totals stay last and, by date, days sort
+within their month. The school may
+calculate its official rate differently; the info icon explains this.
+
+The regular account **Refresh** updates absences alongside messages and
+marks, including during initial download and already-enabled automatic
+refreshes. **All children** keeps each child's data and status separate.
+Missing permission for subject data does not hide daily records. A failed
+refresh shows an error and keeps the previous records when available; it
+does not turn missing data into zero absences.
