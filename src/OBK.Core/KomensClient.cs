@@ -9,6 +9,7 @@ namespace OBK.Core;
 
 public sealed class KomensClient : IDisposable
 {
+    private const string AbsencePath = "/api/3/absence/student";
     public const string DefaultUrl = "https://zsbitovska.bakalari.cz/";
     public static readonly TimeSpan DefaultRequestTimeout = TimeSpan.FromSeconds(10);
     private const int MaxAttempts = 2;
@@ -56,9 +57,10 @@ public sealed class KomensClient : IDisposable
             throw new ObkException(SharedStrings.ErrorRedirectBlocked);
         if (path == "/api/login" && status is 400 or 401 or 403)
             throw new ObkException(Localized.Format(SharedStrings.ErrorSignInRejected, status));
+        var detail = new HttpRequestException(null, null, (HttpStatusCode)status);
         if (status is 401 or 403)
-            throw new ObkException(Localized.Format(SharedStrings.ErrorApiAccessRejected, status));
-        throw new ObkException(Localized.Format(SharedStrings.ErrorApiRequestFailed, status));
+            throw new ObkException(Localized.Format(SharedStrings.ErrorApiAccessRejected, status), detail);
+        throw new ObkException(Localized.Format(SharedStrings.ErrorApiRequestFailed, status), detail);
     }
 
     // Network failures and timeouts get one fresh attempt; HTTP errors and invalid data fail immediately.
@@ -89,13 +91,13 @@ public sealed class KomensClient : IDisposable
             while ((count = await source.ReadAsync(buffer, cancellation)) != 0)
             {
                 if (output.Length + count > MaxResponseBytes)
-                    throw new ObkException(SharedStrings.ErrorResponseTooLarge);
+                    throw new ObkException(SharedStrings.ErrorResponseTooLarge, new JsonException());
                 output.Write(buffer, 0, count);
             }
             try { return JsonDocument.Parse(output.ToArray()); }
-            catch (JsonException)
+            catch (JsonException error)
             {
-                throw new ObkException(SharedStrings.ErrorInvalidJson);
+                throw new ObkException(SharedStrings.ErrorInvalidJson, error);
             }
         });
 
@@ -117,6 +119,16 @@ public sealed class KomensClient : IDisposable
         return field.GetString()!;
     }
 
+    public async Task<string> SignInForRefreshAsync(LocalStore store, string username, string password)
+    {
+        try { return await SignInAsync(username, password); }
+        catch (ObkException)
+        {
+            store.SaveAbsenceResult(BaseUrl, username, AbsenceRefreshStatus.Failed);
+            throw;
+        }
+    }
+
     public async Task<string> SchoolNameAsync(string token)
     {
         using var result = await JsonAsync("/api/3/user", token);
@@ -130,7 +142,11 @@ public sealed class KomensClient : IDisposable
     public async Task<MarksCapabilities> MarksCapabilitiesAsync(string token)
     {
         using var result = await JsonAsync("/api/3/user", token);
-        var root = result.RootElement;
+        return ReadMarksCapabilities(result.RootElement);
+    }
+
+    private static MarksCapabilities ReadMarksCapabilities(JsonElement root)
+    {
         if (root.ValueKind != JsonValueKind.Object ||
             !root.TryGetProperty("EnabledModules", out var modules) || modules.ValueKind != JsonValueKind.Array)
             throw new ObkException(SharedStrings.ErrorMarksCapabilitiesInvalid);
@@ -166,8 +182,10 @@ public sealed class KomensClient : IDisposable
     }
 
     public async Task<MarksDownload> FetchMarksAsync(string token)
+        => await FetchMarksAsync(token, await MarksCapabilitiesAsync(token));
+
+    private async Task<MarksDownload> FetchMarksAsync(string token, MarksCapabilities capabilities)
     {
-        var capabilities = await MarksCapabilitiesAsync(token);
         if (!capabilities.CanShowMarks) throw new ObkException(SharedStrings.ErrorMarksUnavailable);
         using var result = await JsonAsync("/api/3/marks", token);
         MarksData data;
@@ -187,14 +205,27 @@ public sealed class KomensClient : IDisposable
         Func<Task> refreshMessages, IProgress<string>? progress = null)
     {
         var failures = new List<Exception>();
+        JsonElement account = default;
         try
         {
             progress?.Report(SharedStrings.MarksTitle);
-            await RefreshMarksAsync(token, store, username);
+            using var metadata = await JsonAsync("/api/3/user", token);
+            account = metadata.RootElement.Clone();
+            var marks = await FetchMarksAsync(token, ReadMarksCapabilities(account));
+            await Task.Run(() => store.SaveMarks(BaseUrl, username, marks));
         }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
         {
             failures.Add(new ObkException(Localized.Format(SharedStrings.ErrorInContext, SharedStrings.MarksTitle, error.Message), error));
+        }
+        try
+        {
+            progress?.Report(SharedStrings.AbsencesTitle);
+            await RefreshAbsencesAsync(token, store, username, account);
+        }
+        catch (ObkException error)
+        {
+            failures.Add(new ObkException(Localized.Format(SharedStrings.ErrorInContext, SharedStrings.AbsencesTitle, error.Message), error));
         }
         try { await refreshMessages(); }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
@@ -204,6 +235,63 @@ public sealed class KomensClient : IDisposable
         if (failures.Count > 0)
             throw new ObkException(string.Join(Environment.NewLine, failures.Select(error => error.Message)),
                 new AggregateException(failures));
+    }
+
+    private async Task RefreshAbsencesAsync(string token, LocalStore store, string username, JsonElement account)
+    {
+        var (enabled, subjectRight) = AbsenceCapabilities(account);
+        var status = AbsenceRefreshStatus.Unsupported;
+        AbsenceSnapshot? snapshot = null;
+        if (enabled != false)
+        {
+            try
+            {
+                using var result = await JsonAsync(AbsencePath, token);
+                snapshot = AbsenceArchive.Parse(result.RootElement, subjectRight, DateTimeOffset.UtcNow);
+                status = AbsenceRefreshStatus.Downloaded;
+            }
+            catch (JsonException) { status = AbsenceRefreshStatus.Invalid; }
+            catch (ObkException error)
+            {
+                status = error.InnerException switch
+                {
+                    HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden }
+                        => AbsenceRefreshStatus.Denied,
+                    HttpRequestException { StatusCode: HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented }
+                        => AbsenceRefreshStatus.Unsupported,
+                    JsonException => AbsenceRefreshStatus.Invalid,
+                    _ => AbsenceRefreshStatus.Failed
+                };
+            }
+        }
+        store.SaveAbsenceResult(BaseUrl, username, status, snapshot);
+    }
+
+    private static (bool? Enabled, bool? SubjectRight) AbsenceCapabilities(JsonElement account)
+    {
+        if (account.ValueKind != JsonValueKind.Object || !account.TryGetProperty("EnabledModules", out var modules) ||
+            modules.ValueKind != JsonValueKind.Array) return (null, null);
+        var unknownModule = false;
+        var absence = false;
+        var unknownRights = false;
+        foreach (var module in modules.EnumerateArray())
+        {
+            if (module.ValueKind != JsonValueKind.Object || !module.TryGetProperty("Module", out var name) ||
+                name.ValueKind != JsonValueKind.String)
+            {
+                unknownModule = true;
+                continue;
+            }
+            if (name.GetString() != "Absence") continue;
+            absence = true;
+            if (!module.TryGetProperty("Rights", out var rights) || rights.ValueKind != JsonValueKind.Array)
+                unknownRights = true;
+            else
+                foreach (var right in rights.EnumerateArray())
+                    if (right.ValueKind != JsonValueKind.String) unknownRights = true;
+                    else if (right.GetString() == "ShowAbsencePercentage") return (true, true);
+        }
+        return absence ? (true, unknownRights ? null : false) : (unknownModule ? null : false, null);
     }
 
     public async Task<List<Message>> FetchFolderAsync(

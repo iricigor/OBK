@@ -12,6 +12,7 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
     internal const string Url = "https://login-verification.example";
     internal int SignIns { get; private set; }
     internal int MarksRequests { get; private set; }
+    internal int AbsenceRequests { get; private set; }
     private readonly TaskCompletionSource messages = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource one = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource three = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -37,8 +38,29 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
         if (path == "/api/3/user") return Json(new
         {
             SchoolOrganizationName = "Example School",
-            EnabledModules = new[] { new { Module = "Marks", Rights = new[] { "ShowMarks" } } }
+            EnabledModules = new[]
+            {
+                new { Module = "Marks", Rights = new[] { "ShowMarks" } },
+                new { Module = "Absence", Rights = new[] { "ShowAbsencePercentage" } }
+            }
         });
+        if (path == "/api/3/absence/student" && request.Method == HttpMethod.Get)
+        {
+            AbsenceRequests++;
+            return Json(new
+            {
+                Absences = new[]
+                {
+                    new { Date = "2026-11-27T00:00:00+01:00", Unsolved = 0, Ok = 2, Missed = 0, Late = 1,
+                        Soon = 0, School = 0, DistanceTeaching = 0 }
+                },
+                AbsencesPerSubject = new[]
+                {
+                    new { SubjectName = "Mathematics", LessonsCount = 18, Base = 2, Late = 1, Soon = 0,
+                        School = 0, DistanceTeaching = 0 }
+                }
+            });
+        }
         if (path == "/api/3/marks")
         {
             MarksRequests++;

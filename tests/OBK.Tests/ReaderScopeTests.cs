@@ -97,6 +97,41 @@ public sealed class ReaderScopeTests
     }
 
     [Fact]
+    public Task AbsenceTabsFollowChildScopeWithoutChangingExcuses() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Anna", "Example");
+        store.SaveAccount(School, "tomas", "Tomás", "Example");
+        store.SaveArchive(School, "tomas", Year, "Example",
+            Archive(sent: [Make("excuse", "Excuse", 2, type: "OMLUVENKA")]));
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "tomas");
+        await vm.SelectAllChildrenAsync();
+        vm.SelectedFolder = Folder(vm, "absences");
+        await SettleAsync(vm);
+        Assert.True(vm.ShowAbsences);
+        Assert.False(vm.ShowMessages);
+        var view = new AbsencesView { DataContext = vm };
+        var tabs = Assert.IsType<System.Windows.Controls.TabControl>(view.FindName("AbsenceTabs"));
+        view.Measure(new System.Windows.Size(600, 400));
+        view.Arrange(new System.Windows.Rect(0, 0, 600, 400));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Assert.Equal(3, tabs.Items.Count);
+        Assert.Equal(AbsenceView.Overview, tabs.SelectedValue);
+        tabs.SelectedIndex = 2;
+        Assert.Equal(AbsenceView.BySubject, vm.SelectedAbsenceView);
+        Assert.Equal(2, Assert.IsType<AbsenceTab>(tabs.SelectedItem).Children.Count());
+
+        await vm.SelectAccountAsync(Child(vm, "tomas"));
+        await SettleAsync(vm);
+        Assert.Equal(AbsenceView.BySubject, tabs.SelectedValue);
+        Assert.Equal("Tomás", Assert.Single(Assert.IsType<AbsenceTab>(tabs.SelectedItem).Children).Child.Name);
+        vm.SelectedFolder = Folder(vm, "excuses");
+        await SettleAsync(vm);
+        Assert.False(vm.ShowAbsences);
+        Assert.Equal("excuse", Assert.Single(vm.Messages).Message.Id);
+    });
+
+    [Fact]
     public Task ImagePreviewsFollowDownloadCompletionAndDiscardOldMessageResults() => RunAsync(async (store, directory) =>
     {
         var fixture = new OBK.Verification.InitialDownloadFixture(previewImage: AttachmentPreviewTests.ImageBytes(3000, 1500));
@@ -493,7 +528,7 @@ public sealed class ReaderScopeTests
         Assert.Equal([2, 1], vm.Accounts.Select(row => row.NewCount));
         Assert.Equal(3, vm.AllChildrenEntry!.NewCount);
         Assert.Equal("All children, new: 3", vm.AllChildrenEntry!.AccessibleName);
-        Assert.Equal([1, 2, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
+        Assert.Equal([1, 2, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal("Inbox, new: 2", Folder(vm, "received").AccessibleName);
         Assert.Equal("New: 2", Folder(vm, "received").NewCountName);
         Assert.Equal("Sent", Folder(vm, "sent").AccessibleName);
@@ -580,7 +615,7 @@ public sealed class ReaderScopeTests
         Assert.Equal("2 messages", vm.FolderCount);
         Assert.Empty(vm.FolderDetails);
         Assert.DoesNotContain("Child:", vm.Metadata);
-        Assert.Equal([1, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
+        Assert.Equal([1, 0, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal([1, 0], vm.Accounts.Select(row => row.NewCount));
         Assert.Equal("OBK - Offline Komens - Anna", vm.WindowTitle);
         Assert.StartsWith("Offline archive ready • Synced (5 messages, 0 attachments)", vm.Status);

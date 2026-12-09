@@ -658,6 +658,26 @@ self-contained. Users need neither Python/Tkinter nor a separately installed
 .NET runtime. WPF is Windows-only; planned macOS, Linux, Android, and iOS
 releases will need a separate presentation implementation.
 
+### Absence data
+
+The shared account refresh reads `GET /api/3/absence/student` alongside Marks
+and Messages for initial, manual, and already-enabled automatic refreshes.
+Marks and Absences share the `/api/3/user` capability response. An explicitly
+absent `Absence` module skips the endpoint; unknown capability does not. Empty
+subject results are reported as empty only with a verified
+`ShowAbsencePercentage` right. A missing subject result does not hide daily
+records. Absence endpoint failures are shown in the Absences destination
+without suppressing successful message downloads or Android message alerts.
+
+The `absences` SQLite table is keyed by normalized school URL and username.
+Its snapshot (including the last successful timestamp) and latest refresh
+outcome are separately protected with the existing Windows DPAPI or Android
+Keystore-backed provider. A failed refresh updates only the outcome; opening
+Absences reads the local store. Forgetting the password keeps the offline
+archive. Dates preserve the school's calendar day. The app neither assumes
+counter meanings or a reporting period nor uses the optional threshold to
+calculate percentages. Test fixtures contain fictional data only.
+
 ### Android implementation milestone
 
 The Android reader is tracked in [#25](https://github.com/iricigor/OBK/issues/25).
@@ -686,7 +706,7 @@ The reader uses an integrated search bar above the list: the hamburger opens
 a 280-dp navigation drawer headed **OBK / Offline Bakalari Komens** with a compact
 **Children** section (**All children** first when more than one account exists)
 and **Add child**, then **Noticeboard**, a divider, **Inbox**, **Sent**, and **Excuses**,
-another divider, and **Marks**, followed by **Manage accounts** and **Settings**.
+another divider, and **Marks** and **Absences**, followed by **Manage accounts** and **Settings**.
 The dividers and spacing separate notices and marks from the three message folders
 without adding selectable destinations. Child and folder rows show
 blue new-message counts. The active folder is highlighted and announced in the drawer;
@@ -1729,7 +1749,7 @@ sidebar narrower than about 140 pixels, or using the arrow button at its bottom,
 switches it to icons only (names in tooltips); the arrow expands it again. The layout
 adapts down to an 880-pixel-wide window while retaining all three columns.
 Decorative dividers and spacing separate **Noticeboard** above the
-**Inbox / Sent / Excuses** group and **Marks** below it in both expanded and
+**Inbox / Sent / Excuses** group and **Marks / Absences** below it in both expanded and
 icon-only navigation, in either theme.
 The Sent folder is for reading previously sent messages, not composing or
 sending new ones.

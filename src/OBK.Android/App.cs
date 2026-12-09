@@ -115,7 +115,7 @@ public sealed class App : Application
             stack.OfType<AccountPickerPage>().Any(page => page.Busy) ||
             stack.OfType<MarksDetailPage>().Any(page => page.Busy) ||
             stack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
-            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage)))
+            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage or AbsencesPage)))
             throw new ObkException(SharedStrings.ErrorLanguageBusy);
         switchingLanguage = true;
         try
@@ -137,6 +137,7 @@ public sealed class App : Application
                     MarksPage marks => marks.Rebuild(surface.Reader),
                     MarksDetailPage detail => detail.Rebuild(),
                     MarksOverviewPage overview => overview.Rebuild(),
+                    AbsencesPage absences => absences.Rebuild(surface.Reader),
                     _ => throw new ObkException(SharedStrings.ErrorLanguageBusy)
                 };
                 await surface.Navigation.PushAsync(replacement, animated: false);
@@ -195,6 +196,12 @@ public sealed class App : Application
             flyout.IsPresented = false;
             await reader.OpenMarksAsync();
         };
+        var absences = ReaderTheme.StartAlignedButton(new Button { Text = SharedStrings.AbsencesTitle });
+        absences.Clicked += async (_, _) =>
+        {
+            flyout.IsPresented = false;
+            await reader.OpenAbsencesAsync();
+        };
         static BoxView NavigationDivider()
         {
             var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(0, 12), InputTransparent = true };
@@ -229,6 +236,7 @@ public sealed class App : Application
         }
         folders.Add(NavigationDivider());
         folders.Add(marks);
+        folders.Add(absences);
         flyout.IsPresentedChanged += (_, _) =>
         {
             if (!flyout.IsPresented) return;
@@ -241,7 +249,8 @@ public sealed class App : Application
                     if (reader.Busy) return;
                     flyout.IsPresented = false;
                     await reader.SelectAllChildrenAsync();
-                    if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
+                    if (navigation.CurrentPage is AbsencesPage absencesPage) await absencesPage.LoadAsync();
+                    else if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
                 }));
             foreach (var login in reader.KnownAccounts)
                 children.Add(ReaderTheme.AccountChoice(login, reader.KnownAccounts, reader.ActiveAccount, async (_, _) =>
@@ -249,11 +258,15 @@ public sealed class App : Application
                     if (reader.Busy) return;
                     flyout.IsPresented = false;
                     await reader.SelectAccountAsync(login);
-                    if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
+                    if (navigation.CurrentPage is AbsencesPage absencesPage) await absencesPage.LoadAsync();
+                    else if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
                 }, compact: true, newCount: reader.NewCount(login)));
             children.IsEnabled = reader.AccountsAvailable;
             marks.IsEnabled = reader.AccountsAvailable;
+            absences.IsEnabled = reader.AccountsAvailable;
+            var current = navigation.CurrentPage;
             marks.FontAttributes = reader.CurrentMarks is not null ? FontAttributes.Bold : FontAttributes.None;
+            absences.FontAttributes = current is AbsencesPage ? FontAttributes.Bold : FontAttributes.None;
             for (var index = 0; index < folderButtons.Length; index++)
             {
                 var button = folderButtons[index];
@@ -261,7 +274,7 @@ public sealed class App : Application
                 folderBadges[index].Children.Clear();
                 folderBadges[index].Add(ReaderTheme.Badge(count));
                 button.IsEnabled = !reader.Busy;
-                var selectedFolder = reader.CurrentMarks is null && index == reader.FolderIndex;
+                var selectedFolder = current is not AbsencesPage && reader.CurrentMarks is null && index == reader.FolderIndex;
                 button.FontAttributes = selectedFolder ? FontAttributes.Bold : FontAttributes.None;
                 button.SetAppThemeColor(Button.BackgroundColorProperty,
                     selectedFolder ? ReaderTheme.Selection : Colors.Transparent,

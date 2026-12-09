@@ -629,4 +629,24 @@
   <data name="MarksPercentMissingPoints" xml:space="preserve"><value>Відсоткова історія недоступна: кожне оцінювання потребує коректних отриманих і максимальних балів (максимум більший за нуль, отримані бали від нуля до максимуму). Самі відсотки не визначають внесок оцінювання.</value></data>
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Не перевірено: школа не надала відсоткового середнього для порівняння з цим обчисленням.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Реконструйовано як накопичені отримані бали / накопичені максимальні бали × 100 за датою оцінювання. Шкала 0–100 %; вищі відсотки піднімаються. Ваги оцінювань і звичайні оцінки не використовуються. Зміни, видалення та пізні записи можуть змінити попередні точки. Це не запис середніх, які школа показувала раніше.</value></data>
+  <data name="AbsencesTitle" xml:space="preserve"><value>Відсутність</value></data>
+  <data name="AbsencesOverview" xml:space="preserve"><value>Огляд</value></data>
+  <data name="AbsencesByDay" xml:space="preserve"><value>За днями</value></data>
+  <data name="AbsencesBySubject" xml:space="preserve"><value>За предметами</value></data>
+  <data name="AbsencesNoAccounts" xml:space="preserve"><value>Додайте дитину, щоб переглянути дані про відсутність.</value></data>
+  <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Дані про відсутність ще не завантажено.</value></data>
+  <data name="AbsencesUnsupported" xml:space="preserve"><value>Дані про відсутність недоступні для цього облікового запису.</value></data>
+  <data name="AbsencesDenied" xml:space="preserve"><value>Школа відмовила в доступі до даних про відсутність.</value></data>
+  <data name="AbsencesInvalid" xml:space="preserve"><value>Школа повернула некоректні дані про відсутність.</value></data>
+  <data name="AbsencesFailed" xml:space="preserve"><value>Не вдалося оновити дані про відсутність.</value></data>
+  <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>Не вдалося прочитати локальний архів даних про відсутність.</value></data>
+  <data name="AbsencesSavedCopy" xml:space="preserve"><value>Офлайн-копія · Востаннє завантажено {0:g}</value></data>
+  <data name="AbsencesStaleCopy" xml:space="preserve"><value>Старіша офлайн-копія · Востаннє завантажено {0:g}</value></data>
+  <data name="AbsencesNoDays" xml:space="preserve"><value>Школа не повернула щоденних записів.</value></data>
+  <data name="AbsencesNoSubjects" xml:space="preserve"><value>Школа не повернула записів за предметами.</value></data>
+  <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Цей обліковий запис не має дозволу на перегляд даних за предметами.</value></data>
+  <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Дані за предметами недоступні; не вдалося підтвердити, що список порожній.</value></data>
+  <data name="AbsencesReportedRows" xml:space="preserve"><value>Надано записів: {0:N0}</value></data>
+  <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
+  <data name="AbsencesSourceNotice" xml:space="preserve"><value>Назви лічильників надано шкільним API. Звітний період і значення лічильників не підтверджено.</value></data>
 </root>

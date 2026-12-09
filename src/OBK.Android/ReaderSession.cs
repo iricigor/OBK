@@ -201,7 +201,7 @@ internal sealed class ReaderSession
         bool? remember, SchoolYear year, Archive? cached, IProgress<string>? progress)
     {
         using var client = new KomensClient(login.Url);
-        var token = await client.SignInAsync(login.Username, password);
+        var token = await client.SignInForRefreshAsync(store, login.Username, password);
         if (remember is { } save) store.SaveLogin(login.Url, login.Username, password, save, login.ChildName, login.SchoolName);
         Dictionary<string, List<Message>>? folders = null;
         await client.RefreshAccountAsync(token, store, login.Username, async () =>

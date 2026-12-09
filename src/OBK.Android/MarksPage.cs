@@ -202,7 +202,7 @@ internal sealed class MarksPage : ContentPage
     {
         var anchor = scrollAnchor;
         var estimation = ReaderPreferences.GradeEstimation;
-        catalog = await Task.Run(() => MarksCatalog.Read(session.Store, reader.MarksScope, estimation));
+        catalog = await Task.Run(() => MarksCatalog.Read(session.Store, reader.ScopeAccounts, estimation));
         UpdateChild();
         var loaded = catalog.Accounts.Select(account => account.Archive).OfType<MarksArchive>().ToList();
         status.Text = catalog.Accounts.Count == 0 ? AppStrings.ReaderStatusNoAccounts :
@@ -354,7 +354,7 @@ internal sealed class MarksPage : ContentPage
     {
         if (groupAvatar is not null) childArea.Remove(groupAvatar);
         groupAvatar = null;
-        var scope = reader.MarksScope;
+        var scope = reader.ScopeAccounts;
         if (scope.Count > 1)
         {
             child.Text = "";
@@ -596,7 +596,7 @@ internal sealed class MarksPage : ContentPage
     {
         session.ClearInitialDownloadStatus();
         var saved = await Task.Run(session.Store.RememberedLogins);
-        var targets = ReaderPreferences.AlwaysRefreshAllChildren ? reader.KnownAccounts : reader.MarksScope;
+        var targets = ReaderPreferences.AlwaysRefreshAllChildren ? reader.KnownAccounts : reader.ScopeAccounts;
         var failures = new List<string>();
         var completed = 0;
         foreach (var owner in targets)

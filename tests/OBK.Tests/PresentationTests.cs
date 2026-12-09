@@ -229,7 +229,7 @@ public sealed class PresentationTests
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "excuses");
                     await WaitForFolderAsync();
                     Assert.Equal("sent-excuse", Assert.Single(vm.Messages).Message.Id);
-                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"], vm.Navigation.Select(f => f.Key));
+                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences"], vm.Navigation.Select(f => f.Key));
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "noticeboard");
                     await WaitForFolderAsync();
                     Assert.Null(vm.SelectedMessage);
@@ -781,7 +781,7 @@ public sealed class PresentationTests
                             main.ViewModel.NavigationExpanded = expanded;
                             main.UpdateLayout();
                             var navigationRows = Within<ListBoxItem>(folderList).ToArray();
-                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks"],
+                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences"],
                                 navigationRows.Select(row => ((FolderRow)row.DataContext).Key));
                             var dividers = Within<Border>(folderList)
                                 .Where(border => border.Name == "NavigationDivider" && border.IsVisible).ToArray();
