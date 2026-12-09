@@ -630,9 +630,7 @@
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Not checked: the school did not provide a percentage average to compare with this calculation.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Reconstructed as cumulative earned points / cumulative maximum points × 100 by assessment date. The scale is 0–100%; higher percentages move upward. Assessment weights and ordinary grades are not used. Edits, removals and late entries can change past points. This is not a record of past school-displayed averages.</value></data>
   <data name="AbsencesTitle" xml:space="preserve"><value>Absences</value></data>
-  <data name="AbsencesOverview" xml:space="preserve"><value>Overview</value></data>
-  <data name="AbsencesByDay" xml:space="preserve"><value>By day</value></data>
-  <data name="AbsencesBySubject" xml:space="preserve"><value>By subject</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Group by subject</value></data>
   <data name="AbsencesNoAccounts" xml:space="preserve"><value>Add a child to view absences.</value></data>
   <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Absences have not been downloaded yet.</value></data>
   <data name="AbsencesUnsupported" xml:space="preserve"><value>Absences are not available for this account.</value></data>
@@ -640,13 +638,10 @@
   <data name="AbsencesInvalid" xml:space="preserve"><value>The school returned invalid absence data.</value></data>
   <data name="AbsencesFailed" xml:space="preserve"><value>Absences could not be refreshed.</value></data>
   <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>The local absence archive could not be read.</value></data>
-  <data name="AbsencesSavedCopy" xml:space="preserve"><value>Offline copy · Last downloaded {0:g}</value></data>
-  <data name="AbsencesStaleCopy" xml:space="preserve"><value>Older offline copy · Last downloaded {0:g}</value></data>
-  <data name="AbsencesNoDays" xml:space="preserve"><value>The school returned no daily records.</value></data>
-  <data name="AbsencesNoSubjects" xml:space="preserve"><value>The school returned no subject records.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Days with records: {0:N0} · Subjects: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Days with records: {0:N0}</value></data>
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>This account does not have permission to view subject data.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>No subject data is available; an empty list could not be confirmed.</value></data>
-  <data name="AbsencesReportedRows" xml:space="preserve"><value>Records reported: {0:N0}</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
   <data name="AbsencesSourceNotice" xml:space="preserve"><value>Counter names are shown as supplied by the school API. Reporting period and counter meanings are not confirmed.</value></data>
 </root>

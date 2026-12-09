@@ -50,6 +50,10 @@ public sealed class AbsencesTests : IDisposable
         Assert.NotEqual(sameNames[0].Name, sameNames[1].Name);
         Assert.Single(sameNames[0].Archive!.Snapshot!.Days);
         Assert.Empty(sameNames[1].Archive!.Snapshot!.Days);
+        Assert.Equal(OBK.Core.Localization.Localized.Format(
+            OBK.Core.Localization.SharedStrings.AbsencesSummary, 1, 1), sameNames[0].Summary);
+        Assert.DoesNotContain("Fictional mathematics", Assert.Single(sameNames[0].Rows(bySubject: false)).Title);
+        Assert.Equal("Fictional mathematics", Assert.Single(sameNames[0].Rows(bySubject: true)).Title);
 
         using var connection = new SqliteConnection($"Data Source={database};Pooling=False");
         connection.Open();
@@ -86,6 +90,15 @@ public sealed class AbsencesTests : IDisposable
         Assert.Equal(permission == false ? 1 : 0, data.Days.Count);
         Assert.Empty(data.Subjects);
         Assert.Equal(expected, data.SubjectStatus);
+        if (permission == false)
+        {
+            var child = Assert.Single(ChildAbsences.Load(store, [new(School, "child")]));
+            Assert.Equal(OBK.Core.Localization.Localized.Format(
+                OBK.Core.Localization.SharedStrings.AbsencesSummaryDays, 1), child.Summary);
+            Assert.Single(child.Rows(bySubject: false));
+            Assert.Equal(OBK.Core.Localization.SharedStrings.AbsencesSubjectPermission,
+                Assert.Single(child.Rows(bySubject: true)).Details);
+        }
     }
 
     [Theory]

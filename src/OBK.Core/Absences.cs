@@ -5,7 +5,6 @@ namespace OBK.Core;
 
 public enum AbsenceRefreshStatus { Downloaded, Unsupported, Denied, Invalid, Failed }
 public enum AbsenceSubjectStatus { Available, NotPermitted, Unavailable }
-public enum AbsenceView { Overview, ByDay, BySubject }
 
 public sealed record DailyAbsence(DateOnly Date, IReadOnlyDictionary<string, int> Counters);
 public sealed record SubjectAbsence(string Name, IReadOnlyDictionary<string, int> Counters);
@@ -81,32 +80,28 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
         AbsenceRefreshStatus.Failed => SharedStrings.AbsencesFailed,
         _ => SharedStrings.AbsencesNotDownloaded
     };
-    public string Cache => Archive?.Snapshot is { } snapshot
-        ? Localized.Format(Archive.Status == AbsenceRefreshStatus.Downloaded
-            ? SharedStrings.AbsencesSavedCopy : SharedStrings.AbsencesStaleCopy, snapshot.DownloadedAt.ToLocalTime())
-        : "";
+    public string Summary
+    {
+        get
+        {
+            if (Archive?.Snapshot is not { } snapshot) return "";
+            var days = snapshot.Days.Select(day => day.Date).Distinct().Count();
+            return snapshot.SubjectStatus == AbsenceSubjectStatus.Available
+                ? Localized.Format(SharedStrings.AbsencesSummary, days, snapshot.Subjects.Count)
+                : Localized.Format(SharedStrings.AbsencesSummaryDays, days);
+        }
+    }
 
-    public IReadOnlyList<AbsenceRow> Rows(AbsenceView view)
+    public IReadOnlyList<AbsenceRow> Rows(bool bySubject)
     {
         if (Archive?.Snapshot is not { } snapshot) return [];
-        var days = snapshot.Days.Count == 0 ? SharedStrings.AbsencesNoDays
-            : Localized.Format(SharedStrings.AbsencesReportedRows, snapshot.Days.Count);
-        var subjects = snapshot.SubjectStatus switch
+        if (!bySubject) return snapshot.Days.Select(day =>
+            new AbsenceRow(day.Date.ToString("D", LanguageSettings.Culture), Format(day.Counters))).ToArray();
+        return snapshot.SubjectStatus switch
         {
-            AbsenceSubjectStatus.NotPermitted => SharedStrings.AbsencesSubjectPermission,
-            AbsenceSubjectStatus.Unavailable => SharedStrings.AbsencesSubjectUnavailable,
-            _ => snapshot.Subjects.Count == 0 ? SharedStrings.AbsencesNoSubjects
-                : Localized.Format(SharedStrings.AbsencesReportedRows, snapshot.Subjects.Count)
-        };
-        return view switch
-        {
-            AbsenceView.ByDay when snapshot.Days.Count > 0 => snapshot.Days.Select(day =>
-                new AbsenceRow(day.Date.ToString("D", LanguageSettings.Culture), Format(day.Counters))).ToArray(),
-            AbsenceView.BySubject when snapshot.Subjects.Count > 0 => snapshot.Subjects.Select(subject =>
-                new AbsenceRow(subject.Name, Format(subject.Counters))).ToArray(),
-            AbsenceView.ByDay => [new(SharedStrings.AbsencesByDay, days)],
-            AbsenceView.BySubject => [new(SharedStrings.AbsencesBySubject, subjects)],
-            _ => [new(SharedStrings.AbsencesByDay, days), new(SharedStrings.AbsencesBySubject, subjects)]
+            AbsenceSubjectStatus.NotPermitted => [new("", SharedStrings.AbsencesSubjectPermission)],
+            AbsenceSubjectStatus.Unavailable => [new("", SharedStrings.AbsencesSubjectUnavailable)],
+            _ => snapshot.Subjects.Select(subject => new AbsenceRow(subject.Name, Format(subject.Counters))).ToArray()
         };
     }
 

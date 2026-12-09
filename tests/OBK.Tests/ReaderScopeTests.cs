@@ -97,7 +97,7 @@ public sealed class ReaderScopeTests
     }
 
     [Fact]
-    public Task AbsenceTabsFollowChildScopeWithoutChangingExcuses() => RunAsync(async (store, directory) =>
+    public Task AbsenceSectionsFollowChildScopeWithoutChangingExcuses() => RunAsync(async (store, directory) =>
     {
         store.SaveAccount(School, "anna", "Anna", "Example");
         store.SaveAccount(School, "tomas", "Tomás", "Example");
@@ -110,12 +110,11 @@ public sealed class ReaderScopeTests
         await SettleAsync(vm);
         Assert.True(vm.ShowAbsences);
         Assert.False(vm.ShowMessages);
-        var subjects = vm.AbsenceTabs.Single(tab => tab.View == AbsenceView.BySubject);
-        Assert.Equal(2, subjects.Children.Count());
+        Assert.Equal(2, vm.AbsenceSections.Count());
 
         await vm.SelectAccountAsync(Child(vm, "tomas"));
         await SettleAsync(vm);
-        Assert.Equal("Tomás", Assert.Single(subjects.Children).Child.Name);
+        Assert.Equal("Tomás", Assert.Single(vm.AbsenceSections).Child.Name);
         vm.SelectedFolder = Folder(vm, "excuses");
         await SettleAsync(vm);
         Assert.False(vm.ShowAbsences);

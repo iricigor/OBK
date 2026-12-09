@@ -14,14 +14,14 @@ internal sealed class AbsencesPage : ContentPage
     private readonly ActivityIndicator activity = new() { IsVisible = false };
     private IReadOnlyList<ChildAbsences> children = [];
     private (string Url, string Username)[] scopeKeys = [];
-    private AbsenceView view;
+    private bool bySubject;
     private int loadVersion;
 
-    internal AbsencesPage(ReaderSession session, ReaderPage reader, AbsenceView view = AbsenceView.Overview)
+    internal AbsencesPage(ReaderSession session, ReaderPage reader, bool bySubject = false)
     {
         this.session = session;
         this.reader = reader;
-        this.view = view;
+        this.bySubject = bySubject;
         Title = SharedStrings.AbsencesTitle;
         NavigationPage.SetHasNavigationBar(this, false);
         var back = ReaderTheme.Icon("back", AppStrings.ReaderBackToMessages);
@@ -53,16 +53,20 @@ internal sealed class AbsencesPage : ContentPage
         header.Add(refresh, 3);
         var title = new Label { Text = Title, FontSize = 22, FontAttributes = FontAttributes.Bold };
         SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level1);
-        var tabs = ReaderTheme.Segmented([SharedStrings.AbsencesOverview, SharedStrings.AbsencesByDay,
-            SharedStrings.AbsencesBySubject], (int)view, index =>
-            {
-                this.view = (AbsenceView)index;
-                RenderRows();
-            });
+        var group = new CheckBox { IsChecked = bySubject, MinimumWidthRequest = 48, MinimumHeightRequest = 48 };
+        group.SetAppThemeColor(CheckBox.ColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+        SemanticProperties.SetDescription(group, SharedStrings.AbsencesGroupBySubject);
+        group.CheckedChanged += (_, args) => { this.bySubject = args.Value; RenderRows(); };
+        var groupLabel = new Label { Text = SharedStrings.AbsencesGroupBySubject, VerticalOptions = LayoutOptions.Center };
+        AutomationProperties.SetIsInAccessibleTree(groupLabel, false);
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => group.IsChecked = !group.IsChecked;
+        groupLabel.GestureRecognizers.Add(tap);
+        var grouping = new HorizontalStackLayout { Children = { group, groupLabel } };
         var toolbar = new VerticalStackLayout
         {
             Padding = new Thickness(12, 4), Spacing = 6,
-            Children = { header, title, tabs, ReaderTheme.Metadata(new Label { Text = SharedStrings.AbsencesSourceNotice }) }
+            Children = { header, title, grouping, ReaderTheme.Metadata(new Label { Text = SharedStrings.AbsencesSourceNotice }) }
         };
         records.ItemTemplate = new DataTemplate(CreateRow);
         var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
@@ -72,7 +76,7 @@ internal sealed class AbsencesPage : ContentPage
         ReaderTheme.Apply(this);
     }
 
-    internal AbsencesPage Rebuild(ReaderPage next) => new(session, next, view);
+    internal AbsencesPage Rebuild(ReaderPage next) => new(session, next, bySubject);
 
     protected override async void OnAppearing()
     {
@@ -102,9 +106,9 @@ internal sealed class AbsencesPage : ContentPage
     }
 
     private void RenderRows() => records.ItemsSource = children.SelectMany(child =>
-        new[] { new DisplayRow(child.Name, string.Join("\n", new[] { child.Status, child.Cache }
+        new[] { new DisplayRow(child.Name, string.Join("\n", new[] { child.Summary, child.Status }
             .Where(text => text.Length > 0)), true) }
-        .Concat(child.Rows(view).Select(row => new DisplayRow(row.Title, row.Details, false)))).ToArray();
+        .Concat(child.Rows(bySubject).Select(row => new DisplayRow(row.Title, row.Details, false)))).ToArray();
 
     private static View CreateRow()
     {
@@ -118,6 +122,7 @@ internal sealed class AbsencesPage : ContentPage
             var heading = row.BindingContext is DisplayRow { Header: true };
             title.FontSize = heading ? 18 : 15;
             row.Padding = heading ? new(16, 16, 16, 4) : new(24, 4, 16, 8);
+            title.IsVisible = row.BindingContext is DisplayRow { Title.Length: > 0 };
             detail.IsVisible = row.BindingContext is DisplayRow { Details.Length: > 0 };
             SemanticProperties.SetHeadingLevel(title, heading ? SemanticHeadingLevel.Level2 : SemanticHeadingLevel.None);
         };

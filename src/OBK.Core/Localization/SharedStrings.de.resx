@@ -630,9 +630,7 @@
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Nicht geprüft: Die Schule hat keinen Prozentdurchschnitt zum Vergleich mit dieser Berechnung angegeben.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstruiert als kumulierte erreichte Punkte / kumulierte maximale Punkte × 100 nach Bewertungsdatum. Die Skala reicht von 0–100 %; höhere Prozentsätze steigen. Bewertungsgewichte und gewöhnliche Noten werden nicht verwendet. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern. Dies ist keine Aufzeichnung früher von der Schule angezeigter Durchschnitte.</value></data>
   <data name="AbsencesTitle" xml:space="preserve"><value>Fehlzeiten</value></data>
-  <data name="AbsencesOverview" xml:space="preserve"><value>Übersicht</value></data>
-  <data name="AbsencesByDay" xml:space="preserve"><value>Nach Tag</value></data>
-  <data name="AbsencesBySubject" xml:space="preserve"><value>Nach Fach</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Nach Fach gruppieren</value></data>
   <data name="AbsencesNoAccounts" xml:space="preserve"><value>Fügen Sie ein Kind hinzu, um Fehlzeiten anzuzeigen.</value></data>
   <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Fehlzeiten wurden noch nicht heruntergeladen.</value></data>
   <data name="AbsencesUnsupported" xml:space="preserve"><value>Für dieses Konto sind keine Fehlzeitendaten verfügbar.</value></data>
@@ -640,13 +638,10 @@
   <data name="AbsencesInvalid" xml:space="preserve"><value>Die Schule hat ungültige Fehlzeitendaten zurückgegeben.</value></data>
   <data name="AbsencesFailed" xml:space="preserve"><value>Fehlzeiten konnten nicht aktualisiert werden.</value></data>
   <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>Das lokale Fehlzeitenarchiv konnte nicht gelesen werden.</value></data>
-  <data name="AbsencesSavedCopy" xml:space="preserve"><value>Offline-Kopie · Zuletzt heruntergeladen: {0:g}</value></data>
-  <data name="AbsencesStaleCopy" xml:space="preserve"><value>Ältere Offline-Kopie · Zuletzt heruntergeladen: {0:g}</value></data>
-  <data name="AbsencesNoDays" xml:space="preserve"><value>Die Schule hat keine Tageseinträge geliefert.</value></data>
-  <data name="AbsencesNoSubjects" xml:space="preserve"><value>Die Schule hat keine Facheinträge geliefert.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Tage mit Einträgen: {0:N0} · Fächer: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Tage mit Einträgen: {0:N0}</value></data>
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Dieses Konto darf keine Fachdaten anzeigen.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Fachdaten sind nicht verfügbar; eine leere Liste konnte nicht bestätigt werden.</value></data>
-  <data name="AbsencesReportedRows" xml:space="preserve"><value>Gemeldete Einträge: {0:N0}</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
   <data name="AbsencesSourceNotice" xml:space="preserve"><value>Die Namen der Zähler stammen aus der Schul-API. Berichtszeitraum und Bedeutung der Zähler sind nicht bestätigt.</value></data>
 </root>

@@ -630,9 +630,7 @@
   <data name="MarksPercentHistoryUnchecked" xml:space="preserve"><value>Neověřeno: škola neposkytla procentní průměr pro porovnání s tímto výpočtem.</value></data>
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstrukce jako součet získaných bodů / součet maximálních bodů × 100 podle data hodnocení. Stupnice je 0–100 %; vyšší procenta stoupají. Váhy hodnocení ani běžné známky se nepoužívají. Úpravy, odstranění a pozdě zadaná hodnocení mohou změnit dřívější body. Nejde o záznam dřívějších průměrů zobrazovaných školou.</value></data>
   <data name="AbsencesTitle" xml:space="preserve"><value>Absence</value></data>
-  <data name="AbsencesOverview" xml:space="preserve"><value>Přehled</value></data>
-  <data name="AbsencesByDay" xml:space="preserve"><value>Podle dnů</value></data>
-  <data name="AbsencesBySubject" xml:space="preserve"><value>Podle předmětů</value></data>
+  <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Seskupit podle předmětu</value></data>
   <data name="AbsencesNoAccounts" xml:space="preserve"><value>Pro zobrazení absence přidejte dítě.</value></data>
   <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Absence zatím nebyla stažena.</value></data>
   <data name="AbsencesUnsupported" xml:space="preserve"><value>Absence není pro tento účet dostupná.</value></data>
@@ -640,13 +638,10 @@
   <data name="AbsencesInvalid" xml:space="preserve"><value>Škola vrátila neplatná data o absenci.</value></data>
   <data name="AbsencesFailed" xml:space="preserve"><value>Absenci se nepodařilo aktualizovat.</value></data>
   <data name="AbsencesCacheUnreadable" xml:space="preserve"><value>Místní archiv absence nelze přečíst.</value></data>
-  <data name="AbsencesSavedCopy" xml:space="preserve"><value>Offline kopie · Naposledy staženo {0:g}</value></data>
-  <data name="AbsencesStaleCopy" xml:space="preserve"><value>Starší offline kopie · Naposledy staženo {0:g}</value></data>
-  <data name="AbsencesNoDays" xml:space="preserve"><value>Škola nevrátila žádné denní záznamy.</value></data>
-  <data name="AbsencesNoSubjects" xml:space="preserve"><value>Škola nevrátila žádné záznamy podle předmětů.</value></data>
+  <data name="AbsencesSummary" xml:space="preserve"><value>Dny se záznamy: {0:N0} · Předměty: {1:N0}</value></data>
+  <data name="AbsencesSummaryDays" xml:space="preserve"><value>Dny se záznamy: {0:N0}</value></data>
   <data name="AbsencesSubjectPermission" xml:space="preserve"><value>Tento účet nemá oprávnění zobrazit údaje podle předmětů.</value></data>
   <data name="AbsencesSubjectUnavailable" xml:space="preserve"><value>Údaje podle předmětů nejsou dostupné; nelze potvrdit, že je seznam prázdný.</value></data>
-  <data name="AbsencesReportedRows" xml:space="preserve"><value>Počet poskytnutých záznamů: {0:N0}</value></data>
   <data name="AbsencesCounter" xml:space="preserve"><value>{0}: {1:N0}</value></data>
   <data name="AbsencesSourceNotice" xml:space="preserve"><value>Názvy počítadel pocházejí ze školního API. Sledované období ani význam počítadel nejsou ověřeny.</value></data>
 </root>

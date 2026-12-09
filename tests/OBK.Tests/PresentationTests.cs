@@ -818,11 +818,11 @@ public sealed class PresentationTests
                         await main.ViewModel.FolderReady;
                         main.UpdateLayout();
                         Assert.True(absences.IsVisible);
-                        var absenceTabs = Assert.Single(Within<TabControl>(absences));
-                        Assert.Equal(AbsenceView.Overview, absenceTabs.SelectedValue);
-                        absenceTabs.SelectedIndex = 2;
-                        Assert.Equal(AbsenceView.BySubject, main.ViewModel.SelectedAbsenceView);
-                        Assert.Equal(2, Assert.IsType<AbsenceTab>(absenceTabs.SelectedItem).Children.Count());
+                        var bySubject = Assert.IsType<CheckBox>(absences.FindName("BySubject"));
+                        Assert.False(bySubject.IsChecked);
+                        bySubject.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+                        Assert.True(main.ViewModel.AbsencesBySubject);
+                        Assert.Equal(2, main.ViewModel.AbsenceSections.Count());
                         main.ViewModel.SelectedFolder = previousFolder;
                         await main.ViewModel.FolderReady;
                         Assert.False(absences.IsVisible);

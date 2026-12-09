@@ -37,9 +37,10 @@ confirm a school message.
 ## Absences
 
 Open **Absences** in the Windows sidebar or Android drawer, separately from
-the **Excuses** message folder. **Overview** shows what the school reported,
-**By day** lists dated records, and **By subject** lists the counters the
-school made available for each subject. OBK uses the school's API field
+the **Excuses** message folder. Each child has a header summarizing days
+with records and the number of reported subjects, where available. The list
+shows dated records by default; check **Group by subject** to see the counters
+the school made available for each subject. OBK uses the school's API field
 names where their meaning is unverified. It does not calculate percentages,
 combine counters, assume a reporting period, or let you edit records.
 
@@ -47,5 +48,5 @@ The regular account **Refresh** updates absences alongside messages and
 marks, including during initial download and already-enabled automatic
 refreshes. **All children** keeps each child's data and status separate.
 Missing permission for subject data does not hide daily records. A failed
-refresh shows the last downloaded offline copy and its timestamp when one
-exists; it does not turn missing data into zero absences.
+refresh shows an error and keeps the previous records when available; it
+does not turn missing data into zero absences.

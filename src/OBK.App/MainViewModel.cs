@@ -156,14 +156,16 @@ public sealed class MainViewModel : ObservableObject
     public ThemeManager Theme { get; }
     internal LocalStore Store => store;
     public MarksViewModel Marks { get; }
-    private AbsenceView selectedAbsenceView;
-    public AbsenceView SelectedAbsenceView { get => selectedAbsenceView; set => Set(ref selectedAbsenceView, value); }
-    public IReadOnlyList<AbsenceTab> AbsenceTabs { get; } =
-    [
-        new(AbsenceView.Overview, SharedStrings.AbsencesOverview),
-        new(AbsenceView.ByDay, SharedStrings.AbsencesByDay),
-        new(AbsenceView.BySubject, SharedStrings.AbsencesBySubject)
-    ];
+    private IReadOnlyList<ChildAbsences> childAbsences = [];
+    private bool absencesBySubject;
+    public bool AbsencesBySubject
+    {
+        get => absencesBySubject;
+        set { if (Set(ref absencesBySubject, value)) Notify(nameof(AbsenceSections)); }
+    }
+    public IEnumerable<AbsenceSection> AbsenceSections =>
+        childAbsences.Select(child => new AbsenceSection(child, child.Rows(AbsencesBySubject)));
+    public string AbsencesEmptyText => childAbsences.Count == 0 ? SharedStrings.AbsencesNoAccounts : "";
     public ICommand ShowMarksOverviewCommand { get; }
     public Func<Login, Task<string?>>? RequestMarksPassword { get; set; }
     public IReadOnlyList<DisplayOption<int>> RefreshIntervalOptions { get; } =
@@ -679,8 +681,9 @@ public sealed class MainViewModel : ObservableObject
         var accounts = ScopeArchives().Select(child => child.Login).ToArray();
         var absences = Task.Run(() => ChildAbsences.Load(store, accounts));
         await Task.WhenAll(Marks.LoadAsync(accounts), absences);
-        var children = await absences;
-        foreach (var tab in AbsenceTabs) tab.SetAccounts(children);
+        childAbsences = await absences;
+        Notify(nameof(AbsenceSections));
+        Notify(nameof(AbsencesEmptyText));
     }
 
     /// <summary>Signs in once to verify the password, then remembers it; nothing is saved when sign-in fails.</summary>
@@ -740,12 +743,12 @@ public sealed class MainViewModel : ObservableObject
         bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded,
         bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null,
         bool MarksBars = false, bool MarksGraph = false, Login? MarksOverviewAccount = null,
-        AbsenceView AbsenceSelection = AbsenceView.Overview);
+        bool AbsencesBySubject = false);
 
     public ReaderState CaptureState() => new(Account, year, SelectedFolder?.Key ?? "received", SearchText,
         Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded, Marks.IsRecent, Marks.Search,
         Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph, Marks.OverviewAccount,
-        SelectedAbsenceView);
+        AbsencesBySubject);
 
     public async Task RestoreStateAsync(ReaderState state)
     {
@@ -765,7 +768,7 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(ShowMessages));
         Notify(nameof(ShowMarks));
         Notify(nameof(ShowAbsences));
-        SelectedAbsenceView = state.AbsenceSelection;
+        AbsencesBySubject = state.AbsencesBySubject;
         Marks.IsRecent = state.MarksRecent;
         Marks.Search = state.MarksSearch;
         Marks.ShowOverview(state.MarksOverviewAccount);
