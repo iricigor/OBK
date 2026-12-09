@@ -111,10 +111,13 @@ public sealed class ReaderScopeTests
         Assert.True(vm.ShowAbsences);
         Assert.False(vm.ShowMessages);
         Assert.Equal(2, vm.AbsenceSections.Count());
+        Assert.Equal(AppStrings.ScopeAllChildren, vm.AbsencesTitle);
+        Assert.All(vm.AbsenceSections, section => Assert.True(section.ShowName));
 
         await vm.SelectAccountAsync(Child(vm, "tomas"));
         await SettleAsync(vm);
-        Assert.Equal("Tomás", Assert.Single(vm.AbsenceSections).Child.Name);
+        Assert.Equal("Tomás", vm.AbsencesTitle);
+        Assert.False(Assert.Single(vm.AbsenceSections).ShowName);
         vm.SelectedFolder = Folder(vm, "excuses");
         await SettleAsync(vm);
         Assert.False(vm.ShowAbsences);

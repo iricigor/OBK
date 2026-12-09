@@ -742,6 +742,10 @@ public sealed class PresentationTests
                                 });
                             store.SaveArchive("https://school.example", "other", SchoolYear.Current(), "Other account", archive.Folders);
                         });
+                        var absenceFixture = new OBK.Verification.InitialDownloadFixture();
+                        absenceFixture.ContinueAll();
+                        using (var client = new KomensClient("https://school.example", absenceFixture))
+                            await client.RefreshAccountAsync("fixture-token", store, "other", () => Task.CompletedTask);
                         // Changing the scope resets the remembered selection, so the newest message is selected again.
                         await main.ViewModel.SelectAccountAsync(main.ViewModel.Accounts.Single(account => account.Login.Username == "test"));
                         Assert.False(main.ViewModel.ShowingAllChildren);
@@ -816,12 +820,24 @@ public sealed class PresentationTests
                         var absences = Within<AbsencesView>(main).Single();
                         main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "absences");
                         await main.ViewModel.FolderReady;
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         main.UpdateLayout();
                         Assert.True(absences.IsVisible);
                         var bySubject = Assert.IsType<CheckBox>(absences.FindName("BySubject"));
                         Assert.False(bySubject.IsChecked);
+                        DataGrid Table() => Assert.Single(Within<DataGrid>(absences), grid => grid.IsVisible);
+                        Assert.Equal(["Date", "Unsolved", "Ok", "Missed", "Late", "Soon", "School", "DistanceTeaching"],
+                            Table().Columns.Select(column => Assert.IsType<TextBlock>(column.Header).Text));
                         bySubject.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
                         Assert.True(main.ViewModel.AbsencesBySubject);
+                        var subjectTable = Table();
+                        Assert.Equal(["Subject", "LessonsCount", "Base", "Late", "Soon", "School", "DistanceTeaching"],
+                            subjectTable.Columns.Select(column => Assert.IsType<TextBlock>(column.Header).Text));
+                        var subjectRow = Assert.IsType<AbsenceRow>(Assert.Single(subjectTable.Items.Cast<object>()));
+                        var baseCell = Assert.IsType<TextBlock>(subjectTable.Columns[2].GetCellContent(subjectRow));
+                        Assert.Equal("2", baseCell.Text);
                         Assert.Equal(2, main.ViewModel.AbsenceSections.Count());
                         main.ViewModel.SelectedFolder = previousFolder;
                         await main.ViewModel.FolderReady;

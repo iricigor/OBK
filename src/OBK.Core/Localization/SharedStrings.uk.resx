@@ -631,6 +631,8 @@
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Реконструйовано як накопичені отримані бали / накопичені максимальні бали × 100 за датою оцінювання. Шкала 0–100 %; вищі відсотки піднімаються. Ваги оцінювань і звичайні оцінки не використовуються. Зміни, видалення та пізні записи можуть змінити попередні точки. Це не запис середніх, які школа показувала раніше.</value></data>
   <data name="AbsencesTitle" xml:space="preserve"><value>Відсутність</value></data>
   <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Групувати за предметами</value></data>
+  <data name="AbsencesDate" xml:space="preserve"><value>Дата</value></data>
+  <data name="AbsencesInfo" xml:space="preserve"><value>Про лічильники відсутності</value></data>
   <data name="AbsencesNoAccounts" xml:space="preserve"><value>Додайте дитину, щоб переглянути дані про відсутність.</value></data>
   <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Дані про відсутність ще не завантажено.</value></data>
   <data name="AbsencesUnsupported" xml:space="preserve"><value>Дані про відсутність недоступні для цього облікового запису.</value></data>

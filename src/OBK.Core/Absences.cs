@@ -12,6 +12,11 @@ public sealed record AbsenceSnapshot(DateTimeOffset DownloadedAt, IReadOnlyList<
     IReadOnlyList<SubjectAbsence> Subjects, AbsenceSubjectStatus SubjectStatus);
 public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot? Snapshot)
 {
+    internal static readonly IReadOnlyList<string> DailyColumns =
+        Array.AsReadOnly(new[] { "Unsolved", "Ok", "Missed", "Late", "Soon", "School", "DistanceTeaching" });
+    internal static readonly IReadOnlyList<string> SubjectColumns =
+        Array.AsReadOnly(new[] { "LessonsCount", "Base", "Late", "Soon", "School", "DistanceTeaching" });
+
     internal static AbsenceSnapshot Parse(JsonElement root, bool? canShowSubjects, DateTimeOffset downloadedAt)
     {
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Absences", out var days) ||
@@ -29,7 +34,7 @@ public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot
                 date.ValueKind != JsonValueKind.String || !date.TryGetDateTimeOffset(out var parsed))
                 throw Invalid();
             daily.Add(new(DateOnly.FromDateTime(parsed.Date),
-                Counters(row, "Unsolved", "Ok", "Missed", "Late", "Soon", "School", "DistanceTeaching")));
+                Counters(row, DailyColumns)));
         }
 
         var subjects = new List<SubjectAbsence>();
@@ -43,7 +48,7 @@ public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot
                     name.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(name.GetString()))
                     throw Invalid();
                 subjects.Add(new(name.GetString()!,
-                    Counters(row, "LessonsCount", "Base", "Late", "Soon", "School", "DistanceTeaching")));
+                    Counters(row, SubjectColumns)));
             }
             if (canShowSubjects != false && (canShowSubjects == true || subjects.Count > 0))
                 subjectStatus = AbsenceSubjectStatus.Available;
@@ -52,7 +57,7 @@ public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot
             subjectStatus == AbsenceSubjectStatus.Available ? subjects : [], subjectStatus);
     }
 
-    private static Dictionary<string, int> Counters(JsonElement row, params string[] names)
+    private static Dictionary<string, int> Counters(JsonElement row, IReadOnlyList<string> names)
     {
         var counters = new Dictionary<string, int>();
         foreach (var name in names)
@@ -68,7 +73,13 @@ public sealed record AbsenceArchive(AbsenceRefreshStatus Status, AbsenceSnapshot
     private static JsonException Invalid() => new(SharedStrings.AbsencesInvalid);
 }
 
-public sealed record AbsenceRow(string Title, string Details);
+public sealed record AbsenceRow(string Title, IReadOnlyDictionary<string, int> Counters);
+public sealed record AbsenceTable(string RowHeading, IReadOnlyList<string> Columns, IReadOnlyList<AbsenceRow> Rows,
+    string Notice = "")
+{
+    public bool HasRows => Rows.Count > 0;
+}
+
 public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool ArchiveUnreadable = false)
 {
     public string Status => ArchiveUnreadable ? SharedStrings.AbsencesCacheUnreadable : Archive?.Status switch
@@ -92,16 +103,22 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
         }
     }
 
-    public IReadOnlyList<AbsenceRow> Rows(bool bySubject)
+    public AbsenceTable Table(bool bySubject)
     {
-        if (Archive?.Snapshot is not { } snapshot) return [];
-        if (!bySubject) return snapshot.Days.Select(day =>
-            new AbsenceRow(day.Date.ToString("D", LanguageSettings.Culture), Format(day.Counters))).ToArray();
+        var table = bySubject
+            ? new AbsenceTable(SharedStrings.MarksSubject, AbsenceArchive.SubjectColumns, [])
+            : new AbsenceTable(SharedStrings.AbsencesDate, AbsenceArchive.DailyColumns, []);
+        if (Archive?.Snapshot is not { } snapshot) return table;
+        if (!bySubject) return table with
+        {
+            Rows = snapshot.Days.Select(day =>
+                new AbsenceRow(day.Date.ToString("d", LanguageSettings.Culture), day.Counters)).ToArray()
+        };
         return snapshot.SubjectStatus switch
         {
-            AbsenceSubjectStatus.NotPermitted => [new("", SharedStrings.AbsencesSubjectPermission)],
-            AbsenceSubjectStatus.Unavailable => [new("", SharedStrings.AbsencesSubjectUnavailable)],
-            _ => snapshot.Subjects.Select(subject => new AbsenceRow(subject.Name, Format(subject.Counters))).ToArray()
+            AbsenceSubjectStatus.NotPermitted => table with { Notice = SharedStrings.AbsencesSubjectPermission },
+            AbsenceSubjectStatus.Unavailable => table with { Notice = SharedStrings.AbsencesSubjectUnavailable },
+            _ => table with { Rows = snapshot.Subjects.Select(subject => new AbsenceRow(subject.Name, subject.Counters)).ToArray() }
         };
     }
 
@@ -119,6 +136,4 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
         }).ToArray();
     }
 
-    private static string Format(IReadOnlyDictionary<string, int> counters) => string.Join("  ·  ",
-        counters.Select(pair => Localized.Format(SharedStrings.AbsencesCounter, pair.Key, pair.Value)));
 }

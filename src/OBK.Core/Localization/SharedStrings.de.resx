@@ -631,6 +631,8 @@
   <data name="MarksPercentHistoryReconstructed" xml:space="preserve"><value>Rekonstruiert als kumulierte erreichte Punkte / kumulierte maximale Punkte × 100 nach Bewertungsdatum. Die Skala reicht von 0–100 %; höhere Prozentsätze steigen. Bewertungsgewichte und gewöhnliche Noten werden nicht verwendet. Änderungen, Löschungen und verspätete Einträge können frühere Punkte verändern. Dies ist keine Aufzeichnung früher von der Schule angezeigter Durchschnitte.</value></data>
   <data name="AbsencesTitle" xml:space="preserve"><value>Fehlzeiten</value></data>
   <data name="AbsencesGroupBySubject" xml:space="preserve"><value>Nach Fach gruppieren</value></data>
+  <data name="AbsencesDate" xml:space="preserve"><value>Datum</value></data>
+  <data name="AbsencesInfo" xml:space="preserve"><value>Über Fehlzeitenzähler</value></data>
   <data name="AbsencesNoAccounts" xml:space="preserve"><value>Fügen Sie ein Kind hinzu, um Fehlzeiten anzuzeigen.</value></data>
   <data name="AbsencesNotDownloaded" xml:space="preserve"><value>Fehlzeiten wurden noch nicht heruntergeladen.</value></data>
   <data name="AbsencesUnsupported" xml:space="preserve"><value>Für dieses Konto sind keine Fehlzeitendaten verfügbar.</value></data>

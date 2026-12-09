@@ -8,7 +8,8 @@ internal sealed class AbsencesPage : ContentPage
 {
     private readonly ReaderSession session;
     private readonly ReaderPage reader;
-    private readonly CollectionView records = new() { SelectionMode = SelectionMode.None };
+    private readonly VerticalStackLayout records = new() { Padding = new Thickness(16, 0, 16, 12), Spacing = 16 };
+    private readonly Label title = new() { FontSize = 22, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center };
     private readonly Button scope = ReaderTheme.Subtle(new Button());
     private readonly ImageButton refresh = ReaderTheme.Icon("refresh", AppStrings.ReaderRefreshAll);
     private readonly ActivityIndicator activity = new() { IsVisible = false };
@@ -51,27 +52,34 @@ internal sealed class AbsencesPage : ContentPage
         header.Add(scope, 1);
         header.Add(activity, 2);
         header.Add(refresh, 3);
-        var title = new Label { Text = Title, FontSize = 22, FontAttributes = FontAttributes.Bold };
+        scope.Text = AppStrings.ReaderAccountPickerTitle;
+        title.Text = Title;
         SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level1);
+        var info = ReaderTheme.Icon("info", SharedStrings.AbsencesInfo);
+        info.Clicked += async (_, _) => await DisplayAlertAsync(SharedStrings.AbsencesInfo,
+            SharedStrings.AbsencesSourceNotice, AppStrings.AlertOkButton);
         var group = new CheckBox { IsChecked = bySubject, MinimumWidthRequest = 48, MinimumHeightRequest = 48 };
         group.SetAppThemeColor(CheckBox.ColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
         SemanticProperties.SetDescription(group, SharedStrings.AbsencesGroupBySubject);
         group.CheckedChanged += (_, args) => { this.bySubject = args.Value; RenderRows(); };
-        var groupLabel = new Label { Text = SharedStrings.AbsencesGroupBySubject, VerticalOptions = LayoutOptions.Center };
+        var groupLabel = new Label { Text = SharedStrings.AbsencesGroupBySubject, VerticalOptions = LayoutOptions.Center,
+            MaximumWidthRequest = 120 };
         AutomationProperties.SetIsInAccessibleTree(groupLabel, false);
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => group.IsChecked = !group.IsChecked;
         groupLabel.GestureRecognizers.Add(tap);
-        var grouping = new HorizontalStackLayout { Children = { group, groupLabel } };
+        var grouping = new HorizontalStackLayout { Children = { group, groupLabel, info } };
+        var heading = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 6 };
+        heading.Add(title);
+        heading.Add(grouping, 1);
         var toolbar = new VerticalStackLayout
         {
             Padding = new Thickness(12, 4), Spacing = 6,
-            Children = { header, title, grouping, ReaderTheme.Metadata(new Label { Text = SharedStrings.AbsencesSourceNotice }) }
+            Children = { header, heading }
         };
-        records.ItemTemplate = new DataTemplate(CreateRow);
         var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
         layout.Add(toolbar);
-        layout.Add(records, 0, 1);
+        layout.Add(new ScrollView { Content = records }, 0, 1);
         Content = layout;
         ReaderTheme.Apply(this);
     }
@@ -89,45 +97,91 @@ internal sealed class AbsencesPage : ContentPage
         var version = ++loadVersion;
         var accounts = reader.ScopeAccounts.ToArray();
         var keys = accounts.Select(account => (account.Url, account.Username)).ToArray();
-        scope.Text = accounts.Length > 0 ? reader.ScopeLabel : AppStrings.ReaderAccountsSheetAddChild;
-        records.EmptyView = accounts.Length == 0
-            ? ReaderTheme.Metadata(new Label { Text = SharedStrings.AbsencesNoAccounts, Margin = 12 }) : null;
         if (!scopeKeys.SequenceEqual(keys))
         {
             scopeKeys = keys;
             children = [];
-            records.ItemsSource = null;
+            records.Children.Clear();
+            title.Text = SharedStrings.AbsencesTitle;
         }
         var loaded = await Task.Run(() => ChildAbsences.Load(session.Store, accounts));
         if (version != loadVersion) return;
         children = loaded;
+        title.Text = children.Count switch
+        {
+            0 => SharedStrings.AbsencesTitle,
+            1 => children[0].Name,
+            _ => AppStrings.ReaderAllChildren
+        };
         scope.IsEnabled = refresh.IsEnabled = !activity.IsRunning && accounts.Length > 0;
         RenderRows();
     }
 
-    private void RenderRows() => records.ItemsSource = children.SelectMany(child =>
-        new[] { new DisplayRow(child.Name, string.Join("\n", new[] { child.Summary, child.Status }
-            .Where(text => text.Length > 0)), true) }
-        .Concat(child.Rows(bySubject).Select(row => new DisplayRow(row.Title, row.Details, false)))).ToArray();
-
-    private static View CreateRow()
+    private void RenderRows()
     {
-        var title = new Label { FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.WordWrap };
-        title.SetBinding(Label.TextProperty, nameof(DisplayRow.Title));
-        var detail = ReaderTheme.Metadata(new Label { LineBreakMode = LineBreakMode.WordWrap });
-        detail.SetBinding(Label.TextProperty, nameof(DisplayRow.Details));
-        var row = new VerticalStackLayout { Padding = new Thickness(16, 8), Spacing = 3, Children = { title, detail } };
-        row.BindingContextChanged += (_, _) =>
+        records.Children.Clear();
+        if (scopeKeys.Length == 0)
+            records.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.AbsencesNoAccounts }));
+        foreach (var child in children)
         {
-            var heading = row.BindingContext is DisplayRow { Header: true };
-            title.FontSize = heading ? 18 : 15;
-            row.Padding = heading ? new(16, 16, 16, 4) : new(24, 4, 16, 8);
-            title.IsVisible = row.BindingContext is DisplayRow { Title.Length: > 0 };
-            detail.IsVisible = row.BindingContext is DisplayRow { Details.Length: > 0 };
-            SemanticProperties.SetHeadingLevel(title, heading ? SemanticHeadingLevel.Level2 : SemanticHeadingLevel.None);
-        };
-        return row;
+            var section = new VerticalStackLayout { Spacing = 4 };
+            if (children.Count > 1)
+            {
+                var name = new Label { Text = child.Name, FontSize = 18, FontAttributes = FontAttributes.Bold };
+                SemanticProperties.SetHeadingLevel(name, SemanticHeadingLevel.Level2);
+                section.Add(name);
+            }
+            var table = child.Table(bySubject);
+            foreach (var text in new[] { child.Summary, child.Status, table.Notice }.Where(text => text.Length != 0))
+                section.Add(ReaderTheme.Metadata(new Label { Text = text }));
+            if (table.HasRows) section.Add(CreateTable(table));
+            records.Add(section);
+        }
     }
 
-    private sealed record DisplayRow(string Title, string Details, bool Header);
+    private static ScrollView CreateTable(AbsenceTable table)
+    {
+        var grid = new Grid { ColumnSpacing = 1, RowSpacing = 1, Margin = new Thickness(0, 4, 0, 0) };
+        var columns = new[] { table.RowHeading }.Concat(table.Columns).ToArray();
+        foreach (var _ in columns) grid.ColumnDefinitions.Add(new(GridLength.Auto));
+        grid.RowDefinitions.Add(new(GridLength.Auto));
+        for (var column = 0; column < columns.Length; column++)
+        {
+            var heading = Cell(columns[column], column);
+            heading.FontAttributes = FontAttributes.Bold;
+            var palette = ReaderTheme.AvatarColors[column % ReaderTheme.AvatarColors.Length];
+            heading.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb(palette.LightText), Color.FromArgb(palette.DarkText));
+            heading.SetAppThemeColor(BackgroundColorProperty, Color.FromArgb(palette.LightBackground), Color.FromArgb(palette.DarkBackground));
+            grid.Add(heading, column);
+        }
+        for (var row = 0; row < table.Rows.Count; row++)
+        {
+            grid.RowDefinitions.Add(new(GridLength.Auto));
+            var record = table.Rows[row];
+            var light = row % 2 == 0 ? ReaderTheme.Surface : ReaderTheme.AlternateSurface;
+            var dark = row % 2 == 0 ? ReaderTheme.DarkSurface : ReaderTheme.DarkAlternateSurface;
+            var label = Cell(record.Title, 0);
+            label.SetAppThemeColor(BackgroundColorProperty, light, dark);
+            grid.Add(label, 0, row + 1);
+            for (var column = 1; column < columns.Length; column++)
+            {
+                var key = columns[column];
+                var value = record.Counters[key];
+                var cell = Cell(value.ToString("N0", LanguageSettings.Culture), column);
+                cell.SetAppThemeColor(BackgroundColorProperty, light, dark);
+                SemanticProperties.SetDescription(cell, Localized.Format(SharedStrings.AbsencesCounter, key, value));
+                grid.Add(cell, column, row + 1);
+            }
+        }
+        return new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = grid };
+
+        static Label Cell(string text, int column)
+        {
+            var label = new Label { Text = text, Padding = new Thickness(9, 6),
+                MinimumWidthRequest = column == 0 ? 120 : 60, MaximumWidthRequest = column == 0 ? 220 : 160,
+                HorizontalTextAlignment = column == 0 ? TextAlignment.Start : TextAlignment.Center };
+            label.SetAppThemeColor(Label.TextColorProperty, ReaderTheme.Foreground, ReaderTheme.DarkForeground);
+            return label;
+        }
+    }
 }

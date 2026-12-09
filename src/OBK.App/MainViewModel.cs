@@ -164,7 +164,13 @@ public sealed class MainViewModel : ObservableObject
         set { if (Set(ref absencesBySubject, value)) Notify(nameof(AbsenceSections)); }
     }
     public IEnumerable<AbsenceSection> AbsenceSections =>
-        childAbsences.Select(child => new AbsenceSection(child, child.Rows(AbsencesBySubject)));
+        childAbsences.Select(child => new AbsenceSection(child, child.Table(AbsencesBySubject), childAbsences.Count > 1));
+    public string AbsencesTitle => childAbsences.Count switch
+    {
+        0 => SharedStrings.AbsencesTitle,
+        1 => childAbsences[0].Name,
+        _ => AppStrings.ScopeAllChildren
+    };
     public string AbsencesEmptyText => childAbsences.Count == 0 ? SharedStrings.AbsencesNoAccounts : "";
     public ICommand ShowMarksOverviewCommand { get; }
     public Func<Login, Task<string?>>? RequestMarksPassword { get; set; }
@@ -683,6 +689,7 @@ public sealed class MainViewModel : ObservableObject
         await Task.WhenAll(Marks.LoadAsync(accounts), absences);
         childAbsences = await absences;
         Notify(nameof(AbsenceSections));
+        Notify(nameof(AbsencesTitle));
         Notify(nameof(AbsencesEmptyText));
     }
 

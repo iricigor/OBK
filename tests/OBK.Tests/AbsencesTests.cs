@@ -52,8 +52,15 @@ public sealed class AbsencesTests : IDisposable
         Assert.Empty(sameNames[1].Archive!.Snapshot!.Days);
         Assert.Equal(OBK.Core.Localization.Localized.Format(
             OBK.Core.Localization.SharedStrings.AbsencesSummary, 1, 1), sameNames[0].Summary);
-        Assert.DoesNotContain("Fictional mathematics", Assert.Single(sameNames[0].Rows(bySubject: false)).Title);
-        Assert.Equal("Fictional mathematics", Assert.Single(sameNames[0].Rows(bySubject: true)).Title);
+        var daily = sameNames[0].Table(bySubject: false);
+        Assert.Equal(["Unsolved", "Ok", "Missed", "Late", "Soon", "School", "DistanceTeaching"], daily.Columns);
+        var dailyRow = Assert.Single(daily.Rows);
+        Assert.Equal([0, 2, 0, 1, 0, 0, 0], daily.Columns.Select(key => dailyRow.Counters[key]));
+        var subjects = sameNames[0].Table(bySubject: true);
+        Assert.Equal(["LessonsCount", "Base", "Late", "Soon", "School", "DistanceTeaching"], subjects.Columns);
+        var subjectRow = Assert.Single(subjects.Rows);
+        Assert.Equal("Fictional mathematics", subjectRow.Title);
+        Assert.Equal([18, 2, 1, 0, 0, 0], subjects.Columns.Select(key => subjectRow.Counters[key]));
 
         using var connection = new SqliteConnection($"Data Source={database};Pooling=False");
         connection.Open();
@@ -95,9 +102,11 @@ public sealed class AbsencesTests : IDisposable
             var child = Assert.Single(ChildAbsences.Load(store, [new(School, "child")]));
             Assert.Equal(OBK.Core.Localization.Localized.Format(
                 OBK.Core.Localization.SharedStrings.AbsencesSummaryDays, 1), child.Summary);
-            Assert.Single(child.Rows(bySubject: false));
+            Assert.Single(child.Table(bySubject: false).Rows);
+            var subjects = child.Table(bySubject: true);
+            Assert.Empty(subjects.Rows);
             Assert.Equal(OBK.Core.Localization.SharedStrings.AbsencesSubjectPermission,
-                Assert.Single(child.Rows(bySubject: true)).Details);
+                subjects.Notice);
         }
     }
 
