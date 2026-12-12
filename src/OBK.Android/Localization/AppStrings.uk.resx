@@ -689,4 +689,11 @@
   <data name="CompanionOpen" xml:space="preserve"><value>Відкрити сторінку завантаження</value></data>
   <data name="CompanionCopied" xml:space="preserve"><value>Посилання на завантаження скопійовано.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Не вдалося скопіювати посилання. Введіть наведену вище адресу на комп’ютері.</value></data>
+  <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Порядок школи</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Відкрити подробиці лічильників</value></data>
+  <data name="AbsencesShowDays" xml:space="preserve"><value>Показати дні</value></data>
+  <data name="AbsencesHideDays" xml:space="preserve"><value>Приховати дні</value></data>
+  <data name="AbsencesShowZeroCounters" xml:space="preserve"><value>Показати нульові лічильники</value></data>
+  <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Усі лічильники нульові.</value></data>
+  <data name="AbsencesCloseDetails" xml:space="preserve"><value>Закрити подробиці</value></data>
 </root>

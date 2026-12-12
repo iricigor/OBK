@@ -686,4 +686,11 @@
   <data name="CompanionOpen" xml:space="preserve"><value>Otevřít stránku pro stažení</value></data>
   <data name="CompanionCopied" xml:space="preserve"><value>Odkaz ke stažení byl zkopírován.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Odkaz se nepodařilo zkopírovat. Zadejte uvedenou adresu na počítači.</value></data>
+  <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Pořadí školy</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Otevřít podrobnosti počtů</value></data>
+  <data name="AbsencesShowDays" xml:space="preserve"><value>Zobrazit dny</value></data>
+  <data name="AbsencesHideDays" xml:space="preserve"><value>Skrýt dny</value></data>
+  <data name="AbsencesShowZeroCounters" xml:space="preserve"><value>Zobrazit nulové počty</value></data>
+  <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Všechny počty jsou nulové.</value></data>
+  <data name="AbsencesCloseDetails" xml:space="preserve"><value>Zavřít podrobnosti</value></data>
 </root>

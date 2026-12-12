@@ -746,4 +746,11 @@
   <data name="CompanionOpen" xml:space="preserve"><value>Open download page</value></data>
   <data name="CompanionCopied" xml:space="preserve"><value>Download link copied.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Could not copy the link. Enter the address above on your PC.</value></data>
+  <data name="AbsencesDefaultOrder" xml:space="preserve"><value>School order</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Open counter details</value></data>
+  <data name="AbsencesShowDays" xml:space="preserve"><value>Show days</value></data>
+  <data name="AbsencesHideDays" xml:space="preserve"><value>Hide days</value></data>
+  <data name="AbsencesShowZeroCounters" xml:space="preserve"><value>Show zero counters</value></data>
+  <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>All counters are zero.</value></data>
+  <data name="AbsencesCloseDetails" xml:space="preserve"><value>Close details</value></data>
 </root>

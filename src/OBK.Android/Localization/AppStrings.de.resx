@@ -689,4 +689,11 @@
   <data name="CompanionOpen" xml:space="preserve"><value>Downloadseite öffnen</value></data>
   <data name="CompanionCopied" xml:space="preserve"><value>Downloadlink kopiert.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Der Link konnte nicht kopiert werden. Geben Sie die Adresse oben auf Ihrem PC ein.</value></data>
+  <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Reihenfolge der Schule</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Zählerdetails öffnen</value></data>
+  <data name="AbsencesShowDays" xml:space="preserve"><value>Tage anzeigen</value></data>
+  <data name="AbsencesHideDays" xml:space="preserve"><value>Tage ausblenden</value></data>
+  <data name="AbsencesShowZeroCounters" xml:space="preserve"><value>Nullwerte anzeigen</value></data>
+  <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Alle Zähler sind null.</value></data>
+  <data name="AbsencesCloseDetails" xml:space="preserve"><value>Details schließen</value></data>
 </root>

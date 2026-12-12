@@ -37,23 +37,35 @@ confirm a school message.
 ## Absences
 
 Open **Absences** in the Windows sidebar or Android drawer, separately from
-the **Excuses** message folder. The page title shows the child's name and the
-header summarizes days with records and the number of reported subjects.
-The controls sit inside the data box: **Group by subject** on the right and,
-in the date view, **Group by month** to its left. Month grouping is on by
-default and shows collapsible months; open a month to see its days, or clear
+the **Excuses** message folder. The header shows the child's name; the content
+summarizes days with records and the number of reported subjects.
+The controls sit inside the data box: **Group by subject** and, in the date
+view, **Group by month**. Android stacks these controls so their labels remain
+readable with larger text; Windows places them on the right. Month grouping is
+on by default and shows collapsible months; open a month to see its days, or clear
 the option to list individual dates. Dates include the short weekday, such
 as "Tue 9/8/2026".
 
-**Group by subject** shows a summary table (lessons, absences and absence
-rate) next to the always-visible counter details. The absences total adds
+On Android, subjects appear as cards with the full name, absences, lessons
+and rate together, without horizontal scrolling. Dates and months use cards
+with their nonzero counter badges; **Show days** expands a month in place.
+Tap any card (including **All subjects**) for a native bottom sheet with
+counter details. **Show zero counters** exposes all counter types with
+explicit numeric zeros. Close the sheet with **Close details**, Android Back,
+or the native dismiss gesture. The **Sort** picker offers descending and
+ascending orders for nonzero columns, plus **School order** to reset.
+
+On Windows, the child/scope name is inside the container before the view
+title. **Group by subject** shows a summary table (lessons, absences and absence
+rate) next to the always-visible counter details. Zero values appear as a
+muted dash and a zero rate as a muted 0.0 %. Click a nonzero column header
+to sort descending, again for ascending and a third time to reset.
+
+On both platforms, the absences total adds
 the five reported counters (base, late arrivals, early departures, school
 activities and remote learning), and the rate divides it by lessons. Rates
 above 12.5 % are orange and above 25 % red. The emphasized **All subjects**
-row totals every column. Zero values appear as a muted dash and a zero rate
-as a muted 0.0 %. Columns with at least one value above zero can be sorted:
-click or tap the header to sort descending, again for ascending and a third
-time to restore the original order. Totals stay last and, by date, days sort
+row totals every column. Totals stay last and, by date, days sort
 within their month. The school may
 calculate its official rate differently; the info icon explains this.
 
