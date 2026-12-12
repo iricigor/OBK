@@ -45,6 +45,23 @@ internal static class ReaderTheme
     internal static readonly Color DarkDangerSurface = Color.FromArgb("#442726");
     internal static readonly Color DisabledForeground = Color.FromArgb("#8A8A8A");
     internal static readonly Color DarkDisabledForeground = Color.FromArgb("#7A7A7A");
+    internal static readonly Color DrawerSurface = Color.FromArgb("#FAFBFD");
+    internal static readonly Color DarkDrawerSurface = Color.FromArgb("#111A24");
+    // Darker than the section tints so the selected row stays distinct inside every section.
+    internal static readonly Color DrawerSelection = Color.FromArgb("#CFE0F2");
+    internal static readonly Color DarkDrawerSelection = Color.FromArgb("#2E4A64");
+    internal static readonly Color DrawerAccent = Color.FromArgb("#095EA8");
+    internal static readonly Color DarkDrawerAccent = Color.FromArgb("#4CC2FF");
+
+    internal readonly record struct DrawerSectionColors(
+        string Rail, string Heading, string Tint, string DarkRail, string DarkHeading, string DarkTint);
+
+    internal static readonly DrawerSectionColors ChildrenSection =
+        new("#426584", "#426584", "#EAF1F7", "#8CAFD0", "#8CAFD0", "#1B2C3D");
+    internal static readonly DrawerSectionColors SchoolSection =
+        new("#647C92", "#4F6378", "#F0F3F6", "#AEC0D0", "#AEC0D0", "#202D38");
+    internal static readonly DrawerSectionColors ApplicationSection =
+        new("#394D65", "#394D65", "#E8EDF4", "#8A9DB9", "#A3B4CE", "#202737");
     internal static readonly (string LightBackground, string LightText, string DarkBackground, string DarkText)[] AvatarColors =
     [
         ("#E0F2F1", "#00695C", "#163835", "#4DD0E1"),
@@ -200,7 +217,7 @@ internal static class ReaderTheme
         return border;
     }
 
-    public static VerticalStackLayout AccountDetails(Login login, Login? active, bool compact = false)
+    public static VerticalStackLayout AccountDetails(Login login, Login? active, bool compact = false, bool drawer = false)
     {
         var title = new Label
         {
@@ -213,7 +230,7 @@ internal static class ReaderTheme
         if (active?.Url == login.Url && active.Username == login.Username)
         {
             var current = new Label { Text = AppStrings.AccountsActive, FontSize = compact ? 12 : 13, VerticalOptions = LayoutOptions.Center };
-            current.SetAppThemeColor(Label.TextColorProperty, Accent, DarkAccent);
+            current.SetAppThemeColor(Label.TextColorProperty, drawer ? DrawerAccent : Accent, drawer ? DarkDrawerAccent : DarkAccent);
             heading.Add(current, 1);
         }
         var details = new VerticalStackLayout { Spacing = compact ? 2 : 4, VerticalOptions = LayoutOptions.Center };
@@ -230,7 +247,7 @@ internal static class ReaderTheme
     }
 
     public static Grid AccountChoice(Login login, IReadOnlyList<Login> known, Login? active, EventHandler select,
-        bool compact = false, int newCount = 0)
+        bool compact = false, int newCount = 0, bool drawer = false)
     {
         var avatar = AccountAvatar(login, known, compact);
         avatar.VerticalOptions = LayoutOptions.Center;
@@ -241,10 +258,11 @@ internal static class ReaderTheme
             isActive ? AppStrings.AccountsActive : null,
             newCount > 0 ? Localized.Format(AppStrings.ReaderNewCount, newCount) : null
         }.Where(text => !string.IsNullOrWhiteSpace(text)));
-        return Choice(avatar, AccountDetails(login, active, compact), description, isActive, newCount, select, compact);
+        return Choice(avatar, AccountDetails(login, active, compact, drawer), description, isActive, newCount, select, compact, drawer);
     }
 
-    public static Grid AllChildrenChoice(IReadOnlyList<Login> known, bool active, int newCount, EventHandler select)
+    public static Grid AllChildrenChoice(IReadOnlyList<Login> known, bool active, int newCount, EventHandler select,
+        bool drawer = false)
     {
         var avatar = GroupAvatar(known, 40);
         avatar.VerticalOptions = LayoutOptions.Center;
@@ -253,17 +271,17 @@ internal static class ReaderTheme
             Text = AppStrings.ReaderAllChildren, FontSize = 15, FontAttributes = FontAttributes.Bold,
             VerticalOptions = LayoutOptions.Center, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation
         };
-        if (active) title.SetAppThemeColor(Label.TextColorProperty, Accent, DarkAccent);
+        if (active) title.SetAppThemeColor(Label.TextColorProperty, drawer ? DrawerAccent : Accent, drawer ? DarkDrawerAccent : DarkAccent);
         var description = string.Join(", ", new[]
         {
             AppStrings.ReaderAllChildren, active ? AppStrings.AccountsActive : null,
             newCount > 0 ? Localized.Format(AppStrings.ReaderNewCount, newCount) : null
         }.Where(text => text is not null));
-        return Choice(avatar, title, description, active, newCount, select, compact: true);
+        return Choice(avatar, title, description, active, newCount, select, compact: true, drawer);
     }
 
     private static Grid Choice(View avatar, View details, string description, bool active, int newCount,
-        EventHandler select, bool compact)
+        EventHandler select, bool compact, bool drawer = false)
     {
         var content = new Grid
         {
@@ -294,7 +312,8 @@ internal static class ReaderTheme
                 row.Add(highlight);
                 background = highlight;
             }
-            background.SetAppThemeColor(VisualElement.BackgroundColorProperty, Selection, DarkSelection);
+            background.SetAppThemeColor(VisualElement.BackgroundColorProperty,
+                drawer ? DrawerSelection : Selection, drawer ? DarkDrawerSelection : DarkSelection);
         }
         row.Add(content);
         row.Add(button);
@@ -405,6 +424,52 @@ internal static class ReaderTheme
                 native.Gravity = global::Android.Views.GravityFlags.Start | global::Android.Views.GravityFlags.CenterVertical;
         };
         return button;
+    }
+
+    /// <summary>A tinted drawer section with a thick colored rail and an uppercase heading, without extra spacing.</summary>
+    public static Grid DrawerSection(string heading, DrawerSectionColors colors, params View[] items)
+    {
+        var title = new Label
+        {
+            Text = heading, FontSize = 12, FontAttributes = FontAttributes.Bold, CharacterSpacing = 1,
+            TextTransform = TextTransform.Uppercase, Margin = new Thickness(8, 0, 8, 2)
+        };
+        title.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb(colors.Heading), Color.FromArgb(colors.DarkHeading));
+        SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level2);
+        SemanticProperties.SetDescription(title, heading);
+        var content = new VerticalStackLayout { Padding = new Thickness(6, 8, 6, 4), Spacing = 0, Children = { title } };
+        foreach (var item in items) content.Add(item);
+        var rail = new ContentView { InputTransparent = true };
+        rail.SetAppThemeColor(VisualElement.BackgroundColorProperty, Color.FromArgb(colors.Rail), Color.FromArgb(colors.DarkRail));
+        AutomationProperties.SetIsInAccessibleTree(rail, false);
+        var section = new Grid { ColumnDefinitions = [new(6), new(GridLength.Star)] };
+        section.SetAppThemeColor(VisualElement.BackgroundColorProperty, Color.FromArgb(colors.Tint), Color.FromArgb(colors.DarkTint));
+        section.Add(rail);
+        section.Add(content, 1);
+        return section;
+    }
+
+    /// <summary>A 48-dp drawer destination whose icon lines up with the child avatars.</summary>
+    public static Button DrawerItem(string text, string icon)
+    {
+        var button = StartAlignedButton(new Button
+        {
+            Text = text, MinimumHeightRequest = 48, CornerRadius = 6, Padding = new Thickness(16, 0, 12, 0),
+            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Left, 16)
+        });
+        button.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
+            ImageSource.FromFile($"{icon}.png"), ImageSource.FromFile($"{icon}_dark.png"));
+        SetDrawerItemSelected(button, false);
+        return button;
+    }
+
+    public static void SetDrawerItemSelected(Button button, bool selected)
+    {
+        button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
+        button.SetAppThemeColor(Button.BackgroundColorProperty,
+            selected ? DrawerSelection : Colors.Transparent, selected ? DarkDrawerSelection : Colors.Transparent);
+        button.SetAppThemeColor(Button.TextColorProperty,
+            selected ? DrawerAccent : Foreground, selected ? DarkDrawerAccent : DarkForeground);
     }
 
     public static Border Panel(View content, Thickness padding)

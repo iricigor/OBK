@@ -715,14 +715,19 @@ three-column layout. UI refinement does not imply adding missing desktop
 features or implementing the separately tracked language controls.
 
 The reader uses an integrated search bar above the list: the hamburger opens
-a 280-dp navigation drawer headed **OBK / Offline Bakalari Komens** with a compact
-**Children** section (**All children** first when more than one account exists)
-and **Add child**, then **Noticeboard**, a divider, **Inbox**, **Sent**, and **Excuses**,
-another divider, and **Marks** and **Absences**, followed by **Manage accounts** and **Settings**.
-The dividers and spacing separate notices and marks from the three message folders
-without adding selectable destinations. Child and folder rows show
-blue new-message counts. The active folder is highlighted and announced in the drawer;
-selecting a folder or child closes it. Account rows show a 40-dp avatar, name, school
+a 280-dp navigation drawer headed **OBK / Offline Bakalari Komens** with three
+compact sections. **Children** lists **All children** (first when more than one
+account exists), each child and **Add child**; **School** lists **Noticeboard**,
+**Inbox**, **Sent**, **Excuses**, **Marks** and **Absences**; **Application** lists
+**Manage accounts** and **Settings**. Each section has its own blue-gray tint and
+a 6-dp left rail in the same hue (light and dark variants), with uppercase
+headings announced as headings. Tint and rail separate the groups, so there are
+no dividers and only a 4-dp gap between sections. Every row keeps a 48-dp touch target, and
+destination icons line up with the child avatars. Child and folder rows show
+blue new-message counts. The active child, folder, Marks or Absences row uses a
+drawer selection fill that stays distinct from the section tints, with bold
+blue text; the active folder is announced in the drawer.
+Selecting a folder or child closes it. Account rows show a 40-dp avatar, name, school
 where available, and active status. The 56-dp header avatar overlaps the left end
 of the 48-dp search surface by 4 dp above and below; in the all-children scope it
 shows up to three overlapping child avatars. The refresh icon follows the selected

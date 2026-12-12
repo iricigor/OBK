@@ -155,7 +155,7 @@ public sealed class App : Application
         var navigation = new NavigationPage(reader);
         navigation.SetAppThemeColor(NavigationPage.BarBackgroundColorProperty, Color.FromArgb("#EAEFF5"), Color.FromArgb("#1B2129"));
         navigation.SetAppThemeColor(NavigationPage.BarTextColorProperty, Color.FromArgb("#1A1A1A"), Colors.White);
-        var settings = ReaderTheme.StartAlignedButton(new Button { Text = AppStrings.SettingsPageTitle });
+        var settings = ReaderTheme.DrawerItem(AppStrings.SettingsPageTitle, "settings");
         var settingsIndicator = new UpdateIndicatorView(settings);
         flyout.SettingsIndicator = settingsIndicator;
         flyout.UpdateAvailabilityIndicator();
@@ -164,64 +164,38 @@ public sealed class App : Application
             flyout.IsPresented = false;
             await reader.OpenSettingsAsync();
         };
-        var accounts = ReaderTheme.StartAlignedButton(new Button { Text = AppStrings.SettingsManageAccounts });
+        var accounts = ReaderTheme.DrawerItem(AppStrings.SettingsManageAccounts, "accounts");
         accounts.Clicked += async (_, _) =>
         {
             flyout.IsPresented = false;
             await reader.AccountActionsAsync();
         };
         var children = new VerticalStackLayout { Spacing = 0 };
-        var addChild = ReaderTheme.StartAlignedButton(new Button
-        {
-            Text = AppStrings.ReaderAccountsSheetAddChild,
-            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Left, 12)
-        });
-        addChild.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
-            ImageSource.FromFile("add.png"), ImageSource.FromFile("add_dark.png"));
+        var addChild = ReaderTheme.DrawerItem(AppStrings.ReaderAccountsSheetAddChild, "add");
         addChild.Clicked += async (_, _) =>
         {
             flyout.IsPresented = false;
             await reader.AddAccountAsync();
         };
         var folders = new VerticalStackLayout { Spacing = 0 };
-        var marks = ReaderTheme.StartAlignedButton(new Button
-        {
-            Text = SharedStrings.MarksTitle,
-            ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Left, 12)
-        });
-        marks.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
-            ImageSource.FromFile("marks.png"), ImageSource.FromFile("marks_dark.png"));
+        var marks = ReaderTheme.DrawerItem(SharedStrings.MarksTitle, "marks");
         marks.Clicked += async (_, _) =>
         {
             flyout.IsPresented = false;
             await reader.OpenMarksAsync();
         };
-        var absences = ReaderTheme.StartAlignedButton(new Button { Text = SharedStrings.AbsencesTitle });
+        var absences = ReaderTheme.DrawerItem(SharedStrings.AbsencesTitle, "absences");
         absences.Clicked += async (_, _) =>
         {
             flyout.IsPresented = false;
             await reader.OpenAbsencesAsync();
         };
-        static BoxView NavigationDivider()
-        {
-            var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(0, 12), InputTransparent = true };
-            AutomationProperties.SetIsInAccessibleTree(divider, false);
-            return divider;
-        }
         var folderButtons = new Button[reader.FolderLabels.Count];
         var folderBadges = new Grid[reader.FolderLabels.Count];
         // Reorder the drawer only; reader indices still drive selection, badges and refresh destinations.
         foreach (var index in new[] { 1, 0, 2, 3 })
         {
-            if (index == 0) folders.Add(NavigationDivider());
-            var button = ReaderTheme.StartAlignedButton(new Button
-            {
-                Text = reader.FolderLabels[index],
-                ContentLayout = new Button.ButtonContentLayout(Button.ButtonContentLayout.ImagePosition.Left, 12)
-            });
-            button.SetAppTheme<ImageSource>(Button.ImageSourceProperty,
-                ImageSource.FromFile($"{ReaderPage.FolderIcons[index]}.png"),
-                ImageSource.FromFile($"{ReaderPage.FolderIcons[index]}_dark.png"));
+            var button = ReaderTheme.DrawerItem(reader.FolderLabels[index], ReaderPage.FolderIcons[index]);
             button.Clicked += async (_, _) =>
             {
                 if (reader.Busy) return;
@@ -234,7 +208,6 @@ public sealed class App : Application
             folderButtons[index] = button;
             folderBadges[index] = badge;
         }
-        folders.Add(NavigationDivider());
         folders.Add(marks);
         folders.Add(absences);
         flyout.IsPresentedChanged += (_, _) =>
@@ -251,7 +224,7 @@ public sealed class App : Application
                     await reader.SelectAllChildrenAsync();
                     if (navigation.CurrentPage is AbsencesPage absencesPage) await absencesPage.LoadAsync();
                     else if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
-                }));
+                }, drawer: true));
             foreach (var login in reader.KnownAccounts)
                 children.Add(ReaderTheme.AccountChoice(login, reader.KnownAccounts, reader.ActiveAccount, async (_, _) =>
                 {
@@ -260,57 +233,59 @@ public sealed class App : Application
                     await reader.SelectAccountAsync(login);
                     if (navigation.CurrentPage is AbsencesPage absencesPage) await absencesPage.LoadAsync();
                     else if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
-                }, compact: true, newCount: reader.NewCount(login)));
+                }, compact: true, newCount: reader.NewCount(login), drawer: true));
             children.IsEnabled = reader.AccountsAvailable;
             marks.IsEnabled = reader.AccountsAvailable;
             absences.IsEnabled = reader.AccountsAvailable;
             var current = navigation.CurrentPage;
-            marks.FontAttributes = reader.CurrentMarks is not null ? FontAttributes.Bold : FontAttributes.None;
-            absences.FontAttributes = current is AbsencesPage ? FontAttributes.Bold : FontAttributes.None;
+            ReaderTheme.SetDrawerItemSelected(marks, reader.CurrentMarks is not null);
+            ReaderTheme.SetDrawerItemSelected(absences, current is AbsencesPage);
             for (var index = 0; index < folderButtons.Length; index++)
             {
                 var button = folderButtons[index];
                 var count = reader.FolderNewCount(index);
+                var badge = ReaderTheme.Badge(count);
+                badge.Margin = new Thickness(0, 0, 8, 0);
                 folderBadges[index].Children.Clear();
-                folderBadges[index].Add(ReaderTheme.Badge(count));
+                folderBadges[index].Add(badge);
                 button.IsEnabled = !reader.Busy;
                 var selectedFolder = current is not AbsencesPage && reader.CurrentMarks is null && index == reader.FolderIndex;
-                button.FontAttributes = selectedFolder ? FontAttributes.Bold : FontAttributes.None;
-                button.SetAppThemeColor(Button.BackgroundColorProperty,
-                    selectedFolder ? ReaderTheme.Selection : Colors.Transparent,
-                    selectedFolder ? ReaderTheme.DarkSelection : Colors.Transparent);
+                ReaderTheme.SetDrawerItemSelected(button, selectedFolder);
                 var description = selectedFolder ?
                     Localized.Format(AppStrings.ReaderSelectedFolder, reader.FolderLabels[index]) : reader.FolderLabels[index];
                 SemanticProperties.SetDescription(button, count > 0
                     ? description + ", " + Localized.Format(AppStrings.ReaderNewCount, count) : description);
             }
         };
-        flyout.Flyout = ReaderTheme.Apply(new ContentPage
+        var drawer = ReaderTheme.Apply(new ContentPage
         {
             Title = "OBK",
             Content = new ScrollView
             {
                 Content = new VerticalStackLayout
                 {
-                    Padding = new Thickness(12, 14), Spacing = 8,
+                    Padding = new Thickness(0, 0, 0, 12), Spacing = 4,
                     Children =
                     {
                         new VerticalStackLayout
                         {
-                            Spacing = 3,
+                            Padding = new Thickness(20, 14, 16, 6), Spacing = 2,
                             Children =
                             {
                                 new Label { Text = "OBK", FontSize = 20, FontAttributes = FontAttributes.Bold },
                                 ReaderTheme.Metadata(new Label { Text = "Offline Bakalari Komens", FontSize = 12 })
                             }
                         },
-                        ReaderTheme.Metadata(new Label { Text = AppStrings.ReaderDrawerChildren, FontSize = 12, FontAttributes = FontAttributes.Bold }),
-                        children, addChild, new BoxView { HeightRequest = 1 },
-                        folders, new BoxView { HeightRequest = 1 }, accounts, settingsIndicator
+                        ReaderTheme.DrawerSection(AppStrings.ReaderDrawerChildren, ReaderTheme.ChildrenSection, children, addChild),
+                        ReaderTheme.DrawerSection(AppStrings.ReaderDrawerSchool, ReaderTheme.SchoolSection, folders),
+                        ReaderTheme.DrawerSection(AppStrings.ReaderDrawerApplication, ReaderTheme.ApplicationSection,
+                            accounts, settingsIndicator)
                     }
                 }
             }
         });
+        drawer.SetAppThemeColor(VisualElement.BackgroundColorProperty, ReaderTheme.DrawerSurface, ReaderTheme.DarkDrawerSurface);
+        flyout.Flyout = drawer;
         flyout.Detail = navigation;
         return (flyout, navigation, reader);
     }

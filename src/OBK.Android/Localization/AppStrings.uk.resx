@@ -135,6 +135,14 @@
   <data name="ReaderDrawerChildren" xml:space="preserve">
     <value>Діти</value>
   </data>
+  <data name="ReaderDrawerSchool" xml:space="preserve">
+    <value>Школа</value>
+    <comment>Android drawer heading above Noticeboard, message folders, Marks and Absences.</comment>
+  </data>
+  <data name="ReaderDrawerApplication" xml:space="preserve">
+    <value>Застосунок</value>
+    <comment>Android drawer heading above Manage accounts and Settings.</comment>
+  </data>
   <data name="ReaderNavigationMenu" xml:space="preserve">
     <value>Відкрити меню навігації</value>
   </data>
