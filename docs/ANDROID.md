@@ -53,6 +53,13 @@ and zoom are not included. Other file types are unchanged.
 On Android 10, PDF previews are unavailable, but **Open** and **Share** remain
 available for downloaded attachments.
 
+## Planned page consistency update
+
+Tracked in #187: align Marks and Absences with the drawer navigation, add the
+standard Absences child/search/refresh header and sync/language/help footer,
+make counter controls inline, and add an optional zero-absence subject filter.
+Android changes require local maintainer verification before merge.
+
 ## Marks
 
 Choose **Marks** in the drawer.
