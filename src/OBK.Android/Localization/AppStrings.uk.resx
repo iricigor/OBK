@@ -690,10 +690,17 @@
   <data name="CompanionCopied" xml:space="preserve"><value>Посилання на завантаження скопійовано.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Не вдалося скопіювати посилання. Введіть наведену вище адресу на комп’ютері.</value></data>
   <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Порядок школи</value></data>
-  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Відкрити подробиці лічильників</value></data>
-  <data name="AbsencesShowDays" xml:space="preserve"><value>Показати дні</value></data>
-  <data name="AbsencesHideDays" xml:space="preserve"><value>Приховати дні</value></data>
-  <data name="AbsencesShowZeroCounters" xml:space="preserve"><value>Показати нульові лічильники</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Показати або приховати подробиці лічильників</value></data>
+  <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} пропусків / {1:N0} уроків</value></data>
+  <data name="AbsencesAllCounters" xml:space="preserve"><value>Усі лічильники</value></data>
+  <data name="AbsencesNonzeroCounters" xml:space="preserve"><value>Лише ненульові лічильники</value></data>
+  <data name="AbsencesBadgeBase" xml:space="preserve"><value>базові</value></data>
+  <data name="AbsencesBadgeLate" xml:space="preserve"><value>пізно</value></data>
+  <data name="AbsencesBadgeEarly" xml:space="preserve"><value>раніше</value></data>
+  <data name="AbsencesBadgeSchool" xml:space="preserve"><value>шкільні</value></data>
+  <data name="AbsencesBadgeRemote" xml:space="preserve"><value>дистанційно</value></data>
+  <data name="AbsencesBadgePending" xml:space="preserve"><value>невирішені</value></data>
+  <data name="AbsencesBadgeApproved" xml:space="preserve"><value>схвалені</value></data>
+  <data name="AbsencesBadgeMissed" xml:space="preserve"><value>пропущені</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Усі лічильники нульові.</value></data>
-  <data name="AbsencesCloseDetails" xml:space="preserve"><value>Закрити подробиці</value></data>
 </root>

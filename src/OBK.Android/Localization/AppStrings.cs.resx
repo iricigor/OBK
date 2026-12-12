@@ -687,10 +687,17 @@
   <data name="CompanionCopied" xml:space="preserve"><value>Odkaz ke stažení byl zkopírován.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Odkaz se nepodařilo zkopírovat. Zadejte uvedenou adresu na počítači.</value></data>
   <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Pořadí školy</value></data>
-  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Otevřít podrobnosti počtů</value></data>
-  <data name="AbsencesShowDays" xml:space="preserve"><value>Zobrazit dny</value></data>
-  <data name="AbsencesHideDays" xml:space="preserve"><value>Skrýt dny</value></data>
-  <data name="AbsencesShowZeroCounters" xml:space="preserve"><value>Zobrazit nulové počty</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Zobrazit nebo skrýt podrobnosti počtů</value></data>
+  <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} absencí / {1:N0} hodin</value></data>
+  <data name="AbsencesAllCounters" xml:space="preserve"><value>Všechny počty</value></data>
+  <data name="AbsencesNonzeroCounters" xml:space="preserve"><value>Pouze nenulové počty</value></data>
+  <data name="AbsencesBadgeBase" xml:space="preserve"><value>základ</value></data>
+  <data name="AbsencesBadgeLate" xml:space="preserve"><value>pozdě</value></data>
+  <data name="AbsencesBadgeEarly" xml:space="preserve"><value>dříve</value></data>
+  <data name="AbsencesBadgeSchool" xml:space="preserve"><value>škola</value></data>
+  <data name="AbsencesBadgeRemote" xml:space="preserve"><value>distančně</value></data>
+  <data name="AbsencesBadgePending" xml:space="preserve"><value>nevyřešeno</value></data>
+  <data name="AbsencesBadgeApproved" xml:space="preserve"><value>schváleno</value></data>
+  <data name="AbsencesBadgeMissed" xml:space="preserve"><value>zameškáno</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Všechny počty jsou nulové.</value></data>
-  <data name="AbsencesCloseDetails" xml:space="preserve"><value>Zavřít podrobnosti</value></data>
 </root>
