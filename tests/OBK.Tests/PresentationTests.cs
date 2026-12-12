@@ -823,6 +823,12 @@ public sealed class PresentationTests
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         main.UpdateLayout();
                         Assert.True(absences.IsVisible);
+                        var absenceHeading = Assert.Single(Within<TextBlock>(absences), text =>
+                            text.Text == $"{main.ViewModel.AbsencesTitle} · {main.ViewModel.AbsencesViewTitle}");
+                        var absenceContainer = Assert.Single(Within<Border>(absences), border =>
+                            border.Child is DockPanel && border.IsAncestorOf(absenceHeading));
+                        Assert.True(absenceHeading.TranslatePoint(new Point(), absenceContainer).Y >= absenceContainer.Padding.Top);
+                        Assert.DoesNotContain(Within<TextBlock>(absences), text => text.Text == main.ViewModel.AbsencesTitle);
                         var bySubject = Assert.IsType<CheckBox>(absences.FindName("BySubject"));
                         var byMonth = Assert.IsType<CheckBox>(absences.FindName("ByMonth"));
                         Assert.Null(absences.FindName("CounterDetails"));
@@ -854,6 +860,7 @@ public sealed class PresentationTests
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         main.UpdateLayout();
                         Assert.True(main.ViewModel.AbsencesBySubject);
+                        Assert.Equal($"{main.ViewModel.AbsencesTitle} · {main.ViewModel.AbsencesViewTitle}", absenceHeading.Text);
                         Assert.False(byMonth.IsVisible);
                         Assert.Equal(["Subject", "Lessons", "Absences", "Absence rate"], Headers("SummaryGrid"));
                         var subjectTable = Table("DetailGrid");

@@ -746,4 +746,18 @@
   <data name="CompanionOpen" xml:space="preserve"><value>Open download page</value></data>
   <data name="CompanionCopied" xml:space="preserve"><value>Download link copied.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Could not copy the link. Enter the address above on your PC.</value></data>
+  <data name="AbsencesDefaultOrder" xml:space="preserve"><value>School order</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Show or hide counter details</value></data>
+  <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} absences / {1:N0} lessons</value></data>
+  <data name="AbsencesAllCounters" xml:space="preserve"><value>All counters</value></data>
+  <data name="AbsencesNonzeroCounters" xml:space="preserve"><value>Nonzero counters only</value></data>
+  <data name="AbsencesBadgeBase" xml:space="preserve"><value>base</value></data>
+  <data name="AbsencesBadgeLate" xml:space="preserve"><value>late</value></data>
+  <data name="AbsencesBadgeEarly" xml:space="preserve"><value>early</value></data>
+  <data name="AbsencesBadgeSchool" xml:space="preserve"><value>school</value></data>
+  <data name="AbsencesBadgeRemote" xml:space="preserve"><value>remote</value></data>
+  <data name="AbsencesBadgePending" xml:space="preserve"><value>pending</value></data>
+  <data name="AbsencesBadgeApproved" xml:space="preserve"><value>approved</value></data>
+  <data name="AbsencesBadgeMissed" xml:space="preserve"><value>missed</value></data>
+  <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>All counters are zero.</value></data>
 </root>
