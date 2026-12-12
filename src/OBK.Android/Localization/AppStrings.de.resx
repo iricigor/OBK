@@ -690,6 +690,10 @@
   <data name="CompanionCopied" xml:space="preserve"><value>Downloadlink kopiert.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Der Link konnte nicht kopiert werden. Geben Sie die Adresse oben auf Ihrem PC ein.</value></data>
   <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Reihenfolge der Schule</value></data>
+  <data name="AbsencesSearchDates" xml:space="preserve"><value>Datum suchen</value></data>
+  <data name="AbsencesSearchSubjects" xml:space="preserve"><value>Fächer suchen</value></data>
+  <data name="AbsencesHideZeroSubjects" xml:space="preserve"><value>Fächer ohne Fehlzeiten ausblenden</value></data>
+  <data name="AbsencesNoMatches" xml:space="preserve"><value>Keine Fehlzeiten entsprechen diesen Filtern.</value></data>
   <data name="AbsencesOpenDetails" xml:space="preserve"><value>Zählerdetails ein- oder ausblenden</value></data>
   <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} Fehlstunden / {1:N0} Stunden</value></data>
   <data name="AbsencesAllCounters" xml:space="preserve"><value>Alle Zähler</value></data>

@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="..\PdfFixture.cs" Link="PdfFixture.cs" />
     <Compile Include="..\..\src\OBK.Android\RefreshStatusTimeout.cs" Link="RefreshStatusTimeout.cs" />
+    <Compile Include="..\..\src\OBK.Android\AbsenceFilters.cs" Link="AbsenceFilters.cs" />
     <Compile Include="..\..\src\OBK.Android\ScheduledCheckReport.cs" Link="ScheduledCheckReport.cs" />
     <Compile Include="..\..\src\OBK.Android\NotificationDestination.cs" Link="NotificationDestination.cs" />
     <Compile Include="..\..\src\OBK.Android\PlayUpdateManager.cs" Link="PlayUpdateManager.cs" />

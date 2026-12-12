@@ -53,17 +53,10 @@ and zoom are not included. Other file types are unchanged.
 On Android 10, PDF previews are unavailable, but **Open** and **Share** remain
 available for downloaded attachments.
 
-## Planned page consistency update
-
-Tracked in #187: align Marks and Absences with the drawer navigation, add the
-standard Absences child/search/refresh header and sync/language/help footer,
-make counter controls inline, and add an optional zero-absence subject filter.
-Android changes require local maintainer verification before merge.
-
 ## Marks
 
 Choose **Marks** in the drawer.
-The compact header has a back arrow on the left, a child/avatar selector inside
+The compact header has a hamburger menu on the left, a child/avatar selector inside
 search, and refresh on the right, matching the message list. Tap the avatar to
 choose one child or all children. The language control sits beside sync/status
 text in the footer; sync time reflects the oldest available Marks snapshot in
@@ -77,7 +70,7 @@ In **All marks**, tap the sliders in search to show or hide the desktop-style
 **Sort / Group** dropdown row. Messages use the same controls while searching,
 with their own supported choices. Dropdown selections apply immediately and
 are remembered; the controls stack on narrow screens or with enlarged system
-text. Marks keeps its back navigation while highlighting active search and
+text. Marks keeps its drawer navigation while highlighting active search and
 open arrangement options.
 
 Assessment dates and weights have their own full-width metadata line and can
@@ -95,6 +88,25 @@ off keeps the child settings but uses shared values. The top-level estimation
 switch disables estimation for every child and all subordinate controls;
 saved child switches and offsets return when it is enabled again.
 Original grades and school averages remain unchanged.
+
+## Absences
+
+Choose **Absences** in the drawer. Like Messages and Marks, the header has a
+hamburger menu, child/avatar selector inside search, and refresh. Detail screens
+still use back navigation. The footer has sync status, language and **?** help;
+the sync time reflects the oldest available Absences snapshot in the selected
+child scope. Individual child sections still show download/permission warnings.
+
+Switch between **Date** and **Subjects**. Search matches displayed dates (including
+month names when grouped by month) or subject names in the active view. Searching
+within a month shows only matching days and their combined counters.
+In Subjects, **Hide subjects with zero absences** starts unchecked, stays set
+when switching views, and does not change overall totals. Search and this filter
+also survive a language change; they reset when opening a new Absences page.
+
+Expand a row to see its counters. **All counters** / **Nonzero counters only**
+sits inline with the badges, wrapping as needed without a divider or dedicated
+button row. Controls retain 48 dp touch targets.
 
 ## Help and feedback
 

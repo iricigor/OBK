@@ -22,6 +22,56 @@ public sealed class AbsencesTests : IDisposable
     private readonly string database = Path.Combine(Path.GetTempPath(), $"obk-absences-{Guid.NewGuid():N}.sqlite3");
 
     [Fact]
+    public void AndroidSubjectFiltersKeepTotalsAndAllowRestoringZeroAbsenceSubjects()
+    {
+        var absent = new AbsenceRow("Mathematics", new Dictionary<string, long>
+        {
+            ["LessonsCount"] = 20, ["TotalAbsences"] = 2
+        });
+        var zero = new AbsenceRow("Science", new Dictionary<string, long>
+        {
+            ["LessonsCount"] = 12, ["TotalAbsences"] = 0
+        });
+        var noLessons = new AbsenceRow("Music", new Dictionary<string, long>
+        {
+            ["LessonsCount"] = 0, ["TotalAbsences"] = 0
+        });
+        var total = new AbsenceRow("All subjects", new Dictionary<string, long>
+        {
+            ["LessonsCount"] = 32, ["TotalAbsences"] = 2
+        }, IsTotal: true);
+        var table = new AbsenceTable("Subject", ["LessonsCount", "TotalAbsences"], [absent, zero, noLessons, total]);
+
+        Assert.Equal([absent, total], OBK.AndroidApp.AbsenceFilters.Apply(table, "", true).Rows);
+        Assert.Equal([zero, total], OBK.AndroidApp.AbsenceFilters.Apply(table, " SCI ", false).Rows);
+        Assert.Equal([total], OBK.AndroidApp.AbsenceFilters.Apply(table, "Science", true).Rows);
+        Assert.Equal([total], OBK.AndroidApp.AbsenceFilters.Apply(table, "unmatched", false).Rows);
+        Assert.Equal(table.Rows, OBK.AndroidApp.AbsenceFilters.Apply(table, "", false).Rows);
+        Assert.Same(total, OBK.AndroidApp.AbsenceFilters.Apply(table, "", true).Rows.Last());
+    }
+
+    [Fact]
+    public void AndroidDateSearchFiltersWithinMonthsAndRecalculatesVisibleMonthCounters()
+    {
+        var first = new AbsenceRow("Mon 11/2/2026", new Dictionary<string, long> { ["Ok"] = 3, ["Late"] = 0 });
+        var second = new AbsenceRow("Tue 11/3/2026", new Dictionary<string, long> { ["Ok"] = 1, ["Late"] = 1 });
+        var month = new AbsenceRow("November 2026", new Dictionary<string, long> { ["Ok"] = 4, ["Late"] = 1 },
+            Days: [first, second]);
+        var table = new AbsenceTable("Month", ["Ok", "Late"], [month]);
+
+        var filtered = Assert.Single(OBK.AndroidApp.AbsenceFilters.Apply(table, "11/3", false).Rows);
+        Assert.Same(second, Assert.Single(filtered.Days!));
+        Assert.Equal(1, filtered.Counters["Ok"]);
+        Assert.Equal(1, filtered.Counters["Late"]);
+        Assert.Equal(month, Assert.Single(OBK.AndroidApp.AbsenceFilters.Apply(table, "novEMBER", false).Rows));
+        Assert.Empty(OBK.AndroidApp.AbsenceFilters.Apply(table, "12/1", false).Rows);
+        var daily = table with { Rows = [first, second] };
+        Assert.Equal([second], OBK.AndroidApp.AbsenceFilters.Apply(daily, "11/3", false).Rows);
+        Assert.Equal(2, month.Days!.Count);
+        Assert.Equal(4, month.Counters["Ok"]);
+    }
+
+    [Fact]
     public async Task RefreshStoresProtectedDataBySchoolAndChildAndKeepsLastSnapshotOnErrors()
     {
         var store = new LocalStore(database);
