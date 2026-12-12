@@ -689,4 +689,18 @@
   <data name="CompanionOpen" xml:space="preserve"><value>Downloadseite öffnen</value></data>
   <data name="CompanionCopied" xml:space="preserve"><value>Downloadlink kopiert.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Der Link konnte nicht kopiert werden. Geben Sie die Adresse oben auf Ihrem PC ein.</value></data>
+  <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Reihenfolge der Schule</value></data>
+  <data name="AbsencesOpenDetails" xml:space="preserve"><value>Zählerdetails ein- oder ausblenden</value></data>
+  <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} Fehlstunden / {1:N0} Stunden</value></data>
+  <data name="AbsencesAllCounters" xml:space="preserve"><value>Alle Zähler</value></data>
+  <data name="AbsencesNonzeroCounters" xml:space="preserve"><value>Nur Werte ungleich null</value></data>
+  <data name="AbsencesBadgeBase" xml:space="preserve"><value>Basis</value></data>
+  <data name="AbsencesBadgeLate" xml:space="preserve"><value>verspätet</value></data>
+  <data name="AbsencesBadgeEarly" xml:space="preserve"><value>früher</value></data>
+  <data name="AbsencesBadgeSchool" xml:space="preserve"><value>Schule</value></data>
+  <data name="AbsencesBadgeRemote" xml:space="preserve"><value>Fernunterricht</value></data>
+  <data name="AbsencesBadgePending" xml:space="preserve"><value>offen</value></data>
+  <data name="AbsencesBadgeApproved" xml:space="preserve"><value>genehmigt</value></data>
+  <data name="AbsencesBadgeMissed" xml:space="preserve"><value>versäumt</value></data>
+  <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Alle Zähler sind null.</value></data>
 </root>
