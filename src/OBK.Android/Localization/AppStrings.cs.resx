@@ -687,6 +687,10 @@
   <data name="CompanionCopied" xml:space="preserve"><value>Odkaz ke stažení byl zkopírován.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Odkaz se nepodařilo zkopírovat. Zadejte uvedenou adresu na počítači.</value></data>
   <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Pořadí školy</value></data>
+  <data name="AbsencesSearchDates" xml:space="preserve"><value>Hledat data</value></data>
+  <data name="AbsencesSearchSubjects" xml:space="preserve"><value>Hledat předměty</value></data>
+  <data name="AbsencesHideZeroSubjects" xml:space="preserve"><value>Skrýt předměty bez absencí</value></data>
+  <data name="AbsencesNoMatches" xml:space="preserve"><value>Žádné absence neodpovídají filtrům.</value></data>
   <data name="AbsencesOpenDetails" xml:space="preserve"><value>Zobrazit nebo skrýt podrobnosti počtů</value></data>
   <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} absencí / {1:N0} hodin</value></data>
   <data name="AbsencesAllCounters" xml:space="preserve"><value>Všechny počty</value></data>

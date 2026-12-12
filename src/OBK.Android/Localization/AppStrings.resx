@@ -747,6 +747,10 @@
   <data name="CompanionCopied" xml:space="preserve"><value>Download link copied.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Could not copy the link. Enter the address above on your PC.</value></data>
   <data name="AbsencesDefaultOrder" xml:space="preserve"><value>School order</value></data>
+  <data name="AbsencesSearchDates" xml:space="preserve"><value>Search dates</value></data>
+  <data name="AbsencesSearchSubjects" xml:space="preserve"><value>Search subjects</value></data>
+  <data name="AbsencesHideZeroSubjects" xml:space="preserve"><value>Hide subjects with zero absences</value></data>
+  <data name="AbsencesNoMatches" xml:space="preserve"><value>No absences match these filters.</value></data>
   <data name="AbsencesOpenDetails" xml:space="preserve"><value>Show or hide counter details</value></data>
   <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} absences / {1:N0} lessons</value></data>
   <data name="AbsencesAllCounters" xml:space="preserve"><value>All counters</value></data>

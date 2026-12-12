@@ -912,6 +912,12 @@ $activity = (& $adb -s <serial> shell cmd package resolve-activity --brief onlin
 ```
 
 The verification fixture and launch handling are excluded from Release builds.
+Add `--ez obk_verification_absences true` for fictional daily/monthly records,
+two subjects with absences and one with none. Use this isolated archive to check
+the Marks/Absences drawer buttons, Absences child/search/refresh header and
+sync/language/help footer, date and subject search, zero-subject filtering,
+and inline counter toggles in both themes. Overall subject totals stay unchanged
+when filtering; searching within a month recalculates that month's visible counters.
 The marks fixture includes a weighted subject, points-based assessment and empty
 subject. Explicit assessment acknowledgement survives repeated verification
 launches. Marks refresh is blocked in this mode and must leave the snapshot

@@ -690,6 +690,10 @@
   <data name="CompanionCopied" xml:space="preserve"><value>Посилання на завантаження скопійовано.</value></data>
   <data name="CompanionCopyFailed" xml:space="preserve"><value>Не вдалося скопіювати посилання. Введіть наведену вище адресу на комп’ютері.</value></data>
   <data name="AbsencesDefaultOrder" xml:space="preserve"><value>Порядок школи</value></data>
+  <data name="AbsencesSearchDates" xml:space="preserve"><value>Шукати дати</value></data>
+  <data name="AbsencesSearchSubjects" xml:space="preserve"><value>Шукати предмети</value></data>
+  <data name="AbsencesHideZeroSubjects" xml:space="preserve"><value>Приховати предмети без пропусків</value></data>
+  <data name="AbsencesNoMatches" xml:space="preserve"><value>Немає пропусків за цими фільтрами.</value></data>
   <data name="AbsencesOpenDetails" xml:space="preserve"><value>Показати або приховати подробиці лічильників</value></data>
   <data name="AbsencesOverall" xml:space="preserve"><value>{0:N0} пропусків / {1:N0} уроків</value></data>
   <data name="AbsencesAllCounters" xml:space="preserve"><value>Усі лічильники</value></data>

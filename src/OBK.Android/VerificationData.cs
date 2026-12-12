@@ -58,6 +58,16 @@ internal static class VerificationData
             throw new ObkException("Verification failed: attachment content did not round-trip.");
         File.Delete(copy);
         store.SaveAccount(url, "anna", "Anna", "Fictional school");
+        if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_absences", false) == true)
+        {
+            foreach (var owner in store.KnownLogins())
+            {
+                using var client = new KomensClient(owner.Url, new AbsenceHandler());
+                await client.RefreshAccountAsync("fictional-token", store, owner.Username, () => Task.CompletedTask);
+                if (store.LoadAbsences(owner.Url, owner.Username)?.Snapshot?.Subjects.Count != 3)
+                    throw new ObkException("Verification failed: absence fixture was not saved.");
+            }
+        }
         OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins(),
             Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_calculated_average", false) == true);
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_guide", false) == true)
@@ -97,6 +107,36 @@ internal static class VerificationData
         if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_pdfs", false) == true)
             await PreparePdfsAsync(store, url, year);
         global::Android.Util.Log.Info("OBK.Verify", "Keystore nonce/tamper checks and encrypted archive/attachment round-trip passed.");
+    }
+
+    private sealed class AbsenceHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var payload = request.RequestUri!.AbsolutePath switch
+            {
+                "/api/3/user" => """
+                    {"EnabledModules":[{"Module":"Marks","Rights":["ShowMarks"]},
+                    {"Module":"Absence","Rights":["ShowAbsencePercentage"]}]}
+                    """,
+                "/api/3/marks" => """{"Subjects":[]}""",
+                "/api/3/absence/student" => """
+                    {"Absences":[
+                    {"Date":"2026-11-27T00:00:00+01:00","Unsolved":0,"Ok":2,"Missed":0,"Late":1,"Soon":0,"School":0,"DistanceTeaching":0},
+                    {"Date":"2026-11-20T00:00:00+01:00","Unsolved":1,"Ok":0,"Missed":0,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0},
+                    {"Date":"2026-10-12T00:00:00+01:00","Unsolved":0,"Ok":1,"Missed":0,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0}],
+                    "AbsencesPerSubject":[
+                    {"SubjectName":"Mathematics","LessonsCount":18,"Base":2,"Late":1,"Soon":0,"School":0,"DistanceTeaching":0},
+                    {"SubjectName":"History","LessonsCount":22,"Base":1,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0},
+                    {"SubjectName":"Science","LessonsCount":12,"Base":0,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0}]}
+                    """,
+                _ => throw new InvalidOperationException("Unexpected absence fixture request.")
+            };
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json")
+            });
+        }
     }
 
     private static async Task PreparePdfsAsync(LocalStore store, string url, SchoolYear year)

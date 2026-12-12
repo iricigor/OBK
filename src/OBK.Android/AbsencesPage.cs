@@ -1,3 +1,4 @@
+using Microsoft.Maui.Layouts;
 using OBK.AndroidApp.Localization;
 using OBK.Core;
 using OBK.Core.Localization;
@@ -9,9 +10,21 @@ internal sealed class AbsencesPage : ContentPage
     private readonly ReaderSession session;
     private readonly ReaderPage reader;
     private readonly VerticalStackLayout records = new() { Padding = new Thickness(12, 4, 12, 12), Spacing = 16 };
-    private readonly Button scope = ReaderTheme.Subtle(new Button
+    private readonly Entry search = new()
     {
-        FontSize = 13, MaximumWidthRequest = 124, MinimumHeightRequest = 48, LineBreakMode = LineBreakMode.WordWrap
+        ReturnType = ReturnType.Done, ClearButtonVisibility = ClearButtonVisibility.Never,
+        BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center
+    };
+    private readonly ImageButton clearSearch = ReaderTheme.Icon("close", AppStrings.ReaderClearSearch);
+    private readonly ImageButton searchIcon = ReaderTheme.Icon("search", AppStrings.AbsencesSearchDates);
+    private readonly ReaderChildPicker childPicker;
+    private readonly Border searchPanel;
+    private readonly IDispatcherTimer searchTimer;
+    private readonly ReaderFooter footer;
+    private readonly Label status = ReaderTheme.Metadata(new Label
+    {
+        FontSize = 12, MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation,
+        VerticalOptions = LayoutOptions.Center
     });
     private readonly ImageButton refresh = ReaderTheme.Icon("refresh", AppStrings.ReaderRefreshAll);
     private readonly ActivityIndicator activity = new() { IsVisible = false, InputTransparent = true };
@@ -19,58 +32,103 @@ internal sealed class AbsencesPage : ContentPage
     private (string Url, string Username)[] scopeKeys = [];
     private bool bySubject;
     private bool byMonth;
+    private bool hideZeroSubjects;
     private readonly HashSet<string> expandedRows = [];
     private readonly HashSet<string> allCounters = [];
     private readonly Dictionary<string, (string Key, bool Descending)> sorts = [];
     private int loadVersion;
 
-    internal AbsencesPage(ReaderSession session, ReaderPage reader, bool bySubject = false, bool byMonth = true)
+    internal AbsencesPage(ReaderSession session, ReaderPage reader, bool bySubject = false, bool byMonth = true,
+        bool hideZeroSubjects = false, string query = "")
     {
         this.session = session;
         this.reader = reader;
         this.bySubject = bySubject;
         this.byMonth = byMonth;
+        this.hideZeroSubjects = hideZeroSubjects;
+        search.Text = query;
         Title = SharedStrings.AbsencesTitle;
         NavigationPage.SetHasNavigationBar(this, false);
-        var back = ReaderTheme.Icon("back", AppStrings.ReaderBackToMessages);
-        back.Clicked += async (_, _) => await Navigation.PopAsync();
-        scope.Clicked += async (_, _) =>
+        var menu = ReaderTheme.Icon("menu", AppStrings.ReaderNavigationMenu);
+        menu.Clicked += (_, _) => reader.OpenMenu();
+        footer = new(this, status, activity);
+        childPicker = new(reader, async () =>
         {
             if (reader.AccountsAvailable) await Navigation.PushAsync(reader.CreateAccountPickerPage());
-        };
+        });
         refresh.Clicked += async (_, _) =>
         {
             if (!reader.AccountsAvailable) return;
-            refresh.IsEnabled = scope.IsEnabled = false;
+            refresh.IsEnabled = childPicker.IsEnabled = menu.IsEnabled = footer.Language.IsEnabled = false;
+            status.Text = AppStrings.ReaderRefreshAll;
             activity.IsRunning = activity.IsVisible = true;
             try { await reader.RefreshAccountsAsync(); }
             finally
             {
                 activity.IsRunning = activity.IsVisible = false;
+                menu.IsEnabled = footer.Language.IsEnabled = true;
                 await LoadAsync();
             }
         };
-        var title = new Label { Text = Title, FontSize = 18, FontAttributes = FontAttributes.Bold,
-            VerticalOptions = LayoutOptions.Center };
-        SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level1);
+        var searchContent = new Grid
+        {
+            ColumnDefinitions = [new(56), new(GridLength.Star), new(GridLength.Auto), new(48)]
+        };
+        searchContent.Add(search, 1);
+        searchContent.Add(clearSearch, 2);
+        searchContent.Add(searchIcon, 3);
+        clearSearch.IsVisible = !string.IsNullOrEmpty(query);
+        searchPanel = ReaderTheme.Panel(searchContent, 0);
+        searchPanel.HeightRequest = 48;
+        searchPanel.VerticalOptions = LayoutOptions.Center;
+        searchPanel.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 24 };
+        var focusSearch = new TapGestureRecognizer();
+        focusSearch.Tapped += (_, _) => search.Focus();
+        searchPanel.GestureRecognizers.Add(focusSearch);
+        var searchContainer = new Grid { MinimumHeightRequest = 56, IsClippedToBounds = false };
+        searchContainer.Add(searchPanel);
+        searchContainer.Add(childPicker);
+        searchTimer = Dispatcher.CreateTimer();
+        searchTimer.Interval = TimeSpan.FromMilliseconds(200);
+        searchTimer.IsRepeating = false;
+        searchTimer.Tick += (_, _) => RenderRows();
+        search.TextChanged += (_, _) =>
+        {
+            clearSearch.IsVisible = !string.IsNullOrEmpty(search.Text);
+            UpdateSearchAppearance();
+            searchTimer.Stop();
+            if (string.IsNullOrWhiteSpace(search.Text)) RenderRows();
+            else searchTimer.Start();
+        };
+        search.Focused += (_, _) => UpdateSearchAppearance();
+        search.Unfocused += (_, _) => UpdateSearchAppearance();
+        search.Completed += (_, _) => search.Unfocus();
+        search.HandlerChanged += (_, _) =>
+        {
+            if (search.Handler?.PlatformView is global::Android.Widget.EditText native) native.Background = null;
+        };
+        clearSearch.Clicked += (_, _) => { search.Text = ""; search.Focus(); };
+        searchIcon.Clicked += (_, _) => search.Focus();
         var header = new Grid
         {
-            ColumnDefinitions = [new(48), new(GridLength.Star), new(GridLength.Auto), new(48)],
-            Padding = new Thickness(4, 4)
+            ColumnDefinitions = [new(48), new(GridLength.Star), new(48)],
+            Padding = new Thickness(8, 12), ColumnSpacing = 4
         };
-        header.Add(back);
-        header.Add(title, 1);
-        header.Add(scope, 2);
-        header.Add(refresh, 3);
-        header.Add(activity, 3);
-        scope.Text = AppStrings.ReaderAccountPickerTitle;
+        header.Add(menu);
+        header.Add(searchContainer, 1);
+        header.Add(refresh, 2);
         var month = Toggle(SharedStrings.AbsencesGroupByMonth, byMonth,
             value => { this.byMonth = value; RenderRows(); });
         month.IsVisible = !bySubject;
+        var hideZeros = Toggle(AppStrings.AbsencesHideZeroSubjects, hideZeroSubjects,
+            value => { this.hideZeroSubjects = value; RenderRows(); });
+        hideZeros.IsVisible = bySubject;
         var tabs = ReaderTheme.Segmented([SharedStrings.AbsencesDate, SharedStrings.MarksSubjects], bySubject ? 1 : 0, index =>
         {
             this.bySubject = index == 1;
             month.IsVisible = !this.bySubject;
+            hideZeros.IsVisible = this.bySubject;
+            UpdateSearchAppearance();
             RenderRows();
         });
         foreach (var button in tabs.GetVisualTreeDescendants().OfType<Button>())
@@ -82,17 +140,29 @@ internal sealed class AbsencesPage : ContentPage
         {
             Spacing = 4, Children = { header, new VerticalStackLayout
             {
-                Padding = new Thickness(12, 0), Spacing = 0, Children = { tabs, month }
+                Padding = new Thickness(12, 0), Spacing = 0, Children = { tabs, month, hideZeros }
             } }
         };
-        var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+        var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
         layout.Add(toolbar);
         layout.Add(new ScrollView { Content = records }, 0, 1);
+        layout.Add(footer, 0, 2);
         Content = layout;
         ReaderTheme.Apply(this);
+        UpdateSearchAppearance();
     }
 
-    internal AbsencesPage Rebuild(ReaderPage next) => new(session, next, bySubject, byMonth);
+    internal AbsencesPage Rebuild(ReaderPage next) => new(session, next, bySubject, byMonth, hideZeroSubjects, search.Text ?? "");
+
+    private void UpdateSearchAppearance()
+    {
+        search.Placeholder = bySubject ? AppStrings.AbsencesSearchSubjects : AppStrings.AbsencesSearchDates;
+        SemanticProperties.SetDescription(searchIcon, search.Placeholder);
+        var active = search.IsFocused || !string.IsNullOrWhiteSpace(search.Text);
+        searchPanel.SetAppTheme<Brush>(Border.StrokeProperty,
+            new SolidColorBrush(active ? ReaderTheme.Accent : ReaderTheme.Stroke),
+            new SolidColorBrush(active ? ReaderTheme.DarkAccent : ReaderTheme.DarkStroke));
+    }
 
     private static Grid Toggle(string label, bool selected, Action<bool> changed)
     {
@@ -117,6 +187,13 @@ internal sealed class AbsencesPage : ContentPage
         await LoadAsync();
     }
 
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        searchTimer.Stop();
+        footer.DismissHelp();
+    }
+
     internal async Task LoadAsync()
     {
         var version = ++loadVersion;
@@ -133,16 +210,12 @@ internal sealed class AbsencesPage : ContentPage
         var loaded = await Task.Run(() => ChildAbsences.Load(session.Store, accounts));
         if (version != loadVersion) return;
         children = loaded;
-        var name = children.Count switch
-        {
-            0 => AppStrings.ReaderAccountPickerTitle,
-            1 => children[0].Name,
-            _ => AppStrings.ReaderAllChildren
-        };
-        scope.Text = $"{name} \u2304";
-        SemanticProperties.SetDescription(scope, name);
-        SemanticProperties.SetHint(scope, AppStrings.ReaderAccountPickerTitle);
-        scope.IsEnabled = refresh.IsEnabled = !activity.IsRunning && accounts.Length > 0;
+        childPicker.Update();
+        var snapshots = children.Select(child => child.Archive?.Snapshot).OfType<AbsenceSnapshot>().ToArray();
+        status.Text = accounts.Length == 0 ? AppStrings.ReaderStatusNoAccounts :
+            snapshots.Length == 0 ? AppStrings.ReaderStatusNoArchive :
+            ReaderPage.ArchiveStatus(snapshots.Min(snapshot => snapshot.DownloadedAt).ToString("O"));
+        childPicker.IsEnabled = refresh.IsEnabled = !activity.IsRunning && accounts.Length > 0;
         RenderRows();
     }
 
@@ -167,12 +240,16 @@ internal sealed class AbsencesPage : ContentPage
             {
                 var sortName = $"{child.Name}|{bySubject}";
                 var sort = sorts.TryGetValue(sortName, out var current) && table.IsSortable(current.Key) ? current : default;
-                table = table.Sorted(sort.Key, sort.Descending);
+                var tools = CreateTools(table, sortName);
+                table = AbsenceFilters.Apply(table, search.Text ?? "", bySubject && hideZeroSubjects)
+                    .Sorted(sort.Key, sort.Descending);
                 foreach (var total in table.Rows.Where(row => row.IsTotal))
                     section.Add(CreateRow(child.Name, table, total));
                 foreach (var row in table.Rows.Where(row => !row.IsTotal))
                     section.Add(CreateRow(child.Name, table, row));
-                section.Add(CreateTools(table, sortName));
+                if (!table.Rows.Any(row => !row.IsTotal))
+                    section.Add(ReaderTheme.Metadata(new Label { Text = AppStrings.AbsencesNoMatches }));
+                section.Add(tools);
             }
             records.Add(ReaderTheme.Apply(section));
         }
@@ -307,30 +384,36 @@ internal sealed class AbsencesPage : ContentPage
 
     private View CreateDetails(AbsenceTable table, AbsenceRow record, string key)
     {
-        var badges = new ContentView { Content = CounterBadges(table, record, allCounters.Contains(key)) };
+        var badges = new FlexLayout
+        {
+            Direction = FlexDirection.Row, Wrap = FlexWrap.Wrap, AlignItems = FlexAlignItems.Center,
+            Padding = new Thickness(12, 4, 12, 4)
+        };
         var all = ReaderTheme.StartAlignedButton(ReaderTheme.Subtle(new Button
         {
             Text = allCounters.Contains(key) ? AppStrings.AbsencesNonzeroCounters : AppStrings.AbsencesAllCounters,
-            FontSize = 12, MinimumHeightRequest = 48, Padding = 0, LineBreakMode = LineBreakMode.WordWrap
+            FontSize = 12, MinimumHeightRequest = 48, Padding = new Thickness(8, 0), LineBreakMode = LineBreakMode.WordWrap
         }));
+        FlexLayout.SetShrink(all, 0);
+        void Update()
+        {
+            badges.Children.Clear();
+            AddCounterBadges(badges, table, record, allCounters.Contains(key));
+            badges.Add(all);
+            ReaderTheme.Apply(badges);
+        }
         all.Clicked += (_, _) =>
         {
             if (!allCounters.Remove(key)) allCounters.Add(key);
-            badges.Content = ReaderTheme.Apply(CounterBadges(table, record, allCounters.Contains(key)));
             all.Text = allCounters.Contains(key) ? AppStrings.AbsencesNonzeroCounters : AppStrings.AbsencesAllCounters;
+            Update();
         };
-        var divider = new BoxView { HeightRequest = 1 };
-        divider.SetAppThemeColor(BoxView.ColorProperty, ReaderTheme.Stroke, ReaderTheme.DarkStroke);
-        return new VerticalStackLayout
-        {
-            Padding = new Thickness(12, 4, 12, 0), Spacing = 8, Children = { badges, divider, all }
-        };
+        Update();
+        return badges;
     }
 
-    private static Grid CounterBadges(AbsenceTable table, AbsenceRow record, bool showZeros)
+    private static void AddCounterBadges(FlexLayout badges, AbsenceTable table, AbsenceRow record, bool showZeros)
     {
-        var badges = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)],
-            ColumnSpacing = 8, RowSpacing = 6 };
         var count = 0;
         foreach (var key in table.DetailColumns)
         {
@@ -340,20 +423,21 @@ internal sealed class AbsencesPage : ContentPage
             SemanticProperties.SetDescription(label, CounterText(key, value));
             var badge = ReaderTheme.Panel(label, new Thickness(10, 5));
             badge.HorizontalOptions = LayoutOptions.Start;
+            badge.Margin = new Thickness(0, 0, 8, 0);
             badge.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 };
             badge.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkSelection);
-            if (count % 2 == 0) badges.RowDefinitions.Add(new(GridLength.Auto));
-            badges.Add(badge, count % 2, count / 2);
+            FlexLayout.SetShrink(badge, 0);
+            badges.Add(badge);
             count++;
         }
         if (count == 0)
         {
-            badges.RowDefinitions.Add(new(GridLength.Auto));
-            var empty = ReaderTheme.Metadata(new Label { Text = AppStrings.AbsencesNoNonzeroCounters, FontSize = 12 });
+            var empty = ReaderTheme.Metadata(new Label
+            {
+                Text = AppStrings.AbsencesNoNonzeroCounters, FontSize = 12, Margin = new Thickness(0, 0, 8, 0)
+            });
             badges.Add(empty);
-            Grid.SetColumnSpan(empty, 2);
         }
-        return badges;
     }
 
     private static string CompactCounters(AbsenceTable table, AbsenceRow record)
