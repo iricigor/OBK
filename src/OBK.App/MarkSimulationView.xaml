@@ -78,6 +78,8 @@
                 </StackPanel>
             </Border>
             <TextBlock Text="{x:Static shared:SharedStrings.SimulationNotice}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding SkippedNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Visibility="{Binding HasSkipped, Converter={StaticResource VisibleIf}}"/>
             <TextBlock Text="{Binding EstimationNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
             <Button x:Name="SimulationReset" Content="{x:Static shared:SharedStrings.SimulationReset}" Style="{StaticResource SubtleButton}"
                     Click="ResetSimulation" HorizontalAlignment="Left" Margin="0,16,0,0"/>

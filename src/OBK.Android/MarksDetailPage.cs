@@ -89,22 +89,16 @@ internal sealed class MarksDetailPage : ContentPage
                 summary.Add(ReaderTheme.Metadata(new Label { Text = grades.EstimationNotice, FontSize = 12 }));
         }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
-        if (subjectEntry.CanSimulate)
-        {
-            var simulate = new Button { Text = SharedStrings.SimulationOpen };
-            simulate.Clicked += async (_, _) =>
-            {
-                if (!Busy) await Navigation.PushAsync(new MarkSimulationPage(subjectEntry));
-            };
-            summary.Add(simulate);
-        }
         top.Add(summary);
         top.Add(status);
         top.Add(new MarksChartPanel(session, grades, entry.History, async id =>
         {
             if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
                 await OpenAsync(assessment);
-        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation));
+        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation, async () =>
+        {
+            if (!Busy) await Navigation.PushAsync(new MarkSimulationPage(subjectEntry));
+        }, subjectEntry.CanSimulate, subjectEntry.SimulationHint));
         content.Add(new Label { Text = SharedStrings.MarksAssessments, Padding = new Thickness(20, 8), FontAttributes = FontAttributes.Bold });
         if (entry.Subject.Marks.Count == 0) content.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksEmpty, Padding = 20 }));
         foreach (var assessment in entry.Assessments)

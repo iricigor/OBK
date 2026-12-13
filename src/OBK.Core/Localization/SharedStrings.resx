@@ -12,7 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="SimulationOpen" xml:space="preserve"><value>Try another mark</value></data>
+  <data name="SimulationOpen" xml:space="preserve"><value>Simulate</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Try one additional mark on a separate page.</value></data>
+  <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulation is unavailable: this subject has no counted 1–5 marks.</value></data>
+  <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulation is unavailable: this subject uses points, percentages or another grading scale.</value></data>
+  <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulation is unavailable: some weights are missing, or text marks cannot be confirmed against the school's average.</value></data>
+  <data name="SimulationSkipped" xml:space="preserve"><value>Text marks not counted: {0}. Excluding them matches the school's average.</value></data>
   <data name="SimulationTitle" xml:space="preserve"><value>What if I get another mark?</value></data>
   <data name="SimulationBack" xml:space="preserve"><value>Back to subject</value></data>
   <data name="SimulationBaseline" xml:space="preserve"><value>Current average calculated from recorded marks</value></data>

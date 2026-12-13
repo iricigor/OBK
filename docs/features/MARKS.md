@@ -159,8 +159,10 @@ history graphs and their information remain available.
 
 ## Mark simulation (#191)
 
-Open an individual subject and choose **Try another mark** to open a separate
-**What if I get another mark?** page. This works independently of **Semester end**.
+Open an individual subject and choose **Simulate**, the third button beside
+**Bars** and **Graph**, to open a separate **What if I get another mark?** page.
+This works independently of **Semester end**. For an ineligible subject the button
+is disabled (Windows tooltip) or dimmed (Android tap) and explains why.
 Choose exactly one additional grade, **1–5**, and type its weight as any positive
 whole number supported by mark storage (**1–2147483647**). Initially, the weight
 is the most frequent positive weight in that subject; ties use the smaller weight.
@@ -172,10 +174,13 @@ recorded marks, not extrapolated from the school average, which may differ.
 Configured minus-grade estimation is respected and disclosed. The teacher still
 decides the final grade.
 
-Only subjects whose contributing marks all have supported numeric grades and
-known positive weights offer this action. Empty, points/percentage and unsupported
-subjects do not. Zero-weight assessments contribute nothing, even for unsupported
-text. Missing weights or unsupported contributing marks are never silently skipped.
+Only subjects whose counted marks have supported numeric grades and known positive
+weights offer simulation. Empty, points/percentage and other-scale subjects do not.
+Zero-weight assessments contribute nothing. Letter-only text marks such as **X** or
+**N** are left out only when excluding them reproduces the school's supplied average
+(within its displayed precision); the page then says how many were not counted.
+Without a school average, or when it does not match, simulation stays unavailable.
+Missing weights are never silently skipped.
 Invalid weight input shows an explanation and clears the simulated result.
 **Clear experiment** resets the grade and initial weight; leaving the page discards
 the experiment. Nothing is saved, synced, added to the assessment list, or marked

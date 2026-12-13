@@ -22,7 +22,7 @@ public partial class MarksView : UserControl
         SimulationPage.IsVisibleChanged += (_, _) =>
         {
             if (SimulationPage.IsVisible) ((Button)SimulationPage.FindName("SimulationBack")).Focus();
-            else if (OpenSimulation.IsVisible) OpenSimulation.Focus();
+            else if (SimulateButton.IsVisible) SimulateButton.Focus();
         };
     }
 

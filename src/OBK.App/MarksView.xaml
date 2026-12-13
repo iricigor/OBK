@@ -95,6 +95,29 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="ChartButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.88"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource TextPrimary}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <DataTemplate x:Key="ChartControls">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                 <ToggleButton Style="{StaticResource ChartToggle}" Margin="0,0,8,0" IsChecked="{Binding ShowBars}"
@@ -530,10 +553,6 @@
                                                Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,4,0,0"
                                                Visibility="{Binding SelectedSubject.Grades.HasEstimates, Converter={StaticResource VisibleIf}}"/>
                                 </StackPanel>
-                                <Button x:Name="OpenSimulation" Content="{x:Static shared:SharedStrings.SimulationOpen}"
-                                        Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                        Command="{Binding OpenSimulationCommand}"
-                                        Visibility="{Binding SelectedSubject.CanSimulate, Converter={StaticResource VisibleIf}}"/>
                             </StackPanel>
                         </Border>
                         <StackPanel Grid.Row="2" Margin="24,16,24,0">
@@ -556,6 +575,17 @@
                                         <TextBlock Text="{x:Static shared:SharedStrings.MarksGraph}"/>
                                     </StackPanel>
                                 </ToggleButton>
+                                <Button x:Name="SimulateButton" Style="{StaticResource ChartButton}" Margin="8,0,0,0"
+                                        Command="{Binding OpenSimulationCommand}"
+                                        ToolTip="{Binding SelectedSubject.SimulationHint}" ToolTipService.ShowOnDisabled="True"
+                                        AutomationProperties.Name="{x:Static shared:SharedStrings.SimulationOpen}"
+                                        AutomationProperties.HelpText="{Binding SelectedSubject.SimulationHint}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M0,0 L11,7 L0,14 Z" Width="11" Height="14"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{x:Static shared:SharedStrings.SimulationOpen}"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                             <local:GradeChartView x:Name="AssessmentBars" Grades="{Binding SelectedSubject.Grades}"
                                                   Percentages="{Binding SelectedSubject.Percentages}" Mode="Timeline" Margin="0,0,0,16"

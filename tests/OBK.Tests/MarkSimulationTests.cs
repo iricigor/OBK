@@ -122,6 +122,29 @@ public sealed class MarkSimulationTests
     }
 
     [Fact]
+    public void TextMarksAreSkippedOnlyWhenTheSchoolAverageConfirmsIt()
+    {
+        var marks = new[] { Mark("a", "1", 3), Mark("b", "N", 3), Mark("c", "1", 4), Mark("d", "X", 3), Mark("e", "1", 3) };
+        var entry = Entry(marks) with { Subject = Entry(marks).Subject with { AverageText = "1,00" } };
+        var simulation = Assert.IsType<MarkSimulation>(MarkSimulation.For(entry));
+        Assert.Equal(2, simulation.SkippedCount);
+        Assert.NotEmpty(simulation.SkippedNotice);
+        Assert.Equal(1.00m, simulation.Current.Value);
+        Assert.Equal(3, simulation.InitialWeight);
+        simulation.Grade = 5;
+        Assert.Equal(1.92m, simulation.Result!.Value);
+
+        var mismatch = entry with { Subject = entry.Subject with { AverageText = "1,50" } };
+        Assert.Null(MarkSimulation.For(mismatch));
+        Assert.Equal(OBK.Core.Localization.SharedStrings.SimulationUnavailableData, MarkSimulation.UnavailableReason(mismatch));
+        Assert.Null(MarkSimulation.For(entry with { Subject = entry.Subject with { AverageText = "" } }));
+        var noGrades = Entry(Mark("x", "N", 1));
+        Assert.Equal(OBK.Core.Localization.SharedStrings.SimulationUnavailableNoGrades, MarkSimulation.UnavailableReason(noGrades));
+        Assert.True(entry.CanSimulate);
+        Assert.Equal(OBK.Core.Localization.SharedStrings.SimulationHint, entry.SimulationHint);
+    }
+
+    [Fact]
     public void NoMarksAndPointsOrPercentageSubjectsAreIneligible()
     {
         Assert.Null(MarkSimulation.For(Entry()));

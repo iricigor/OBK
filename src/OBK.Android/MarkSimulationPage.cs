@@ -84,6 +84,8 @@ internal sealed class MarkSimulationPage : ContentPage
         result.Add(prompt);
         layout.Add(ReaderTheme.Panel(result, 16));
         layout.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.SimulationNotice, FontSize = 12 }));
+        if (simulation.HasSkipped)
+            layout.Add(ReaderTheme.Metadata(new Label { Text = simulation.SkippedNotice, FontSize = 12 }));
         if (simulation.HasEstimates)
             layout.Add(ReaderTheme.Metadata(new Label { Text = simulation.EstimationNotice, FontSize = 12 }));
         var reset = new Button { Text = SharedStrings.SimulationReset };

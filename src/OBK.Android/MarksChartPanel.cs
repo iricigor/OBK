@@ -7,13 +7,15 @@ namespace OBK.AndroidApp;
 internal sealed class MarksChartPanel : VerticalStackLayout
 {
     internal MarksChartPanel(ReaderSession session, SubjectGrades? grades, GradeHistory history,
-        Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null)
+        Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null,
+        Func<Task>? simulate = null, bool canSimulate = false, string? simulateHint = null)
     {
         Spacing = 0;
         var host = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
         var controls = new Grid
         {
-            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)],
+            ColumnDefinitions = simulate is null ? [new(GridLength.Star), new(GridLength.Star)]
+                : [new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)],
             ColumnSpacing = 8, Margin = new Thickness(20, 12, 20, 12)
         };
         var bars = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
@@ -86,6 +88,26 @@ internal sealed class MarksChartPanel : VerticalStackLayout
         };
         controls.Add(bars);
         controls.Add(graph, 1);
+        if (simulate is not null)
+        {
+            var simulateButton = new Button
+            {
+                Text = SharedStrings.SimulationOpen, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48,
+                Opacity = canSimulate ? 1 : 0.45
+            };
+            simulateButton.SetAppThemeColor(Button.BackgroundColorProperty, ReaderTheme.Surface, ReaderTheme.DarkSurface);
+            simulateButton.SetAppThemeColor(Button.TextColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+            simulateButton.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+            SemanticProperties.SetHint(simulateButton, simulateHint ?? "");
+            // Stays tappable when unavailable so the reason can be read; Android shows no tooltips on disabled buttons.
+            simulateButton.Clicked += async (_, _) =>
+            {
+                if (canSimulate) await simulate();
+                else if (Window?.Page is Page page)
+                    await page.DisplayAlertAsync(SharedStrings.SimulationOpen, simulateHint ?? "", AppStrings.AlertOkButton);
+            };
+            controls.Add(simulateButton, 2);
+        }
         Add(controls);
         Add(host);
         Update();
