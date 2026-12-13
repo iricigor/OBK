@@ -57,11 +57,6 @@ public sealed class MarksViewModel : ObservableObject
         OpenOverviewMarkCommand = new AsyncCommand(p => p is string id &&
             OverviewCharts.Select(chart => chart.FindAssessment(id)).OfType<MarksEntry>().FirstOrDefault() is { } entry
                 ? OpenAsync(entry) : Task.CompletedTask, reportError, _ => !Busy);
-        OpenSimulationCommand = new RelayCommand(_ =>
-        {
-            Simulation = SelectedSubject is { } subject ? MarkSimulation.For(subject) : null;
-        }, _ => !Busy && SelectedSubject?.CanSimulate == true);
-        CloseSimulationCommand = new RelayCommand(_ => Simulation = null);
     }
 
     public ICommand RefreshCommand { get; }
@@ -71,15 +66,22 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenOverviewCommand { get; }
     public ICommand OpenOverviewMarkCommand { get; }
     public ICommand ClearSearchCommand { get; }
-    public ICommand OpenSimulationCommand { get; }
-    public ICommand CloseSimulationCommand { get; }
     private MarkSimulation? simulation;
     public MarkSimulation? Simulation
     {
         get => simulation;
-        private set { if (Set(ref simulation, value)) Notify(nameof(HasSimulation)); }
+        private set
+        {
+            if (!Set(ref simulation, value)) return;
+            Notify(nameof(HasSimulation));
+            Notify(nameof(SimulationUnavailable));
+        }
     }
     public bool HasSimulation => Simulation is not null;
+    public bool SimulationUnavailable => ShowSimulation && HasSubject && Simulation is null;
+    // Every new subject, mode entry or page visit starts a fresh, unsaved experiment.
+    public void DiscardSimulation() =>
+        Simulation = ShowSimulation && SelectedSubject is { } subject ? MarkSimulation.For(subject) : null;
     public bool SearchActive => Search.Length > 0;
     public IReadOnlyList<DisplayOption<MarksSort>> SortOptions { get; } =
     [
@@ -149,6 +151,11 @@ public sealed class MarksViewModel : ObservableObject
         get => chart == SubjectChartMode.Graph;
         set => SetChart(value ? SubjectChartMode.Graph : ShowGraph ? SubjectChartMode.Hidden : chart);
     }
+    public bool ShowSimulation
+    {
+        get => chart == SubjectChartMode.Simulate;
+        set => SetChart(value ? SubjectChartMode.Simulate : ShowSimulation ? SubjectChartMode.Hidden : chart);
+    }
     public bool HasBars => ShowBars && (SelectedSubject?.HasGrades == true || SelectedSubject?.Percentages?.Items.Count > 0);
     public bool BarsUnavailable => ShowBars && HasSubject && !HasBars;
     public string BarsUnavailableExplanation => SelectedSubject?.BarsUnavailableExplanation ?? "";
@@ -158,8 +165,11 @@ public sealed class MarksViewModel : ObservableObject
         chart = value;
         Notify(nameof(ShowBars));
         Notify(nameof(ShowGraph));
+        Notify(nameof(ShowSimulation));
         Notify(nameof(HasBars));
         Notify(nameof(BarsUnavailable));
+        DiscardSimulation();
+        Notify(nameof(SimulationUnavailable));
     }
     public GradeHistory? History { get; private set; }
     public IReadOnlyList<OverallGrade> Overall { get; private set; } = [];
@@ -209,14 +219,19 @@ public sealed class MarksViewModel : ObservableObject
         get => selectedSubject;
         private set
         {
-            Simulation = null;
-            if (selectedSubject?.Key != value?.Key) HoveredMarkId = null;
+            var changed = selectedSubject?.Key != value?.Key;
+            var marksChanged = changed || selectedSubject is { } old && value is { } next && (old.Estimation != next.Estimation ||
+                !old.Subject.Marks.Select(mark => mark.Version).SequenceEqual(next.Subject.Marks.Select(mark => mark.Version)));
+            if (changed) HoveredMarkId = null;
             Set(ref selectedSubject, value);
+            // Reloads (e.g. after opening an assessment) keep the experiment; another subject or new data starts fresh.
+            if (marksChanged) DiscardSimulation();
             History = value?.History;
             Notify(nameof(History));
             Notify(nameof(HasBars));
             Notify(nameof(BarsUnavailable));
             Notify(nameof(BarsUnavailableExplanation));
+            Notify(nameof(SimulationUnavailable));
             CommandManager.InvalidateRequerySuggested();
         }
     }

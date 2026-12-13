@@ -8,27 +8,47 @@ internal sealed class MarksChartPanel : VerticalStackLayout
 {
     internal MarksChartPanel(ReaderSession session, SubjectGrades? grades, GradeHistory history,
         Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null,
-        Func<Task>? simulate = null, bool canSimulate = false, string? simulateHint = null)
+        bool allowSimulation = false, MarkSimulation? simulation = null, string? simulationHint = null)
     {
         Spacing = 0;
         var host = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
         var controls = new Grid
         {
-            ColumnDefinitions = simulate is null ? [new(GridLength.Star), new(GridLength.Star)]
-                : [new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)],
+            ColumnDefinitions = allowSimulation ? [new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)]
+                : [new(GridLength.Star), new(GridLength.Star)],
             ColumnSpacing = 8, Margin = new Thickness(20, 12, 20, 12)
         };
         var bars = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
         var graph = new Button { Text = SharedStrings.MarksGraph, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
+        var simulate = new Button { Text = SharedStrings.SimulationOpen, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
         foreach (var button in new[] { bars, graph })
         {
             SemanticProperties.SetHint(button, SharedStrings.MarksChartToggleHint);
             ToolTipProperties.SetText(button, SharedStrings.MarksChartToggleHint);
         }
+        SemanticProperties.SetHint(simulate, simulationHint ?? "");
+        ToolTipProperties.SetText(simulate, simulationHint ?? "");
+        var simulationChart = new Grid { HeightRequest = GradeChart.TimelineHeight };
+        void RedrawSimulation()
+        {
+            simulationChart.Children.Clear();
+            var timeline = GradeChartView.Timeline(simulation!.Timeline);
+            timeline.SelectedId = selectedId;
+            timeline.MarkTapped += id => { if (id != MarkSimulation.BarId) open(id); };
+            simulationChart.Add(timeline);
+        }
+        void OnSimulationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => RedrawSimulation();
+        if (simulation is not null)
+        {
+            // The detail page owns the experiment; detach so a discarded panel is not kept alive by it.
+            Loaded += (_, _) => { simulation.PropertyChanged -= OnSimulationChanged; simulation.PropertyChanged += OnSimulationChanged; };
+            Unloaded += (_, _) => simulation.PropertyChanged -= OnSimulationChanged;
+        }
         void Update()
         {
             var showBars = session.MarksChart == SubjectChartMode.Bars;
             var showGraph = session.MarksChart == SubjectChartMode.Graph;
+            var showSimulation = allowSimulation && session.MarksChart == SubjectChartMode.Simulate;
             void SetButton(Button button, bool selected)
             {
                 button.SetAppThemeColor(Button.BackgroundColorProperty, selected ? ReaderTheme.Accent : ReaderTheme.Surface,
@@ -41,8 +61,21 @@ internal sealed class MarksChartPanel : VerticalStackLayout
             }
             SetButton(bars, showBars);
             SetButton(graph, showGraph);
+            SetButton(simulate, showSimulation);
             host.Children.Clear();
-            host.IsVisible = showBars || showGraph;
+            host.IsVisible = showBars || showGraph || showSimulation;
+            if (showSimulation)
+            {
+                if (simulation is null)
+                    host.Add(ReaderTheme.Metadata(new Label { Text = simulationHint ?? "", FontSize = 12,
+                        HeightRequest = GradeChart.TimelineHeight }));
+                else
+                {
+                    RedrawSimulation();
+                    host.Add(simulationChart);
+                    host.Add(MarkSimulationPanel.Create(simulation));
+                }
+            }
             if (showBars)
             {
                 if (percentages?.Items.Count > 0 || grades is not null)
@@ -88,25 +121,14 @@ internal sealed class MarksChartPanel : VerticalStackLayout
         };
         controls.Add(bars);
         controls.Add(graph, 1);
-        if (simulate is not null)
+        if (allowSimulation)
         {
-            var simulateButton = new Button
+            simulate.Clicked += (_, _) =>
             {
-                Text = SharedStrings.SimulationOpen, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48,
-                Opacity = canSimulate ? 1 : 0.45
+                session.MarksChart = session.MarksChart == SubjectChartMode.Simulate ? SubjectChartMode.Hidden : SubjectChartMode.Simulate;
+                Update();
             };
-            simulateButton.SetAppThemeColor(Button.BackgroundColorProperty, ReaderTheme.Surface, ReaderTheme.DarkSurface);
-            simulateButton.SetAppThemeColor(Button.TextColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
-            simulateButton.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
-            SemanticProperties.SetHint(simulateButton, simulateHint ?? "");
-            // Stays tappable when unavailable so the reason can be read; Android shows no tooltips on disabled buttons.
-            simulateButton.Clicked += async (_, _) =>
-            {
-                if (canSimulate) await simulate();
-                else if (Window?.Page is Page page)
-                    await page.DisplayAlertAsync(SharedStrings.SimulationOpen, simulateHint ?? "", AppStrings.AlertOkButton);
-            };
-            controls.Add(simulateButton, 2);
+            controls.Add(simulate, 2);
         }
         Add(controls);
         Add(host);

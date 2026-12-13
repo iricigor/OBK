@@ -6,23 +6,30 @@ namespace OBK.Core;
 
 public sealed class MarkSimulation : INotifyPropertyChanged
 {
+    public const string BarId = "obk-simulated-mark";
     private readonly decimal weightedTotal;
     private readonly decimal totalWeight;
+    private readonly IReadOnlyList<GradeItem> items;
+    private readonly DateTimeOffset barDate;
     private int? grade;
     private string weightText;
 
     private MarkSimulation(MarksEntry entry, decimal weightedTotal, decimal totalWeight, int initialWeight, bool estimated,
         int skipped)
     {
-        SubjectName = entry.Subject.Subject.Name;
-        OwnerLabel = entry.OwnerLabel;
-        Period = entry.Period;
         this.weightedTotal = weightedTotal;
         this.totalWeight = totalWeight;
         InitialWeight = initialWeight;
         weightText = initialWeight.ToString(CultureInfo.InvariantCulture);
         HasEstimates = estimated;
         SkippedCount = skipped;
+        items = entry.Subject.Marks.OrderBy(mark => mark.Date).ThenBy(mark => mark.Edited)
+            .ThenBy(mark => mark.Id, StringComparer.Ordinal)
+            .Select(mark => new GradeItem(mark, GradeScale.Grade(mark, entry.Estimation),
+                GradeScale.Grade(mark, entry.Estimation) is not null && GradeScale.Grade(mark, GradeEstimation.Disabled) is null))
+            .ToArray();
+        var tomorrow = new DateTimeOffset(DateTime.Today.AddDays(1));
+        barDate = items.Count > 0 && items[^1].Mark.Date > tomorrow ? items[^1].Mark.Date : tomorrow;
     }
 
     public static MarkSimulation? For(MarksEntry entry) => Evaluate(entry).Simulation;
@@ -56,9 +63,6 @@ public sealed class MarkSimulation : INotifyPropertyChanged
     // Letters only: digits (other scales or unestimated minus grades) are never treated as non-counting.
     private static bool IsTextMark(string text) => text.Trim() is { Length: > 0 } value && value.All(char.IsLetter);
 
-    public string SubjectName { get; }
-    public string OwnerLabel { get; }
-    public string Period { get; }
     public int InitialWeight { get; }
     public bool HasEstimates { get; }
     public int SkippedCount { get; }
@@ -98,6 +102,13 @@ public sealed class MarkSimulation : INotifyPropertyChanged
     public string SemesterComparison => CurrentSemester + " → " +
         (Result?.Band.ToString(LanguageSettings.Culture) ?? "—");
     public bool NeedsGrade => Grade is null;
+
+    // The real assessments plus one hypothetical bar dated tomorrow; drawn hatched gray by the timeline.
+    public SubjectGrades Timeline => new(Current, items.Append(new GradeItem(new Mark
+    {
+        Id = BarId, SubjectId = "", MarkText = Grade?.ToString(CultureInfo.InvariantCulture) ?? "?", Weight = Weight,
+        MarkDate = barDate.ToString("O", CultureInfo.InvariantCulture), EditDate = barDate.ToString("O", CultureInfo.InvariantCulture)
+    }, Grade)).ToArray());
 
     public void Reset()
     {

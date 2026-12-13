@@ -13,14 +13,11 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Моделювати</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Спробуйте одну додаткову оцінку на окремій сторінці.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Спробуйте одну додаткову оцінку: на графіку з’явиться сірий стовпчик.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Моделювання недоступне: у предметі немає врахованих оцінок 1–5.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Моделювання недоступне: предмет використовує бали, відсотки або іншу шкалу.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Моделювання недоступне: бракує деяких ваг або текстові оцінки неможливо підтвердити шкільним середнім балом.</value></data>
   <data name="SimulationSkipped" xml:space="preserve"><value>Неврахованих текстових оцінок: {0}. Без них результат збігається зі шкільним середнім балом.</value></data>
-  <data name="SimulationTitle" xml:space="preserve"><value>Що буде з додатковою оцінкою?</value></data>
-  <data name="SimulationBack" xml:space="preserve"><value>Назад до предмета</value></data>
-  <data name="SimulationBaseline" xml:space="preserve"><value>Поточний середній бал, обчислений зі збережених оцінок</value></data>
   <data name="SimulationGrade" xml:space="preserve"><value>Одна додаткова оцінка</value></data>
   <data name="SimulationWeight" xml:space="preserve"><value>Вага нової оцінки</value></data>
   <data name="SimulationWeightHelp" xml:space="preserve"><value>Введіть додатне ціле число. Початково вибрано найчастішу вагу в предметі; за однакової частоти — меншу.</value></data>

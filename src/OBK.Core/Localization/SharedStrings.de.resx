@@ -13,14 +13,11 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Simulieren</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Eine zusätzliche Note auf einer eigenen Seite ausprobieren.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Eine zusätzliche Note ausprobieren: Im Diagramm erscheint ein grauer Balken.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulation nicht verfügbar: Dieses Fach hat keine gewerteten Noten 1–5.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulation nicht verfügbar: Dieses Fach verwendet Punkte, Prozente oder eine andere Notenskala.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulation nicht verfügbar: Einige Gewichtungen fehlen oder Textnoten lassen sich nicht anhand des Schuldurchschnitts bestätigen.</value></data>
   <data name="SimulationSkipped" xml:space="preserve"><value>Nicht gewertete Textnoten: {0}. Ohne sie stimmt der Schuldurchschnitt überein.</value></data>
-  <data name="SimulationTitle" xml:space="preserve"><value>Was wäre mit einer weiteren Note?</value></data>
-  <data name="SimulationBack" xml:space="preserve"><value>Zurück zum Fach</value></data>
-  <data name="SimulationBaseline" xml:space="preserve"><value>Aktueller Durchschnitt aus gespeicherten Noten berechnet</value></data>
   <data name="SimulationGrade" xml:space="preserve"><value>Eine zusätzliche Note</value></data>
   <data name="SimulationWeight" xml:space="preserve"><value>Gewichtung der neuen Note</value></data>
   <data name="SimulationWeightHelp" xml:space="preserve"><value>Eine positive ganze Zahl eingeben. Vorgabe ist die häufigste Gewichtung im Fach; bei Gleichstand die kleinere.</value></data>

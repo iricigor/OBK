@@ -15,14 +15,10 @@ public partial class MarksView : UserControl
     public MarksView()
     {
         InitializeComponent();
+        // Leaving Marks discards the temporary experiment.
         IsVisibleChanged += (_, _) =>
         {
-            if (!IsVisible && DataContext is MarksViewModel vm) vm.CloseSimulationCommand.Execute(null);
-        };
-        SimulationPage.IsVisibleChanged += (_, _) =>
-        {
-            if (SimulationPage.IsVisible) ((Button)SimulationPage.FindName("SimulationBack")).Focus();
-            else if (SimulateButton.IsVisible) SimulateButton.Focus();
+            if (!IsVisible && DataContext is MarksViewModel vm) vm.DiscardSimulation();
         };
     }
 

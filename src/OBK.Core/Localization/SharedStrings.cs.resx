@@ -13,14 +13,11 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Simulovat</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Vyzkoušejte jednu další známku na samostatné stránce.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Vyzkoušejte jednu další známku: do grafu přibude šedý sloupec.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulace není dostupná: předmět nemá žádné započítané známky 1–5.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulace není dostupná: předmět používá body, procenta nebo jinou stupnici.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulace není dostupná: chybí některé váhy nebo textové známky nelze ověřit podle školního průměru.</value></data>
   <data name="SimulationSkipped" xml:space="preserve"><value>Nezapočítané textové známky: {0}. Jejich vynechání odpovídá školnímu průměru.</value></data>
-  <data name="SimulationTitle" xml:space="preserve"><value>Co když přibude známka?</value></data>
-  <data name="SimulationBack" xml:space="preserve"><value>Zpět na předmět</value></data>
-  <data name="SimulationBaseline" xml:space="preserve"><value>Současný průměr vypočtený z uložených známek</value></data>
   <data name="SimulationGrade" xml:space="preserve"><value>Jedna nová známka</value></data>
   <data name="SimulationWeight" xml:space="preserve"><value>Váha nové známky</value></data>
   <data name="SimulationWeightHelp" xml:space="preserve"><value>Zadejte kladné celé číslo. Výchozí je nejčastější váha v předmětu; při shodě nižší váha.</value></data>

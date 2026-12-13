@@ -115,7 +115,7 @@ public sealed class App : Application
             stack.OfType<AccountPickerPage>().Any(page => page.Busy) ||
             stack.OfType<MarksDetailPage>().Any(page => page.Busy) ||
             stack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
-            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage or MarkSimulationPage or AbsencesPage)))
+            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage or AbsencesPage)))
             throw new ObkException(SharedStrings.ErrorLanguageBusy);
         switchingLanguage = true;
         try
@@ -137,7 +137,6 @@ public sealed class App : Application
                     MarksPage marks => marks.Rebuild(surface.Reader),
                     MarksDetailPage detail => detail.Rebuild(),
                     MarksOverviewPage overview => overview.Rebuild(),
-                    MarkSimulationPage simulation => simulation.Rebuild(),
                     AbsencesPage absences => absences.Rebuild(surface.Reader),
                     _ => throw new ObkException(SharedStrings.ErrorLanguageBusy)
                 };

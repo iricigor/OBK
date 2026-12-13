@@ -145,6 +145,32 @@ public sealed class MarkSimulationTests
     }
 
     [Fact]
+    public void TimelineAddsOneHatchedGrayBarTomorrowSizedByTheChosenWeight()
+    {
+        var entry = Entry(Mark("a", "5", 3), Mark("b", "1", 2));
+        var simulation = MarkSimulation.For(entry)!;
+        var initial = simulation.Timeline;
+        Assert.Equal(3, initial.Items.Count);
+        var bar = initial.Items[^1];
+        Assert.Equal(MarkSimulation.BarId, bar.Mark.Id);
+        Assert.Equal("?", bar.Mark.MarkText);
+        Assert.Equal(2, bar.Mark.Weight);
+        Assert.Equal(DateTime.Today.AddDays(1), bar.Mark.Date.Date);
+        simulation.Grade = 1;
+        simulation.WeightText = "6";
+        var layout = GradeChart.Timeline(simulation.Timeline, 600);
+        var hit = layout.Bars.Single(item => item.MarkId == MarkSimulation.BarId);
+        var rect = layout.Shapes.Single(shape => shape.Kind == ChartShapeKind.Rect && Math.Abs(shape.X - hit.X) < 0.01);
+        Assert.Equal(ChartInk.Unknown, rect.Ink);
+        Assert.True(rect.Hatched);
+        Assert.Equal(56, rect.Height, 3);
+        Assert.Contains(layout.Shapes, shape => shape.Text == "×6");
+        Assert.Contains(layout.Shapes, shape => shape.Text == "1" && shape.Ink == ChartInk.GradeText &&
+            Math.Abs(shape.X + shape.Width / 2 - (hit.X + hit.Width / 2)) < 1);
+        Assert.Equal(2, entry.Subject.Marks.Count);
+    }
+
+    [Fact]
     public void NoMarksAndPointsOrPercentageSubjectsAreIneligible()
     {
         Assert.Null(MarkSimulation.For(Entry()));

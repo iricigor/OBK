@@ -1,88 +1,93 @@
 <UserControl x:Class="OBK.App.MarkSimulationView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:shared="clr-namespace:OBK.Core.Localization;assembly=OBK.Core"
-    xmlns:local="clr-namespace:OBK.App">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24">
-            <Button x:Name="SimulationBack" Content="{x:Static shared:SharedStrings.SimulationBack}"
-                    Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Margin="0,0,0,16"
-                    Command="{Binding DataContext.CloseSimulationCommand, RelativeSource={RelativeSource AncestorType=local:MarksView}}"/>
-            <TextBlock Text="{x:Static shared:SharedStrings.SimulationTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding SubjectName}" FontSize="18" Margin="0,8,0,0" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding OwnerLabel}" Margin="0,4,0,0"/>
-            <TextBlock Text="{Binding Period}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
-            <Border Background="{DynamicResource RelatedSurface}" CornerRadius="8" Padding="16" Margin="0,20,0,20">
+    xmlns:shared="clr-namespace:OBK.Core.Localization;assembly=OBK.Core">
+    <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="16">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="{x:Static shared:SharedStrings.SimulationBaseline}" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Current.Text}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,12"/>
-                    <TextBlock Text="{x:Static shared:SharedStrings.MarksSemesterEndEstimate}" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding CurrentSemester}" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock Text="{x:Static shared:SharedStrings.SimulationGrade}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <StackPanel x:Name="SimulationGrades" Orientation="Horizontal">
+                        <StackPanel.Resources>
+                            <Style TargetType="RadioButton">
+                                <Setter Property="Background" Value="{DynamicResource Surface}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter Property="Margin" Value="0,0,6,0"/>
+                                <Setter Property="Width" Value="40"/>
+                                <Setter Property="Height" Value="36"/>
+                                <Setter Property="FontSize" Value="16"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="GroupName" Value="SimulationGrades"/>
+                                <Setter Property="AutomationProperties.HelpText" Value="{x:Static shared:SharedStrings.SimulationGrade}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="RadioButton">
+                                            <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="1" CornerRadius="6">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.88"/></Trigger>
+                                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource TextPrimary}"/></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </StackPanel.Resources>
+                        <RadioButton x:Name="SimulationGrade1" Content="1" Tag="1" Checked="GradeSelected"/>
+                        <RadioButton Content="2" Tag="2" Checked="GradeSelected"/>
+                        <RadioButton Content="3" Tag="3" Checked="GradeSelected"/>
+                        <RadioButton Content="4" Tag="4" Checked="GradeSelected"/>
+                        <RadioButton Content="5" Tag="5" Checked="GradeSelected"/>
+                    </StackPanel>
                 </StackPanel>
-            </Border>
-            <TextBlock Text="{x:Static shared:SharedStrings.SimulationGrade}" FontWeight="SemiBold"/>
-            <UniformGrid Columns="5" Margin="0,8,0,20">
-                <UniformGrid.Resources>
-                    <Style TargetType="RadioButton">
-                        <Setter Property="Background" Value="{DynamicResource Surface}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-                        <Setter Property="Margin" Value="0,0,6,0"/>
-                        <Setter Property="MinHeight" Value="48"/>
-                        <Setter Property="Cursor" Value="Hand"/>
-                        <Setter Property="AutomationProperties.HelpText" Value="{x:Static shared:SharedStrings.SimulationGrade}"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
-                                        </Trigger>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.88"/></Trigger>
-                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource TextPrimary}"/></Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </UniformGrid.Resources>
-                <RadioButton x:Name="SimulationGrade1" Content="1" Tag="1" GroupName="SimulationGrades" Checked="GradeSelected" FontSize="20" Padding="8"/>
-                <RadioButton Content="2" Tag="2" GroupName="SimulationGrades" Checked="GradeSelected" FontSize="20" Padding="8"/>
-                <RadioButton Content="3" Tag="3" GroupName="SimulationGrades" Checked="GradeSelected" FontSize="20" Padding="8"/>
-                <RadioButton Content="4" Tag="4" GroupName="SimulationGrades" Checked="GradeSelected" FontSize="20" Padding="8"/>
-                <RadioButton Content="5" Tag="5" GroupName="SimulationGrades" Checked="GradeSelected" FontSize="20" Padding="8"/>
-            </UniformGrid>
-            <Label Content="{x:Static shared:SharedStrings.SimulationWeight}" Target="{Binding ElementName=SimulationWeight}" Padding="0"/>
-            <TextBox x:Name="SimulationWeight" Text="{Binding WeightText, UpdateSourceTrigger=PropertyChanged}" MinWidth="120" MaxWidth="240"
-                     HorizontalAlignment="Left" Margin="0,8,0,4"
-                     AutomationProperties.Name="{x:Static shared:SharedStrings.SimulationWeight}"
-                     AutomationProperties.HelpText="{x:Static shared:SharedStrings.SimulationWeightHelp}"/>
-            <TextBlock Text="{x:Static shared:SharedStrings.SimulationWeightHelp}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
-            <TextBlock x:Name="SimulationError" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,8,0,0"
-                       AutomationProperties.LiveSetting="Assertive"/>
-            <Border Background="{DynamicResource RelatedSurface}" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
-                    CornerRadius="8" Padding="16" Margin="0,20,0,16">
-                <StackPanel AutomationProperties.LiveSetting="Polite">
-                    <TextBlock Text="{x:Static shared:SharedStrings.SimulationResult}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                    <TextBlock Text="{x:Static shared:SharedStrings.MarksAverage}"/>
-                    <TextBlock x:Name="SimulationAverage" Text="{Binding AverageComparison}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,12"/>
-                    <TextBlock Text="{x:Static shared:SharedStrings.MarksSemesterEndEstimate}" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding SemesterComparison}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,0"/>
-                    <TextBlock Text="{x:Static shared:SharedStrings.SimulationChooseGrade}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               Visibility="{Binding NeedsGrade, Converter={StaticResource VisibleIf}}"/>
+                <StackPanel Grid.Column="2" MaxWidth="220">
+                    <Label Content="{x:Static shared:SharedStrings.SimulationWeight}" Target="{Binding ElementName=SimulationWeight}"
+                           Padding="0" Margin="0,0,0,8" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBox x:Name="SimulationWeight" Text="{Binding WeightText, UpdateSourceTrigger=PropertyChanged}" Width="96" Height="36"
+                             HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                             ToolTip="{x:Static shared:SharedStrings.SimulationWeightHelp}"
+                             AutomationProperties.Name="{x:Static shared:SharedStrings.SimulationWeight}"
+                             AutomationProperties.HelpText="{x:Static shared:SharedStrings.SimulationWeightHelp}"/>
                 </StackPanel>
-            </Border>
-            <TextBlock Text="{x:Static shared:SharedStrings.SimulationNotice}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding SkippedNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                <StackPanel Grid.Column="4" AutomationProperties.LiveSetting="Polite">
+                    <TextBlock Text="{x:Static shared:SharedStrings.SimulationResult}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{x:Static shared:SharedStrings.MarksAverage}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="SimulationAverage" Text="{Binding AverageComparison}" FontSize="20" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{x:Static shared:SharedStrings.MarksSemesterEndEstimate}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SimulationSemester" Text="{Binding SemesterComparison}" FontSize="20" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+            <TextBlock x:Name="SimulationError" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Danger}"
+                       Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}" AutomationProperties.LiveSetting="Assertive"/>
+            <TextBlock Text="{x:Static shared:SharedStrings.SimulationChooseGrade}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12"
+                       Foreground="{DynamicResource TextSecondary}" Visibility="{Binding NeedsGrade, Converter={StaticResource VisibleIf}}"/>
+            <TextBlock Text="{x:Static shared:SharedStrings.SimulationWeightHelp}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <TextBlock Text="{x:Static shared:SharedStrings.SimulationNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <TextBlock Text="{Binding SkippedNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"
                        Visibility="{Binding HasSkipped, Converter={StaticResource VisibleIf}}"/>
-            <TextBlock Text="{Binding EstimationNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding EstimationNotice}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Visibility="{Binding HasEstimates, Converter={StaticResource VisibleIf}}"/>
             <Button x:Name="SimulationReset" Content="{x:Static shared:SharedStrings.SimulationReset}" Style="{StaticResource SubtleButton}"
-                    Click="ResetSimulation" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+                    Click="ResetSimulation" HorizontalAlignment="Left" Margin="0,8,0,0"/>
         </StackPanel>
-    </ScrollViewer>
+    </Border>
 </UserControl>
