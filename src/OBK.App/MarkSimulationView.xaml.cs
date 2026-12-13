@@ -19,6 +19,10 @@ public partial class MarkSimulationView : UserControl
             simulation.Grade = int.Parse(value, CultureInfo.InvariantCulture);
     }
 
+    private void DecreaseWeight(object sender, RoutedEventArgs e) => (DataContext as MarkSimulation)?.StepWeight(-1);
+
+    private void IncreaseWeight(object sender, RoutedEventArgs e) => (DataContext as MarkSimulation)?.StepWeight(1);
+
     private void ResetSimulation(object sender, RoutedEventArgs e)
     {
         if (DataContext is MarkSimulation simulation) simulation.Reset();

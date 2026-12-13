@@ -96,6 +96,15 @@ public sealed class MarkSimulation : INotifyPropertyChanged
         weight > 0 ? weight : null;
     public string Error => Weight is null ? SharedStrings.SimulationWeightError : "";
     public bool HasError => Error.Length > 0;
+    public bool CanDecreaseWeight => Weight is not 1;
+    public bool CanIncreaseWeight => Weight is not int.MaxValue;
+
+    // Steps the weight by ±1 within 1–Int32.MaxValue; invalid text restarts from the initial weight.
+    public void StepWeight(int delta)
+    {
+        var next = Weight is { } weight ? (long)weight + delta : InitialWeight;
+        if (next is >= 1 and <= int.MaxValue) WeightText = next.ToString(CultureInfo.InvariantCulture);
+    }
     public GradeAverage? Result => Grade is { } mark && Weight is { } weight
         ? Average((weightedTotal + (decimal)mark * weight) / (totalWeight + weight)) : null;
     public string AverageComparison => Current.Text + " → " + (Result?.Text ?? "—");

@@ -171,6 +171,28 @@ public sealed class MarkSimulationTests
     }
 
     [Fact]
+    public void WeightStepsStayWithinRangeAndRecoverFromInvalidText()
+    {
+        var simulation = MarkSimulation.For(Entry(Mark("a", "2", 1), Mark("b", "3", 1), Mark("c", "1", 4)))!;
+        Assert.Equal("1", simulation.WeightText);
+        Assert.False(simulation.CanDecreaseWeight);
+        simulation.StepWeight(-1);
+        Assert.Equal("1", simulation.WeightText);
+        simulation.StepWeight(1);
+        Assert.Equal("2", simulation.WeightText);
+        Assert.True(simulation.CanDecreaseWeight);
+        simulation.WeightText = "abc";
+        Assert.True(simulation.CanDecreaseWeight);
+        Assert.True(simulation.CanIncreaseWeight);
+        simulation.StepWeight(1);
+        Assert.Equal("1", simulation.WeightText);
+        simulation.WeightText = int.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.False(simulation.CanIncreaseWeight);
+        simulation.StepWeight(1);
+        Assert.Equal(int.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture), simulation.WeightText);
+    }
+
+    [Fact]
     public void NoMarksAndPointsOrPercentageSubjectsAreIneligible()
     {
         Assert.Null(MarkSimulation.For(Entry()));

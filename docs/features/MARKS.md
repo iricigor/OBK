@@ -170,7 +170,8 @@ the grade colors. The assessment list is hidden while simulating. For an
 ineligible subject the chart area explains why instead (also in the button's
 tooltip on Windows).
 Choose exactly one additional grade, **1–5**, and type its weight as any positive
-whole number supported by mark storage (**1–2147483647**). Initially, the weight
+whole number supported by mark storage (**1–2147483647**), or adjust it with **− / +**
+(invalid text restarts from the initial weight). Initially, the weight
 is the most frequent positive weight in that subject; ties use the smaller weight.
 Changing either selection replaces the hypothetical mark rather than adding more.
 

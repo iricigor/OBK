@@ -39,14 +39,29 @@ internal static class MarkSimulationPanel
             choices.Add(button, grade - 1);
         }
         layout.Add(choices);
-        var weightRow = new Grid { ColumnDefinitions = [new(GridLength.Star), new(96)], ColumnSpacing = 12 };
+        var weightRow = new Grid { ColumnDefinitions = [new(GridLength.Star), new(48), new(72), new(48)], ColumnSpacing = 6 };
         weightRow.Add(new Label { Text = SharedStrings.SimulationWeight, FontAttributes = FontAttributes.Bold,
             VerticalOptions = LayoutOptions.Center });
         var weight = new Entry { Keyboard = Keyboard.Numeric, HorizontalTextAlignment = TextAlignment.Center };
         weight.SetBinding(Entry.TextProperty, new Binding(nameof(MarkSimulation.WeightText), mode: BindingMode.TwoWay));
         SemanticProperties.SetDescription(weight, SharedStrings.SimulationWeight);
         SemanticProperties.SetHint(weight, SharedStrings.SimulationWeightHelp);
-        weightRow.Add(weight, 1);
+        weightRow.Add(weight, 2);
+        Button Step(string text, string name, int delta, string enabledPath, int column)
+        {
+            var button = new Button { Text = text, FontSize = 20, Padding = 0, MinimumHeightRequest = 48, BorderWidth = 1, CornerRadius = 6 };
+            button.SetAppThemeColor(Button.BackgroundColorProperty, ReaderTheme.Surface, ReaderTheme.DarkSurface);
+            button.SetAppThemeColor(Button.TextColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+            button.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+            button.SetBinding(VisualElement.IsEnabledProperty, enabledPath);
+            SemanticProperties.SetDescription(button, name);
+            ToolTipProperties.SetText(button, name);
+            button.Clicked += (_, _) => simulation.StepWeight(delta);
+            weightRow.Add(button, column);
+            return button;
+        }
+        Step("−", SharedStrings.SimulationWeightDecrease, -1, nameof(MarkSimulation.CanDecreaseWeight), 1);
+        Step("+", SharedStrings.SimulationWeightIncrease, 1, nameof(MarkSimulation.CanIncreaseWeight), 3);
         layout.Add(weightRow);
         var error = new Label { FontSize = 13 };
         error.SetAppThemeColor(Label.TextColorProperty, ReaderTheme.Danger, ReaderTheme.DarkDanger);
@@ -60,33 +75,27 @@ internal static class MarkSimulationPanel
         Grid.SetColumnSpan(heading, 2);
         result.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksAverage, FontSize = 13 }), 0, 1);
         result.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksSemesterEndEstimate, FontSize = 13 }), 1, 1);
-        View Comparison(string current, string resultPath, bool colored)
+        // One label with spans keeps the current value, arrow and result on a shared baseline.
+        View Comparison(Func<string> current, Func<string> next, bool colored)
         {
-            var value = new Label { FontSize = 32, FontAttributes = FontAttributes.Bold, VerticalTextAlignment = TextAlignment.End };
-            value.SetBinding(Label.TextProperty, resultPath);
-            if (colored)
+            var label = new Label();
+            void Update()
             {
-                void Color()
+                var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+                var muted = dark ? ReaderTheme.DarkMessageHeaderSecondary : ReaderTheme.MessageHeaderSecondary;
+                var value = new Span { Text = next(), FontSize = 32, FontAttributes = FontAttributes.Bold };
+                if (colored && simulation.ResultBand is { } band) value.TextColor = GradeChartView.GradeColor(band, dark);
+                label.FormattedText = new FormattedString
                 {
-                    if (simulation.ResultBand is { } band)
-                        value.TextColor = GradeChartView.GradeColor(band, Application.Current?.RequestedTheme == AppTheme.Dark);
-                    else value.ClearValue(Label.TextColorProperty);
-                }
-                simulation.PropertyChanged += (_, _) => Color();
-                Color();
+                    Spans = { new Span { Text = current() + " → ", FontSize = 20, TextColor = muted }, value }
+                };
             }
-            return new HorizontalStackLayout
-            {
-                Spacing = 0,
-                Children =
-                {
-                    ReaderTheme.Metadata(new Label { Text = current + " → ", FontSize = 20, VerticalTextAlignment = TextAlignment.End }),
-                    value
-                }
-            };
+            simulation.PropertyChanged += (_, _) => Update();
+            Update();
+            return label;
         }
-        result.Add(Comparison(simulation.Current.Text, nameof(MarkSimulation.ResultAverageText), false), 0, 2);
-        result.Add(Comparison(simulation.CurrentSemester, nameof(MarkSimulation.ResultSemesterText), true), 1, 2);
+        result.Add(Comparison(() => simulation.Current.Text, () => simulation.ResultAverageText, false), 0, 2);
+        result.Add(Comparison(() => simulation.CurrentSemester, () => simulation.ResultSemesterText, true), 1, 2);
         var card = new Border
         {
             Content = result, Padding = new Thickness(16, 14), StrokeThickness = 2,

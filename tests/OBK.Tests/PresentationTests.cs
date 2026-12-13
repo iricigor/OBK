@@ -1354,10 +1354,16 @@ public sealed class PresentationTests
                             Assert.NotNull(marksVm.Simulation.Result);
                             Assert.Equal(17, simulationBars.Grades!.Items[^1].Mark.Weight);
                             Assert.Equal(1m, simulationBars.Grades.Items[^1].Grade);
-                            Assert.Equal(marksVm.Simulation.ResultAverageText, ((TextBlock)simulationPanel.FindName("SimulationAverage")).Text);
-                            var semesterText = (TextBlock)simulationPanel.FindName("SimulationSemester");
+                            Assert.Equal(marksVm.Simulation.ResultAverageText, ((System.Windows.Documents.Run)simulationPanel.FindName("SimulationAverage")).Text);
+                            var semesterText = (System.Windows.Documents.Run)simulationPanel.FindName("SimulationSemester");
                             Assert.Equal(marksVm.Simulation.ResultSemesterText, semesterText.Text);
+                            Assert.Same(simulationPanel.FindName("SimulationSemesterLine"), semesterText.Parent);
                             Assert.Same(application.Resources["Grade" + marksVm.Simulation.ResultBand], semesterText.Foreground);
+                            var increase = (Button)simulationPanel.FindName("WeightIncrease");
+                            increase.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Assert.Equal("18", weightInput.Text);
+                            ((Button)simulationPanel.FindName("WeightDecrease")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Assert.Equal("17", weightInput.Text);
                             weightInput.Text = "0";
                             weightInput.GetBindingExpression(TextBox.TextProperty).UpdateSource();
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

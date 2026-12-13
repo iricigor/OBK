@@ -22,6 +22,8 @@
   <data name="SimulationWeight" xml:space="preserve"><value>Вага нової оцінки</value></data>
   <data name="SimulationWeightHelp" xml:space="preserve"><value>Введіть додатне ціле число. Початково вибрано найчастішу вагу в предметі; за однакової частоти — меншу.</value></data>
   <data name="SimulationWeightError" xml:space="preserve"><value>Введіть цілу вагу від 1 до 2147483647.</value></data>
+  <data name="SimulationWeightDecrease" xml:space="preserve"><value>Зменшити вагу на 1</value></data>
+  <data name="SimulationWeightIncrease" xml:space="preserve"><value>Збільшити вагу на 1</value></data>
   <data name="SimulationResult" xml:space="preserve"><value>З додатковою оцінкою</value></data>
   <data name="SimulationChooseGrade" xml:space="preserve"><value>Виберіть оцінку від 1 до 5, щоб побачити результат.</value></data>
   <data name="SimulationNotice" xml:space="preserve"><value>Лише моделювання. Справжні оцінки не змінюються; після виходу спробу буде скасовано. Обидва середні бали обчислено зі збережених оцінок, тому вони можуть відрізнятися від шкільного середнього бала. Остаточну оцінку визначає вчитель.</value></data>
