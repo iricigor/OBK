@@ -16,6 +16,9 @@ $signatureStatus = 'Valid'
 $latestBody = ''
 $latestFails = $false
 $noLatest = $false
+$releaseBody = "## What's Changed`n* Incremental changes in #190"
+$notesFail = $false
+$notesOverride = $null
 
 function Get-Item {
     param([string]$LiteralPath, [string]$ErrorAction)
@@ -46,6 +49,10 @@ function Get-FileHash {
 
 function Get-Content {
     param([string]$LiteralPath, [switch]$Raw)
+    if ($LiteralPath.EndsWith('1.2.md')) {
+        if ($null -ne $notesOverride) { return $notesOverride }
+        return Microsoft.PowerShell.Management\Get-Content -LiteralPath $LiteralPath -Raw
+    }
     if ($LiteralPath.EndsWith('ANDROID-SHA256SUMS.txt')) { return $androidChecksum }
     if ($LiteralPath.EndsWith('ANDROID-AAB-SHA256SUMS.txt')) {
         $hash = if ($invalidAabChecksum) { 'f' * 64 } else { $bundleHash }
@@ -68,7 +75,8 @@ function gh {
         }
         return @{ body = $latestBody } | ConvertTo-Json
     }
-    if ($args[1] -eq 'view') { return @{ isDraft = (-not $published) } | ConvertTo-Json }
+    if ($args[1] -eq 'view') { return @{ isDraft = (-not $published); body = $releaseBody } | ConvertTo-Json }
+    if ($args -contains '--notes' -and $notesFail) { $global:LASTEXITCODE = 1 }
     if ($args[1] -eq 'upload' -and $uploadFails) { $global:LASTEXITCODE = 1 }
 }
 
@@ -118,11 +126,33 @@ $version = '1.0.7'
 $androidChecksum = "$androidHash  OBK-$version-android.apk"
 
 foreach ($futureVersion in @('1.2.59', '2.0.60')) {
+    $calls.Clear()
     $version = $futureVersion
     $androidChecksum = "$androidHash  OBK-$version-android.apk"
     & $publisher -Version $version -SignWindowsRelease -WindowsCertificateThumbprint $thumbprint
     if ($calls[-1] -notlike "*v$version*--latest") { throw 'Future numeric versions must publish normally.' }
+    if ($version -like '1.2.*') {
+        $edit = @($calls | Where-Object { $_ -like '*--notes *' })
+        if ($edit.Count -ne 1 -or $edit[0] -notlike '*## Highlights*## Changes since*## What*Incremental changes*' -or
+            $edit[0] -notlike '*releases/tag/v1.2.59*') {
+            throw 'The 1.2 release must prepend versioned highlights and grouped notes while retaining generated notes.'
+        }
+    }
 }
+$version = '1.2.90'
+$androidChecksum = "$androidHash  OBK-$version-android.apk"
+$calls.Clear()
+$releaseBody = '<!-- obk-series-notes:1.2 -->' + $releaseBody
+& $publisher -Version $version
+if (@($calls | Where-Object { $_ -like '*--notes *' }).Count) { throw 'Retry must not prepend duplicate series notes.' }
+$releaseBody = "## What's Changed`n* Incremental changes in #190"
+$calls.Clear()
+$notesFail = $true
+Assert-Rejected { & $publisher -Version $version } 'Cannot add series release notes'
+if (@($calls | Where-Object { $_ -like 'release upload *' -or $_ -like '*--draft=false*' }).Count) {
+    throw 'Failed notes update must leave the release draft without proceeding to publication.'
+}
+$notesFail = $false
 $version = '1.0.7'
 $androidChecksum = "$androidHash  OBK-$version-android.apk"
 
@@ -165,3 +195,14 @@ if (@($calls | Where-Object { $_ -like 'release upload *' -or $_ -like 'release 
     throw 'Published releases must not be modified.'
 }
 Write-Output 'Release publication tests passed.'
+
+. (Join-Path (Split-Path $PSScriptRoot -Parent) 'packaging\release_version_helpers.ps1')
+$notesOverride = "<!-- obk-highlights:start -->`n$('a' * 500)`n<!-- obk-highlights:end -->"
+if ((Get-ObkSeriesNotes '1.2.90').Highlights.Length -ne 500) { throw 'Exactly 500 characters must be accepted.' }
+$notesOverride = "<!-- obk-highlights:start -->`n$('a' * 501)`n<!-- obk-highlights:end -->"
+Assert-Rejected { Get-ObkSeriesNotes '1.2.90' } '1-500 characters'
+$notesOverride = '<!-- obk-highlights:start --><!-- obk-highlights:end -->'
+Assert-Rejected { Get-ObkSeriesNotes '1.2.90' } '1-500 characters'
+$notesOverride = 'No highlights markers.'
+Assert-Rejected { Get-ObkSeriesNotes '1.2.90' } 'exactly one highlights'
+$notesOverride = $null

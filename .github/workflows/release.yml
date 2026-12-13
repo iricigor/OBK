@@ -25,7 +25,7 @@ jobs:
       signing-enabled: ${{ steps.version.outputs.signing-enabled }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Choose 1.1.<build ID> version or resume this commit's release
+      - name: Choose 1.2.<build ID> version or resume this commit's release
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,7 +57,7 @@ jobs:
             # Draft bridges reserve build IDs too; never reuse an Android version code.
             $buildId = Get-ObkNextBuildId -Releases $releases -RunNumber $env:GITHUB_RUN_NUMBER
             while ($true) {
-              $version = "1.1.$buildId"
+              $version = "1.2.$buildId"
               $release = Get-ObkReleaseByTag "v$version"
               if ($null -ne $release -and $release.target_commitish -ceq $env:GITHUB_SHA -and
                   $release.body -notlike "*$AndroidRecoveryMarker*") {

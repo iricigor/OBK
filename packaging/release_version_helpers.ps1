@@ -1,5 +1,18 @@
 $AndroidRecoveryMarker = '<!-- obk-android-recovery-bridge -->'
 
+function Get-ObkSeriesNotes([string]$Version) {
+    if ($Version -cnotmatch '^1\.2\.(0|[1-9][0-9]*)$') { return $null }
+    $path = Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\release-notes\1.2.md'
+    $body = (Get-Content -LiteralPath $path -Raw).Replace('{version}', $Version).Replace("`r`n", "`n").Trim()
+    $highlights = [regex]::Matches($body, '(?s)<!-- obk-highlights:start -->\s*(.*?)\s*<!-- obk-highlights:end -->')
+    if ($highlights.Count -ne 1) { throw 'Series release notes must contain exactly one highlights block.' }
+    $summary = $highlights[0].Groups[1].Value.Trim()
+    if ([string]::IsNullOrWhiteSpace($summary) -or $summary.Length -gt 500) {
+        throw 'Google Play highlights must contain 1-500 characters.'
+    }
+    [pscustomobject]@{ Body = $body; Highlights = $summary; Marker = '<!-- obk-series-notes:1.2 -->' }
+}
+
 function Get-ObkReleases {
     $pages = gh api "repos/$env:GITHUB_REPOSITORY/releases" --paginate --slurp | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw 'Cannot list releases.' }

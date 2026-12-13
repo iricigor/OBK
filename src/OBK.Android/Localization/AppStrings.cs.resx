@@ -704,4 +704,5 @@
   <data name="AbsencesBadgeApproved" xml:space="preserve"><value>schváleno</value></data>
   <data name="AbsencesBadgeMissed" xml:space="preserve"><value>zameškáno</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Všechny počty jsou nulové.</value></data>
+  <data name="SettingsChildrenSync" xml:space="preserve"><value>Děti a synchronizace</value></data>
 </root>

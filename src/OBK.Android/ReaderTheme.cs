@@ -198,7 +198,7 @@ internal static class ReaderTheme
             var button = new Button
             {
                 Text = labels[index], CornerRadius = 20, BorderWidth = 0, Padding = new Thickness(4, 0),
-                LineBreakMode = LineBreakMode.TailTruncation, MinimumHeightRequest = 42
+                LineBreakMode = LineBreakMode.WordWrap, MinimumHeightRequest = 48
             };
             button.Clicked += (_, _) =>
             {

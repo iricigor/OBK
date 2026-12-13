@@ -39,6 +39,16 @@ else {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect existing release.' }
     if ($release.isDraft -ne $true) { throw 'An existing published release must not be overwritten.' }
 }
+$notes = Get-ObkSeriesNotes $Version
+if ($null -ne $notes) {
+    $release = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,body | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $release.isDraft -ne $true) { throw 'Cannot inspect draft release notes.' }
+    if ($release.body -notlike "*$($notes.Marker)*") {
+        $body = $notes.Marker + "`n" + $notes.Body + "`n`n" + $release.body
+        gh release edit $tag --repo $env:GITHUB_REPOSITORY --notes $body
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot add series release notes; release remains draft.' }
+    }
+}
 # Keep the Windows updater's checksum asset unchanged; Android has its own file.
 gh release upload $tag $installer '.\dist\SHA256SUMS.txt' $apk '.\dist\ANDROID-SHA256SUMS.txt' $aab '.\dist\ANDROID-AAB-SHA256SUMS.txt' --repo $env:GITHUB_REPOSITORY --clobber
 if ($LASTEXITCODE -ne 0) { throw 'Cannot upload release assets; release remains draft.' }

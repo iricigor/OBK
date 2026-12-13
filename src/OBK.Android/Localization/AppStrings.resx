@@ -730,6 +730,7 @@
     <value>{0} and {1}</value>
     <comment>Joins child names. {0} = all names but the last, separated by commas; {1} = the last name.</comment>
   </data>
+  <data name="SettingsChildrenSync" xml:space="preserve"><value>Children &amp; sync</value></data>
   <data name="CompanionSection" xml:space="preserve"><value>Windows companion</value></data>
   <data name="CompanionTitle" xml:space="preserve"><value>Already using a Windows PC?</value></data>
   <data name="CompanionHint" xml:space="preserve"><value>Use OBK on your PC to transfer a saved sign-in to this phone by QR code.</value></data>

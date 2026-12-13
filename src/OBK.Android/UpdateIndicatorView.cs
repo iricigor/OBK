@@ -13,9 +13,10 @@ internal sealed class UpdateIndicatorView : Grid
         Margin = new Thickness(0, 0, 16, 0)
     };
 
-    internal UpdateIndicatorView(Button button)
+    internal UpdateIndicatorView(Button button, double rightMargin = 16)
     {
         this.button = button;
+        dot.Margin = new Thickness(0, 0, rightMargin, 0);
         button.Padding = new Thickness(button.Padding.Left, button.Padding.Top, 36, button.Padding.Bottom);
         dot.SetAppTheme<Brush>(Shape.FillProperty,
             new SolidColorBrush(Color.FromArgb("#B85C00")), new SolidColorBrush(Color.FromArgb("#FFA533")));

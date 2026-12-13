@@ -110,6 +110,25 @@ button row. Controls retain 48 dp touch targets.
 
 ## Help and feedback
 
+### Compact Settings
+
+Settings uses the sidebar's compact tinted groups and accent rails.
+**Reading**, **Children & sync**, and **Application** start collapsed; tap a
+group to open it and close the other groups. Headers show current choices and
+the installed version. Application retains an update-available dot while
+collapsed. All existing preferences and actions remain available.
+
+Reading keeps segmented choices beside their labels, with info buttons aligned
+at the right; narrow/enlarged-text layouts place the choices below the label.
+The automatic refresh interval, selected value and info button share one row.
+Application keeps its relaxed spacing, with consistent full-width action
+buttons and section headings.
+
+Appearance, reading, translation, refresh, grade-estimation and companion
+explanations are behind **info** buttons. Disabled notification rows still
+show their prerequisites inline. Choices apply immediately and are saved on
+this device; expanding/collapsing a group does not change them.
+
 Tap **?** at the bottom right of the app, beside the language control.
 The menu opens above the bottom bar, not in Android's system navigation bar.
 **Get help** opens the [Android user guide](https://iricigor.github.io/OBK/android.html);
