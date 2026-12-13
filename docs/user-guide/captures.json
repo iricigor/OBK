@@ -21,7 +21,7 @@
   "android_compact_settings": {
     "captured_on": "2026-12-13",
     "screens": ["android-settings-appearance", "android-settings-checks", "android-settings-updates", "android-update-indicator-settings"],
-    "scope": "PR #190 compact Settings groups; only the listed captures replace their earlier baselines.",
+    "scope": "PR #190 compact Settings groups including maintainer revisions: inline Reading segments, one-row refresh interval and consistent Application actions/headings. Only the listed captures replace their earlier baselines.",
     "android_method": "Dedicated Android 10 obk-ui-review-0dd402a9 emulator at 1080x2280 pixels, Debug online.igor.iric.obk 1.2.0, existing fictional verification archive and available fake-Play scenario. Native adb screencap PNGs. Light/dark themes selected through the actual Settings controls.",
     "verification_boundary": "Single-open-group behavior, native choices, per-child offset editing, contextual help and 1.3 system font scaling inspected locally. Update dots use fake eligibility; real Play consent/download/install and TalkBack remain unverified."
   },

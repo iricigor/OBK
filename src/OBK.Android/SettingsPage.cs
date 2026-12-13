@@ -7,8 +7,8 @@ namespace OBK.AndroidApp;
 internal sealed class SettingsPage : ContentPage
 {
     private static readonly AppTheme[] Themes = [AppTheme.Unspecified, AppTheme.Light, AppTheme.Dark];
-    private readonly Button checkUpdate = new() { Text = AppStrings.UpdateCheck };
-    private readonly Button installUpdate = ReaderTheme.Primary(new Button { Text = AppStrings.UpdateInstall, IsVisible = false });
+    private readonly Button checkUpdate = SettingsAction(new Button { Text = AppStrings.UpdateCheck });
+    private readonly Button installUpdate = ReaderTheme.Primary(SettingsAction(new Button { Text = AppStrings.UpdateInstall, IsVisible = false }));
     private readonly Label updateStatus = ReaderTheme.Metadata(new Label { Text = AppStrings.UpdateManualNotice });
     private readonly ActivityIndicator updateProgress = new() { IsVisible = false };
     private readonly UpdateIndicatorView checkUpdateIndicator;
@@ -81,9 +81,6 @@ internal sealed class SettingsPage : ContentPage
         {
             if (!requestingNotifications && updates is not null) await updates.CompleteAsync();
         };
-        checkUpdate.LineBreakMode = installUpdate.LineBreakMode = LineBreakMode.WordWrap;
-        checkUpdate.CornerRadius = 20;
-        checkUpdate.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
         checkUpdateIndicator = new UpdateIndicatorView(checkUpdate);
         refreshInterval.ItemsSource = RefreshIntervals.Minutes.Select(RefreshIntervals.Label).ToArray();
         SemanticProperties.SetDescription(refreshInterval, SharedStrings.RefreshInterval);
@@ -128,12 +125,23 @@ internal sealed class SettingsPage : ContentPage
             VerticalOptions = LayoutOptions.Center, InputTransparent = true };
         ReaderTheme.SetIcon(intervalChevron, "chevron_down");
         AutomationProperties.SetIsInAccessibleTree(intervalChevron, false);
-        var intervalRow = new Grid { ColumnDefinitions = [new(GridLength.Star), new(24)] };
-        intervalRow.Add(refreshInterval);
-        intervalRow.Add(intervalChevron, 1);
+        refreshInterval.WidthRequest = 100 * (Platform.AppContext.Resources?.Configuration?.FontScale ?? 1);
+        var intervalControl = new Grid { ColumnDefinitions = [new(GridLength.Star), new(18)] };
+        intervalControl.Add(refreshInterval);
+        intervalControl.Add(intervalChevron, 1);
         var openInterval = new TapGestureRecognizer();
         openInterval.Tapped += (_, _) => refreshInterval.Focus();
-        intervalRow.GestureRecognizers.Add(openInterval);
+        intervalControl.GestureRecognizers.Add(openInterval);
+        var intervalRow = new Grid
+        {
+            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(48)],
+            ColumnSpacing = 8, MinimumHeightRequest = 48
+        };
+        intervalRow.Add(new Label { Text = SharedStrings.RefreshInterval, FontSize = 15,
+            FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center });
+        intervalRow.Add(intervalControl, 1);
+        intervalRow.Add(Help(SharedStrings.RefreshInterval,
+            () => AppStrings.SettingsChecksDescription + "\n\n" + AppStrings.SettingsChecksNote), 2);
         Content = new ScrollView
         {
             Content = new VerticalStackLayout
@@ -142,15 +150,14 @@ internal sealed class SettingsPage : ContentPage
                 Children =
                 {
                     Group(AppStrings.SettingsSectionReading, ReaderTheme.ChildrenSection, ReadingSummary,
-                        HelpTitle(AppStrings.SettingsAppearance, AppStrings.SettingsThemeExplanation), appearance,
-                        HelpTitle(AppStrings.SettingsReadingSize, AppStrings.SettingsReadingSizeDescription), readingSize,
-                        HelpTitle(AppStrings.SettingsListDensity, AppStrings.SettingsListDensityDescription), density,
-                        new Label { Text = SharedStrings.PdfDisplaySetting, FontSize = 15 }, pdfMode, translation.View),
+                        ReadingRow(AppStrings.SettingsAppearance, appearance, AppStrings.SettingsThemeExplanation),
+                        ReadingRow(AppStrings.SettingsReadingSize, readingSize, AppStrings.SettingsReadingSizeDescription),
+                        ReadingRow(AppStrings.SettingsListDensity, density, AppStrings.SettingsListDensityDescription),
+                        ReadingRow(SharedStrings.PdfDisplaySetting, pdfMode), translation.View),
                     Group(AppStrings.SettingsChildrenSync, ReaderTheme.SchoolSection,
                         () => RefreshIntervals.Label(ReaderPreferences.EffectiveRefreshIntervalMinutes) + " · " + SharedStrings.GradeEstimationTitle,
                         Section(AppStrings.SettingsRefresh, alwaysRefreshAllChildren.View), GradeSettings(accounts),
                         Section(AppStrings.SettingsSectionChecks,
-                            HelpTitle(SharedStrings.RefreshInterval, AppStrings.SettingsChecksDescription + "\n\n" + AppStrings.SettingsChecksNote),
                             intervalRow, notifications.View, notificationsBlocked, emptyNotifications.View)),
                     Group(AppStrings.ReaderDrawerApplication, ReaderTheme.ApplicationSection,
                         () => Localized.Format(AppStrings.UpdateInstalledVersion, AppInfo.Current.VersionString) + " · " + AppStrings.CompanionSection,
@@ -244,12 +251,55 @@ internal sealed class SettingsPage : ContentPage
         return info;
     }
 
+    private Grid ReadingRow(string title, View control, string? description = null)
+    {
+        var label = new Label { Text = title, FontSize = 15, FontAttributes = FontAttributes.Bold,
+            VerticalOptions = LayoutOptions.Center };
+        var row = new Grid
+        {
+            ColumnDefinitions = [new(GridLength.Star), new(new GridLength(2, GridUnitType.Star)), new(48)],
+            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)],
+            ColumnSpacing = 8, RowSpacing = 4, MinimumHeightRequest = 48
+        };
+        row.Add(label);
+        row.Add(control, 1);
+        if (description is not null) row.Add(Help(title, () => description), 2);
+        row.SizeChanged += (_, _) =>
+        {
+            var fontScale = Platform.AppContext.Resources?.Configuration?.FontScale ?? 1;
+            var stacked = row.Width < 300 * fontScale;
+            Grid.SetColumn(control, stacked ? 0 : 1);
+            Grid.SetRow(control, stacked ? 1 : 0);
+            Grid.SetColumnSpan(control, stacked ? 3 : 1);
+            Grid.SetColumnSpan(label, stacked ? 2 : 1);
+        };
+        return row;
+    }
+
+    private static Button SettingsAction(Button button)
+    {
+        ReaderTheme.StartAlignedButton(button);
+        button.MinimumHeightRequest = 48;
+        button.CornerRadius = 6;
+        button.Padding = new Thickness(12, 8);
+        button.FontSize = 14;
+        button.LineBreakMode = LineBreakMode.WordWrap;
+        button.BorderWidth = 1;
+        button.SetAppThemeColor(Button.BackgroundColorProperty, ReaderTheme.Surface, ReaderTheme.DarkSurface);
+        button.SetAppThemeColor(Button.BorderColorProperty, ReaderTheme.Stroke, ReaderTheme.DarkStroke);
+        return button;
+    }
+
     private Grid HelpTitle(string title, string description) => HelpTitle(title, () => description);
 
     private Grid HelpTitle(string title, Func<string> description)
     {
         var row = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
-        row.Add(new Label { Text = title, FontSize = 15, VerticalOptions = LayoutOptions.Center });
+        var heading = new Label { Text = title, FontSize = 12, FontAttributes = FontAttributes.Bold,
+            VerticalOptions = LayoutOptions.Center };
+        heading.SetAppThemeColor(Label.TextColorProperty, ReaderTheme.Accent, ReaderTheme.DarkAccent);
+        SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level2);
+        row.Add(heading);
         row.Add(Help(title, description), 1);
         return row;
     }
@@ -264,7 +314,7 @@ internal sealed class SettingsPage : ContentPage
 
     private View CompanionSection(Func<Task> scanAccount)
     {
-        var scan = new Button { Text = AppStrings.SignInScanFromPc, LineBreakMode = LineBreakMode.WordWrap };
+        var scan = SettingsAction(new Button { Text = AppStrings.SignInScanFromPc });
         scan.Clicked += async (_, _) =>
         {
             if (Busy) return;
@@ -283,7 +333,7 @@ internal sealed class SettingsPage : ContentPage
         row.Add(companionTip);
         row.Add(tipLabel, 1);
         return Section(HelpTitle(AppStrings.CompanionSection, AppStrings.CompanionHint),
-            scan, CompanionGuide.Link(this), row);
+            scan, SettingsAction(CompanionGuide.Link(this)), row);
     }
 
     private View GradeSettings(IReadOnlyList<Login> accounts)
@@ -562,7 +612,7 @@ internal sealed class SettingsPage : ContentPage
     private Button CreateAboutLink(string text, string url)
     {
         var uri = new Uri(url);
-        var link = ReaderTheme.StartAlignedButton(new Button
+        var link = SettingsAction(new Button
         {
             Text = text,
             LineBreakMode = LineBreakMode.WordWrap,
