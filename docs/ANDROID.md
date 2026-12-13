@@ -110,13 +110,18 @@ button row. Controls retain 48 dp touch targets.
 
 ## Help and feedback
 
-### Planned Settings refinement
+### Compact Settings
 
-The next Settings refinement groups the existing controls into **Reading**,
-**Children & sync**, and **Application**, using the sidebar's compact tinted
-styling. Groups start collapsed and only one opens at a time. All existing
-preferences and actions remain available. Implementation and device verification
-are tracked in [#189](https://github.com/iricigor/OBK/issues/189).
+Settings uses the sidebar's compact tinted groups and accent rails.
+**Reading**, **Children & sync**, and **Application** start collapsed; tap a
+group to open it and close the other groups. Headers show current choices and
+the installed version. Application retains an update-available dot while
+collapsed. All existing preferences and actions remain available.
+
+Appearance, reading, translation, refresh, grade-estimation and companion
+explanations are behind **info** buttons. Disabled notification rows still
+show their prerequisites inline. Choices apply immediately and are saved on
+this device; expanding/collapsing a group does not change them.
 
 Tap **?** at the bottom right of the app, beside the language control.
 The menu opens above the bottom bar, not in Android's system navigation bar.

@@ -707,4 +707,5 @@
   <data name="AbsencesBadgeApproved" xml:space="preserve"><value>схвалені</value></data>
   <data name="AbsencesBadgeMissed" xml:space="preserve"><value>пропущені</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Усі лічильники нульові.</value></data>
+  <data name="SettingsChildrenSync" xml:space="preserve"><value>Діти та синхронізація</value></data>
 </root>

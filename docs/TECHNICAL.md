@@ -1160,7 +1160,7 @@ Broader tester invitation and Play installation/update verification remain in
 
 ### Android release signing
 
-The Release workflow builds Windows and Android for the same `1.1.<build ID>`
+The Release workflow builds Windows and Android for the same `1.2.<build ID>`
 version. Android's `versionName` is that version and its integer `versionCode`
 is `<build ID> + 1` (maximum 2,100,000,000), greater than the preview's code 1
 and increasing across all release lines. A new normal build uses the greater
@@ -1170,7 +1170,7 @@ release preserves its version; published commits are skipped rather than
 overwriting historical assets. Keep the Release workflow/run-number lineage
 and package ID `online.igor.iric.obk` stable. The change from `cz.obk.reader`
 requires a fresh installation but does not reset the version sequence.
-The move from 1.0 to 1.1 does not reset
+The moves from 1.0 to 1.1 and 1.1 to 1.2 do not reset
 the build ID or Android version code. A future versioning change must preserve
 increasing version codes.
 
@@ -2005,14 +2005,14 @@ Pull requests targeting `main` run **Validation** on Windows: .NET mocked API,
 cache-format compatibility, DPAPI and attachment tests,
 an installer build, and silent install/start/uninstall verification. The
 `windows-installer` workflow artifact contains the installer and its checksum
-for manual verification; PR artifacts use placeholder version `1.1.0` and are
+for manual verification; PR artifacts use placeholder version `1.2.0` and are
 not published releases. The same validation supports GitHub's merge queue.
 
 After each push to `main` (including a PR merge), **Release** repeats those
 checks and publishes the installer only after they pass. Releases are numbered
-`v1.1.<build ID>`, where the build ID is at least the **Release** workflow's
+`v1.2.<build ID>`, where the build ID is at least the **Release** workflow's
 continuing run number and exceeds all existing release/draft build IDs
-(earlier releases used `v0.1.N` and `v1.0.N`). A recovery bridge reserves its
+(earlier releases used `v0.1.N`, `v1.0.N` and `v1.1.N`). A recovery bridge reserves its
 own build ID; the following normal release must use a higher one. The
 minor-version bump does not reset that counter. The tag targets the exact
 validated commit, not whichever commit happens to be latest on `main`.
@@ -2033,6 +2033,15 @@ it public. Retry a failed run from the Actions UI: a draft for the same commit
 is resumed, while an already published release is not duplicated. A failed
 build does not create a release. Do not manually repurpose pipeline tags or
 change their target commits.
+
+For the 1.2 series, `docs/release-notes/1.2.md` supplies the cumulative grouped
+review since the first 1.1 release, v1.1.48. Its marked highlights block is
+substituted with the exact release version, validated at 1-500 characters, and
+used verbatim as English Google Play What's new for newly created rollouts.
+GitHub prepends the same highlights and detailed notes to generated incremental
+notes, once per draft. Retries preserve existing manually edited Play notes and
+completed releases. Missing/invalid 1.2 notes or failed GitHub notes updates stop
+publication rather than silently publishing incomplete text.
 
 Validation starts automatically; branch protection and mandatory merge checks
 are intentionally not configured. Review the

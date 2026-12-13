@@ -71,8 +71,8 @@ try {
     $env:GITHUB_REPOSITORY = 'iricigor/OBK'
     $env:SIGNPATH_ENABLED = 'false'
     $releases = @([pscustomobject]@{ tag_name = 'v1.0.46'; target_commitish = 'old'; draft = $false })
-    Assert-Version '1.1.47' $false
-    Assert-Version '1.1.47' $false
+    Assert-Version '1.2.47' $false
+    Assert-Version '1.2.47' $false
     $releases = @([pscustomobject]@{ tag_name = 'v1.1.47'; target_commitish = 'current'; draft = $true })
     $env:GITHUB_RUN_NUMBER = '48'
     Assert-Version '1.1.47' $false
@@ -87,7 +87,7 @@ try {
     $releases += [pscustomobject]@{ tag_name = 'v1.1.47'; target_commitish = 'current'; draft = $true }
     Assert-Rejected 'Multiple releases'
     $releases = @([pscustomobject]@{ tag_name = 'v1.1.48'; target_commitish = 'other'; draft = $true })
-    Assert-Version '1.1.49' $false
+    Assert-Version '1.2.49' $false
     $env:GITHUB_RUN_NUMBER = '59'
     $releases = @(
         [pscustomobject]@{ tag_name = 'v1.1.58'; target_commitish = 'old'; draft = $false },
@@ -96,35 +96,35 @@ try {
             body = '<!-- obk-android-recovery-bridge -->'
         }
     )
-    Assert-Version '1.1.60' $false
+    Assert-Version '1.2.60' $false
     $releases[1].draft = $false
-    Assert-Version '1.1.60' $false
+    Assert-Version '1.2.60' $false
     $releases += [pscustomobject]@{ tag_name = 'v1.1.60'; target_commitish = 'current'; draft = $false }
     Assert-Version '1.1.60' $true
     $releases = @([pscustomobject]@{ tag_name = 'v2.0.90'; target_commitish = 'old'; draft = $false })
-    Assert-Version '1.1.91' $false
+    Assert-Version '1.2.91' $false
     $releases = @([pscustomobject]@{ tag_name = 'v2.0.2099999999'; target_commitish = 'old'; draft = $false })
     Assert-Rejected 'version code exceeds'
 
     $env:GITHUB_RUN_NUMBER = '66'
     $releases = @([pscustomobject]@{ tag_name = 'v1.1.65'; target_commitish = 'old'; draft = $false })
-    $unlisted = @([pscustomobject]@{ tag_name = 'v1.1.66'; target_commitish = 'previous'; draft = $false })
+    $unlisted = @([pscustomobject]@{ tag_name = 'v1.2.66'; target_commitish = 'previous'; draft = $false })
     $lookups.Clear()
-    Assert-Version '1.1.67' $false
-    if ($lookups -notcontains 'repos/iricigor/OBK/releases/tags/v1.1.66' -or
-        $lookups -notcontains 'repos/iricigor/OBK/git/ref/tags/v1.1.67' -or $LASTEXITCODE -ne 0) {
+    Assert-Version '1.2.67' $false
+    if ($lookups -notcontains 'repos/iricigor/OBK/releases/tags/v1.2.66' -or
+        $lookups -notcontains 'repos/iricigor/OBK/git/ref/tags/v1.2.67' -or $LASTEXITCODE -ne 0) {
         throw 'An omitted published release must be checked directly; explicit absence must not fail the workflow.'
     }
-    $unlisted += [pscustomobject]@{ tag_name = 'v1.1.67'; target_commitish = 'other'; draft = $true }
-    $reservedTags = @('v1.1.68')
-    Assert-Version '1.1.69' $false
+    $unlisted += [pscustomobject]@{ tag_name = 'v1.2.67'; target_commitish = 'other'; draft = $true }
+    $reservedTags = @('v1.2.68')
+    Assert-Version '1.2.69' $false
 
     $unlisted[1].target_commitish = 'current'
-    Assert-Version '1.1.67' $false
+    Assert-Version '1.2.67' $false
     $unlisted[1].draft = $false
-    Assert-Version '1.1.67' $true
+    Assert-Version '1.2.67' $true
     $unlisted[1] | Add-Member -NotePropertyName body -NotePropertyValue '<!-- obk-android-recovery-bridge -->'
-    Assert-Version '1.1.69' $false
+    Assert-Version '1.2.69' $false
 
     foreach ($status in @(401, 403, 429, 500)) {
         $lookupFailure = $status
@@ -141,7 +141,7 @@ try {
     $releases = @()
     $unlisted = @()
     $env:GITHUB_RUN_NUMBER = '2099999999'
-    $unlisted = @([pscustomobject]@{ tag_name = 'v1.1.2099999999'; target_commitish = 'other'; draft = $false })
+    $unlisted = @([pscustomobject]@{ tag_name = 'v1.2.2099999999'; target_commitish = 'other'; draft = $false })
     Assert-Rejected 'version code exceeds'
     Write-Output 'Release version tests passed: continuing IDs, direct collision checks, tag reservations, reruns, lookup failures, and overflow rejection.'
 }

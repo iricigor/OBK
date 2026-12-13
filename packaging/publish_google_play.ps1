@@ -15,6 +15,8 @@ if ($env:GITHUB_EVENT_NAME -cne 'push' -or
 if ([string]::IsNullOrWhiteSpace($env:GOOGLE_PLAY_ACCESS_TOKEN)) {
     throw 'GOOGLE_PLAY_ACCESS_TOKEN is required; authenticate with the Android Publisher OAuth scope.'
 }
+. "$PSScriptRoot\release_version_helpers.ps1"
+$notes = Get-ObkSeriesNotes $Version
 $versionCode = [long]$Version.Split('.')[2] + 1
 if ($versionCode -gt 2100000000) { throw 'Android version code exceeds the supported limit.' }
 $name = "OBK-$Version-android.aab"
@@ -80,7 +82,8 @@ try {
             name = "OBK $Version"
             versionCodes = @("$versionCode")
             status = 'completed'
-            releaseNotes = @(@{ language = 'en-US'; text = "OBK $Version. Release details: https://github.com/iricigor/OBK/releases/tag/v$Version" })
+            releaseNotes = @(@{ language = 'en-US'; text = $(if ($null -ne $notes) { $notes.Highlights }
+                else { "OBK $Version. Release details: https://github.com/iricigor/OBK/releases/tag/v$Version" }) })
         }
     }
     $body = @{ track = 'internal'; releases = @($rollout) } | ConvertTo-Json -Depth 20 -Compress
