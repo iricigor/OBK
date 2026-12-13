@@ -109,7 +109,8 @@ internal sealed class MarksDetailPage : ContentPage
         {
             if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
                 await OpenAsync(assessment);
-        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation, true, Simulation(subjectEntry), subjectEntry.SimulationHint));
+        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation, true, Simulation(subjectEntry), subjectEntry.SimulationHint,
+            shown => content.IsVisible = !shown));
         content.Add(new Label { Text = SharedStrings.MarksAssessments, Padding = new Thickness(20, 8), FontAttributes = FontAttributes.Bold });
         if (entry.Subject.Marks.Count == 0) content.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksEmpty, Padding = 20 }));
         foreach (var assessment in entry.Assessments)

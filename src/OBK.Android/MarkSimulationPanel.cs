@@ -53,20 +53,48 @@ internal static class MarkSimulationPanel
         error.SetBinding(Label.TextProperty, nameof(MarkSimulation.Error));
         error.SetBinding(VisualElement.IsVisibleProperty, nameof(MarkSimulation.HasError));
         layout.Add(error);
-        var result = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 12, RowSpacing = 2,
+        var result = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 16, RowSpacing = 4,
             RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto)] };
-        var heading = new Label { Text = SharedStrings.SimulationResult, FontAttributes = FontAttributes.Bold };
+        var heading = new Label { Text = SharedStrings.SimulationResult, FontSize = 18, FontAttributes = FontAttributes.Bold };
         result.Add(heading, 0, 0);
         Grid.SetColumnSpan(heading, 2);
-        result.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksAverage, FontSize = 12 }), 0, 1);
-        result.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksSemesterEndEstimate, FontSize = 12 }), 1, 1);
-        var average = new Label { FontSize = 22, FontAttributes = FontAttributes.Bold };
-        average.SetBinding(Label.TextProperty, nameof(MarkSimulation.AverageComparison));
-        result.Add(average, 0, 2);
-        var semester = new Label { FontSize = 22, FontAttributes = FontAttributes.Bold };
-        semester.SetBinding(Label.TextProperty, nameof(MarkSimulation.SemesterComparison));
-        result.Add(semester, 1, 2);
-        layout.Add(ReaderTheme.Panel(result, 12));
+        result.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksAverage, FontSize = 13 }), 0, 1);
+        result.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksSemesterEndEstimate, FontSize = 13 }), 1, 1);
+        View Comparison(string current, string resultPath, bool colored)
+        {
+            var value = new Label { FontSize = 32, FontAttributes = FontAttributes.Bold, VerticalTextAlignment = TextAlignment.End };
+            value.SetBinding(Label.TextProperty, resultPath);
+            if (colored)
+            {
+                void Color()
+                {
+                    if (simulation.ResultBand is { } band)
+                        value.TextColor = GradeChartView.GradeColor(band, Application.Current?.RequestedTheme == AppTheme.Dark);
+                    else value.ClearValue(Label.TextColorProperty);
+                }
+                simulation.PropertyChanged += (_, _) => Color();
+                Color();
+            }
+            return new HorizontalStackLayout
+            {
+                Spacing = 0,
+                Children =
+                {
+                    ReaderTheme.Metadata(new Label { Text = current + " → ", FontSize = 20, VerticalTextAlignment = TextAlignment.End }),
+                    value
+                }
+            };
+        }
+        result.Add(Comparison(simulation.Current.Text, nameof(MarkSimulation.ResultAverageText), false), 0, 2);
+        result.Add(Comparison(simulation.CurrentSemester, nameof(MarkSimulation.ResultSemesterText), true), 1, 2);
+        var card = new Border
+        {
+            Content = result, Padding = new Thickness(16, 14), StrokeThickness = 2,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 }
+        };
+        card.SetAppThemeColor(Border.BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
+        card.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(ReaderTheme.Accent), new SolidColorBrush(ReaderTheme.DarkAccent));
+        layout.Add(card);
         var prompt = ReaderTheme.Metadata(new Label { Text = SharedStrings.SimulationChooseGrade, FontSize = 12 });
         prompt.SetBinding(VisualElement.IsVisibleProperty, nameof(MarkSimulation.NeedsGrade));
         layout.Add(prompt);

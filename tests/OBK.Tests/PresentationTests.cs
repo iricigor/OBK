@@ -1340,6 +1340,12 @@ public sealed class PresentationTests
                             var grade1 = (RadioButton)simulationPanel.FindName("SimulationGrade1");
                             grade1.IsChecked = true;
                             var weightInput = (TextBox)simulationPanel.FindName("SimulationWeight");
+                            var weightHost = (FrameworkElement)weightInput.Template.FindName("PART_ContentHost", weightInput);
+                            Assert.Equal(marksVm.Simulation!.InitialWeight.ToString(CultureInfo.InvariantCulture), weightInput.Text);
+                            Assert.True(weightHost.ActualHeight >= weightInput.FontSize * weightInput.FontFamily.LineSpacing - 0.5,
+                                $"Weight text area is {weightHost.ActualHeight:0.#} px tall.");
+                            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)marksView.FindName("SubjectAssessments")).Visibility);
+                            Assert.True(((FrameworkElement)simulationPanel.FindName("SimulationResultCard")).IsVisible);
                             weightInput.Text = "17";
                             weightInput.GetBindingExpression(TextBox.TextProperty).UpdateSource();
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -1348,6 +1354,10 @@ public sealed class PresentationTests
                             Assert.NotNull(marksVm.Simulation.Result);
                             Assert.Equal(17, simulationBars.Grades!.Items[^1].Mark.Weight);
                             Assert.Equal(1m, simulationBars.Grades.Items[^1].Grade);
+                            Assert.Equal(marksVm.Simulation.ResultAverageText, ((TextBlock)simulationPanel.FindName("SimulationAverage")).Text);
+                            var semesterText = (TextBlock)simulationPanel.FindName("SimulationSemester");
+                            Assert.Equal(marksVm.Simulation.ResultSemesterText, semesterText.Text);
+                            Assert.Same(application.Resources["Grade" + marksVm.Simulation.ResultBand], semesterText.Foreground);
                             weightInput.Text = "0";
                             weightInput.GetBindingExpression(TextBox.TextProperty).UpdateSource();
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -1360,6 +1370,8 @@ public sealed class PresentationTests
                             grade1.IsChecked = true;
                             marksVm.ShowBars = true;
                             Assert.False(marksVm.HasSimulation);
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.Equal(Visibility.Visible, ((FrameworkElement)marksView.FindName("SubjectAssessments")).Visibility);
                             Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
                             marksVm.ShowSimulation = true;
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

@@ -163,9 +163,12 @@ On an individual subject, **Simulate** is a third chart mode beside **Bars** and
 **Graph**, independent of **Semester end**. It shows the same bar chart in the same
 place plus one hatched gray bar dated tomorrow: the hypothetical mark. Like the
 other bars, its height follows its weight and its label shows the chosen mark
-(`?` until one is chosen). The mark, weight and result controls appear directly
-below the chart, above the assessment list. For an ineligible subject the chart
-area explains why instead (also in the button's tooltip on Windows).
+(`?` until one is chosen). The mark and weight controls appear directly below the
+chart, followed by a highlighted **With your additional mark** card showing
+current → simulated average and semester-end estimate; the simulated grade uses
+the grade colors. The assessment list is hidden while simulating. For an
+ineligible subject the chart area explains why instead (also in the button's
+tooltip on Windows).
 Choose exactly one additional grade, **1–5**, and type its weight as any positive
 whole number supported by mark storage (**1–2147483647**). Initially, the weight
 is the most frequent positive weight in that subject; ties use the smaller weight.
@@ -186,8 +189,7 @@ Without a school average, or when it does not match, simulation stays unavailabl
 Missing weights are never silently skipped.
 Invalid weight input shows an explanation and clears the simulated result.
 **Clear experiment** resets the grade and initial weight. Switching chart mode, choosing
-another subject, a changed mark snapshot or leaving Marks discards the experiment;
-opening an assessment from the chart or list keeps it. Nothing is saved, synced, added to the assessment list, or marked
+another subject, a changed mark snapshot or leaving Marks discards the experiment. Nothing is saved, synced, added to the assessment list, or marked
 read by experimenting.
 
 ## Grade estimation (#107)

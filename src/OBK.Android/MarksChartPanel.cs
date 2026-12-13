@@ -8,7 +8,8 @@ internal sealed class MarksChartPanel : VerticalStackLayout
 {
     internal MarksChartPanel(ReaderSession session, SubjectGrades? grades, GradeHistory history,
         Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null,
-        bool allowSimulation = false, MarkSimulation? simulation = null, string? simulationHint = null)
+        bool allowSimulation = false, MarkSimulation? simulation = null, string? simulationHint = null,
+        Action<bool>? simulationShown = null)
     {
         Spacing = 0;
         var host = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
@@ -32,10 +33,7 @@ internal sealed class MarksChartPanel : VerticalStackLayout
         void RedrawSimulation()
         {
             simulationChart.Children.Clear();
-            var timeline = GradeChartView.Timeline(simulation!.Timeline);
-            timeline.SelectedId = selectedId;
-            timeline.MarkTapped += id => { if (id != MarkSimulation.BarId) open(id); };
-            simulationChart.Add(timeline);
+            simulationChart.Add(GradeChartView.Timeline(simulation!.Timeline));
         }
         void OnSimulationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => RedrawSimulation();
         if (simulation is not null)
@@ -64,6 +62,7 @@ internal sealed class MarksChartPanel : VerticalStackLayout
             SetButton(simulate, showSimulation);
             host.Children.Clear();
             host.IsVisible = showBars || showGraph || showSimulation;
+            simulationShown?.Invoke(showSimulation);
             if (showSimulation)
             {
                 if (simulation is null)

@@ -101,6 +101,9 @@ public sealed class MarkSimulation : INotifyPropertyChanged
     public string AverageComparison => Current.Text + " → " + (Result?.Text ?? "—");
     public string SemesterComparison => CurrentSemester + " → " +
         (Result?.Band.ToString(LanguageSettings.Culture) ?? "—");
+    public string ResultAverageText => Result?.Text ?? "—";
+    public string ResultSemesterText => Result?.Band.ToString(LanguageSettings.Culture) ?? "—";
+    public int? ResultBand => Result?.Band;
     public bool NeedsGrade => Grade is null;
 
     // The real assessments plus one hypothetical bar dated tomorrow; drawn hatched gray by the timeline.
