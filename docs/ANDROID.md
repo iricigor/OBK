@@ -110,6 +110,14 @@ button row. Controls retain 48 dp touch targets.
 
 ## Help and feedback
 
+### Planned Settings refinement
+
+The next Settings refinement groups the existing controls into **Reading**,
+**Children & sync**, and **Application**, using the sidebar's compact tinted
+styling. Groups start collapsed and only one opens at a time. All existing
+preferences and actions remain available. Implementation and device verification
+are tracked in [#189](https://github.com/iricigor/OBK/issues/189).
+
 Tap **?** at the bottom right of the app, beside the language control.
 The menu opens above the bottom bar, not in Android's system navigation bar.
 **Get help** opens the [Android user guide](https://iricigor.github.io/OBK/android.html);
