@@ -12,6 +12,22 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="SimulationOpen" xml:space="preserve"><value>Simulate</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Try one additional mark: a gray bar is added to the chart.</value></data>
+  <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulation is unavailable: this subject has no counted 1–5 marks.</value></data>
+  <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulation is unavailable: this subject uses points, percentages or another grading scale.</value></data>
+  <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulation is unavailable: some weights are missing, or text marks cannot be confirmed against the school's average.</value></data>
+  <data name="SimulationSkipped" xml:space="preserve"><value>Text marks not counted: {0}. Excluding them matches the school's average.</value></data>
+  <data name="SimulationGrade" xml:space="preserve"><value>One additional mark</value></data>
+  <data name="SimulationWeight" xml:space="preserve"><value>Weight of the new mark</value></data>
+  <data name="SimulationWeightHelp" xml:space="preserve"><value>Enter a positive whole number. Initially the most common weight in this subject; the smaller weight wins a tie.</value></data>
+  <data name="SimulationWeightError" xml:space="preserve"><value>Enter a whole-number weight from 1 to 2147483647.</value></data>
+  <data name="SimulationWeightDecrease" xml:space="preserve"><value>Decrease weight by 1</value></data>
+  <data name="SimulationWeightIncrease" xml:space="preserve"><value>Increase weight by 1</value></data>
+  <data name="SimulationResult" xml:space="preserve"><value>With your additional mark</value></data>
+  <data name="SimulationChooseGrade" xml:space="preserve"><value>Select a mark from 1 to 5 to see the result.</value></data>
+  <data name="SimulationNotice" xml:space="preserve"><value>Simulation only. Real marks are unchanged; leaving discards this experiment. Both averages are calculated from recorded marks and may differ from the school's average. The teacher decides the final grade.</value></data>
+  <data name="SimulationReset" xml:space="preserve"><value>Clear experiment</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>PDF previews</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>First page</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Full document</value></data>

@@ -157,6 +157,42 @@ the subjects used in the history calculation. Semester metadata remains in
 stored data and detailed history information. Multi-child overviews retain child section headings, and
 history graphs and their information remain available.
 
+## Mark simulation (#191)
+
+On an individual subject, **Simulate** is a third chart mode beside **Bars** and
+**Graph**, independent of **Semester end**. It shows the same bar chart in the same
+place plus one hatched gray bar dated tomorrow: the hypothetical mark. Like the
+other bars, its height follows its weight and its label shows the chosen mark
+(`?` until one is chosen). The mark and weight controls appear directly below the
+chart, followed by a highlighted **With your additional mark** card showing
+current → simulated average and semester-end estimate; the simulated grade uses
+the grade colors. The assessment list is hidden while simulating. For an
+ineligible subject the chart area explains why instead (also in the button's
+tooltip on Windows).
+Choose exactly one additional grade, **1–5**, and type its weight as any positive
+whole number supported by mark storage (**1–2147483647**), or adjust it with **− / +**
+(invalid text restarts from the initial weight). Initially, the weight
+is the most frequent positive weight in that subject; ties use the smaller weight.
+Changing either selection replaces the hypothetical mark rather than adding more.
+
+The results compare current and simulated weighted averages and their semester-end
+estimates using the existing half-down bands. Both averages are calculated from
+recorded marks, not extrapolated from the school average, which may differ.
+Configured minus-grade estimation is respected and disclosed. The teacher still
+decides the final grade.
+
+Only subjects whose counted marks have supported numeric grades and known positive
+weights offer simulation. Empty, points/percentage and other-scale subjects do not.
+Zero-weight assessments contribute nothing. Letter-only text marks such as **X** or
+**N** are left out only when excluding them reproduces the school's supplied average
+(within its displayed precision); the controls then says how many were not counted.
+Without a school average, or when it does not match, simulation stays unavailable.
+Missing weights are never silently skipped.
+Invalid weight input shows an explanation and clears the simulated result.
+**Clear experiment** resets the grade and initial weight. Switching chart mode, choosing
+another subject, a changed mark snapshot or leaving Marks discards the experiment. Nothing is saved, synced, added to the assessment list, or marked
+read by experimenting.
+
 ## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.

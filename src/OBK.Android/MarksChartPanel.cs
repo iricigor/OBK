@@ -7,26 +7,46 @@ namespace OBK.AndroidApp;
 internal sealed class MarksChartPanel : VerticalStackLayout
 {
     internal MarksChartPanel(ReaderSession session, SubjectGrades? grades, GradeHistory history,
-        Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null)
+        Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null,
+        bool allowSimulation = false, MarkSimulation? simulation = null, string? simulationHint = null,
+        Action<bool>? simulationShown = null)
     {
         Spacing = 0;
         var host = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
         var controls = new Grid
         {
-            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)],
+            ColumnDefinitions = allowSimulation ? [new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)]
+                : [new(GridLength.Star), new(GridLength.Star)],
             ColumnSpacing = 8, Margin = new Thickness(20, 12, 20, 12)
         };
         var bars = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
         var graph = new Button { Text = SharedStrings.MarksGraph, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
+        var simulate = new Button { Text = SharedStrings.SimulationOpen, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
         foreach (var button in new[] { bars, graph })
         {
             SemanticProperties.SetHint(button, SharedStrings.MarksChartToggleHint);
             ToolTipProperties.SetText(button, SharedStrings.MarksChartToggleHint);
         }
+        SemanticProperties.SetHint(simulate, simulationHint ?? "");
+        ToolTipProperties.SetText(simulate, simulationHint ?? "");
+        var simulationChart = new Grid { HeightRequest = GradeChart.TimelineHeight };
+        void RedrawSimulation()
+        {
+            simulationChart.Children.Clear();
+            simulationChart.Add(GradeChartView.Timeline(simulation!.Timeline));
+        }
+        void OnSimulationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => RedrawSimulation();
+        if (simulation is not null)
+        {
+            // The detail page owns the experiment; detach so a discarded panel is not kept alive by it.
+            Loaded += (_, _) => { simulation.PropertyChanged -= OnSimulationChanged; simulation.PropertyChanged += OnSimulationChanged; };
+            Unloaded += (_, _) => simulation.PropertyChanged -= OnSimulationChanged;
+        }
         void Update()
         {
             var showBars = session.MarksChart == SubjectChartMode.Bars;
             var showGraph = session.MarksChart == SubjectChartMode.Graph;
+            var showSimulation = allowSimulation && session.MarksChart == SubjectChartMode.Simulate;
             void SetButton(Button button, bool selected)
             {
                 button.SetAppThemeColor(Button.BackgroundColorProperty, selected ? ReaderTheme.Accent : ReaderTheme.Surface,
@@ -39,8 +59,22 @@ internal sealed class MarksChartPanel : VerticalStackLayout
             }
             SetButton(bars, showBars);
             SetButton(graph, showGraph);
+            SetButton(simulate, showSimulation);
             host.Children.Clear();
-            host.IsVisible = showBars || showGraph;
+            host.IsVisible = showBars || showGraph || showSimulation;
+            simulationShown?.Invoke(showSimulation);
+            if (showSimulation)
+            {
+                if (simulation is null)
+                    host.Add(ReaderTheme.Metadata(new Label { Text = simulationHint ?? "", FontSize = 12,
+                        HeightRequest = GradeChart.TimelineHeight }));
+                else
+                {
+                    RedrawSimulation();
+                    host.Add(simulationChart);
+                    host.Add(MarkSimulationPanel.Create(simulation));
+                }
+            }
             if (showBars)
             {
                 if (percentages?.Items.Count > 0 || grades is not null)
@@ -86,6 +120,15 @@ internal sealed class MarksChartPanel : VerticalStackLayout
         };
         controls.Add(bars);
         controls.Add(graph, 1);
+        if (allowSimulation)
+        {
+            simulate.Clicked += (_, _) =>
+            {
+                session.MarksChart = session.MarksChart == SubjectChartMode.Simulate ? SubjectChartMode.Hidden : SubjectChartMode.Simulate;
+                Update();
+            };
+            controls.Add(simulate, 2);
+        }
         Add(controls);
         Add(host);
         Update();

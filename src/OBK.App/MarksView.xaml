@@ -538,6 +538,17 @@
                                         <TextBlock Text="{x:Static shared:SharedStrings.MarksGraph}"/>
                                     </StackPanel>
                                 </ToggleButton>
+                                <ToggleButton x:Name="SimulateToggle" Style="{StaticResource ChartToggle}" Margin="8,0,0,0"
+                                              IsChecked="{Binding ShowSimulation}" IsEnabled="{Binding HasSubject}"
+                                              ToolTip="{Binding SelectedSubject.SimulationHint}"
+                                              AutomationProperties.Name="{x:Static shared:SharedStrings.SimulationOpen}"
+                                              AutomationProperties.HelpText="{Binding SelectedSubject.SimulationHint}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M0,0 L11,7 L0,14 Z" Width="11" Height="14"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{x:Static shared:SharedStrings.SimulationOpen}"/>
+                                    </StackPanel>
+                                </ToggleButton>
                             </StackPanel>
                             <local:GradeChartView x:Name="AssessmentBars" Grades="{Binding SelectedSubject.Grades}"
                                                   Percentages="{Binding SelectedSubject.Percentages}" Mode="Timeline" Margin="0,0,0,16"
@@ -545,6 +556,12 @@
                                                   SelectedId="{Binding SelectedAssessment.Assessment.Id}" Command="{Binding OpenMarkCommand}"
                                                   HoveredId="{Binding HoveredMarkId}"
                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <local:GradeChartView x:Name="SimulationBars" Grades="{Binding Simulation.Timeline}" Mode="Timeline" Margin="0,0,0,16"
+                                                  Visibility="{Binding HasSimulation, Converter={StaticResource VisibleIf}}"
+                                                  IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <TextBlock x:Name="SimulationUnavailableText" Text="{Binding SelectedSubject.SimulationHint}" Foreground="{DynamicResource TextSecondary}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" Height="{x:Static core:GradeChart.TimelineHeight}"
+                                       Visibility="{Binding SimulationUnavailable, Converter={StaticResource VisibleIf}}"/>
                             <TextBlock Text="{Binding BarsUnavailableExplanation}" Foreground="{DynamicResource TextSecondary}"
                                        FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" Height="{x:Static core:GradeChart.TimelineHeight}"
                                        Visibility="{Binding BarsUnavailable, Converter={StaticResource VisibleIf}}"/>
@@ -585,6 +602,16 @@
                         </StackPanel>
                         <ScrollViewer x:Name="AssessmentsScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24,0,24,24">
+                            <local:MarkSimulationView x:Name="SimulationPanel" DataContext="{Binding Simulation}" Margin="0,0,0,20"
+                                Visibility="{Binding DataContext.HasSimulation, RelativeSource={RelativeSource AncestorType=local:MarksView}, Converter={StaticResource VisibleIf}}"/>
+                            <StackPanel x:Name="SubjectAssessments">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ShowSimulation}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksAssessments}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksEmpty}" Visibility="{Binding SelectedSubject.NoAssessments, Converter={StaticResource VisibleIf}}"
                                        Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
@@ -634,6 +661,7 @@
                             <TextBlock Text="{Binding SelectedSubject.Subject.SubjectNote}" TextWrapping="Wrap" FontSize="12"/>
                             <TextBlock Text="{Binding SelectedSubject.SnapshotText}" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,16,0,0"/>
                             <TextBlock Text="{x:Static shared:SharedStrings.MarksLimit}" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            </StackPanel>
                         </StackPanel>
                         </ScrollViewer>
                 </Grid>

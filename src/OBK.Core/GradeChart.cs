@@ -169,7 +169,7 @@ public static class GradeScale
 public enum ChartShapeKind { Rect, Line, Text }
 public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent, Target, GradeValue }
 public enum ChartAlign { Start, Center, End }
-public enum SubjectChartMode { Hidden, Bars, Graph }
+public enum SubjectChartMode { Hidden, Bars, Graph, Simulate }
 
 public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double Width, double Height, ChartInk Ink)
 {
@@ -279,7 +279,7 @@ public static class GradeChart
             var mark = item.Mark;
             var left = centers[index] - barWidth / 2;
             var barHeight = mark.Weight switch { null => 14, 0 => 2, { } weight => Math.Max(2, weight * plot / grades.MaxWeight) };
-            var known = item.Grade is not null && mark.Weight is not null;
+            var known = item.Grade is not null && mark.Weight is not null && mark.Id != MarkSimulation.BarId;
             shapes.Add(new(ChartShapeKind.Rect, left, baseline - barHeight, barWidth, barHeight,
                 known ? ChartInk.Grade : ChartInk.Unknown) { Grade = item.Band, Hatched = !known, Radius = 2 });
             if (mark.Id == hoveredId && mark.Id != selectedId)

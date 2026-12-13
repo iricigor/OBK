@@ -13,7 +13,21 @@ internal sealed class MarksDetailPage : ContentPage
     private readonly VerticalStackLayout content = new() { Spacing = 0 };
     private readonly Label status = ReaderTheme.Metadata(new Label { FontSize = 12, Padding = 18, IsVisible = false });
     private bool initial = true;
+    private MarkSimulation? simulation;
+    private string? simulationSource;
     internal bool Busy { get; private set; }
+
+    // Re-renders (e.g. after opening an assessment) keep the experiment unless the marks or estimation changed.
+    private MarkSimulation? Simulation(MarksEntry subject)
+    {
+        var source = subject.Estimation + "|" + string.Join(",", subject.Subject.Marks.Select(mark => mark.Version));
+        if (source != simulationSource)
+        {
+            simulationSource = source;
+            simulation = MarkSimulation.For(subject);
+        }
+        return simulation;
+    }
     internal MarksDetailPage Rebuild() => new(session, entry, openedId, initial);
 
     internal MarksDetailPage(ReaderSession session, MarksEntry entry, string? openedId = null, bool initial = true)
@@ -95,7 +109,8 @@ internal sealed class MarksDetailPage : ContentPage
         {
             if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
                 await OpenAsync(assessment);
-        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation));
+        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation, true, Simulation(subjectEntry), subjectEntry.SimulationHint,
+            shown => content.IsVisible = !shown));
         content.Add(new Label { Text = SharedStrings.MarksAssessments, Padding = new Thickness(20, 8), FontAttributes = FontAttributes.Bold });
         if (entry.Subject.Marks.Count == 0) content.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksEmpty, Padding = 20 }));
         foreach (var assessment in entry.Assessments)

@@ -12,6 +12,22 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="SimulationOpen" xml:space="preserve"><value>Simulovat</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Vyzkoušejte jednu další známku: do grafu přibude šedý sloupec.</value></data>
+  <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulace není dostupná: předmět nemá žádné započítané známky 1–5.</value></data>
+  <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulace není dostupná: předmět používá body, procenta nebo jinou stupnici.</value></data>
+  <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulace není dostupná: chybí některé váhy nebo textové známky nelze ověřit podle školního průměru.</value></data>
+  <data name="SimulationSkipped" xml:space="preserve"><value>Nezapočítané textové známky: {0}. Jejich vynechání odpovídá školnímu průměru.</value></data>
+  <data name="SimulationGrade" xml:space="preserve"><value>Jedna nová známka</value></data>
+  <data name="SimulationWeight" xml:space="preserve"><value>Váha nové známky</value></data>
+  <data name="SimulationWeightHelp" xml:space="preserve"><value>Zadejte kladné celé číslo. Výchozí je nejčastější váha v předmětu; při shodě nižší váha.</value></data>
+  <data name="SimulationWeightError" xml:space="preserve"><value>Zadejte celočíselnou váhu od 1 do 2147483647.</value></data>
+  <data name="SimulationWeightDecrease" xml:space="preserve"><value>Snížit váhu o 1</value></data>
+  <data name="SimulationWeightIncrease" xml:space="preserve"><value>Zvýšit váhu o 1</value></data>
+  <data name="SimulationResult" xml:space="preserve"><value>S novou známkou</value></data>
+  <data name="SimulationChooseGrade" xml:space="preserve"><value>Pro zobrazení výsledku vyberte známku od 1 do 5.</value></data>
+  <data name="SimulationNotice" xml:space="preserve"><value>Pouze simulace. Skutečné známky se nemění; po opuštění se pokus zahodí. Oba průměry se počítají z uložených známek a mohou se lišit od školního průměru. O výsledné známce rozhoduje vyučující.</value></data>
+  <data name="SimulationReset" xml:space="preserve"><value>Vymazat pokus</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>Náhledy PDF</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>První stránka</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Celý dokument</value></data>

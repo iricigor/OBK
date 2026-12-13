@@ -47,6 +47,8 @@ public sealed record MarksEntry(Login Owner, SubjectMarks Subject, MarksArchive 
     public bool NoAssessments => Subject.Marks.Count == 0;
     public SubjectGrades? Grades => GradeScale.For(Subject, Estimation);
     public bool HasGrades => Grades is not null;
+    public bool CanSimulate => MarkSimulation.For(this) is not null;
+    public string SimulationHint => CanSimulate ? SharedStrings.SimulationHint : MarkSimulation.UnavailableReason(this);
     public SubjectPercentages? Percentages => SubjectPercentages.For(Subject);
     public string BarsUnavailableExplanation => SubjectPercentages.IsSubject(Subject) && Percentages is null
         ? SharedStrings.MarksPercentMixedScale : SharedStrings.MarksBarsUnavailable;
