@@ -1314,6 +1314,46 @@ public sealed class PresentationTests
                         foreach (var mode in new[] { "Light", "Dark" })
                         {
                             main.ViewModel.Theme.Apply(mode);
+                            marksVm.SelectedEntry = marksVm.OverviewSubjects.First(entry => entry.CanSimulate);
+                            Assert.False(marksVm.RoundSubjectAverages);
+                            var simulate = (Button)marksView.FindName("OpenSimulation");
+                            Assert.True(simulate.IsVisible);
+                            Assert.True(marksVm.OpenSimulationCommand.CanExecute(null));
+                            marksVm.OpenSimulationCommand.Execute(null);
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            main.UpdateLayout();
+                            var simulationPage = (MarkSimulationView)marksView.FindName("SimulationPage");
+                            Assert.True(simulationPage.IsVisible);
+                            Assert.Same(marksVm.Simulation, simulationPage.DataContext);
+                            var grade1 = (RadioButton)simulationPage.FindName("SimulationGrade1");
+                            grade1.IsChecked = true;
+                            var weightInput = (TextBox)simulationPage.FindName("SimulationWeight");
+                            weightInput.Text = "17";
+                            weightInput.GetBindingExpression(TextBox.TextProperty).UpdateSource();
+                            Assert.Equal(1, marksVm.Simulation!.Grade);
+                            Assert.Equal("17", marksVm.Simulation.WeightText);
+                            Assert.NotNull(marksVm.Simulation.Result);
+                            weightInput.Text = "0";
+                            weightInput.GetBindingExpression(TextBox.TextProperty).UpdateSource();
+                            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                            Assert.Null(marksVm.Simulation.Result);
+                            Assert.Equal(SharedStrings.SimulationWeightError,
+                                ((TextBlock)simulationPage.FindName("SimulationError")).Text);
+                            ((Button)simulationPage.FindName("SimulationReset")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Assert.Null(marksVm.Simulation.Grade);
+                            Assert.False(grade1.IsChecked);
+                            marksVm.CloseSimulationCommand.Execute(null);
+                            Assert.False(marksVm.HasSimulation);
+                            Assert.False(simulationPage.IsVisible);
+                            Assert.Equal(unreadBeforeOverview, marksVm.NewCount);
+                            marksVm.OpenSimulationCommand.Execute(null);
+                            Assert.Null(marksVm.Simulation!.Grade);
+                            Assert.Null(marksVm.Simulation.Result);
+                            marksVm.SelectedEntry = marksVm.OverviewSubjects.First(entry => !entry.CanSimulate);
+                            Assert.False(marksVm.HasSimulation);
+                            Assert.False(marksVm.OpenSimulationCommand.CanExecute(null));
+                            main.UpdateLayout();
+                            Assert.False(simulate.IsVisible);
                             marksVm.SelectedEntry = preservedRows.Last();
                             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                             main.UpdateLayout();

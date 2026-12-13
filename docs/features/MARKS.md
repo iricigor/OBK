@@ -157,6 +157,30 @@ the subjects used in the history calculation. Semester metadata remains in
 stored data and detailed history information. Multi-child overviews retain child section headings, and
 history graphs and their information remain available.
 
+## Mark simulation (#191)
+
+Open an individual subject and choose **Try another mark** to open a separate
+**What if I get another mark?** page. This works independently of **Semester end**.
+Choose exactly one additional grade, **1–5**, and type its weight as any positive
+whole number supported by mark storage (**1–2147483647**). Initially, the weight
+is the most frequent positive weight in that subject; ties use the smaller weight.
+Changing either selection replaces the hypothetical mark rather than adding more.
+
+The page compares current and simulated weighted averages and their semester-end
+estimates using the existing half-down bands. Both averages are calculated from
+recorded marks, not extrapolated from the school average, which may differ.
+Configured minus-grade estimation is respected and disclosed. The teacher still
+decides the final grade.
+
+Only subjects whose contributing marks all have supported numeric grades and
+known positive weights offer this action. Empty, points/percentage and unsupported
+subjects do not. Zero-weight assessments contribute nothing, even for unsupported
+text. Missing weights or unsupported contributing marks are never silently skipped.
+Invalid weight input shows an explanation and clears the simulated result.
+**Clear experiment** resets the grade and initial weight; leaving the page discards
+the experiment. Nothing is saved, synced, added to the assessment list, or marked
+read by experimenting.
+
 ## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.

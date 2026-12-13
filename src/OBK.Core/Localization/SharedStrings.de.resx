@@ -12,6 +12,18 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="SimulationOpen" xml:space="preserve"><value>Weitere Note ausprobieren</value></data>
+  <data name="SimulationTitle" xml:space="preserve"><value>Was wäre mit einer weiteren Note?</value></data>
+  <data name="SimulationBack" xml:space="preserve"><value>Zurück zum Fach</value></data>
+  <data name="SimulationBaseline" xml:space="preserve"><value>Aktueller Durchschnitt aus gespeicherten Noten berechnet</value></data>
+  <data name="SimulationGrade" xml:space="preserve"><value>Eine zusätzliche Note</value></data>
+  <data name="SimulationWeight" xml:space="preserve"><value>Gewichtung der neuen Note</value></data>
+  <data name="SimulationWeightHelp" xml:space="preserve"><value>Eine positive ganze Zahl eingeben. Vorgabe ist die häufigste Gewichtung im Fach; bei Gleichstand die kleinere.</value></data>
+  <data name="SimulationWeightError" xml:space="preserve"><value>Eine ganzzahlige Gewichtung von 1 bis 2147483647 eingeben.</value></data>
+  <data name="SimulationResult" xml:space="preserve"><value>Mit der zusätzlichen Note</value></data>
+  <data name="SimulationChooseGrade" xml:space="preserve"><value>Eine Note von 1 bis 5 auswählen, um das Ergebnis zu sehen.</value></data>
+  <data name="SimulationNotice" xml:space="preserve"><value>Nur eine Simulation. Echte Noten bleiben unverändert; beim Verlassen wird der Versuch verworfen. Beide Durchschnitte werden aus gespeicherten Noten berechnet und können vom Schuldurchschnitt abweichen. Die Lehrkraft entscheidet über die endgültige Note.</value></data>
+  <data name="SimulationReset" xml:space="preserve"><value>Versuch zurücksetzen</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>PDF-Vorschauen</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>Erste Seite</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Ganzes Dokument</value></data>

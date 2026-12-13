@@ -488,7 +488,21 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </Grid>
-                <Grid Visibility="{Binding HasSubject, Converter={StaticResource VisibleIf}}" Background="{DynamicResource Surface}">
+                <Grid Background="{DynamicResource Surface}">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding HasSubject}" Value="True"/>
+                                        <Condition Binding="{Binding HasSimulation}" Value="False"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
                         <Border Background="{DynamicResource MessageHeaderSurface}" Padding="24">
                             <StackPanel DataContext="{Binding SelectedSubject}">
@@ -516,6 +530,10 @@
                                                Foreground="{DynamicResource MessageHeaderSecondary}" Margin="0,4,0,0"
                                                Visibility="{Binding SelectedSubject.Grades.HasEstimates, Converter={StaticResource VisibleIf}}"/>
                                 </StackPanel>
+                                <Button x:Name="OpenSimulation" Content="{x:Static shared:SharedStrings.SimulationOpen}"
+                                        Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                        Command="{Binding OpenSimulationCommand}"
+                                        Visibility="{Binding SelectedSubject.CanSimulate, Converter={StaticResource VisibleIf}}"/>
                             </StackPanel>
                         </Border>
                         <StackPanel Grid.Row="2" Margin="24,16,24,0">
@@ -637,6 +655,9 @@
                         </StackPanel>
                         </ScrollViewer>
                 </Grid>
+                <local:MarkSimulationView x:Name="SimulationPage" DataContext="{Binding Simulation}"
+                    Visibility="{Binding DataContext.HasSimulation, RelativeSource={RelativeSource AncestorType=local:MarksView}, Converter={StaticResource VisibleIf}}"
+                    Background="{DynamicResource Surface}"/>
             </Grid>
         </Border>
     </Grid>

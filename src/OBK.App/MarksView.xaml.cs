@@ -12,7 +12,19 @@ public partial class MarksView : UserControl
         get => (GridLength)GetValue(ListWidthProperty);
         set => SetValue(ListWidthProperty, value);
     }
-    public MarksView() => InitializeComponent();
+    public MarksView()
+    {
+        InitializeComponent();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible && DataContext is MarksViewModel vm) vm.CloseSimulationCommand.Execute(null);
+        };
+        SimulationPage.IsVisibleChanged += (_, _) =>
+        {
+            if (SimulationPage.IsVisible) ((Button)SimulationPage.FindName("SimulationBack")).Focus();
+            else if (OpenSimulation.IsVisible) OpenSimulation.Focus();
+        };
+    }
 
     private void OverviewSizeChanged(object sender, SizeChangedEventArgs e) =>
         OverviewHeaderScroll.MaxHeight = Math.Max(0, e.NewSize.Height - 120);

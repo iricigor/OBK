@@ -89,6 +89,15 @@ internal sealed class MarksDetailPage : ContentPage
                 summary.Add(ReaderTheme.Metadata(new Label { Text = grades.EstimationNotice, FontSize = 12 }));
         }
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
+        if (subjectEntry.CanSimulate)
+        {
+            var simulate = new Button { Text = SharedStrings.SimulationOpen };
+            simulate.Clicked += async (_, _) =>
+            {
+                if (!Busy) await Navigation.PushAsync(new MarkSimulationPage(subjectEntry));
+            };
+            summary.Add(simulate);
+        }
         top.Add(summary);
         top.Add(status);
         top.Add(new MarksChartPanel(session, grades, entry.History, async id =>

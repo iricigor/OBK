@@ -57,6 +57,11 @@ public sealed class MarksViewModel : ObservableObject
         OpenOverviewMarkCommand = new AsyncCommand(p => p is string id &&
             OverviewCharts.Select(chart => chart.FindAssessment(id)).OfType<MarksEntry>().FirstOrDefault() is { } entry
                 ? OpenAsync(entry) : Task.CompletedTask, reportError, _ => !Busy);
+        OpenSimulationCommand = new RelayCommand(_ =>
+        {
+            Simulation = SelectedSubject is { } subject ? MarkSimulation.For(subject) : null;
+        }, _ => !Busy && SelectedSubject?.CanSimulate == true);
+        CloseSimulationCommand = new RelayCommand(_ => Simulation = null);
     }
 
     public ICommand RefreshCommand { get; }
@@ -66,6 +71,15 @@ public sealed class MarksViewModel : ObservableObject
     public ICommand OpenOverviewCommand { get; }
     public ICommand OpenOverviewMarkCommand { get; }
     public ICommand ClearSearchCommand { get; }
+    public ICommand OpenSimulationCommand { get; }
+    public ICommand CloseSimulationCommand { get; }
+    private MarkSimulation? simulation;
+    public MarkSimulation? Simulation
+    {
+        get => simulation;
+        private set { if (Set(ref simulation, value)) Notify(nameof(HasSimulation)); }
+    }
+    public bool HasSimulation => Simulation is not null;
     public bool SearchActive => Search.Length > 0;
     public IReadOnlyList<DisplayOption<MarksSort>> SortOptions { get; } =
     [
@@ -195,6 +209,7 @@ public sealed class MarksViewModel : ObservableObject
         get => selectedSubject;
         private set
         {
+            Simulation = null;
             if (selectedSubject?.Key != value?.Key) HoveredMarkId = null;
             Set(ref selectedSubject, value);
             History = value?.History;

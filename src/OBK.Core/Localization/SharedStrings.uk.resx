@@ -12,6 +12,18 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="SimulationOpen" xml:space="preserve"><value>Спробувати ще одну оцінку</value></data>
+  <data name="SimulationTitle" xml:space="preserve"><value>Що буде з додатковою оцінкою?</value></data>
+  <data name="SimulationBack" xml:space="preserve"><value>Назад до предмета</value></data>
+  <data name="SimulationBaseline" xml:space="preserve"><value>Поточний середній бал, обчислений зі збережених оцінок</value></data>
+  <data name="SimulationGrade" xml:space="preserve"><value>Одна додаткова оцінка</value></data>
+  <data name="SimulationWeight" xml:space="preserve"><value>Вага нової оцінки</value></data>
+  <data name="SimulationWeightHelp" xml:space="preserve"><value>Введіть додатне ціле число. Початково вибрано найчастішу вагу в предметі; за однакової частоти — меншу.</value></data>
+  <data name="SimulationWeightError" xml:space="preserve"><value>Введіть цілу вагу від 1 до 2147483647.</value></data>
+  <data name="SimulationResult" xml:space="preserve"><value>З додатковою оцінкою</value></data>
+  <data name="SimulationChooseGrade" xml:space="preserve"><value>Виберіть оцінку від 1 до 5, щоб побачити результат.</value></data>
+  <data name="SimulationNotice" xml:space="preserve"><value>Лише моделювання. Справжні оцінки не змінюються; після виходу спробу буде скасовано. Обидва середні бали обчислено зі збережених оцінок, тому вони можуть відрізнятися від шкільного середнього бала. Остаточну оцінку визначає вчитель.</value></data>
+  <data name="SimulationReset" xml:space="preserve"><value>Скинути спробу</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>Попередній перегляд PDF</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>Перша сторінка</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Увесь документ</value></data>
