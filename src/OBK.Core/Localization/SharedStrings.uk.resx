@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Моделювати</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Спробуйте одну додаткову оцінку: на графіку з’явиться сірий стовпчик.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Спробуйте одну додаткову оцінку: на графіку з’явиться сірий стовпчик. Натисніть ще раз, щоб стерти одну оцінку джокером.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Моделювання недоступне: у предметі немає врахованих оцінок 1–5.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Моделювання недоступне: предмет використовує бали, відсотки або іншу шкалу.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Моделювання недоступне: бракує деяких ваг або текстові оцінки неможливо підтвердити шкільним середнім балом.</value></data>
@@ -28,6 +28,13 @@
   <data name="SimulationChooseGrade" xml:space="preserve"><value>Виберіть оцінку від 1 до 5, щоб побачити результат.</value></data>
   <data name="SimulationNotice" xml:space="preserve"><value>Лише моделювання. Справжні оцінки не змінюються; після виходу спробу буде скасовано. Обидва середні бали обчислено зі збережених оцінок, тому вони можуть відрізнятися від шкільного середнього бала. Остаточну оцінку визначає вчитель.</value></data>
   <data name="SimulationReset" xml:space="preserve"><value>Скинути спробу</value></data>
+  <data name="SimulationModeNew" xml:space="preserve"><value>нова</value></data>
+  <data name="SimulationModeErase" xml:space="preserve"><value>стерти</value></data>
+  <data name="JokerResult" xml:space="preserve"><value>З джокером</value></data>
+  <data name="JokerChooseMark" xml:space="preserve"><value>Виберіть стовпчик на графіку, щоб стерти цю оцінку джокером; повторний вибір її відновить.</value></data>
+  <data name="JokerErased" xml:space="preserve"><value>Стерта оцінка: {0}, вага {1}, {2}</value></data>
+  <data name="JokerNoneRemaining" xml:space="preserve"><value>Не залишилося б жодної врахованої оцінки, тому середній бал неможливо обчислити.</value></data>
+  <data name="JokerNotice" xml:space="preserve"><value>Лише моделювання. Справжні оцінки не змінюються; після виходу спробу буде скасовано. Обидва середні бали обчислено зі збережених оцінок, тому вони можуть відрізнятися від шкільного середнього бала. Чи можна використати джокер, вирішує школа, а остаточну оцінку — вчитель.</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>Попередній перегляд PDF</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>Перша сторінка</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Увесь документ</value></data>

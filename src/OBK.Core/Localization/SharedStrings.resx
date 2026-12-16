@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Simulate</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Try one additional mark: a gray bar is added to the chart.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Try one additional mark: a gray bar is added to the chart. Click again to erase one mark with a joker.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulation is unavailable: this subject has no counted 1–5 marks.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulation is unavailable: this subject uses points, percentages or another grading scale.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulation is unavailable: some weights are missing, or text marks cannot be confirmed against the school's average.</value></data>
@@ -28,6 +28,13 @@
   <data name="SimulationChooseGrade" xml:space="preserve"><value>Select a mark from 1 to 5 to see the result.</value></data>
   <data name="SimulationNotice" xml:space="preserve"><value>Simulation only. Real marks are unchanged; leaving discards this experiment. Both averages are calculated from recorded marks and may differ from the school's average. The teacher decides the final grade.</value></data>
   <data name="SimulationReset" xml:space="preserve"><value>Clear experiment</value></data>
+  <data name="SimulationModeNew" xml:space="preserve"><value>new</value></data>
+  <data name="SimulationModeErase" xml:space="preserve"><value>erase</value></data>
+  <data name="JokerResult" xml:space="preserve"><value>With your joker</value></data>
+  <data name="JokerChooseMark" xml:space="preserve"><value>Select a bar in the chart to erase that mark with a joker; select it again to restore it.</value></data>
+  <data name="JokerErased" xml:space="preserve"><value>Erased mark: {0}, weight {1}, {2}</value></data>
+  <data name="JokerNoneRemaining" xml:space="preserve"><value>No counted marks would remain, so there is no average.</value></data>
+  <data name="JokerNotice" xml:space="preserve"><value>Simulation only. Real marks are unchanged; leaving discards this experiment. Both averages are calculated from recorded marks and may differ from the school's average. The school decides whether a joker can be used, and the teacher decides the final grade.</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>PDF previews</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>First page</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Full document</value></data>

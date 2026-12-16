@@ -10,7 +10,8 @@ public sealed record GradeAverage(decimal Value, bool Calculated = false)
     public string DisplayText => Calculated ? Text + "*" : Text;
 }
 
-public sealed record GradeItem(Mark Mark, decimal? Grade, bool Estimated = false)
+// Excluded items (a joker-erased mark) are drawn hatched gray and no longer count.
+public sealed record GradeItem(Mark Mark, decimal? Grade, bool Estimated = false, bool Excluded = false)
 {
     public int Band => Grade is { } value ? GradeScale.Band(value) : 0;
 }
@@ -169,7 +170,7 @@ public static class GradeScale
 public enum ChartShapeKind { Rect, Line, Text }
 public enum ChartInk { Grade, GradeMuted, OnGrade, GradeText, Unknown, Text, Secondary, Grid, Selection, Hover, Gradient, Accent, Target, GradeValue }
 public enum ChartAlign { Start, Center, End }
-public enum SubjectChartMode { Hidden, Bars, Graph, Simulate }
+public enum SubjectChartMode { Hidden, Bars, Graph, Simulate, Joker }
 
 public sealed record ChartShape(ChartShapeKind Kind, double X, double Y, double Width, double Height, ChartInk Ink)
 {
@@ -279,7 +280,7 @@ public static class GradeChart
             var mark = item.Mark;
             var left = centers[index] - barWidth / 2;
             var barHeight = mark.Weight switch { null => 14, 0 => 2, { } weight => Math.Max(2, weight * plot / grades.MaxWeight) };
-            var known = item.Grade is not null && mark.Weight is not null && mark.Id != MarkSimulation.BarId;
+            var known = item.Grade is not null && mark.Weight is not null && mark.Id != MarkSimulation.BarId && !item.Excluded;
             shapes.Add(new(ChartShapeKind.Rect, left, baseline - barHeight, barWidth, barHeight,
                 known ? ChartInk.Grade : ChartInk.Unknown) { Grade = item.Band, Hatched = !known, Radius = 2 });
             if (mark.Id == hoveredId && mark.Id != selectedId)
@@ -298,7 +299,7 @@ public static class GradeChart
                 : Label(centers[index], baseline - barHeight - 14, weightText, ChartAlign.Center, ChartInk.Secondary, 10));
             var text = mark.IsPoints && !string.IsNullOrWhiteSpace(mark.PointsText) ? mark.DisplayText : mark.DisplayText.Trim();
             shapes.Add(Label(centers[index], baseline + 2, text + (item.Estimated ? "*" : ""), ChartAlign.Center,
-                item.Grade is null ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Band, Bold = true });
+                item.Grade is null || item.Excluded ? ChartInk.Secondary : ChartInk.GradeText, 11.5) with { Grade = item.Band, Bold = true });
         }
         AddTimelineAxis(shapes, items.Select(item => item.Mark.Date).ToArray(), centers, width, baseline, below);
         return new(shapes, bars, height);

@@ -63,6 +63,9 @@ public sealed class MarkSimulation : INotifyPropertyChanged
     // Letters only: digits (other scales or unestimated minus grades) are never treated as non-counting.
     private static bool IsTextMark(string text) => text.Trim() is { Length: > 0 } value && value.All(char.IsLetter);
 
+    internal IReadOnlyList<GradeItem> Items => items;
+    internal decimal WeightedTotal => weightedTotal;
+    internal decimal TotalWeight => totalWeight;
     public int InitialWeight { get; }
     public bool HasEstimates { get; }
     public int SkippedCount { get; }
@@ -129,7 +132,7 @@ public sealed class MarkSimulation : INotifyPropertyChanged
         Changed();
     }
 
-    private static GradeAverage Average(decimal value) =>
+    internal static GradeAverage Average(decimal value) =>
         new(Math.Round(value, 2, MidpointRounding.AwayFromZero), Calculated: true);
     public event PropertyChangedEventHandler? PropertyChanged;
     private void Changed() => PropertyChanged?.Invoke(this, new(null));

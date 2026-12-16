@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Simulovat</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Vyzkoušejte jednu další známku: do grafu přibude šedý sloupec.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Vyzkoušejte jednu další známku: do grafu přibude šedý sloupec. Dalším kliknutím smažete jednu známku žolíkem.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulace není dostupná: předmět nemá žádné započítané známky 1–5.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulace není dostupná: předmět používá body, procenta nebo jinou stupnici.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulace není dostupná: chybí některé váhy nebo textové známky nelze ověřit podle školního průměru.</value></data>
@@ -28,6 +28,13 @@
   <data name="SimulationChooseGrade" xml:space="preserve"><value>Pro zobrazení výsledku vyberte známku od 1 do 5.</value></data>
   <data name="SimulationNotice" xml:space="preserve"><value>Pouze simulace. Skutečné známky se nemění; po opuštění se pokus zahodí. Oba průměry se počítají z uložených známek a mohou se lišit od školního průměru. O výsledné známce rozhoduje vyučující.</value></data>
   <data name="SimulationReset" xml:space="preserve"><value>Vymazat pokus</value></data>
+  <data name="SimulationModeNew" xml:space="preserve"><value>nová</value></data>
+  <data name="SimulationModeErase" xml:space="preserve"><value>smazat</value></data>
+  <data name="JokerResult" xml:space="preserve"><value>Se žolíkem</value></data>
+  <data name="JokerChooseMark" xml:space="preserve"><value>Vyberte sloupec v grafu a smažte tuto známku žolíkem; dalším výběrem ji vrátíte.</value></data>
+  <data name="JokerErased" xml:space="preserve"><value>Smazaná známka: {0}, váha {1}, {2}</value></data>
+  <data name="JokerNoneRemaining" xml:space="preserve"><value>Nezůstala by žádná započítaná známka, proto průměr nelze spočítat.</value></data>
+  <data name="JokerNotice" xml:space="preserve"><value>Pouze simulace. Skutečné známky se nemění; po opuštění se pokus zahodí. Oba průměry se počítají z uložených známek a mohou se lišit od školního průměru. O použití žolíka rozhoduje škola a o výsledné známce vyučující.</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>Náhledy PDF</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>První stránka</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Celý dokument</value></data>

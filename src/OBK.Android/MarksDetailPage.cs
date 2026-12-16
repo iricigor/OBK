@@ -14,19 +14,21 @@ internal sealed class MarksDetailPage : ContentPage
     private readonly Label status = ReaderTheme.Metadata(new Label { FontSize = 12, Padding = 18, IsVisible = false });
     private bool initial = true;
     private MarkSimulation? simulation;
+    private MarkJoker? joker;
     private string? simulationSource;
     internal bool Busy { get; private set; }
 
     // Re-renders (e.g. after opening an assessment) keep the experiment unless the marks or estimation changed.
-    private MarkSimulation? Simulation(MarksEntry subject)
+    private (MarkSimulation? Simulation, MarkJoker? Joker) Experiments(MarksEntry subject)
     {
         var source = subject.Estimation + "|" + string.Join(",", subject.Subject.Marks.Select(mark => mark.Version));
         if (source != simulationSource)
         {
             simulationSource = source;
             simulation = MarkSimulation.For(subject);
+            joker = MarkJoker.For(subject);
         }
-        return simulation;
+        return (simulation, joker);
     }
     internal MarksDetailPage Rebuild() => new(session, entry, openedId, initial);
 
@@ -105,12 +107,13 @@ internal sealed class MarksDetailPage : ContentPage
         summary.SetAppThemeColor(BackgroundColorProperty, ReaderTheme.RelatedSurface, ReaderTheme.DarkRelatedSurface);
         top.Add(summary);
         top.Add(status);
+        var experiments = Experiments(subjectEntry);
         top.Add(new MarksChartPanel(session, grades, entry.History, async id =>
         {
             if (!Busy && entry.Assessments.FirstOrDefault(item => item.Assessment!.Id == id) is { } assessment)
                 await OpenAsync(assessment);
-        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation, true, Simulation(subjectEntry), subjectEntry.SimulationHint,
-            shown => content.IsVisible = !shown));
+        }, openedId, entry.Percentages, entry.BarsUnavailableExplanation, true, experiments.Simulation, subjectEntry.SimulationHint,
+            shown => content.IsVisible = !shown, experiments.Joker));
         content.Add(new Label { Text = SharedStrings.MarksAssessments, Padding = new Thickness(20, 8), FontAttributes = FontAttributes.Bold });
         if (entry.Subject.Marks.Count == 0) content.Add(ReaderTheme.Metadata(new Label { Text = SharedStrings.MarksEmpty, Padding = 20 }));
         foreach (var assessment in entry.Assessments)

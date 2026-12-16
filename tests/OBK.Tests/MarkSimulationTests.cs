@@ -213,4 +213,77 @@ public sealed class MarkSimulationTests
         Assert.Equal(1.38m, simulation.Result!.Value);
         Assert.Null(MarkSimulation.For(entry with { Estimation = GradeEstimation.Disabled }));
     }
+
+    [Fact]
+    public void JokerErasesOneMarkWithItsWeightMovesAndRestoresWithoutChangingTheArchive()
+    {
+        var entry = Entry(Mark("a", "5", 3), Mark("b", "1", 2), Mark("c", "1", 2), Mark("d", "3", 3));
+        var joker = Assert.IsType<MarkJoker>(MarkJoker.For(entry));
+        var changes = 0;
+        joker.PropertyChanged += (_, _) => changes++;
+        Assert.True(joker.NeedsSelection);
+        Assert.Null(joker.Result);
+        Assert.Equal("—", joker.ResultAverageText);
+        Assert.Equal(2.80m, joker.Current.Value);
+        joker.Toggle("a");
+        Assert.Equal("a", joker.ErasedId);
+        Assert.Equal(1.86m, joker.Result!.Value);
+        Assert.Equal(2, joker.ResultBand);
+        Assert.True(joker.HasErased);
+        Assert.Contains("5", joker.ErasedText);
+        Assert.Contains("3", joker.ErasedText);
+        joker.Toggle("b");
+        Assert.Equal("b", joker.ErasedId);
+        Assert.Equal(3.25m, joker.Result!.Value);
+        joker.Toggle("b");
+        Assert.Null(joker.ErasedId);
+        Assert.Null(joker.Result);
+        Assert.Equal(3, changes);
+        joker.Toggle("d");
+        joker.Reset();
+        Assert.True(joker.NeedsSelection);
+        Assert.Equal(5, changes);
+        Assert.Equal(4, entry.Subject.Marks.Count);
+        Assert.All(entry.Subject.Marks, mark => Assert.True(entry.Archive.IsNew(mark)));
+    }
+
+    [Fact]
+    public void JokerIgnoresZeroWeightAndSkippedMarksAndReportsWhenNothingRemains()
+    {
+        var marks = new[] { Mark("a", "1", 3), Mark("b", "N", 3), Mark("c", "5", 0) };
+        var entry = Entry(marks) with { Subject = Entry(marks).Subject with { AverageText = "1,00" } };
+        var joker = MarkJoker.For(entry)!;
+        Assert.False(joker.CanErase("b"));
+        Assert.False(joker.CanErase("c"));
+        Assert.False(joker.CanErase("missing"));
+        Assert.False(joker.CanErase(null));
+        joker.Toggle("b");
+        joker.Toggle("c");
+        Assert.Null(joker.ErasedId);
+        Assert.True(joker.CanErase("a"));
+        joker.Toggle("a");
+        Assert.Null(joker.Result);
+        Assert.True(joker.NoneRemaining);
+        Assert.False(joker.NeedsSelection);
+        Assert.Null(MarkJoker.For(Entry()));
+    }
+
+    [Fact]
+    public void JokerTimelineHatchesTheErasedBarGrayWithoutAddingABar()
+    {
+        var joker = MarkJoker.For(Entry(Mark("a", "5", 3), Mark("b", "1", 2)))!;
+        Assert.Equal(2, joker.Timeline.Items.Count);
+        Assert.DoesNotContain(GradeChart.Timeline(joker.Timeline, 600).Shapes, shape => shape.Hatched);
+        joker.Toggle("a");
+        var timeline = joker.Timeline;
+        Assert.Equal(2, timeline.Items.Count);
+        Assert.True(timeline.Items.Single(item => item.Mark.Id == "a").Excluded);
+        Assert.False(timeline.Items.Single(item => item.Mark.Id == "b").Excluded);
+        var layout = GradeChart.Timeline(timeline, 600);
+        var hit = layout.Bars.Single(item => item.MarkId == "a");
+        var rect = layout.Shapes.Single(shape => shape.Kind == ChartShapeKind.Rect && Math.Abs(shape.X - hit.X) < 0.01);
+        Assert.Equal(ChartInk.Unknown, rect.Ink);
+        Assert.True(rect.Hatched);
+        Assert.Single(layout.Shapes, shape => shape.Hatched);
+    }
 }

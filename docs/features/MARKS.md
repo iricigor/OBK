@@ -193,6 +193,29 @@ Invalid weight input shows an explanation and clears the simulated result.
 another subject, a changed mark snapshot or leaving Marks discards the experiment. Nothing is saved, synced, added to the assessment list, or marked
 read by experimenting.
 
+## Simulate joker (#193)
+
+A joker (Czech *žolík*) lets a pupil have one mark erased. The **Simulate** button
+cycles **off → new → erase → off**: once simulating, a second line **new / erase**
+under its label shows the active mode (the inactive word is pale), and pressing the
+button again switches from adding a mark (**new**) to **Simulate joker** (**erase**);
+a third press leaves simulation.
+
+Simulate joker shows the same bar chart as Simulate new, but without the extra gray
+bar and without mark or weight controls. Clicking (tapping) any counted bar grays it
+(hatched) and removes that mark with its weight from the calculation; clicking it
+again restores it, and clicking another bar moves the joker there, so at most one
+mark is erased. Zero-weight assessments and skipped text marks cannot be erased.
+Below the chart, a **With your joker** card compares the current → remaining average
+and semester-end estimate, names the erased mark (grade, weight, date), and explains
+when no counted marks would remain. The same eligibility, minus-grade estimation and
+skipped-mark disclosures as Simulate new apply. **Clear experiment** restores the
+erased mark; switching mode, subject or page discards the experiment and nothing is
+saved. Whether a joker can actually be used is up to the school.
+
+Bar selection uses the mouse or touch; there is no keyboard path for choosing the
+bar on Windows yet.
+
 ## Grade estimation (#107)
 
 **Settings > Grade estimation** enables **Estimate minus grades** by default.

@@ -542,11 +542,37 @@
                                               IsChecked="{Binding ShowSimulation}" IsEnabled="{Binding HasSubject}"
                                               ToolTip="{Binding SelectedSubject.SimulationHint}"
                                               AutomationProperties.Name="{x:Static shared:SharedStrings.SimulationOpen}"
+                                              AutomationProperties.ItemStatus="{Binding SimulationModeText}"
                                               AutomationProperties.HelpText="{Binding SelectedSubject.SimulationHint}">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="M0,0 L11,7 L0,14 Z" Width="11" Height="14"
+                                        <Path Data="M0,0 L11,7 L0,14 Z" Width="11" Height="14" VerticalAlignment="Center"
                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/>
-                                        <TextBlock Text="{x:Static shared:SharedStrings.SimulationOpen}"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Static shared:SharedStrings.SimulationOpen}"/>
+                                            <StackPanel x:Name="SimulationModeLine" Orientation="Horizontal" TextElement.FontSize="11"
+                                                        Visibility="{Binding ShowSimulation, Converter={StaticResource VisibleIf}}">
+                                                <TextBlock x:Name="SimulationModeNew" Text="{x:Static shared:SharedStrings.SimulationModeNew}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ShowJoker}" Value="True"><Setter Property="Opacity" Value="0.55"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text=" / " Opacity="0.55"/>
+                                                <TextBlock x:Name="SimulationModeErase" Text="{x:Static shared:SharedStrings.SimulationModeErase}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Opacity" Value="0.55"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ShowJoker}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </StackPanel>
                                     </StackPanel>
                                 </ToggleButton>
                             </StackPanel>
@@ -558,6 +584,10 @@
                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <local:GradeChartView x:Name="SimulationBars" Grades="{Binding Simulation.Timeline}" Mode="Timeline" Margin="0,0,0,16"
                                                   Visibility="{Binding HasSimulation, Converter={StaticResource VisibleIf}}"
+                                                  IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <local:GradeChartView x:Name="JokerBars" Grades="{Binding Joker.Timeline}" Mode="Timeline" Margin="0,0,0,16"
+                                                  Visibility="{Binding HasJoker, Converter={StaticResource VisibleIf}}"
+                                                  Command="{Binding ToggleJokerCommand}"
                                                   IsDark="{Binding DataContext.Theme.IsDark, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <TextBlock x:Name="SimulationUnavailableText" Text="{Binding SelectedSubject.SimulationHint}" Foreground="{DynamicResource TextSecondary}"
                                        FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" Height="{x:Static core:GradeChart.TimelineHeight}"
@@ -604,6 +634,8 @@
                         <StackPanel Margin="24,0,24,24">
                             <local:MarkSimulationView x:Name="SimulationPanel" DataContext="{Binding Simulation}" Margin="0,0,0,20"
                                 Visibility="{Binding DataContext.HasSimulation, RelativeSource={RelativeSource AncestorType=local:MarksView}, Converter={StaticResource VisibleIf}}"/>
+                            <local:MarkJokerView x:Name="JokerPanel" DataContext="{Binding Joker}" Margin="0,0,0,20"
+                                Visibility="{Binding DataContext.HasJoker, RelativeSource={RelativeSource AncestorType=local:MarksView}, Converter={StaticResource VisibleIf}}"/>
                             <StackPanel x:Name="SubjectAssessments">
                             <StackPanel.Style>
                                 <Style TargetType="StackPanel">
