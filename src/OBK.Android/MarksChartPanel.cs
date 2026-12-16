@@ -9,7 +9,7 @@ internal sealed class MarksChartPanel : VerticalStackLayout
     internal MarksChartPanel(ReaderSession session, SubjectGrades? grades, GradeHistory history,
         Action<string> open, string? selectedId = null, SubjectPercentages? percentages = null, string? barsUnavailable = null,
         bool allowSimulation = false, MarkSimulation? simulation = null, string? simulationHint = null,
-        Action<bool>? simulationShown = null)
+        Action<bool>? simulationShown = null, MarkJoker? joker = null)
     {
         Spacing = 0;
         var host = new VerticalStackLayout { Spacing = 8, Margin = new Thickness(20, 0, 20, 12) };
@@ -21,7 +21,14 @@ internal sealed class MarksChartPanel : VerticalStackLayout
         };
         var bars = new Button { Text = SharedStrings.MarksBars, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
         var graph = new Button { Text = SharedStrings.MarksGraph, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
-        var simulate = new Button { Text = SharedStrings.SimulationOpen, CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
+        var simulate = new Button { Text = "", CornerRadius = 6, BorderWidth = 1, MinimumHeightRequest = 48 };
+        // A MAUI Button cannot mix text opacities, so the two-line caption is a label drawn over it.
+        var simulateCaption = new Label
+        {
+            InputTransparent = true, HorizontalTextAlignment = TextAlignment.Center,
+            HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center
+        };
+        var simulateCell = new Grid { Children = { simulate, simulateCaption } };
         foreach (var button in new[] { bars, graph })
         {
             SemanticProperties.SetHint(button, SharedStrings.MarksChartToggleHint);
@@ -42,11 +49,43 @@ internal sealed class MarksChartPanel : VerticalStackLayout
             Loaded += (_, _) => { simulation.PropertyChanged -= OnSimulationChanged; simulation.PropertyChanged += OnSimulationChanged; };
             Unloaded += (_, _) => simulation.PropertyChanged -= OnSimulationChanged;
         }
+        var jokerChart = new Grid { HeightRequest = GradeChart.TimelineHeight };
+        void RedrawJoker()
+        {
+            jokerChart.Children.Clear();
+            var timeline = GradeChartView.Timeline(joker!.Timeline);
+            timeline.MarkTapped += joker.Toggle;
+            jokerChart.Add(timeline);
+        }
+        void OnJokerChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => RedrawJoker();
+        if (joker is not null)
+        {
+            Loaded += (_, _) => { joker.PropertyChanged -= OnJokerChanged; joker.PropertyChanged += OnJokerChanged; };
+            Unloaded += (_, _) => joker.PropertyChanged -= OnJokerChanged;
+        }
+        void UpdateSimulateCaption(bool selected, bool shown, bool erase)
+        {
+            var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+            var color = selected ? dark ? Color.FromArgb("#202020") : Colors.White : dark ? ReaderTheme.DarkAccent : ReaderTheme.Accent;
+            var pale = color.WithAlpha(0.55f);
+            var caption = new FormattedString { Spans = { new Span { Text = SharedStrings.SimulationOpen, TextColor = color } } };
+            if (shown)
+            {
+                caption.Spans.Add(new Span { Text = "\n" + SharedStrings.SimulationModeNew, FontSize = 12, TextColor = erase ? pale : color });
+                caption.Spans.Add(new Span { Text = " / ", FontSize = 12, TextColor = pale });
+                caption.Spans.Add(new Span { Text = SharedStrings.SimulationModeErase, FontSize = 12, TextColor = erase ? color : pale });
+            }
+            simulateCaption.FormattedText = caption;
+            var name = shown ? SharedStrings.SimulationOpen + ": " + (erase ? SharedStrings.SimulationModeErase : SharedStrings.SimulationModeNew)
+                : SharedStrings.SimulationOpen;
+            SemanticProperties.SetDescription(simulate, selected ? Localized.Format(AppStrings.ReaderOptionSelected, name) : name);
+        }
         void Update()
         {
             var showBars = session.MarksChart == SubjectChartMode.Bars;
             var showGraph = session.MarksChart == SubjectChartMode.Graph;
             var showSimulation = allowSimulation && session.MarksChart == SubjectChartMode.Simulate;
+            var showJoker = allowSimulation && session.MarksChart == SubjectChartMode.Joker;
             void SetButton(Button button, bool selected)
             {
                 button.SetAppThemeColor(Button.BackgroundColorProperty, selected ? ReaderTheme.Accent : ReaderTheme.Surface,
@@ -59,10 +98,11 @@ internal sealed class MarksChartPanel : VerticalStackLayout
             }
             SetButton(bars, showBars);
             SetButton(graph, showGraph);
-            SetButton(simulate, showSimulation);
+            SetButton(simulate, showSimulation || showJoker);
+            UpdateSimulateCaption(showSimulation || showJoker, showSimulation || showJoker, showJoker);
             host.Children.Clear();
-            host.IsVisible = showBars || showGraph || showSimulation;
-            simulationShown?.Invoke(showSimulation);
+            host.IsVisible = showBars || showGraph || showSimulation || showJoker;
+            simulationShown?.Invoke(showSimulation || showJoker);
             if (showSimulation)
             {
                 if (simulation is null)
@@ -73,6 +113,18 @@ internal sealed class MarksChartPanel : VerticalStackLayout
                     RedrawSimulation();
                     host.Add(simulationChart);
                     host.Add(MarkSimulationPanel.Create(simulation));
+                }
+            }
+            if (showJoker)
+            {
+                if (joker is null)
+                    host.Add(ReaderTheme.Metadata(new Label { Text = simulationHint ?? "", FontSize = 12,
+                        HeightRequest = GradeChart.TimelineHeight }));
+                else
+                {
+                    RedrawJoker();
+                    host.Add(jokerChart);
+                    host.Add(MarkJokerPanel.Create(joker));
                 }
             }
             if (showBars)
@@ -122,12 +174,18 @@ internal sealed class MarksChartPanel : VerticalStackLayout
         controls.Add(graph, 1);
         if (allowSimulation)
         {
+            // One button cycles: off → new (add a mark) → erase (joker) → off.
             simulate.Clicked += (_, _) =>
             {
-                session.MarksChart = session.MarksChart == SubjectChartMode.Simulate ? SubjectChartMode.Hidden : SubjectChartMode.Simulate;
+                session.MarksChart = session.MarksChart switch
+                {
+                    SubjectChartMode.Simulate => SubjectChartMode.Joker,
+                    SubjectChartMode.Joker => SubjectChartMode.Hidden,
+                    _ => SubjectChartMode.Simulate
+                };
                 Update();
             };
-            controls.Add(simulate, 2);
+            controls.Add(simulateCell, 2);
         }
         Add(controls);
         Add(host);

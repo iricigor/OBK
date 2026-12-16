@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="SimulationOpen" xml:space="preserve"><value>Simulieren</value></data>
-  <data name="SimulationHint" xml:space="preserve"><value>Eine zusätzliche Note ausprobieren: Im Diagramm erscheint ein grauer Balken.</value></data>
+  <data name="SimulationHint" xml:space="preserve"><value>Eine zusätzliche Note ausprobieren: Im Diagramm erscheint ein grauer Balken. Erneut klicken, um eine Note mit einem Joker zu löschen.</value></data>
   <data name="SimulationUnavailableNoGrades" xml:space="preserve"><value>Simulation nicht verfügbar: Dieses Fach hat keine gewerteten Noten 1–5.</value></data>
   <data name="SimulationUnavailableScale" xml:space="preserve"><value>Simulation nicht verfügbar: Dieses Fach verwendet Punkte, Prozente oder eine andere Notenskala.</value></data>
   <data name="SimulationUnavailableData" xml:space="preserve"><value>Simulation nicht verfügbar: Einige Gewichtungen fehlen oder Textnoten lassen sich nicht anhand des Schuldurchschnitts bestätigen.</value></data>
@@ -28,6 +28,13 @@
   <data name="SimulationChooseGrade" xml:space="preserve"><value>Eine Note von 1 bis 5 auswählen, um das Ergebnis zu sehen.</value></data>
   <data name="SimulationNotice" xml:space="preserve"><value>Nur eine Simulation. Echte Noten bleiben unverändert; beim Verlassen wird der Versuch verworfen. Beide Durchschnitte werden aus gespeicherten Noten berechnet und können vom Schuldurchschnitt abweichen. Die Lehrkraft entscheidet über die endgültige Note.</value></data>
   <data name="SimulationReset" xml:space="preserve"><value>Versuch zurücksetzen</value></data>
+  <data name="SimulationModeNew" xml:space="preserve"><value>neu</value></data>
+  <data name="SimulationModeErase" xml:space="preserve"><value>löschen</value></data>
+  <data name="JokerResult" xml:space="preserve"><value>Mit dem Joker</value></data>
+  <data name="JokerChooseMark" xml:space="preserve"><value>Einen Balken im Diagramm auswählen, um diese Note mit einem Joker zu löschen; erneut auswählen stellt sie wieder her.</value></data>
+  <data name="JokerErased" xml:space="preserve"><value>Gelöschte Note: {0}, Gewichtung {1}, {2}</value></data>
+  <data name="JokerNoneRemaining" xml:space="preserve"><value>Es bliebe keine gewertete Note übrig, daher gibt es keinen Durchschnitt.</value></data>
+  <data name="JokerNotice" xml:space="preserve"><value>Nur eine Simulation. Echte Noten bleiben unverändert; beim Verlassen wird der Versuch verworfen. Beide Durchschnitte werden aus gespeicherten Noten berechnet und können vom Schuldurchschnitt abweichen. Ob ein Joker eingesetzt werden kann, entscheidet die Schule; über die endgültige Note entscheidet die Lehrkraft.</value></data>
   <data name="PdfDisplaySetting" xml:space="preserve"><value>PDF-Vorschauen</value></data>
   <data name="PdfFirstPage" xml:space="preserve"><value>Erste Seite</value></data>
   <data name="PdfFullDocument" xml:space="preserve"><value>Ganzes Dokument</value></data>

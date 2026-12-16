@@ -57,6 +57,7 @@ public sealed class MarksViewModel : ObservableObject
         OpenOverviewMarkCommand = new AsyncCommand(p => p is string id &&
             OverviewCharts.Select(chart => chart.FindAssessment(id)).OfType<MarksEntry>().FirstOrDefault() is { } entry
                 ? OpenAsync(entry) : Task.CompletedTask, reportError, _ => !Busy);
+        ToggleJokerCommand = new RelayCommand(p => Joker?.Toggle(p as string), p => Joker?.CanErase(p as string) == true);
     }
 
     public ICommand RefreshCommand { get; }
@@ -78,10 +79,26 @@ public sealed class MarksViewModel : ObservableObject
         }
     }
     public bool HasSimulation => Simulation is not null;
-    public bool SimulationUnavailable => ShowSimulation && HasSubject && Simulation is null;
+    private MarkJoker? joker;
+    public MarkJoker? Joker
+    {
+        get => joker;
+        private set
+        {
+            if (!Set(ref joker, value)) return;
+            Notify(nameof(HasJoker));
+            Notify(nameof(SimulationUnavailable));
+        }
+    }
+    public bool HasJoker => Joker is not null;
+    public ICommand ToggleJokerCommand { get; }
+    public bool SimulationUnavailable => ShowSimulation && HasSubject && Simulation is null && Joker is null;
     // Every new subject, mode entry or page visit starts a fresh, unsaved experiment.
-    public void DiscardSimulation() =>
-        Simulation = ShowSimulation && SelectedSubject is { } subject ? MarkSimulation.For(subject) : null;
+    public void DiscardSimulation()
+    {
+        Simulation = chart == SubjectChartMode.Simulate && SelectedSubject is { } subject ? MarkSimulation.For(subject) : null;
+        Joker = chart == SubjectChartMode.Joker && SelectedSubject is { } erased ? MarkJoker.For(erased) : null;
+    }
     public bool SearchActive => Search.Length > 0;
     public IReadOnlyList<DisplayOption<MarksSort>> SortOptions { get; } =
     [
@@ -151,11 +168,25 @@ public sealed class MarksViewModel : ObservableObject
         get => chart == SubjectChartMode.Graph;
         set => SetChart(value ? SubjectChartMode.Graph : ShowGraph ? SubjectChartMode.Hidden : chart);
     }
+    // One Simulate button cycles: off → new (add a mark) → erase (joker) → off.
     public bool ShowSimulation
     {
-        get => chart == SubjectChartMode.Simulate;
-        set => SetChart(value ? SubjectChartMode.Simulate : ShowSimulation ? SubjectChartMode.Hidden : chart);
+        get => chart is SubjectChartMode.Simulate or SubjectChartMode.Joker;
+        set => SetChart(value ? chart == SubjectChartMode.Joker ? chart : SubjectChartMode.Simulate : chart switch
+        {
+            SubjectChartMode.Simulate => SubjectChartMode.Joker,
+            SubjectChartMode.Joker => SubjectChartMode.Hidden,
+            _ => chart
+        });
     }
+    public bool ShowAddSimulation => chart == SubjectChartMode.Simulate;
+    public bool ShowJoker => chart == SubjectChartMode.Joker;
+    public string SimulationModeText => chart switch
+    {
+        SubjectChartMode.Simulate => SharedStrings.SimulationModeNew,
+        SubjectChartMode.Joker => SharedStrings.SimulationModeErase,
+        _ => ""
+    };
     public bool HasBars => ShowBars && (SelectedSubject?.HasGrades == true || SelectedSubject?.Percentages?.Items.Count > 0);
     public bool BarsUnavailable => ShowBars && HasSubject && !HasBars;
     public string BarsUnavailableExplanation => SelectedSubject?.BarsUnavailableExplanation ?? "";
@@ -166,6 +197,9 @@ public sealed class MarksViewModel : ObservableObject
         Notify(nameof(ShowBars));
         Notify(nameof(ShowGraph));
         Notify(nameof(ShowSimulation));
+        Notify(nameof(ShowAddSimulation));
+        Notify(nameof(ShowJoker));
+        Notify(nameof(SimulationModeText));
         Notify(nameof(HasBars));
         Notify(nameof(BarsUnavailable));
         DiscardSimulation();
