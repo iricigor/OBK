@@ -75,3 +75,30 @@ refreshes. **All children** keeps each child's data and status separate.
 Missing permission for subject data does not hide daily records. A failed
 refresh shows an error and keeps the previous records when available; it
 does not turn missing data into zero absences.
+
+## School events
+
+Open **Events** in the Windows sidebar or Android drawer, below **Absences**.
+The agenda starts with today's and upcoming dates of the events the school
+assigns to the selected child or their class. Turn on **Show all school events**
+to add the school's other published events, such as those for other classes,
+and **Show past events** to add this school year's earlier dates, newest first.
+Search matches titles, descriptions, classes, teachers, rooms, children and
+dates.
+
+An event with several dates appears once per date, labeled for example
+**Date 2 of 3**. Select it on Windows, or tap it on Android, to see every date
+and the description, type, classes, teachers, rooms, note and last change. OBK
+shows only what the school published and omits empty details. It does not show
+lists of participating pupils.
+
+In **All children**, an event listed for siblings at the same school appears
+once. A child's chip is filled when the event concerns that child and outlined
+when the event only appears on that child's school list.
+
+The regular account **Refresh** downloads events alongside messages, marks and
+absences, and they remain readable offline. Windows shows the last download
+under the Events title; Android shows it in the footer. A failed refresh keeps
+the previous events and names the problem for each child. Schools or accounts
+without events are reported as unavailable, which differs from an empty list.
+OBK cannot register for, confirm or change school events.

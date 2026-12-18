@@ -41,6 +41,9 @@ you can read, search, and organize them offline on Windows or Android.
   share attachments when needed.
 - [**Read-only absences**](docs/features/OFFLINE.md#absences) – see the school's
   daily records and per-subject counters on Windows and Android, online or offline.
+- [**Read-only school events**](docs/features/OFFLINE.md#school-events) – see
+  your children's upcoming school events, and optionally all of the school's,
+  on Windows and Android, online or offline.
 - [**Comfortable on desktop and mobile**](docs/features/APPEARANCE.md) –
   light and dark themes, adjustable reading and list sizes, Czech/Ukrainian/
   German/English UI, and automatic Windows updates.

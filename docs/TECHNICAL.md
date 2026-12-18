@@ -690,6 +690,52 @@ rows inside each month; the sort cycles descending, ascending and off, and is
 kept per table instance, so it resets when the tables are rebuilt. Test fixtures
 contain fictional data only.
 
+### Event data
+
+The shared account refresh reads `GET /api/3/events/my` and `GET /api/3/events`
+after Absences, reusing the same `/api/3/user` response. Only an explicitly
+absent `Events` module skips both requests; unknown capability does not.
+Without a `from` date, both return the current school year. A live aggregate-only
+check of three parent accounts at three schools (see
+[#197](https://github.com/iricigor/OBK/pull/197)) found `/events` equal to the
+union of `/events/my` and `/events/public`, with identical payloads for shared
+IDs. `/my` held the events for the child's class or listing the child; other
+classes' events and events without classes appeared only in the full list.
+The community-documented `/events/public` is therefore not requested.
+
+Each event is stored once per ID and flagged when `/my` returned it. That flag
+drives the default view; **Show all school events** adds the rest. Titles,
+plain-text descriptions (line breaks kept, no HTML interpretation), dates, the
+all-day flag, type, classes, teachers, rooms, note and change time are kept.
+Class, teacher and room sets are included when they carry a name. Placeholder
+references without letters or digits (for example ` ()`) are dropped. Student
+lists are neither shown nor stored, because they can name other pupils. The
+undocumented `IntervalDate`, `IntervalStartTime` and `IntervalEndTime` fields
+duplicated the start and end values in every observed event and are ignored.
+Dates keep the school's clock time from the response offset. An unexpected
+structure in the documented fields marks the refresh invalid rather than
+storing a partial list.
+
+The `events` SQLite table has the same shape and protection as `absences`: the
+last successful snapshot with its download time and the latest outcome, keyed
+by normalized school URL and username. A successful refresh replaces the
+snapshot, so cancelled events disappear and, once the school stops returning
+the previous school year in summer, so do its events. Missing, denied, invalid
+and failed refreshes keep the previous snapshot and are reported per child.
+The rollover behavior comes from community documentation and has not been
+verified.
+
+`EventAgenda.Build` is shared by Windows and Android. It merges the scope's
+children by school URL and event ID, so an event listed for siblings at one school
+appears once. The newest snapshot's version is shown, with a chip per child:
+filled when the event concerns that child and outlined when that child's school
+only lists it. Each date of a multi-date event is its own row. Upcoming dates (ending
+today or later) come first in date order, then undated events, then past dates
+newest first under "Past ·" month groups. Search uses the message search folding
+across the event's text fields, child names and date formats. Empty agendas distinguish
+missing accounts, no matches, no published events, no events concerning the
+child and no upcoming events. Test fixtures contain fictional data only.
+
 ### Android implementation milestone
 
 The Android reader is tracked in [#25](https://github.com/iricigor/OBK/issues/25).
@@ -718,13 +764,13 @@ The reader uses an integrated search bar above the list: the hamburger opens
 a 280-dp navigation drawer headed **OBK / Offline Bakalari Komens** with three
 compact sections. **Children** lists **All children** (first when more than one
 account exists), each child and **Add child**; **School** lists **Noticeboard**,
-**Inbox**, **Sent**, **Excuses**, **Marks** and **Absences**; **Application** lists
+**Inbox**, **Sent**, **Excuses**, **Marks**, **Absences** and **Events**; **Application** lists
 **Manage accounts** and **Settings**. Each section has its own blue-gray tint and
 a 6-dp left rail in the same hue (light and dark variants), with uppercase
 headings announced as headings. Tint and rail separate the groups, so there are
 no dividers and only a 4-dp gap between sections. Every row keeps a 48-dp touch target, and
 destination icons line up with the child avatars. Child and folder rows show
-blue new-message counts. The active child, folder, Marks or Absences row uses a
+blue new-message counts. The active child, folder, Marks, Absences or Events row uses a
 drawer selection fill that stays distinct from the section tints, with bold
 blue text; the active folder is announced in the drawer.
 Selecting a folder or child closes it. Account rows show a 40-dp avatar, name, school
@@ -922,6 +968,15 @@ The marks fixture includes a weighted subject, points-based assessment and empty
 subject. Explicit assessment acknowledgement survives repeated verification
 launches. Marks refresh is blocked in this mode and must leave the snapshot
 intact.
+Add `--ez obk_verification_events true` (optionally with
+`obk_verification_absences`) for fictional events around the device's current
+date: Anna's class trip and past assembly, plus a school open day and another
+class's two-date workshop. Tomas's school lists the same events without any
+concerning him, so **All children** shows filled and outlined child chips. Use it
+to check the Events drawer button, the default child scope, **Show all school
+events**, **Show past events**, search, the detail page and language switching
+in both themes. Without `obk_verification_absences`, this launch marks the
+fixture's absences as unavailable.
 
 Add `--ez obk_verification_calculated_average true` to include a fictional
 subject without a school-provided average, for checking calculated-value
@@ -1772,7 +1827,7 @@ sidebar narrower than about 140 pixels, or using the arrow button at its bottom,
 switches it to icons only (names in tooltips); the arrow expands it again. The layout
 adapts down to an 880-pixel-wide window while retaining all three columns.
 Decorative dividers and spacing separate **Noticeboard** above the
-**Inbox / Sent / Excuses** group and **Marks / Absences** below it in both expanded and
+**Inbox / Sent / Excuses** group and **Marks / Absences / Events** below it in both expanded and
 icon-only navigation, in either theme.
 The Sent folder is for reading previously sent messages, not composing or
 sending new ones.
