@@ -13,6 +13,7 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
     internal int SignIns { get; private set; }
     internal int MarksRequests { get; private set; }
     internal int AbsenceRequests { get; private set; }
+    internal int EventRequests { get; private set; }
     private readonly TaskCompletionSource messages = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource one = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource three = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -41,9 +42,15 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
             EnabledModules = new[]
             {
                 new { Module = "Marks", Rights = new[] { "ShowMarks" } },
-                new { Module = "Absence", Rights = new[] { "ShowAbsencePercentage" } }
+                new { Module = "Absence", Rights = new[] { "ShowAbsencePercentage" } },
+                new { Module = "Events", Rights = new[] { "ShowEvents" } }
             }
         });
+        if (path is "/api/3/events" or "/api/3/events/my" && request.Method == HttpMethod.Get)
+        {
+            EventRequests++;
+            return Json(Events(DateTime.Today, concerning: path.EndsWith("/my", StringComparison.Ordinal)));
+        }
         if (path == "/api/3/absence/student" && request.Method == HttpMethod.Get)
         {
             AbsenceRequests++;
@@ -150,4 +157,40 @@ internal sealed class InitialDownloadFixture(bool automatic = false, bool failMa
     {
         Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json")
     };
+
+    /// <summary>
+    /// Fictional school events around <paramref name="today"/>: the child's class trip and assembly, plus a school open day and
+    /// another class's two-date workshop that only the school-wide list contains.
+    /// </summary>
+    internal static object Events(DateTime today, bool concerning)
+    {
+        static DateTimeOffset At(DateTime day, double hours) => new(day.AddHours(hours));
+        object Timed(int days, double from, double to) => new
+        {
+            WholeDay = false, StartTime = At(today.AddDays(days), from), EndTime = At(today.AddDays(days), to)
+        };
+        object Item(string id, string title, string description, object[] times, object[] classes, object[] teachers,
+            object[] rooms) => new
+            {
+                Id = id, Title = title, Description = description, Times = times,
+                EventType = new { Id = "SA", Abbrev = "event", Name = "School event" },
+                Classes = classes, ClassSets = Array.Empty<object>(), Teachers = teachers, TeacherSets = Array.Empty<object>(),
+                Rooms = rooms, RoomSets = Array.Empty<object>(), Students = Array.Empty<object>(), Note = (string?)null,
+                DateChanged = At(today.AddDays(-20), 9)
+            };
+        object[] ownClass = [new { Id = "1A", Abbrev = "1.A", Name = "1. A" }];
+        var trip = Item("class-trip", "Class trip to the botanical garden", "Meet at the main entrance.\nBring a snack and a raincoat.",
+            [Timed(3, 8, 12.5)], ownClass, [new { Id = "T1", Abbrev = "Sv", Name = "Eva Svobodova" }], []);
+        var assembly = Item("assembly", "Autumn assembly", "", [Timed(-14, 9, 10)], ownClass, [], [new { Id = "H", Abbrev = "Hall", Name = "Main hall" }]);
+        object[] events = concerning ? [trip, assembly] :
+        [
+            trip, assembly,
+            Item("open-day", "School open day", "Visitors are welcome all day.",
+                [new { WholeDay = true, StartTime = At(today.AddDays(6), 0), EndTime = At(today.AddDays(6), 23 + 59 / 60.0) }],
+                [], [], [new { Id = "H", Abbrev = "Hall", Name = "Main hall" }]),
+            Item("workshop", "Science workshop", "", [Timed(-7, 10, 11.5), Timed(10, 10, 11.5)],
+                [new { Id = "2B", Abbrev = "2.B", Name = "2. B" }], [], [])
+        ];
+        return new { Events = events };
+    }
 }

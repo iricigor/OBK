@@ -178,8 +178,10 @@ public sealed record EventAgendaRow(string Key, SchoolEvent Event, SchoolEventTi
     public string TimeText => Time is null ? "" : EventFormat.Span(Time);
     public string OccurrenceText => Event.Times.Count > 1
         ? Localized.Format(SharedStrings.EventsOccurrence, Occurrence + 1, Event.Times.Count) : "";
+    public string Summary => string.Join(" \u00B7 ", new[] { TimeText, OccurrenceText }.Where(text => text.Length > 0));
     public bool HasOwners => Owners.Count > 0;
     public bool HasDescription => Event.Description.Length > 0;
+    public bool Undated => Time is null;
     public IReadOnlyList<EventDate> Dates =>
         Event.Times.Select((time, index) => new EventDate(EventFormat.Line(time), index == Occurrence)).ToArray();
     public IReadOnlyList<EventField> Fields => new EventField[]

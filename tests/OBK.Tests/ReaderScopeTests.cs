@@ -125,6 +125,51 @@ public sealed class ReaderScopeTests
     });
 
     [Fact]
+    public Task EventsFollowChildScopeAndSurviveRestoredReaderState() => RunAsync(async (store, directory) =>
+    {
+        store.SaveAccount(School, "anna", "Anna", "Example");
+        store.SaveAccount(School, "tomas", "Tomás", "Example");
+        var fixture = new OBK.Verification.InitialDownloadFixture();
+        fixture.ContinueAll();
+        using (var client = new KomensClient(School, fixture))
+            await client.RefreshAccountAsync("fixture-token", store, "anna", () => Task.CompletedTask);
+        var vm = Reader(store, directory);
+        await vm.ActivateAccountAsync(School, "anna");
+        await vm.SelectAccountAsync(Child(vm, "anna"));
+        vm.SelectedFolder = Folder(vm, "events");
+        await SettleAsync(vm);
+        Assert.True(vm.ShowEvents);
+        Assert.False(vm.ShowMessages);
+        Assert.Equal("Anna", vm.Events.Title);
+        Assert.Equal(["class-trip"], vm.Events.Rows.Select(row => row.Event.Id));
+        Assert.Empty(vm.Events.Notices);
+
+        vm.Events.ShowAllSchoolEvents = true;
+        vm.Events.ShowPast = true;
+        vm.Events.Search = "workshop";
+        Assert.Equal([false, true], vm.Events.Rows.Select(row => row.IsPast));
+        vm.Events.Selected = vm.Events.Rows.Single(row => row.IsPast);
+        var restored = Reader(store, directory, theme: vm.Theme);
+        await restored.RestoreStateAsync(vm.CaptureState());
+        Assert.True(restored.ShowEvents);
+        Assert.True(restored.Events.ShowAllSchoolEvents);
+        Assert.True(restored.Events.ShowPast);
+        Assert.Equal("workshop", restored.Events.Search);
+        Assert.Equal(vm.Events.SelectedKey, restored.Events.Selected!.Key);
+
+        await vm.SelectAllChildrenAsync();
+        await SettleAsync(vm);
+        Assert.Equal(AppStrings.ScopeAllChildren, vm.Events.Title);
+        Assert.Empty(vm.Events.Search);
+        Assert.Contains("Tomás", vm.Events.Notices);
+        Assert.Contains(SharedStrings.EventsNotDownloaded, vm.Events.Notices);
+        Assert.All(vm.Events.Rows, row => Assert.Equal("Anna", Assert.Single(row.Owners).Name));
+        vm.SelectedFolder = Folder(vm, "received");
+        await SettleAsync(vm);
+        Assert.False(vm.ShowEvents);
+    });
+
+    [Fact]
     public Task ImagePreviewsFollowDownloadCompletionAndDiscardOldMessageResults() => RunAsync(async (store, directory) =>
     {
         var fixture = new OBK.Verification.InitialDownloadFixture(previewImage: AttachmentPreviewTests.ImageBytes(3000, 1500));
@@ -521,7 +566,7 @@ public sealed class ReaderScopeTests
         Assert.Equal([2, 1], vm.Accounts.Select(row => row.NewCount));
         Assert.Equal(3, vm.AllChildrenEntry!.NewCount);
         Assert.Equal("All children, new: 3", vm.AllChildrenEntry!.AccessibleName);
-        Assert.Equal([1, 2, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
+        Assert.Equal([1, 2, 0, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal("Inbox, new: 2", Folder(vm, "received").AccessibleName);
         Assert.Equal("New: 2", Folder(vm, "received").NewCountName);
         Assert.Equal("Sent", Folder(vm, "sent").AccessibleName);
@@ -608,7 +653,7 @@ public sealed class ReaderScopeTests
         Assert.Equal("2 messages", vm.FolderCount);
         Assert.Empty(vm.FolderDetails);
         Assert.DoesNotContain("Child:", vm.Metadata);
-        Assert.Equal([1, 0, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
+        Assert.Equal([1, 0, 0, 0, 0, 0, 0], vm.Navigation.Select(folder => folder.NewCount));
         Assert.Equal([1, 0], vm.Accounts.Select(row => row.NewCount));
         Assert.Equal("OBK - Offline Komens - Anna", vm.WindowTitle);
         Assert.StartsWith("Offline archive ready • Synced (5 messages, 0 attachments)", vm.Status);
