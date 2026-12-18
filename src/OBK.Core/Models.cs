@@ -97,6 +97,18 @@ public sealed record Login(
     [property: JsonPropertyName("childName")] string? ChildName = null,
     [property: JsonPropertyName("schoolName")] string? SchoolName = null);
 
+internal static class AccountLabels
+{
+    /// <summary>Child, school or user names; repeated names are told apart by username and school address.</summary>
+    internal static IReadOnlyList<string> For(IReadOnlyList<Login> accounts)
+    {
+        static string Label(Login account) => account.ChildName ?? account.SchoolName ?? account.Username;
+        var duplicates = accounts.GroupBy(Label).Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+        return accounts.Select(account => duplicates.Contains(Label(account))
+            ? $"{Label(account)} ({account.Username} · {account.Url})" : Label(account)).ToArray();
+    }
+}
+
 public sealed record AttachmentInfo(
     [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("size"), JsonRequired] long Size,

@@ -41,6 +41,9 @@ public sealed class LocalStore
                 CREATE TABLE IF NOT EXISTS absences (
                     url TEXT NOT NULL, username TEXT NOT NULL, snapshot BLOB, status BLOB NOT NULL,
                     PRIMARY KEY (url, username));
+                CREATE TABLE IF NOT EXISTS events (
+                    url TEXT NOT NULL, username TEXT NOT NULL, snapshot BLOB, status BLOB NOT NULL,
+                    PRIMARY KEY (url, username));
                 """;
             command.ExecuteNonQuery();
             return true;
@@ -457,6 +460,31 @@ public sealed class LocalStore
             using var command = Command(connection, """
                 INSERT INTO absences (url, username, snapshot, status) VALUES ($url, $user, $snapshot, $status)
                 ON CONFLICT (url, username) DO UPDATE SET snapshot = COALESCE(excluded.snapshot, absences.snapshot),
+                    status = excluded.status
+                """, parameters: [("$url", KomensClient.NormalizeUrl(url)), ("$user", username),
+                    ("$snapshot", snapshot is null ? DBNull.Value : EncodeStored(snapshot)), ("$status", EncodeStored(status))]);
+            return command.ExecuteNonQuery();
+        });
+    }
+
+    public EventArchive? LoadEvents(string url, string username) => Access(connection =>
+    {
+        using var command = Command(connection, "SELECT snapshot, status FROM events WHERE url = $url AND username = $user",
+            parameters: [("$url", KomensClient.NormalizeUrl(url)), ("$user", username)]);
+        using var reader = command.ExecuteReader();
+        if (!reader.Read()) return null;
+        var snapshot = reader.IsDBNull(0) ? null : DecodeStored<EventSnapshot>((byte[])reader[0]);
+        return new EventArchive(DecodeStored<EventRefreshStatus>((byte[])reader[1]), snapshot);
+    });
+
+    /// <summary>Records the latest outcome; a missing snapshot keeps the last successful one.</summary>
+    internal void SaveEventResult(string url, string username, EventRefreshStatus status, EventSnapshot? snapshot = null)
+    {
+        Access(connection =>
+        {
+            using var command = Command(connection, """
+                INSERT INTO events (url, username, snapshot, status) VALUES ($url, $user, $snapshot, $status)
+                ON CONFLICT (url, username) DO UPDATE SET snapshot = COALESCE(excluded.snapshot, events.snapshot),
                     status = excluded.status
                 """, parameters: [("$url", KomensClient.NormalizeUrl(url)), ("$user", username),
                     ("$snapshot", snapshot is null ? DBNull.Value : EncodeStored(snapshot)), ("$status", EncodeStored(status))]);

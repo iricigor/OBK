@@ -692,4 +692,40 @@
   <data name="AbsencesToggleMonth" xml:space="preserve"><value>Zobrazit nebo skrýt dny v období {0}</value></data>
   <data name="AbsencesRateLegend" xml:space="preserve"><value>Zameškanost: oranžově nad 12,5 %, červeně nad 25 %.</value></data>
   <data name="AbsencesSortHint" xml:space="preserve"><value>Seřadit podle tohoto sloupce; dalším výběrem pořadí obrátíte nebo zrušíte</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>Akce</value></data>
+  <data name="EventsNoAccounts" xml:space="preserve"><value>Pro zobrazení akcí školy přidejte dítě.</value></data>
+  <data name="EventsNotDownloaded" xml:space="preserve"><value>Akce zatím nebyly staženy.</value></data>
+  <data name="EventsUnsupported" xml:space="preserve"><value>Akce školy nejsou pro tento účet dostupné.</value></data>
+  <data name="EventsDenied" xml:space="preserve"><value>Škola odmítla přístup k akcím.</value></data>
+  <data name="EventsInvalid" xml:space="preserve"><value>Škola vrátila neplatná data o akcích.</value></data>
+  <data name="EventsFailed" xml:space="preserve"><value>Akce se nepodařilo aktualizovat.</value></data>
+  <data name="EventsCacheUnreadable" xml:space="preserve"><value>Místní archiv akcí nelze přečíst.</value></data>
+  <data name="EventsShowingSnapshot" xml:space="preserve"><value>Zobrazeny jsou akce stažené {0}.</value></data>
+  <data name="EventsDownloaded" xml:space="preserve"><value>Staženo {0}</value></data>
+  <data name="EventsNoMatches" xml:space="preserve"><value>Hledání neodpovídá žádná akce.</value></data>
+  <data name="EventsNoUpcoming" xml:space="preserve"><value>Žádné nadcházející akce. Dřívější akce zobrazíte volbou „Zobrazit proběhlé akce“.</value></data>
+  <data name="EventsNoneForChild" xml:space="preserve"><value>Vybraného dítěte se přímo netýká žádná akce. Ostatní akce školy zobrazíte volbou „Zobrazit všechny akce školy“.</value></data>
+  <data name="EventsNoneForChildren" xml:space="preserve"><value>Vybraných dětí se přímo netýká žádná akce. Ostatní akce škol zobrazíte volbou „Zobrazit všechny akce školy“.</value></data>
+  <data name="EventsNonePublished" xml:space="preserve"><value>Škola pro tento školní rok nezveřejnila žádné akce.</value></data>
+  <data name="EventsShowPast" xml:space="preserve"><value>Zobrazit proběhlé akce</value></data>
+  <data name="EventsShowAll" xml:space="preserve"><value>Zobrazit všechny akce školy</value></data>
+  <data name="EventsScopeHelp" xml:space="preserve"><value>Akce dítěte jsou ty, které škola přiřadila dítěti nebo jeho třídě. Volba „Zobrazit všechny akce školy“ přidá ostatní zveřejněné akce školy, včetně akcí jiných tříd.</value></data>
+  <data name="EventsPastGroup" xml:space="preserve"><value>Proběhlé · {0}</value></data>
+  <data name="EventsUndated" xml:space="preserve"><value>Datum neuvedeno</value></data>
+  <data name="EventsAllDay" xml:space="preserve"><value>Celý den</value></data>
+  <data name="EventsOccurrence" xml:space="preserve"><value>Termín {0} z {1}</value></data>
+  <data name="EventsDates" xml:space="preserve"><value>Termíny</value></data>
+  <data name="EventsDescription" xml:space="preserve"><value>Popis</value></data>
+  <data name="EventsType" xml:space="preserve"><value>Typ</value></data>
+  <data name="EventsClasses" xml:space="preserve"><value>Třídy</value></data>
+  <data name="EventsTeachers" xml:space="preserve"><value>Učitelé</value></data>
+  <data name="EventsRooms" xml:space="preserve"><value>Místnosti</value></data>
+  <data name="EventsNote" xml:space="preserve"><value>Poznámka</value></data>
+  <data name="EventsChanged" xml:space="preserve"><value>Naposledy změněno</value></data>
+  <data name="EventsOwnerConcerns" xml:space="preserve"><value>Týká se: {0}</value></data>
+  <data name="EventsOwnerListed" xml:space="preserve"><value>Akce školy: {0}</value></data>
+  <data name="EventsUntitled" xml:space="preserve"><value>Akce bez názvu</value></data>
+  <data name="EventsSelectPrompt" xml:space="preserve"><value>Vyberte akci a zobrazí se její podrobnosti.</value></data>
+  <data name="EventsSearch" xml:space="preserve"><value>Hledat akce</value></data>
+  <data name="EventsOpenDetails" xml:space="preserve"><value>Otevře podrobnosti akce</value></data>
 </root>

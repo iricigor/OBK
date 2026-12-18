@@ -692,4 +692,40 @@
   <data name="AbsencesToggleMonth" xml:space="preserve"><value>Show or hide days in {0}</value></data>
   <data name="AbsencesRateLegend" xml:space="preserve"><value>Absence rate: orange above 12.5 %, red above 25 %.</value></data>
   <data name="AbsencesSortHint" xml:space="preserve"><value>Sort by this column; select again to reverse or clear</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>Events</value></data>
+  <data name="EventsNoAccounts" xml:space="preserve"><value>Add a child to view school events.</value></data>
+  <data name="EventsNotDownloaded" xml:space="preserve"><value>Events have not been downloaded yet.</value></data>
+  <data name="EventsUnsupported" xml:space="preserve"><value>School events are not available for this account.</value></data>
+  <data name="EventsDenied" xml:space="preserve"><value>The school denied access to events.</value></data>
+  <data name="EventsInvalid" xml:space="preserve"><value>The school returned invalid event data.</value></data>
+  <data name="EventsFailed" xml:space="preserve"><value>Events could not be refreshed.</value></data>
+  <data name="EventsCacheUnreadable" xml:space="preserve"><value>The local events archive could not be read.</value></data>
+  <data name="EventsShowingSnapshot" xml:space="preserve"><value>Showing events downloaded {0}.</value></data>
+  <data name="EventsDownloaded" xml:space="preserve"><value>Downloaded {0}</value></data>
+  <data name="EventsNoMatches" xml:space="preserve"><value>No events match your search.</value></data>
+  <data name="EventsNoUpcoming" xml:space="preserve"><value>No upcoming events. Turn on “Show past events” to see earlier ones.</value></data>
+  <data name="EventsNoneForChild" xml:space="preserve"><value>No events concern the selected child directly. Turn on “Show all school events” to see the school's other events.</value></data>
+  <data name="EventsNoneForChildren" xml:space="preserve"><value>No events concern the selected children directly. Turn on “Show all school events” to see the schools' other events.</value></data>
+  <data name="EventsNonePublished" xml:space="preserve"><value>The school has not published any events for this school year.</value></data>
+  <data name="EventsShowPast" xml:space="preserve"><value>Show past events</value></data>
+  <data name="EventsShowAll" xml:space="preserve"><value>Show all school events</value></data>
+  <data name="EventsScopeHelp" xml:space="preserve"><value>Your child's events are those the school assigns to the child or their class. “Show all school events” adds the school's other published events, including those for other classes.</value></data>
+  <data name="EventsPastGroup" xml:space="preserve"><value>Past · {0}</value></data>
+  <data name="EventsUndated" xml:space="preserve"><value>Date not specified</value></data>
+  <data name="EventsAllDay" xml:space="preserve"><value>All day</value></data>
+  <data name="EventsOccurrence" xml:space="preserve"><value>Date {0} of {1}</value></data>
+  <data name="EventsDates" xml:space="preserve"><value>Dates</value></data>
+  <data name="EventsDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="EventsType" xml:space="preserve"><value>Type</value></data>
+  <data name="EventsClasses" xml:space="preserve"><value>Classes</value></data>
+  <data name="EventsTeachers" xml:space="preserve"><value>Teachers</value></data>
+  <data name="EventsRooms" xml:space="preserve"><value>Rooms</value></data>
+  <data name="EventsNote" xml:space="preserve"><value>Note</value></data>
+  <data name="EventsChanged" xml:space="preserve"><value>Last changed</value></data>
+  <data name="EventsOwnerConcerns" xml:space="preserve"><value>Concerns: {0}</value></data>
+  <data name="EventsOwnerListed" xml:space="preserve"><value>School event: {0}</value></data>
+  <data name="EventsUntitled" xml:space="preserve"><value>Untitled event</value></data>
+  <data name="EventsSelectPrompt" xml:space="preserve"><value>Select an event to see its details.</value></data>
+  <data name="EventsSearch" xml:space="preserve"><value>Search events</value></data>
+  <data name="EventsOpenDetails" xml:space="preserve"><value>Opens event details</value></data>
 </root>

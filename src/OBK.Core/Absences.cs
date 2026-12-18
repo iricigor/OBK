@@ -227,15 +227,11 @@ public sealed record ChildAbsences(string Name, AbsenceArchive? Archive, bool Ar
 
     public static IReadOnlyList<ChildAbsences> Load(LocalStore store, IReadOnlyList<Login> accounts)
     {
-        static string Label(Login account) => account.ChildName ?? account.SchoolName ?? account.Username;
-        var duplicates = accounts.GroupBy(Label).Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
-        return accounts.Select(account =>
+        var labels = AccountLabels.For(accounts);
+        return accounts.Select((account, index) =>
         {
-            var label = Label(account);
-            if (duplicates.Contains(label))
-                label = $"{label} ({account.Username} · {account.Url})";
-            try { return new ChildAbsences(label, store.LoadAbsences(account.Url, account.Username)); }
-            catch (ObkException) { return new ChildAbsences(label, null, ArchiveUnreadable: true); }
+            try { return new ChildAbsences(labels[index], store.LoadAbsences(account.Url, account.Username)); }
+            catch (ObkException) { return new ChildAbsences(labels[index], null, ArchiveUnreadable: true); }
         }).ToArray();
     }
 

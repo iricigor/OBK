@@ -692,4 +692,40 @@
   <data name="AbsencesToggleMonth" xml:space="preserve"><value>Tage in {0} ein- oder ausblenden</value></data>
   <data name="AbsencesRateLegend" xml:space="preserve"><value>Fehlquote: orange über 12,5 %, rot über 25 %.</value></data>
   <data name="AbsencesSortHint" xml:space="preserve"><value>Nach dieser Spalte sortieren; erneut auswählen zum Umkehren oder Aufheben</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>Veranstaltungen</value></data>
+  <data name="EventsNoAccounts" xml:space="preserve"><value>Fügen Sie ein Kind hinzu, um Schulveranstaltungen anzuzeigen.</value></data>
+  <data name="EventsNotDownloaded" xml:space="preserve"><value>Veranstaltungen wurden noch nicht heruntergeladen.</value></data>
+  <data name="EventsUnsupported" xml:space="preserve"><value>Für dieses Konto sind keine Schulveranstaltungen verfügbar.</value></data>
+  <data name="EventsDenied" xml:space="preserve"><value>Die Schule hat den Zugriff auf Veranstaltungen verweigert.</value></data>
+  <data name="EventsInvalid" xml:space="preserve"><value>Die Schule hat ungültige Veranstaltungsdaten zurückgegeben.</value></data>
+  <data name="EventsFailed" xml:space="preserve"><value>Veranstaltungen konnten nicht aktualisiert werden.</value></data>
+  <data name="EventsCacheUnreadable" xml:space="preserve"><value>Das lokale Veranstaltungsarchiv konnte nicht gelesen werden.</value></data>
+  <data name="EventsShowingSnapshot" xml:space="preserve"><value>Angezeigt werden die am {0} heruntergeladenen Veranstaltungen.</value></data>
+  <data name="EventsDownloaded" xml:space="preserve"><value>Heruntergeladen: {0}</value></data>
+  <data name="EventsNoMatches" xml:space="preserve"><value>Keine Veranstaltungen entsprechen Ihrer Suche.</value></data>
+  <data name="EventsNoUpcoming" xml:space="preserve"><value>Keine anstehenden Veranstaltungen. Aktivieren Sie „Vergangene Veranstaltungen anzeigen“, um frühere zu sehen.</value></data>
+  <data name="EventsNoneForChild" xml:space="preserve"><value>Keine Veranstaltung betrifft das ausgewählte Kind direkt. Aktivieren Sie „Alle Schulveranstaltungen anzeigen“, um die übrigen Veranstaltungen der Schule zu sehen.</value></data>
+  <data name="EventsNoneForChildren" xml:space="preserve"><value>Keine Veranstaltung betrifft die ausgewählten Kinder direkt. Aktivieren Sie „Alle Schulveranstaltungen anzeigen“, um die übrigen Veranstaltungen der Schulen zu sehen.</value></data>
+  <data name="EventsNonePublished" xml:space="preserve"><value>Die Schule hat für dieses Schuljahr keine Veranstaltungen veröffentlicht.</value></data>
+  <data name="EventsShowPast" xml:space="preserve"><value>Vergangene Veranstaltungen anzeigen</value></data>
+  <data name="EventsShowAll" xml:space="preserve"><value>Alle Schulveranstaltungen anzeigen</value></data>
+  <data name="EventsScopeHelp" xml:space="preserve"><value>Veranstaltungen Ihres Kindes sind die, die die Schule dem Kind oder seiner Klasse zuordnet. „Alle Schulveranstaltungen anzeigen“ ergänzt die übrigen veröffentlichten Veranstaltungen der Schule, auch die anderer Klassen.</value></data>
+  <data name="EventsPastGroup" xml:space="preserve"><value>Vergangen · {0}</value></data>
+  <data name="EventsUndated" xml:space="preserve"><value>Datum nicht angegeben</value></data>
+  <data name="EventsAllDay" xml:space="preserve"><value>Ganztägig</value></data>
+  <data name="EventsOccurrence" xml:space="preserve"><value>Termin {0} von {1}</value></data>
+  <data name="EventsDates" xml:space="preserve"><value>Termine</value></data>
+  <data name="EventsDescription" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="EventsType" xml:space="preserve"><value>Art</value></data>
+  <data name="EventsClasses" xml:space="preserve"><value>Klassen</value></data>
+  <data name="EventsTeachers" xml:space="preserve"><value>Lehrkräfte</value></data>
+  <data name="EventsRooms" xml:space="preserve"><value>Räume</value></data>
+  <data name="EventsNote" xml:space="preserve"><value>Hinweis</value></data>
+  <data name="EventsChanged" xml:space="preserve"><value>Zuletzt geändert</value></data>
+  <data name="EventsOwnerConcerns" xml:space="preserve"><value>Betrifft: {0}</value></data>
+  <data name="EventsOwnerListed" xml:space="preserve"><value>Schulveranstaltung: {0}</value></data>
+  <data name="EventsUntitled" xml:space="preserve"><value>Veranstaltung ohne Titel</value></data>
+  <data name="EventsSelectPrompt" xml:space="preserve"><value>Wählen Sie eine Veranstaltung aus, um die Details zu sehen.</value></data>
+  <data name="EventsSearch" xml:space="preserve"><value>Veranstaltungen durchsuchen</value></data>
+  <data name="EventsOpenDetails" xml:space="preserve"><value>Öffnet die Veranstaltungsdetails</value></data>
 </root>

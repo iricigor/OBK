@@ -692,4 +692,40 @@
   <data name="AbsencesToggleMonth" xml:space="preserve"><value>Показати або приховати дні в {0}</value></data>
   <data name="AbsencesRateLegend" xml:space="preserve"><value>Відсоток пропусків: помаранчевий понад 12,5 %, червоний понад 25 %.</value></data>
   <data name="AbsencesSortHint" xml:space="preserve"><value>Сортувати за цим стовпцем; виберіть знову, щоб змінити порядок або скасувати</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>Заходи</value></data>
+  <data name="EventsNoAccounts" xml:space="preserve"><value>Додайте дитину, щоб переглянути шкільні заходи.</value></data>
+  <data name="EventsNotDownloaded" xml:space="preserve"><value>Заходи ще не завантажено.</value></data>
+  <data name="EventsUnsupported" xml:space="preserve"><value>Шкільні заходи недоступні для цього облікового запису.</value></data>
+  <data name="EventsDenied" xml:space="preserve"><value>Школа відмовила в доступі до заходів.</value></data>
+  <data name="EventsInvalid" xml:space="preserve"><value>Школа повернула некоректні дані про заходи.</value></data>
+  <data name="EventsFailed" xml:space="preserve"><value>Не вдалося оновити заходи.</value></data>
+  <data name="EventsCacheUnreadable" xml:space="preserve"><value>Не вдалося прочитати локальний архів заходів.</value></data>
+  <data name="EventsShowingSnapshot" xml:space="preserve"><value>Показано заходи, завантажені {0}.</value></data>
+  <data name="EventsDownloaded" xml:space="preserve"><value>Завантажено {0}</value></data>
+  <data name="EventsNoMatches" xml:space="preserve"><value>Жоден захід не відповідає пошуку.</value></data>
+  <data name="EventsNoUpcoming" xml:space="preserve"><value>Немає майбутніх заходів. Увімкніть «Показати минулі заходи», щоб побачити попередні.</value></data>
+  <data name="EventsNoneForChild" xml:space="preserve"><value>Жоден захід не стосується вибраної дитини безпосередньо. Увімкніть «Показати всі шкільні заходи», щоб побачити інші заходи школи.</value></data>
+  <data name="EventsNoneForChildren" xml:space="preserve"><value>Жоден захід не стосується вибраних дітей безпосередньо. Увімкніть «Показати всі шкільні заходи», щоб побачити інші заходи шкіл.</value></data>
+  <data name="EventsNonePublished" xml:space="preserve"><value>Школа не опублікувала жодних заходів на цей навчальний рік.</value></data>
+  <data name="EventsShowPast" xml:space="preserve"><value>Показати минулі заходи</value></data>
+  <data name="EventsShowAll" xml:space="preserve"><value>Показати всі шкільні заходи</value></data>
+  <data name="EventsScopeHelp" xml:space="preserve"><value>Заходи дитини — це ті, які школа призначила дитині або її класу. «Показати всі шкільні заходи» додає інші опубліковані заходи школи, зокрема для інших класів.</value></data>
+  <data name="EventsPastGroup" xml:space="preserve"><value>Минулі · {0}</value></data>
+  <data name="EventsUndated" xml:space="preserve"><value>Дату не вказано</value></data>
+  <data name="EventsAllDay" xml:space="preserve"><value>Увесь день</value></data>
+  <data name="EventsOccurrence" xml:space="preserve"><value>Дата {0} з {1}</value></data>
+  <data name="EventsDates" xml:space="preserve"><value>Дати</value></data>
+  <data name="EventsDescription" xml:space="preserve"><value>Опис</value></data>
+  <data name="EventsType" xml:space="preserve"><value>Тип</value></data>
+  <data name="EventsClasses" xml:space="preserve"><value>Класи</value></data>
+  <data name="EventsTeachers" xml:space="preserve"><value>Вчителі</value></data>
+  <data name="EventsRooms" xml:space="preserve"><value>Приміщення</value></data>
+  <data name="EventsNote" xml:space="preserve"><value>Примітка</value></data>
+  <data name="EventsChanged" xml:space="preserve"><value>Востаннє змінено</value></data>
+  <data name="EventsOwnerConcerns" xml:space="preserve"><value>Стосується: {0}</value></data>
+  <data name="EventsOwnerListed" xml:space="preserve"><value>Захід школи: {0}</value></data>
+  <data name="EventsUntitled" xml:space="preserve"><value>Захід без назви</value></data>
+  <data name="EventsSelectPrompt" xml:space="preserve"><value>Виберіть захід, щоб переглянути подробиці.</value></data>
+  <data name="EventsSearch" xml:space="preserve"><value>Пошук заходів</value></data>
+  <data name="EventsOpenDetails" xml:space="preserve"><value>Відкриває подробиці заходу</value></data>
 </root>
