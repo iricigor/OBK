@@ -71,6 +71,7 @@ internal sealed class ReaderPage : ContentPage
         Navigation.NavigationStack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
         Navigation.NavigationStack.OfType<MarksDetailPage>().Any(page => page.Busy);
     internal MarksPage? CurrentMarks => Navigation.NavigationStack.OfType<MarksPage>().LastOrDefault();
+    internal EventsPage? CurrentEvents => Navigation.NavigationStack.OfType<EventsPage>().LastOrDefault();
     internal bool InitialDownloadRunning => session?.Downloads.Busy == true;
     internal bool AccountsAvailable => session is not null && !Busy && !InitialDownloadRunning;
     internal bool CanAddChild => session is not null && !Busy &&
@@ -357,7 +358,7 @@ internal sealed class ReaderPage : ContentPage
     internal Task OpenMarksAsync() => RunAsync(async () =>
     {
         if (session is null) throw new ObkException(AppStrings.ErrorArchiveNotOpen);
-        if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage) await Navigation.PopToRootAsync();
+        if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage || CurrentEvents is not null) await Navigation.PopToRootAsync();
         if (CurrentMarks is { } existing)
         {
             while (Navigation.NavigationStack.Last() != existing) await Navigation.PopAsync();
@@ -369,8 +370,20 @@ internal sealed class ReaderPage : ContentPage
     {
         if (session is null) throw new ObkException(AppStrings.ErrorArchiveNotOpen);
         if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage) return;
-        if (CurrentMarks is not null) await Navigation.PopToRootAsync();
+        if (CurrentMarks is not null || CurrentEvents is not null) await Navigation.PopToRootAsync();
         await Navigation.PushAsync(new AbsencesPage(session, this));
+    });
+    internal Task OpenEventsAsync() => RunAsync(async () =>
+    {
+        if (session is null) throw new ObkException(AppStrings.ErrorArchiveNotOpen);
+        if (CurrentEvents is { } existing)
+        {
+            while (Navigation.NavigationStack.Last() != existing) await Navigation.PopAsync();
+            await existing.LoadAsync();
+            return;
+        }
+        if (Navigation.NavigationStack.Count > 1) await Navigation.PopToRootAsync();
+        await Navigation.PushAsync(new EventsPage(session, this));
     });
     internal Task RefreshAccountsAsync() => RunAsync(RefreshAsync);
     internal AccountPickerPage CreateAccountPickerPage() => new(known, ActiveAccount, ShowingAllChildren, login => RunAsync(async () =>
@@ -641,6 +654,8 @@ internal sealed class ReaderPage : ContentPage
         }
         if (Navigation.NavigationStack.LastOrDefault() is AbsencesPage absences)
             await absences.LoadAsync();
+        else if (Navigation.NavigationStack.LastOrDefault() is EventsPage events)
+            await events.LoadAsync();
     }
 
     private void SetBusy(bool value)

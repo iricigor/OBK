@@ -115,7 +115,7 @@ public sealed class App : Application
             stack.OfType<AccountPickerPage>().Any(page => page.Busy) ||
             stack.OfType<MarksDetailPage>().Any(page => page.Busy) ||
             stack.OfType<MarksOverviewPage>().Any(page => page.Busy) ||
-            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage or AbsencesPage)))
+            stack.Skip(1).Any(page => page is not (SignInPage or MessagePage or SettingsPage or AccountsPage or AccountPickerPage or MarksPage or MarksDetailPage or MarksOverviewPage or AbsencesPage or EventsPage or EventDetailPage)))
             throw new ObkException(SharedStrings.ErrorLanguageBusy);
         switchingLanguage = true;
         try
@@ -138,6 +138,8 @@ public sealed class App : Application
                     MarksDetailPage detail => detail.Rebuild(),
                     MarksOverviewPage overview => overview.Rebuild(),
                     AbsencesPage absences => absences.Rebuild(surface.Reader),
+                    EventsPage events => events.Rebuild(surface.Reader),
+                    EventDetailPage eventDetail => eventDetail.Rebuild(),
                     _ => throw new ObkException(SharedStrings.ErrorLanguageBusy)
                 };
                 await surface.Navigation.PushAsync(replacement, animated: false);
@@ -190,6 +192,12 @@ public sealed class App : Application
             flyout.IsPresented = false;
             await reader.OpenAbsencesAsync();
         };
+        var events = ReaderTheme.DrawerItem(SharedStrings.EventsTitle, "events");
+        events.Clicked += async (_, _) =>
+        {
+            flyout.IsPresented = false;
+            await reader.OpenEventsAsync();
+        };
         var folderButtons = new Button[reader.FolderLabels.Count];
         var folderBadges = new Grid[reader.FolderLabels.Count];
         // Reorder the drawer only; reader indices still drive selection, badges and refresh destinations.
@@ -210,6 +218,7 @@ public sealed class App : Application
         }
         folders.Add(marks);
         folders.Add(absences);
+        folders.Add(events);
         flyout.IsPresentedChanged += (_, _) =>
         {
             if (!flyout.IsPresented) return;
@@ -223,6 +232,7 @@ public sealed class App : Application
                     flyout.IsPresented = false;
                     await reader.SelectAllChildrenAsync();
                     if (navigation.CurrentPage is AbsencesPage absencesPage) await absencesPage.LoadAsync();
+                    else if (reader.CurrentEvents is not null) await reader.OpenEventsAsync();
                     else if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
                 }, drawer: true));
             foreach (var login in reader.KnownAccounts)
@@ -232,14 +242,17 @@ public sealed class App : Application
                     flyout.IsPresented = false;
                     await reader.SelectAccountAsync(login);
                     if (navigation.CurrentPage is AbsencesPage absencesPage) await absencesPage.LoadAsync();
+                    else if (reader.CurrentEvents is not null) await reader.OpenEventsAsync();
                     else if (reader.CurrentMarks is not null) await reader.OpenMarksAsync();
                 }, compact: true, newCount: reader.NewCount(login), drawer: true));
             children.IsEnabled = reader.AccountsAvailable;
             marks.IsEnabled = reader.AccountsAvailable;
             absences.IsEnabled = reader.AccountsAvailable;
+            events.IsEnabled = reader.AccountsAvailable;
             var current = navigation.CurrentPage;
             ReaderTheme.SetDrawerItemSelected(marks, reader.CurrentMarks is not null);
             ReaderTheme.SetDrawerItemSelected(absences, current is AbsencesPage);
+            ReaderTheme.SetDrawerItemSelected(events, reader.CurrentEvents is not null);
             for (var index = 0; index < folderButtons.Length; index++)
             {
                 var button = folderButtons[index];
@@ -249,7 +262,8 @@ public sealed class App : Application
                 folderBadges[index].Children.Clear();
                 folderBadges[index].Add(badge);
                 button.IsEnabled = !reader.Busy;
-                var selectedFolder = current is not AbsencesPage && reader.CurrentMarks is null && index == reader.FolderIndex;
+                var selectedFolder = current is not AbsencesPage && reader.CurrentMarks is null && reader.CurrentEvents is null &&
+                    index == reader.FolderIndex;
                 ReaderTheme.SetDrawerItemSelected(button, selectedFolder);
                 var description = selectedFolder ?
                     Localized.Format(AppStrings.ReaderSelectedFolder, reader.FolderLabels[index]) : reader.FolderLabels[index];
