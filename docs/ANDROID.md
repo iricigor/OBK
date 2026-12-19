@@ -113,11 +113,14 @@ button row. Controls retain 48 dp touch targets.
 Choose **Events** in the drawer. Like Absences, the header has a hamburger
 menu, child/avatar selector inside search, and refresh; the footer shows when
 events were last downloaded. **Show all school events** and **Show past
-events** sit below the search; the info button explains which events concern
-the child. Month headings group the rows, which show the title, weekday and
-date, time or **All day**, and a date counter for events with several dates.
-Tap a row to open its details; back returns to the agenda. The options and
-search survive a language change and reset when opening a new Events page.
+events** sit on one row below the search; the info button explains which events
+concern the child. Month headings group the rows, which show the title, event
+type icon, teacher abbreviations or initials, weekday and date, time or
+**All day**, and a date counter for events with several dates. Tap a row to
+open its details; **Add to calendar** opens the Android calendar with the
+selected date and event details prefilled for review. OBK does not add the event
+without confirmation. Back returns to the agenda. The options and search
+survive a language change and reset when opening a new Events page.
 See [school events](features/OFFLINE.md#school-events) for what is shown.
 
 ## Help and feedback

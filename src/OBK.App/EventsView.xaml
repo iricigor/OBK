@@ -98,10 +98,17 @@
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
                         </Button>
                     </Grid>
-                    <CheckBox x:Name="EventsShowAll" Content="{x:Static shared:SharedStrings.EventsShowAll}" IsChecked="{Binding ShowAllSchoolEvents}"
-                              Margin="0,10,0,0" ToolTip="{x:Static shared:SharedStrings.EventsScopeHelp}"
-                              AutomationProperties.HelpText="{x:Static shared:SharedStrings.EventsScopeHelp}"/>
-                    <CheckBox x:Name="EventsShowPast" Content="{x:Static shared:SharedStrings.EventsShowPast}" IsChecked="{Binding ShowPast}" Margin="0,6,0,0"/>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <CheckBox x:Name="EventsShowAll" IsChecked="{Binding ShowAllSchoolEvents}"
+                                  ToolTip="{x:Static shared:SharedStrings.EventsScopeHelp}"
+                                  AutomationProperties.HelpText="{x:Static shared:SharedStrings.EventsScopeHelp}">
+                            <TextBlock Text="{x:Static shared:SharedStrings.EventsShowAll}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox x:Name="EventsShowPast" Grid.Column="1" IsChecked="{Binding ShowPast}">
+                            <TextBlock Text="{x:Static shared:SharedStrings.EventsShowPast}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </Grid>
                     <TextBlock x:Name="EventsNotices" Text="{Binding Notices}" Style="{StaticResource HideEmpty}" FontSize="12" Margin="0,10,0,0"/>
                 </StackPanel>
                 <Grid>
@@ -167,14 +174,19 @@
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1" Padding="{DynamicResource ListRowPadding}">
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource ListSubjectSize}" ToolTip="{Binding Title}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding DateText}" FontSize="{DynamicResource ListDateSize}" Foreground="{DynamicResource TextSecondary}"
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE787;" FontSize="13" Foreground="{DynamicResource Accent}"
+                                                   ToolTip="{Binding Event.Type}" AutomationProperties.Name="{Binding Event.Type}"
+                                                   Visibility="{Binding HasType, Converter={StaticResource VisibleIf}}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource ListSubjectSize}" ToolTip="{Binding Title}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding DateText}" FontSize="{DynamicResource ListDateSize}" Foreground="{DynamicResource TextSecondary}"
                                                    VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                        <TextBlock Grid.Row="1" Text="{Binding Summary}" FontSize="{DynamicResource ListSenderSize}" Foreground="{DynamicResource TextSecondary}"
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Summary}" FontSize="{DynamicResource ListSenderSize}" Foreground="{DynamicResource TextSecondary}"
                                                    TextTrimming="CharacterEllipsis" Margin="{DynamicResource ListLineGap}"/>
-                                        <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Owners}" ItemTemplate="{StaticResource OwnerChip}"
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TeacherInitialsText}" FontSize="{DynamicResource ListSenderSize}"
+                                                   Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="{DynamicResource ListLineGap}"/>
+                                        <ItemsControl Grid.Row="2" Grid.Column="2" ItemsSource="{Binding Owners}" ItemTemplate="{StaticResource OwnerChip}"
                                                       ItemsPanel="{StaticResource ChipPanel}" Focusable="False" HorizontalAlignment="Right" MaxWidth="180"
                                                       Margin="{DynamicResource ListBadgeMargin}"/>
                                     </Grid>
@@ -199,8 +211,14 @@
                     <StackPanel DataContext="{Binding Selected}">
                         <Border Background="{DynamicResource MessageHeaderSurface}" CornerRadius="7,7,0,0" Padding="24,24,24,20">
                             <StackPanel>
-                                <TextBlock x:Name="EventTitle" Text="{Binding Title}" FontSize="{DynamicResource ReaderSubjectSize}" FontWeight="SemiBold"
-                                           TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE787;" FontSize="16" Foreground="{DynamicResource Accent}"
+                                               ToolTip="{Binding Event.Type}" AutomationProperties.Name="{Binding Event.Type}"
+                                               Visibility="{Binding HasType, Converter={StaticResource VisibleIf}}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="EventTitle" Grid.Column="1" Text="{Binding Title}" FontSize="{DynamicResource ReaderSubjectSize}"
+                                               FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2"/>
+                                </Grid>
                                 <ItemsControl ItemsSource="{Binding Owners}" ItemTemplate="{StaticResource OwnerChip}" ItemsPanel="{StaticResource ChipPanel}"
                                               Focusable="False" Margin="0,8,0,0" Visibility="{Binding HasOwners, Converter={StaticResource VisibleIf}}"/>
                             </StackPanel>
@@ -228,7 +246,7 @@
                                        Visibility="{Binding Undated, Converter={StaticResource VisibleIf}}"/>
                             <StackPanel Margin="0,18,0,0" Visibility="{Binding HasDescription, Converter={StaticResource VisibleIf}}">
                                 <TextBlock Text="{x:Static shared:SharedStrings.EventsDescription}" Style="{StaticResource EventSectionLabel}"/>
-                                <TextBlock x:Name="EventDescription" Text="{Binding Event.Description}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="EventDescription" Text="{Binding Description}" TextWrapping="Wrap"/>
                             </StackPanel>
                             <ItemsControl x:Name="EventFields" ItemsSource="{Binding Fields}" Margin="0,18,0,0" Focusable="False"
                                           Grid.IsSharedSizeScope="True">

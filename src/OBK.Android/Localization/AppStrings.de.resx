@@ -708,4 +708,6 @@
   <data name="AbsencesBadgeMissed" xml:space="preserve"><value>versäumt</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Alle Zähler sind null.</value></data>
   <data name="SettingsChildrenSync" xml:space="preserve"><value>Kinder und Synchronisierung</value></data>
+  <data name="EventsAddToCalendar" xml:space="preserve"><value>Zum Kalender hinzufügen</value></data>
+  <data name="EventsCalendarUnavailable" xml:space="preserve"><value>Keine Kalender-App zum Hinzufügen dieser Veranstaltung verfügbar.</value></data>
 </root>

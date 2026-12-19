@@ -19,7 +19,8 @@ public sealed class EventsTests : IDisposable
            "IntervalDate":"2026-12-20T00:00:00+01:00","IntervalStartTime":"2026-12-20T08:00:00+01:00","IntervalEndTime":"2026-12-20T12:30:00+01:00"}],
          "EventType":{"Id":"SA","Abbrev":"akce","Name":"Fictional school event"},
          "Classes":[{"Id":"C1","Abbrev":"1.A","Name":"1. A"},{"Id":"","Abbrev":" ()","Name":" ()"}],"ClassSets":[],
-         "Teachers":[{"Id":"T1","Abbrev":"Nv","Name":"Novák Petr"}],"TeacherSets":[],
+         "Teachers":[{"Id":"T1","Abbrev":"Nv","Name":"Novák Petr"},{"Id":"T2","Abbrev":"","Name":"Jane Doe"}],
+         "TeacherSets":[{"Id":"T1","Abbrev":"Nv","Name":"Novák Petr"}],
          "Rooms":[{"Id":"R1","Abbrev":"1a","Name":""}],"RoomSets":[],"Students":[],"Note":null,
          "DateChanged":"2026-11-30T10:30:00+01:00"}
         """;
@@ -62,7 +63,8 @@ public sealed class EventsTests : IDisposable
         var trip = events["CLASS1"];
         Assert.Equal("Meet at the gate.\nBring lunch.", trip.Description);
         Assert.Equal(["1. A"], trip.Classes);
-        Assert.Equal(["Novák Petr"], trip.Teachers);
+        Assert.Equal(["Novák Petr", "Jane Doe"], trip.Teachers);
+        Assert.Equal(["Nv", "JD"], trip.TeacherInitials);
         Assert.Equal(["1a"], trip.Rooms);
         Assert.Equal("Fictional school event", trip.Type);
         Assert.Equal(new DateTimeOffset(2026, 11, 30, 10, 30, 0, TimeSpan.FromHours(1)), trip.Changed);
@@ -206,6 +208,41 @@ public sealed class EventsTests : IDisposable
         Assert.Equal(Localized.Format(SharedStrings.EventsOwnerListed, "Alex"), all.Rows[2].Owners[0].AccessibleName);
         Assert.Contains(Localized.Format(SharedStrings.EventsOwnerConcerns, "Sam"), all.Rows[2].AccessibleName);
         Assert.Equal(older, all.DownloadedAt);
+    }
+
+    [Fact]
+    public void GenericClassActivityUsesItsDescriptionAsTitleAndShowsTeacherInitials()
+    {
+        var activity = Event("ACTIVITY", "Akce třídy", true, Timed(20, 8)) with
+        {
+            Description = "Science fair\nBring a notebook.",
+            Type = "Akce třídy",
+            Teachers = ["Novák Petr"],
+            TeacherInitials = ["Nv"]
+        };
+        var row = Assert.Single(EventAgenda.Build(
+            [Child("alex", "Alex", Snapshot(DateTimeOffset.UtcNow, activity))],
+            allSchoolEvents: false, includePast: false, "", Today).Rows);
+
+        Assert.Equal("Science fair", row.Title);
+        Assert.Equal("Bring a notebook.", row.Description);
+        Assert.Equal(["Nv"], row.TeacherInitials);
+        Assert.Equal("Nv", row.TeacherInitialsText);
+        Assert.True(row.HasType);
+        Assert.Contains("Akce třídy", row.AccessibleName);
+        Assert.DoesNotContain(row.Fields, field => field.Label == SharedStrings.EventsType);
+
+        var noDescription = activity with { Title = "Akce tridy", Description = "" };
+        var untitled = Assert.Single(EventAgenda.Build(
+            [Child("alex", "Alex", Snapshot(DateTimeOffset.UtcNow, noDescription))],
+            allSchoolEvents: false, includePast: false, "", Today).Rows);
+        Assert.Equal(SharedStrings.EventsUntitled, untitled.Title);
+
+        var withoutAbbreviation = activity with { TeacherInitials = [] };
+        var fallback = Assert.Single(EventAgenda.Build(
+            [Child("alex", "Alex", Snapshot(DateTimeOffset.UtcNow, withoutAbbreviation))],
+            allSchoolEvents: false, includePast: false, "", Today).Rows);
+        Assert.Equal(["NP"], fallback.TeacherInitials);
     }
 
     [Fact]

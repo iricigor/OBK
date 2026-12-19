@@ -19,7 +19,10 @@ public sealed record SchoolEventTime(bool WholeDay, DateTimeOffset Start, DateTi
 /// </summary>
 public sealed record SchoolEvent(string Id, string Title, string Description, IReadOnlyList<SchoolEventTime> Times,
     string Type, IReadOnlyList<string> Classes, IReadOnlyList<string> Teachers, IReadOnlyList<string> Rooms,
-    string Note, DateTimeOffset? Changed, bool Concerns);
+    string Note, DateTimeOffset? Changed, bool Concerns)
+{
+    public IReadOnlyList<string> TeacherInitials { get; init; } = [];
+}
 
 public sealed record EventSnapshot(DateTimeOffset DownloadedAt, IReadOnlyList<SchoolEvent> Events);
 
@@ -50,9 +53,12 @@ public sealed record EventArchive(EventRefreshStatus Status, EventSnapshot? Snap
             var id = Text(item, "Id");
             if (string.IsNullOrWhiteSpace(id)) throw Invalid();
             if (!ids.Add(id)) continue;
-            events.Add(new(id, Text(item, "Title").Trim(), Lines(Text(item, "Description")), Times(item),
+            events.Add(new SchoolEvent(id, Text(item, "Title").Trim(), Lines(Text(item, "Description")), Times(item),
                 Label(item, "EventType"), Labels(item, "Classes", "ClassSets"), Labels(item, "Teachers", "TeacherSets"),
-                Labels(item, "Rooms", "RoomSets"), Lines(Text(item, "Note")), Changed(item), false));
+                Labels(item, "Rooms", "RoomSets"), Lines(Text(item, "Note")), Changed(item), false)
+            {
+                TeacherInitials = TeacherInitials(item)
+            });
         }
         return events;
     }
@@ -115,6 +121,37 @@ public sealed record EventArchive(EventRefreshStatus Status, EventSnapshot? Snap
     private static string Reference(JsonElement reference) =>
         new[] { Text(reference, "Name").Trim(), Text(reference, "Abbrev").Trim() }.FirstOrDefault(Meaningful) ?? "";
 
+    private static IReadOnlyList<string> TeacherInitials(JsonElement item)
+    {
+        var results = new List<(string Name, string Initials)>();
+        void AddTeacher(JsonElement teacher)
+        {
+            var name = Text(teacher, "Name").Trim();
+            var abbreviation = Text(teacher, "Abbrev").Trim();
+            var initials = Meaningful(abbreviation) ? abbreviation : Initials(name);
+            var identity = Meaningful(name) ? name : initials;
+            if (Meaningful(initials) && !results.Any(existing =>
+                string.Equals(existing.Name, identity, StringComparison.Ordinal)))
+                results.Add((identity, initials));
+        }
+        if (item.TryGetProperty("Teachers", out var list) && list.ValueKind != JsonValueKind.Null)
+        {
+            if (list.ValueKind != JsonValueKind.Array) throw Invalid();
+            foreach (var teacher in list.EnumerateArray())
+                if (teacher.ValueKind == JsonValueKind.Object) AddTeacher(teacher);
+                else throw Invalid();
+        }
+        if (item.TryGetProperty("TeacherSets", out var groups) && groups.ValueKind == JsonValueKind.Array)
+            foreach (var teacher in groups.EnumerateArray())
+                if (teacher.ValueKind == JsonValueKind.Object) AddTeacher(teacher);
+        return results.Select(teacher => teacher.Initials).ToArray();
+    }
+
+    private static string Initials(string name) => string.Concat(name.Split(
+        [' ', ',', '.', '-', '\'', '’'], StringSplitOptions.RemoveEmptyEntries)
+        .Where(part => part.Any(char.IsLetterOrDigit))
+        .Select(part => part.First(char.IsLetterOrDigit)).Take(2));
+
     private static bool Meaningful(string text) => text.Any(char.IsLetterOrDigit);
 
     private static DateTimeOffset? Changed(JsonElement item) =>
@@ -173,20 +210,39 @@ public sealed record EventDate(string Text, bool Selected);
 public sealed record EventAgendaRow(string Key, SchoolEvent Event, SchoolEventTime? Time, int Occurrence,
     IReadOnlyList<EventOwner> Owners, string Group, bool IsPast)
 {
-    public string Title => Event.Title.Length > 0 ? Event.Title : SharedStrings.EventsUntitled;
+    private string DescriptionTitle => Event.Description.Split('\n')
+        .FirstOrDefault(line => !string.IsNullOrWhiteSpace(line))?.Trim() ?? "";
+    private bool UsesDescriptionTitle => Event.Title.Length == 0 || MessageInsights.Fold(Event.Title) == "akce tridy";
+    private int DescriptionTitleLine => Array.FindIndex(Event.Description.Split('\n'),
+        line => !string.IsNullOrWhiteSpace(line));
+    public string Title => UsesDescriptionTitle
+        ? DescriptionTitle.Length > 0 ? DescriptionTitle : SharedStrings.EventsUntitled
+        : Event.Title.Length > 0 ? Event.Title : SharedStrings.EventsUntitled;
+    public string Description
+    {
+        get
+        {
+            if (!UsesDescriptionTitle || DescriptionTitleLine < 0) return Event.Description;
+            return string.Join('\n', Event.Description.Split('\n').Skip(DescriptionTitleLine + 1)).Trim();
+        }
+    }
     public string DateText => Time is null ? SharedStrings.EventsUndated : EventFormat.Date(Time.Start);
     public string TimeText => Time is null ? "" : EventFormat.Span(Time);
     public string OccurrenceText => Event.Times.Count > 1
         ? Localized.Format(SharedStrings.EventsOccurrence, Occurrence + 1, Event.Times.Count) : "";
     public string Summary => string.Join(" \u00B7 ", new[] { TimeText, OccurrenceText }.Where(text => text.Length > 0));
     public bool HasOwners => Owners.Count > 0;
-    public bool HasDescription => Event.Description.Length > 0;
+    public bool HasType => Event.Type.Length > 0;
+    public bool HasDescription => Description.Length > 0;
+    public IReadOnlyList<string> TeacherInitials => Event.TeacherInitials.Count > 0
+        ? Event.TeacherInitials
+        : Event.Teachers.Select(Initials).Where(value => value.Length > 0).ToArray();
+    public string TeacherInitialsText => string.Join(", ", TeacherInitials);
     public bool Undated => Time is null;
     public IReadOnlyList<EventDate> Dates =>
         Event.Times.Select((time, index) => new EventDate(EventFormat.Line(time), index == Occurrence)).ToArray();
     public IReadOnlyList<EventField> Fields => new EventField[]
     {
-        new(SharedStrings.EventsType, Event.Type),
         new(SharedStrings.EventsClasses, string.Join(", ", Event.Classes)),
         new(SharedStrings.EventsTeachers, string.Join(", ", Event.Teachers)),
         new(SharedStrings.EventsRooms, string.Join(", ", Event.Rooms)),
@@ -194,12 +250,18 @@ public sealed record EventAgendaRow(string Key, SchoolEvent Event, SchoolEventTi
         new(SharedStrings.EventsChanged, Event.Changed is { } changed ? EventFormat.Timestamp(changed) : "")
     }.Where(entry => entry.Value.Length > 0).ToArray();
     public string AccessibleName => string.Join(", ", new[] { DateText, TimeText, Title, OccurrenceText }
-        .Concat(Owners.Select(owner => owner.AccessibleName)).Where(text => text.Length > 0));
+        .Concat(new[] { Event.Type }).Concat(TeacherInitials).Concat(Owners.Select(owner => owner.AccessibleName))
+        .Where(text => text.Length > 0));
 
     internal string SearchText => MessageInsights.Fold(string.Join('\n', new[]
         {
-            Title, Event.Description, Event.Type, Event.Note, DateText, Time is null ? "" : MessageInsights.DateSearchText(Time.Start)
+            Title, Description, Event.Type, Event.Note, DateText, Time is null ? "" : MessageInsights.DateSearchText(Time.Start)
         }.Concat(Event.Classes).Concat(Event.Teachers).Concat(Event.Rooms).Concat(Owners.Select(owner => owner.Name))));
+
+    private static string Initials(string name) => string.Concat(name.Split(
+        [' ', ',', '.', '-', '\'', '’'], StringSplitOptions.RemoveEmptyEntries)
+        .Where(part => part.Any(char.IsLetterOrDigit))
+        .Select(part => part.First(char.IsLetterOrDigit)).Take(2));
 }
 
 public sealed record EventAgenda(IReadOnlyList<EventAgendaRow> Rows, IReadOnlyList<string> Notices, string EmptyText,

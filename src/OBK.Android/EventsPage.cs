@@ -112,12 +112,15 @@ internal sealed class EventsPage : ContentPage
         var all = new Grid { ColumnDefinitions = [new(GridLength.Star), new(48)] };
         all.Add(Toggle(SharedStrings.EventsShowAll, showAll, value => { this.showAll = value; RenderRows(); }));
         all.Add(info, 1);
+        var switches = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
+        switches.Add(all);
+        switches.Add(Toggle(SharedStrings.EventsShowPast, showPast, value => { this.showPast = value; RenderRows(); }), 1);
         var toolbar = new VerticalStackLayout
         {
             Spacing = 4, Children = { header, new VerticalStackLayout
             {
                 Padding = new Thickness(12, 0), Spacing = 0,
-                Children = { all, Toggle(SharedStrings.EventsShowPast, showPast, value => { this.showPast = value; RenderRows(); }) }
+                Children = { switches }
             } }
         };
         var layout = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
@@ -218,12 +221,24 @@ internal sealed class EventsPage : ContentPage
 
     private View CreateRow(EventAgendaRow row)
     {
+        var title = new Grid { ColumnDefinitions = [new(24), new(GridLength.Star)] };
+        title.Add(ReaderTheme.Apply(new Label
+        {
+            Text = row.Title, FontSize = 15, FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.WordWrap
+        }), 1);
+        if (row.Event.Type.Length > 0)
+        {
+            var typeIcon = new Image { WidthRequest = 20, HeightRequest = 20, VerticalOptions = LayoutOptions.Center };
+            ReaderTheme.SetIcon(typeIcon, "events");
+            SemanticProperties.SetDescription(typeIcon, row.Event.Type);
+            title.Add(typeIcon);
+        }
         var body = new VerticalStackLayout
         {
             Padding = new Thickness(12, 8), Spacing = 4,
             Children =
             {
-                ReaderTheme.Apply(new Label { Text = row.Title, FontSize = 15, FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.WordWrap }),
+                title,
                 ReaderTheme.Metadata(new Label
                 {
                     Text = string.Join(" \u00B7 ", new[] { row.DateText, row.Summary }.Where(text => text.Length > 0)),
@@ -231,6 +246,11 @@ internal sealed class EventsPage : ContentPage
                 })
             }
         };
+        if (row.TeacherInitialsText.Length > 0)
+            body.Add(ReaderTheme.Metadata(new Label
+            {
+                Text = row.TeacherInitialsText, FontSize = 12, LineBreakMode = LineBreakMode.WordWrap
+            }));
         if (row.HasOwners) body.Add(Owners(row.Owners));
         body.InputTransparent = true;
         AutomationProperties.SetIsInAccessibleTree(body, false);

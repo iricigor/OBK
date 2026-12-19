@@ -83,14 +83,20 @@ The agenda starts with today's and upcoming dates of the events the school
 assigns to the selected child or their class. Turn on **Show all school events**
 to add the school's other published events, such as those for other classes,
 and **Show past events** to add this school year's earlier dates, newest first.
-Search matches titles, descriptions, classes, teachers, rooms, children and
-dates.
+The two filters share one row. The agenda marks event types with an icon and
+shows organizing teachers by their school abbreviation, or their initials when
+no abbreviation is published. Search matches titles, descriptions, classes,
+teachers, rooms, children and dates.
 
 An event with several dates appears once per date, labeled for example
 **Date 2 of 3**. Select it on Windows, or tap it on Android, to see every date
-and the description, type, classes, teachers, rooms, note and last change. OBK
-shows only what the school published and omits empty details. It does not show
-lists of participating pupils.
+and the description, classes, full teacher names, rooms, note and last change.
+The event type is shown as an icon rather than repeated as a text field. When
+the school uses the generic title **Akce třídy**, OBK uses the first non-empty
+description line as the title and removes that line from the details; when
+there is no description, it shows the untitled-event label. OBK shows only what
+the school published and omits empty details. It does not show lists of
+participating pupils.
 
 In **All children**, an event listed for siblings at the same school appears
 once. A child's chip is filled when the event concerns that child and outlined

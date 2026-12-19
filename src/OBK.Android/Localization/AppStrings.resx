@@ -765,4 +765,6 @@
   <data name="AbsencesBadgeApproved" xml:space="preserve"><value>approved</value></data>
   <data name="AbsencesBadgeMissed" xml:space="preserve"><value>missed</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>All counters are zero.</value></data>
+  <data name="EventsAddToCalendar" xml:space="preserve"><value>Add to calendar</value></data>
+  <data name="EventsCalendarUnavailable" xml:space="preserve"><value>No calendar app is available to add this event.</value></data>
 </root>
