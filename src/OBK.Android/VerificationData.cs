@@ -58,14 +58,19 @@ internal static class VerificationData
             throw new ObkException("Verification failed: attachment content did not round-trip.");
         File.Delete(copy);
         store.SaveAccount(url, "anna", "Anna", "Fictional school");
-        if (Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_absences", false) == true)
+        var absences = Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_absences", false) == true;
+        var events = Platform.CurrentActivity?.Intent?.GetBooleanExtra("obk_verification_events", false) == true;
+        if (absences || events)
         {
             foreach (var owner in store.KnownLogins())
             {
-                using var client = new KomensClient(owner.Url, new AbsenceHandler());
+                // Only Anna's class takes part, so Tomas's chips show events his school merely lists.
+                using var client = new KomensClient(owner.Url, new SchoolRecordsHandler(absences, events, owner.Username == "anna"));
                 await client.RefreshAccountAsync("fictional-token", store, owner.Username, () => Task.CompletedTask);
-                if (store.LoadAbsences(owner.Url, owner.Username)?.Snapshot?.Subjects.Count != 3)
+                if (absences && store.LoadAbsences(owner.Url, owner.Username)?.Snapshot?.Subjects.Count != 3)
                     throw new ObkException("Verification failed: absence fixture was not saved.");
+                if (events && store.LoadEvents(owner.Url, owner.Username)?.Snapshot?.Events.Count != 4)
+                    throw new ObkException("Verification failed: event fixture was not saved.");
             }
         }
         OBK.Verification.MarksFixture.Prepare(store, store.KnownLogins(),
@@ -109,18 +114,18 @@ internal static class VerificationData
         global::Android.Util.Log.Info("OBK.Verify", "Keystore nonce/tamper checks and encrypted archive/attachment round-trip passed.");
     }
 
-    private sealed class AbsenceHandler : HttpMessageHandler
+    private sealed class SchoolRecordsHandler(bool absences, bool events, bool concerning) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            var modules = new List<object> { new { Module = "Marks", Rights = new[] { "ShowMarks" } } };
+            if (absences) modules.Add(new { Module = "Absence", Rights = new[] { "ShowAbsencePercentage" } });
+            if (events) modules.Add(new { Module = "Events", Rights = new[] { "ShowEvents" } });
             var payload = request.RequestUri!.AbsolutePath switch
             {
-                "/api/3/user" => """
-                    {"EnabledModules":[{"Module":"Marks","Rights":["ShowMarks"]},
-                    {"Module":"Absence","Rights":["ShowAbsencePercentage"]}]}
-                    """,
+                "/api/3/user" => JsonSerializer.Serialize(new { EnabledModules = modules }),
                 "/api/3/marks" => """{"Subjects":[]}""",
-                "/api/3/absence/student" => """
+                "/api/3/absence/student" when absences => """
                     {"Absences":[
                     {"Date":"2026-11-27T00:00:00+01:00","Unsolved":0,"Ok":2,"Missed":0,"Late":1,"Soon":0,"School":0,"DistanceTeaching":0},
                     {"Date":"2026-11-20T00:00:00+01:00","Unsolved":1,"Ok":0,"Missed":0,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0},
@@ -130,7 +135,12 @@ internal static class VerificationData
                     {"SubjectName":"History","LessonsCount":22,"Base":1,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0},
                     {"SubjectName":"Science","LessonsCount":12,"Base":0,"Late":0,"Soon":0,"School":0,"DistanceTeaching":0}]}
                     """,
-                _ => throw new InvalidOperationException("Unexpected absence fixture request.")
+                "/api/3/events" when events =>
+                    JsonSerializer.Serialize(OBK.Verification.InitialDownloadFixture.Events(DateTime.Today, concerning: false)),
+                "/api/3/events/my" when events => concerning
+                    ? JsonSerializer.Serialize(OBK.Verification.InitialDownloadFixture.Events(DateTime.Today, concerning: true))
+                    : """{"Events":[]}""",
+                _ => throw new InvalidOperationException("Unexpected school record fixture request.")
             };
             return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
             {

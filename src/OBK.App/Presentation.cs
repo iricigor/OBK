@@ -118,6 +118,15 @@ public sealed class ThemeBrushConverter : IMultiValueConverter
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>The avatar colour key of a child account, matching its sidebar avatar.</summary>
+public sealed class AccountColorKeyConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is Login login ? AccountRow.ColorKeyFor(login) : DependencyProperty.UnsetValue;
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>A fixed option value paired with its localized display text.</summary>
 public sealed record DisplayOption<T>(T Value, string Label)
 {
@@ -153,7 +162,7 @@ public sealed class FolderRow(string key, string title, string icon) : SidebarRo
     public string NavigationGroup { get; } = key switch
     {
         "noticeboard" => "noticeboard",
-        "marks" or "absences" => "marks",
+        "marks" or "absences" or "events" => "marks",
         _ => "messages"
     };
     public string AccentKey { get; } = key switch { "sent" or "excuses" => "FolderSent", "noticeboard" => "FolderNotice", _ => "FolderInbox" };

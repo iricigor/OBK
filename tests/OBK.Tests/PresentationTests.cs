@@ -229,7 +229,7 @@ public sealed class PresentationTests
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "excuses");
                     await WaitForFolderAsync();
                     Assert.Equal("sent-excuse", Assert.Single(vm.Messages).Message.Id);
-                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences"], vm.Navigation.Select(f => f.Key));
+                    Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences", "events"], vm.Navigation.Select(f => f.Key));
                     vm.SelectedFolder = vm.Navigation.Single(f => f.Key == "noticeboard");
                     await WaitForFolderAsync();
                     Assert.Null(vm.SelectedMessage);
@@ -785,7 +785,7 @@ public sealed class PresentationTests
                             main.ViewModel.NavigationExpanded = expanded;
                             main.UpdateLayout();
                             var navigationRows = Within<ListBoxItem>(folderList).ToArray();
-                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences"],
+                            Assert.Equal(["noticeboard", "received", "sent", "excuses", "marks", "absences", "events"],
                                 navigationRows.Select(row => ((FolderRow)row.DataContext).Key));
                             var dividers = Within<Border>(folderList)
                                 .Where(border => border.Name == "NavigationDivider" && border.IsVisible).ToArray();
@@ -889,6 +889,52 @@ public sealed class PresentationTests
                         main.ViewModel.SelectedFolder = previousFolder;
                         await main.ViewModel.FolderReady;
                         Assert.False(absences.IsVisible);
+
+                        // Events: the child's upcoming dates first, then school-wide and past dates on request, with a detail pane.
+                        var eventsView = Within<EventsView>(main).Single();
+                        var events = main.ViewModel.Events;
+                        main.ViewModel.SelectedFolder = main.ViewModel.Navigation.Single(folder => folder.Key == "events");
+                        await main.ViewModel.FolderReady;
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.True(eventsView.IsVisible);
+                        Assert.False(main.ViewModel.ShowMessages);
+                        Assert.Equal(OBK.App.Localization.AppStrings.ScopeAllChildren, ((TextBlock)eventsView.FindName("EventsTitle")).Text);
+                        Assert.Contains(SharedStrings.EventsNotDownloaded, ((TextBlock)eventsView.FindName("EventsNotices")).Text);
+                        Assert.Equal(["Class trip to the botanical garden"], events.Rows.Select(row => row.Title));
+                        var eventList = (ListBox)eventsView.FindName("EventsList");
+                        Assert.Same(events.Rows[0], eventList.SelectedItem);
+                        Assert.Equal("Class trip to the botanical garden", ((TextBlock)eventsView.FindName("EventTitle")).Text);
+                        Assert.Equal("Meet at the main entrance.\nBring a snack and a raincoat.",
+                            ((TextBlock)eventsView.FindName("EventDescription")).Text);
+                        Assert.Equal(["School event", "1. A", "Eva Svobodova"],
+                            ((ItemsControl)eventsView.FindName("EventFields")).Items.Cast<EventField>().Take(3).Select(field => field.Value));
+                        var eventOwner = Assert.Single(events.Rows[0].Owners);
+                        Assert.True(eventOwner.Concerns);
+                        var tripItem = Item(eventList, events.Rows[0]);
+                        Assert.Contains(Within<TextBlock>(tripItem), text => text.Text == eventOwner.Name && text.IsVisible);
+                        Assert.Equal(events.Rows[0].AccessibleName, AutomationProperties.GetName(tripItem));
+                        ((CheckBox)eventsView.FindName("EventsShowAll")).SetCurrentValue(CheckBox.IsCheckedProperty, true);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        Assert.Equal(["Class trip to the botanical garden", "School open day", "Science workshop"],
+                            events.Rows.Select(row => row.Title));
+                        Assert.Same(events.Rows[0], events.Selected);
+                        Assert.False(Assert.Single(events.Rows[1].Owners).Concerns);
+                        Assert.Equal(SharedStrings.EventsAllDay, events.Rows[1].TimeText);
+                        ((CheckBox)eventsView.FindName("EventsShowPast")).SetCurrentValue(CheckBox.IsCheckedProperty, true);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.Equal(["Science workshop", "Autumn assembly"], events.Rows.Where(row => row.IsPast).Select(row => row.Title));
+                        eventList.SelectedItem = events.Rows.Single(row => row.IsPast && row.Title == "Science workshop");
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        main.UpdateLayout();
+                        Assert.Equal([true, false], ((ItemsControl)eventsView.FindName("EventDates")).Items.Cast<EventDate>()
+                            .Select(date => date.Selected));
+                        events.ShowPast = false;
+                        events.ShowAllSchoolEvents = false;
+                        main.ViewModel.SelectedFolder = previousFolder;
+                        await main.ViewModel.FolderReady;
+                        Assert.False(eventsView.IsVisible);
                         foreach (var (from, to, key) in new[]
                         {
                             ("noticeboard", "received", Key.Down),

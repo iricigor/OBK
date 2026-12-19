@@ -481,6 +481,8 @@ public sealed class MigrationTests : IDisposable
         Assert.Equal(1, fixture.SignIns);
         Assert.Equal(1, fixture.MarksRequests);
         Assert.Equal(1, fixture.AbsenceRequests);
+        Assert.Equal(2, fixture.EventRequests);
+        Assert.Equal(4, store.LoadEvents(Url, "u")!.Snapshot!.Events.Count);
         var absences = store.LoadAbsences(Url, "u");
         Assert.Equal(AbsenceRefreshStatus.Downloaded, absences?.Status);
         Assert.Equal(new DateOnly(2026, 11, 27), Assert.Single(absences!.Snapshot!.Days).Date);

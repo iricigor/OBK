@@ -1,0 +1,251 @@
+<UserControl x:Class="OBK.App.EventsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:OBK.App.Localization"
+             xmlns:shared="clr-namespace:OBK.Core.Localization;assembly=OBK.Core"
+             xmlns:local="clr-namespace:OBK.App">
+    <UserControl.Resources>
+        <local:AccountColorKeyConverter x:Key="AccountColorKey"/>
+        <Style x:Key="HideEmpty" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="EventSectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <!-- Filled in the child's colour when the event concerns that child; outlined when only the child's school lists it. -->
+        <DataTemplate x:Key="OwnerChip">
+            <Border CornerRadius="9" Padding="7,1" Margin="0,0,4,2" BorderThickness="1" VerticalAlignment="Center"
+                    ToolTip="{Binding AccessibleName}" AutomationProperties.Name="{Binding AccessibleName}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="Background">
+                            <Setter.Value>
+                                <MultiBinding Converter="{StaticResource ThemeBrush}" ConverterParameter="Bg">
+                                    <Binding Path="Account" Converter="{StaticResource AccountColorKey}"/>
+                                    <Binding Path="DataContext.Theme.IsDark" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                </MultiBinding>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Concerns}" Value="False">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="160">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Foreground">
+                                <Setter.Value>
+                                    <MultiBinding Converter="{StaticResource ThemeBrush}" ConverterParameter="Fg">
+                                        <Binding Path="Account" Converter="{StaticResource AccountColorKey}"/>
+                                        <Binding Path="DataContext.Theme.IsDark" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Concerns}" Value="False">
+                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="ChipPanel"><WrapPanel/></ItemsPanelTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{Binding ListWidth, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*" MinWidth="260"/>
+        </Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8">
+            <DockPanel Margin="8">
+                <StackPanel DockPanel.Dock="Top" Margin="12,12,12,4">
+                    <TextBlock x:Name="EventsTitle" Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               AutomationProperties.HeadingLevel="Level1"/>
+                    <TextBlock x:Name="EventsDownloaded" Text="{Binding DownloadedText}" Style="{StaticResource HideEmpty}" FontSize="12"
+                               Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0"/>
+                    <Grid Margin="0,10,0,0">
+                        <TextBox x:Name="EventsSearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="30,7,28,7"
+                                 ToolTip="{x:Static shared:SharedStrings.EventsSearch}" AutomationProperties.Name="{x:Static shared:SharedStrings.EventsSearch}"/>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                        <TextBlock Text="{x:Static shared:SharedStrings.EventsSearch}" Margin="30,0,0,0" VerticalAlignment="Center" FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False">
+                            <TextBlock.Style><Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=EventsSearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                            </Style></TextBlock.Style>
+                        </TextBlock>
+                        <Button Style="{StaticResource SubtleButton}" Command="{Binding ClearSearchCommand}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Width="24" Height="24" MinHeight="0" Padding="0" Margin="0,0,4,0"
+                                ToolTip="{x:Static loc:AppStrings.MainClearSearch}" AutomationProperties.Name="{x:Static loc:AppStrings.MainClearSearch}"
+                                Visibility="{Binding SearchActive, Converter={StaticResource VisibleIf}}">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
+                        </Button>
+                    </Grid>
+                    <CheckBox x:Name="EventsShowAll" Content="{x:Static shared:SharedStrings.EventsShowAll}" IsChecked="{Binding ShowAllSchoolEvents}"
+                              Margin="0,10,0,0" ToolTip="{x:Static shared:SharedStrings.EventsScopeHelp}"
+                              AutomationProperties.HelpText="{x:Static shared:SharedStrings.EventsScopeHelp}"/>
+                    <CheckBox x:Name="EventsShowPast" Content="{x:Static shared:SharedStrings.EventsShowPast}" IsChecked="{Binding ShowPast}" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="EventsNotices" Text="{Binding Notices}" Style="{StaticResource HideEmpty}" FontSize="12" Margin="0,10,0,0"/>
+                </StackPanel>
+                <Grid>
+                    <TextBlock x:Name="EventsEmpty" Text="{Binding EmptyText}" Visibility="{Binding Empty, Converter={StaticResource VisibleIf}}"
+                               Margin="12,20" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"/>
+                    <ListBox x:Name="EventsList" ItemsSource="{Binding RowsView}" SelectedItem="{Binding Selected}" IsSynchronizedWithCurrentItem="False"
+                             VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
+                             AutomationProperties.Name="{x:Static shared:SharedStrings.EventsTitle}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource SelectableRow}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="GroupItem">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="GroupItem">
+                                                    <StackPanel>
+                                                        <ToggleButton x:Name="GroupHeader" IsChecked="True" Cursor="Hand" Focusable="True"
+                                                                      ToolTip="{x:Static loc:AppStrings.MainGroupHeaderTooltip}">
+                                                            <AutomationProperties.Name>
+                                                                <MultiBinding StringFormat="{}{0}, {1}">
+                                                                    <Binding Path="Name"/>
+                                                                    <Binding Path="ItemCount"/>
+                                                                </MultiBinding>
+                                                            </AutomationProperties.Name>
+                                                            <ToggleButton.Template>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Border x:Name="Chrome" Background="Transparent" CornerRadius="4" Padding="12,8,12,4">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                                            <TextBlock x:Name="Chevron" Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" VerticalAlignment="Center"
+                                                                                       Foreground="{DynamicResource Accent}"/>
+                                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold"
+                                                                                       Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Grid.Column="2" Text="{Binding ItemCount}" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="8,0,0,0"/>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="False"><Setter TargetName="Chevron" Property="Text" Value="&#xE76C;"/></Trigger>
+                                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                                                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Selection}"/></Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </ToggleButton.Template>
+                                                        </ToggleButton>
+                                                        <ItemsPresenter x:Name="GroupItems"/>
+                                                    </StackPanel>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger SourceName="GroupHeader" Property="IsChecked" Value="False"><Setter TargetName="GroupItems" Property="Visibility" Value="Collapsed"/></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1" Padding="{DynamicResource ListRowPadding}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource ListSubjectSize}" ToolTip="{Binding Title}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding DateText}" FontSize="{DynamicResource ListDateSize}" Foreground="{DynamicResource TextSecondary}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        <TextBlock Grid.Row="1" Text="{Binding Summary}" FontSize="{DynamicResource ListSenderSize}" Foreground="{DynamicResource TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis" Margin="{DynamicResource ListLineGap}"/>
+                                        <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Owners}" ItemTemplate="{StaticResource OwnerChip}"
+                                                      ItemsPanel="{StaticResource ChipPanel}" Focusable="False" HorizontalAlignment="Right" MaxWidth="180"
+                                                      Margin="{DynamicResource ListBadgeMargin}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+        </Border>
+        <Border x:Name="EventDetails" Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8">
+            <Grid>
+                <TextBlock Text="{x:Static shared:SharedStrings.EventsSelectPrompt}" Margin="24" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers><DataTrigger Binding="{Binding HasSelection}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ScrollViewer x:Name="EventDetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{Binding HasSelection, Converter={StaticResource VisibleIf}}">
+                    <StackPanel DataContext="{Binding Selected}">
+                        <Border Background="{DynamicResource MessageHeaderSurface}" CornerRadius="7,7,0,0" Padding="24,24,24,20">
+                            <StackPanel>
+                                <TextBlock x:Name="EventTitle" Text="{Binding Title}" FontSize="{DynamicResource ReaderSubjectSize}" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2"/>
+                                <ItemsControl ItemsSource="{Binding Owners}" ItemTemplate="{StaticResource OwnerChip}" ItemsPanel="{StaticResource ChipPanel}"
+                                              Focusable="False" Margin="0,8,0,0" Visibility="{Binding HasOwners, Converter={StaticResource VisibleIf}}"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Margin="24,18,24,24" TextElement.FontSize="{DynamicResource ReaderBodySize}">
+                            <TextBlock Text="{x:Static shared:SharedStrings.EventsDates}" Style="{StaticResource EventSectionLabel}"/>
+                            <ItemsControl x:Name="EventDates" ItemsSource="{Binding Dates}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Accent}" HorizontalAlignment="Left"
+                                                    Visibility="{Binding Selected, Converter={StaticResource VisibleIf}}"/>
+                                            <TextBlock x:Name="DateLine" Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Selected}" Value="True">
+                                                <Setter TargetName="DateLine" Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{x:Static shared:SharedStrings.EventsUndated}" Foreground="{DynamicResource TextSecondary}"
+                                       Visibility="{Binding Undated, Converter={StaticResource VisibleIf}}"/>
+                            <StackPanel Margin="0,18,0,0" Visibility="{Binding HasDescription, Converter={StaticResource VisibleIf}}">
+                                <TextBlock Text="{x:Static shared:SharedStrings.EventsDescription}" Style="{StaticResource EventSectionLabel}"/>
+                                <TextBlock x:Name="EventDescription" Text="{Binding Event.Description}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ItemsControl x:Name="EventFields" ItemsSource="{Binding Fields}" Margin="0,18,0,0" Focusable="False"
+                                          Grid.IsSharedSizeScope="True">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="EventFieldLabel"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSecondary}" Margin="0,0,16,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

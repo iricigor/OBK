@@ -86,6 +86,7 @@ public sealed class MainViewModel : ObservableObject
         sharedGradeRows = [SharedGradeRow];
         Marks = new MarksViewModel(store, ReportError, () => RefreshAllAsync(), () => CanChangeAccount,
             () => Theme.GradeEstimation, Theme);
+        Events = new EventsViewModel(store);
         Theme.PropertyChanged += GradeSettingsChanged;
         Marks.PropertyChanged += (_, e) =>
         {
@@ -137,7 +138,8 @@ public sealed class MainViewModel : ObservableObject
             new("sent", Folders.Title("sent"), "\uE724"),
             new("excuses", SharedStrings.FolderExcuses, "\uE8A5"),
             new("marks", SharedStrings.MarksTitle, "\uE9D5"),
-            new("absences", SharedStrings.AbsencesTitle, "\uE787")
+            new("absences", SharedStrings.AbsencesTitle, "\uE787"),
+            new("events", SharedStrings.EventsTitle, "\uE8BF")
         ];
         selectedFolder = Navigation.Single(f => f.Key == "received");
         ShowMarksOverviewCommand = new RelayCommand(_ =>
@@ -156,6 +158,7 @@ public sealed class MainViewModel : ObservableObject
     public ThemeManager Theme { get; }
     internal LocalStore Store => store;
     public MarksViewModel Marks { get; }
+    public EventsViewModel Events { get; }
     private IReadOnlyList<ChildAbsences> childAbsences = [];
     private bool absencesBySubject;
     private bool absencesByMonth = true;
@@ -236,11 +239,19 @@ public sealed class MainViewModel : ObservableObject
     public bool SettingsOpen
     {
         get => settingsOpen;
-        set { if (Set(ref settingsOpen, value)) { Notify(nameof(ShowMessages)); Notify(nameof(ShowMarks)); Notify(nameof(ShowAbsences)); } }
+        set
+        {
+            if (!Set(ref settingsOpen, value)) return;
+            Notify(nameof(ShowMessages));
+            Notify(nameof(ShowMarks));
+            Notify(nameof(ShowAbsences));
+            Notify(nameof(ShowEvents));
+        }
     }
     public bool ShowMarks => !settingsOpen && selectedFolder?.Key == "marks";
     public bool ShowAbsences => !settingsOpen && !Loading && selectedFolder?.Key == "absences";
-    public bool ShowMessages => !settingsOpen && selectedFolder?.Key is not ("marks" or "absences");
+    public bool ShowEvents => !settingsOpen && !Loading && selectedFolder?.Key == "events";
+    public bool ShowMessages => !settingsOpen && selectedFolder?.Key is not ("marks" or "absences" or "events");
     public ICommand SwitchSchoolCommand { get; }
     public ICommand SelectAccountCommand { get; }
     public ICommand SelectAllChildrenCommand { get; }
@@ -298,7 +309,7 @@ public sealed class MainViewModel : ObservableObject
     {
         get
         {
-            if (selectedFolder?.Key == "absences") return "";
+            if (selectedFolder?.Key is "absences" or "events") return "";
             var total = FolderItems(selectedFolder?.Key ?? "received").Count();
             return SearchActive ? Localized.Format(AppStrings.MainFolderSearchCount, messages.Count, total) :
                 Localized.Format(AppStrings.MainFolderCount, total);
@@ -348,6 +359,7 @@ public sealed class MainViewModel : ObservableObject
             UpdateActions();
             Notify(nameof(EmptyFolder));
             Notify(nameof(ShowAbsences));
+            Notify(nameof(ShowEvents));
         }
     }
     public bool IsExporting { get => exporting; set { if (Set(ref exporting, value)) UpdateActions(); } }
@@ -441,6 +453,7 @@ public sealed class MainViewModel : ObservableObject
             Notify(nameof(ShowMessages));
             Notify(nameof(ShowMarks));
             Notify(nameof(ShowAbsences));
+            Notify(nameof(ShowEvents));
             RefreshFolder();
         }
     }
@@ -634,7 +647,7 @@ public sealed class MainViewModel : ObservableObject
             folder.NewCount = folder.Key switch
             {
                 "marks" => Marks.NewCount,
-                "absences" => 0,
+                "absences" or "events" => 0,
                 _ => scope.Sum(child => child.NewIn(folder.Key))
             };
         Notify(nameof(FolderCaption));
@@ -694,7 +707,7 @@ public sealed class MainViewModel : ObservableObject
     {
         var accounts = ScopeArchives().Select(child => child.Login).ToArray();
         var absences = Task.Run(() => ChildAbsences.Load(store, accounts));
-        await Task.WhenAll(Marks.LoadAsync(accounts), absences);
+        await Task.WhenAll(Marks.LoadAsync(accounts), absences, Events.LoadAsync(accounts));
         childAbsences = await absences;
         Notify(nameof(AbsenceSections));
         Notify(nameof(AbsencesTitle));
@@ -758,12 +771,13 @@ public sealed class MainViewModel : ObservableObject
         bool NavigationExpanded, bool SettingsOpen, bool AttachmentsExpanded,
         bool MarksRecent = false, string MarksSearch = "", string? MarksSelectionKey = null, string? MarksAssessmentId = null,
         bool MarksBars = false, bool MarksGraph = false, Login? MarksOverviewAccount = null,
-        bool AbsencesBySubject = false, bool AbsencesByMonth = true);
+        bool AbsencesBySubject = false, bool AbsencesByMonth = true,
+        bool EventsPast = false, bool EventsAll = false, string EventsSearch = "", string? EventsSelection = null);
 
     public ReaderState CaptureState() => new(Account, year, SelectedFolder?.Key ?? "received", SearchText,
         Sort, Grouping, new(selectedMessageIds), NavigationExpanded, SettingsOpen, AttachmentsExpanded, Marks.IsRecent, Marks.Search,
         Marks.SelectedSubject?.Key, Marks.SelectedAssessment?.Assessment?.Id, Marks.ShowBars, Marks.ShowGraph, Marks.OverviewAccount,
-        AbsencesBySubject, AbsencesByMonth);
+        AbsencesBySubject, AbsencesByMonth, Events.ShowPast, Events.ShowAllSchoolEvents, Events.Search, Events.SelectedKey);
 
     public async Task RestoreStateAsync(ReaderState state)
     {
@@ -783,8 +797,10 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(ShowMessages));
         Notify(nameof(ShowMarks));
         Notify(nameof(ShowAbsences));
+        Notify(nameof(ShowEvents));
         AbsencesBySubject = state.AbsencesBySubject;
         AbsencesByMonth = state.AbsencesByMonth;
+        Events.Restore(state.EventsPast, state.EventsAll, state.EventsSearch, state.EventsSelection);
         Marks.IsRecent = state.MarksRecent;
         Marks.Search = state.MarksSearch;
         Marks.ShowOverview(state.MarksOverviewAccount);
@@ -872,7 +888,7 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(FolderDetails));
         Notify(nameof(EmptyFolderText));
         Notify(nameof(EmptyFolder));
-        if (key is "marks" or "absences") return;
+        if (key is "marks" or "absences" or "events") return;
         try
         {
             var source = FolderItems(key).ToArray();

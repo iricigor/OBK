@@ -10,6 +10,8 @@ namespace OBK.Core;
 public sealed class KomensClient : IDisposable
 {
     private const string AbsencePath = "/api/3/absence/student";
+    private const string EventsPath = "/api/3/events";
+    private const string ChildEventsPath = "/api/3/events/my";
     public const string DefaultUrl = "https://zsbitovska.bakalari.cz/";
     public static readonly TimeSpan DefaultRequestTimeout = TimeSpan.FromSeconds(10);
     private const int MaxAttempts = 2;
@@ -125,6 +127,7 @@ public sealed class KomensClient : IDisposable
         catch (ObkException)
         {
             store.SaveAbsenceResult(BaseUrl, username, AbsenceRefreshStatus.Failed);
+            store.SaveEventResult(BaseUrl, username, EventRefreshStatus.Failed);
             throw;
         }
     }
@@ -227,6 +230,15 @@ public sealed class KomensClient : IDisposable
         {
             failures.Add(new ObkException(Localized.Format(SharedStrings.ErrorInContext, SharedStrings.AbsencesTitle, error.Message), error));
         }
+        try
+        {
+            progress?.Report(SharedStrings.EventsTitle);
+            await RefreshEventsAsync(token, store, username, account);
+        }
+        catch (ObkException error)
+        {
+            failures.Add(new ObkException(Localized.Format(SharedStrings.ErrorInContext, SharedStrings.EventsTitle, error.Message), error));
+        }
         try { await refreshMessages(); }
         catch (Exception error) when (error is ObkException or IOException or UnauthorizedAccessException)
         {
@@ -253,18 +265,60 @@ public sealed class KomensClient : IDisposable
             catch (JsonException) { status = AbsenceRefreshStatus.Invalid; }
             catch (ObkException error)
             {
-                status = error.InnerException switch
-                {
-                    HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden }
-                        => AbsenceRefreshStatus.Denied,
-                    HttpRequestException { StatusCode: HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented }
-                        => AbsenceRefreshStatus.Unsupported,
-                    JsonException => AbsenceRefreshStatus.Invalid,
-                    _ => AbsenceRefreshStatus.Failed
-                };
+                status = FailureStatus(error, AbsenceRefreshStatus.Denied, AbsenceRefreshStatus.Unsupported,
+                    AbsenceRefreshStatus.Invalid, AbsenceRefreshStatus.Failed);
             }
         }
         store.SaveAbsenceResult(BaseUrl, username, status, snapshot);
+    }
+
+    private async Task RefreshEventsAsync(string token, LocalStore store, string username, JsonElement account)
+    {
+        var status = EventRefreshStatus.Unsupported;
+        EventSnapshot? snapshot = null;
+        if (ModulePresent(account, "Events") != false)
+        {
+            try
+            {
+                using var concerning = await JsonAsync(ChildEventsPath, token);
+                using var all = await JsonAsync(EventsPath, token);
+                snapshot = EventArchive.Parse(all.RootElement, concerning.RootElement, DateTimeOffset.UtcNow);
+                status = EventRefreshStatus.Downloaded;
+            }
+            catch (JsonException) { status = EventRefreshStatus.Invalid; }
+            catch (ObkException error)
+            {
+                status = FailureStatus(error, EventRefreshStatus.Denied, EventRefreshStatus.Unsupported,
+                    EventRefreshStatus.Invalid, EventRefreshStatus.Failed);
+            }
+        }
+        store.SaveEventResult(BaseUrl, username, status, snapshot);
+    }
+
+    private static T FailureStatus<T>(ObkException error, T denied, T unsupported, T invalid, T failed) =>
+        error.InnerException switch
+        {
+            HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden } => denied,
+            HttpRequestException { StatusCode: HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented }
+                => unsupported,
+            JsonException => invalid,
+            _ => failed
+        };
+
+    /// <summary>False only when the account's module list is readable and omits the module.</summary>
+    private static bool? ModulePresent(JsonElement account, string module)
+    {
+        if (account.ValueKind != JsonValueKind.Object || !account.TryGetProperty("EnabledModules", out var modules) ||
+            modules.ValueKind != JsonValueKind.Array) return null;
+        var unknown = false;
+        foreach (var entry in modules.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.Object || !entry.TryGetProperty("Module", out var name) ||
+                name.ValueKind != JsonValueKind.String)
+                unknown = true;
+            else if (name.GetString() == module) return true;
+        }
+        return unknown ? null : false;
     }
 
     private static (bool? Enabled, bool? SubjectRight) AbsenceCapabilities(JsonElement account)

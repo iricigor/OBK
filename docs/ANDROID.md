@@ -108,6 +108,18 @@ Expand a row to see its counters. **All counters** / **Nonzero counters only**
 sits inline with the badges, wrapping as needed without a divider or dedicated
 button row. Controls retain 48 dp touch targets.
 
+## Events
+
+Choose **Events** in the drawer. Like Absences, the header has a hamburger
+menu, child/avatar selector inside search, and refresh; the footer shows when
+events were last downloaded. **Show all school events** and **Show past
+events** sit below the search; the info button explains which events concern
+the child. Month headings group the rows, which show the title, weekday and
+date, time or **All day**, and a date counter for events with several dates.
+Tap a row to open its details; back returns to the agenda. The options and
+search survive a language change and reset when opening a new Events page.
+See [school events](features/OFFLINE.md#school-events) for what is shown.
+
 ## Help and feedback
 
 ### Compact Settings
