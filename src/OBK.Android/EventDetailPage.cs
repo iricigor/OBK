@@ -1,5 +1,6 @@
 using OBK.Core;
 using OBK.Core.Localization;
+using OBK.AndroidApp.Localization;
 using Android.Content;
 using Android.Provider;
 
