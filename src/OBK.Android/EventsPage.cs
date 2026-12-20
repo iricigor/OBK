@@ -233,24 +233,41 @@ internal sealed class EventsPage : ContentPage
             SemanticProperties.SetDescription(typeIcon, row.Event.Type);
             title.Add(typeIcon);
         }
+        var metadata = new Grid
+        {
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)],
+            ColumnSpacing = row.TeacherInitialsText.Length > 0 ? 6 : 0
+        };
+        if (row.TeacherInitialsText.Length > 0)
+        {
+            var badge = new Border
+            {
+                Content = ReaderTheme.Metadata(new Label
+                {
+                    Text = row.TeacherInitialsText, FontSize = 12, MaximumWidthRequest = 110,
+                    LineBreakMode = LineBreakMode.WordWrap
+                }),
+                Padding = new Thickness(6, 1), StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = 8 },
+                VerticalOptions = LayoutOptions.Start
+            };
+            badge.SetAppTheme<Brush>(Border.StrokeProperty,
+                new SolidColorBrush(ReaderTheme.Stroke), new SolidColorBrush(ReaderTheme.DarkStroke));
+            metadata.Add(badge);
+        }
+        metadata.Add(ReaderTheme.Metadata(new Label
+        {
+            Text = string.Join(" \u00B7 ", new[] { row.DateText, row.Summary }.Where(text => text.Length > 0)),
+            FontSize = 12, LineBreakMode = LineBreakMode.WordWrap, VerticalOptions = LayoutOptions.Center
+        }), 1);
         var body = new VerticalStackLayout
         {
             Padding = new Thickness(12, 8), Spacing = 4,
             Children =
             {
-                title,
-                ReaderTheme.Metadata(new Label
-                {
-                    Text = string.Join(" \u00B7 ", new[] { row.DateText, row.Summary }.Where(text => text.Length > 0)),
-                    FontSize = 12, LineBreakMode = LineBreakMode.WordWrap
-                })
+                title, metadata
             }
         };
-        if (row.TeacherInitialsText.Length > 0)
-            body.Add(ReaderTheme.Metadata(new Label
-            {
-                Text = row.TeacherInitialsText, FontSize = 12, LineBreakMode = LineBreakMode.WordWrap
-            }));
         if (row.HasOwners) body.Add(Owners(row.Owners));
         body.InputTransparent = true;
         AutomationProperties.SetIsInAccessibleTree(body, false);

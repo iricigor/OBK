@@ -115,7 +115,7 @@ menu, child/avatar selector inside search, and refresh; the footer shows when
 events were last downloaded. **Show all school events** and **Show past
 events** sit on one row below the search; the info button explains which events
 concern the child. Month headings group the rows, which show the title, event
-type icon, teacher abbreviations or initials, weekday and date, time or
+type icon, a compact teacher badge beside the weekday/date and time, or
 **All day**, and a date counter for events with several dates. Tap a row to
 open its details; **Add to calendar** opens the Android calendar with the
 selected date and event details prefilled for review. OBK does not add the event
