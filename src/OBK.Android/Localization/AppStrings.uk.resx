@@ -708,4 +708,6 @@
   <data name="AbsencesBadgeMissed" xml:space="preserve"><value>пропущені</value></data>
   <data name="AbsencesNoNonzeroCounters" xml:space="preserve"><value>Усі лічильники нульові.</value></data>
   <data name="SettingsChildrenSync" xml:space="preserve"><value>Діти та синхронізація</value></data>
+  <data name="EventsAddToCalendar" xml:space="preserve"><value>Додати до календаря</value></data>
+  <data name="EventsCalendarUnavailable" xml:space="preserve"><value>Немає доступного календаря для додавання цієї події.</value></data>
 </root>

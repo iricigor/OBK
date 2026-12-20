@@ -907,8 +907,10 @@ public sealed class PresentationTests
                         Assert.Equal("Class trip to the botanical garden", ((TextBlock)eventsView.FindName("EventTitle")).Text);
                         Assert.Equal("Meet at the main entrance.\nBring a snack and a raincoat.",
                             ((TextBlock)eventsView.FindName("EventDescription")).Text);
-                        Assert.Equal(["School event", "1. A", "Eva Svobodova"],
-                            ((ItemsControl)eventsView.FindName("EventFields")).Items.Cast<EventField>().Take(3).Select(field => field.Value));
+                        Assert.Equal(["1. A", "Eva Svobodova"],
+                            ((ItemsControl)eventsView.FindName("EventFields")).Items.Cast<EventField>().Take(2).Select(field => field.Value));
+                        Assert.Contains(Within<TextBlock>((Border)eventsView.FindName("EventDetails")), text =>
+                            text.IsVisible && AutomationProperties.GetName(text) == "School event");
                         var eventOwner = Assert.Single(events.Rows[0].Owners);
                         Assert.True(eventOwner.Concerns);
                         var tripItem = Item(eventList, events.Rows[0]);
