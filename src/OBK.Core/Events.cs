@@ -11,6 +11,10 @@ public sealed record SchoolEventTime(bool WholeDay, DateTimeOffset Start, DateTi
 {
     [JsonIgnore] public DateOnly StartDate => DateOnly.FromDateTime(Start.DateTime);
     [JsonIgnore] public DateOnly LastDate => DateOnly.FromDateTime((End > Start ? End : Start).DateTime);
+    [JsonIgnore] public DateTimeOffset CalendarStart => WholeDay
+        ? new(StartDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) : Start;
+    [JsonIgnore] public DateTimeOffset CalendarEnd => WholeDay
+        ? new(LastDate.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) : End;
 }
 
 /// <summary>
@@ -111,9 +115,8 @@ public sealed record EventArchive(EventRefreshStatus Status, EventSnapshot? Snap
         if (item.TryGetProperty(sets, out var groups) && groups.ValueKind == JsonValueKind.Array)
             foreach (var reference in groups.EnumerateArray())
                 if (reference.ValueKind == JsonValueKind.Object)
-                    labels.Add(new[] { "Name", "Abbrev" }.Select(key =>
-                        reference.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
-                            ? value.GetString()!.Trim() : "").FirstOrDefault(Meaningful) ?? "");
+                    labels.Add(new[] { "Name", "Abbrev" }.Select(key => ReferenceText(reference, key))
+                        .FirstOrDefault(Meaningful) ?? "");
         return labels.Where(Meaningful).Distinct(StringComparer.Ordinal).ToArray();
     }
 
@@ -121,18 +124,23 @@ public sealed record EventArchive(EventRefreshStatus Status, EventSnapshot? Snap
     private static string Reference(JsonElement reference) =>
         new[] { Text(reference, "Name").Trim(), Text(reference, "Abbrev").Trim() }.FirstOrDefault(Meaningful) ?? "";
 
+    private static string ReferenceText(JsonElement reference, string key) =>
+        reference.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()!.Trim() : "";
+
     private static IReadOnlyList<string> TeacherInitials(JsonElement item)
     {
-        var results = new List<(string Name, string Initials)>();
+        var results = new List<string>();
+        var seen = new HashSet<(string Id, string Name, string Initials)>();
         void AddTeacher(JsonElement teacher)
         {
-            var name = Text(teacher, "Name").Trim();
-            var abbreviation = Text(teacher, "Abbrev").Trim();
+            var id = ReferenceText(teacher, "Id");
+            var name = ReferenceText(teacher, "Name");
+            var abbreviation = ReferenceText(teacher, "Abbrev");
             var initials = Meaningful(abbreviation) ? abbreviation : Initials(name);
-            var identity = Meaningful(name) ? name : initials;
-            if (Meaningful(initials) && !results.Any(existing =>
-                string.Equals(existing.Name, identity, StringComparison.Ordinal)))
-                results.Add((identity, initials));
+            var identity = id.Length > 0 ? (id, "", "") : ("", name, initials);
+            if (Meaningful(initials) && seen.Add(identity))
+                results.Add(initials);
         }
         if (item.TryGetProperty("Teachers", out var list) && list.ValueKind != JsonValueKind.Null)
         {
@@ -144,7 +152,7 @@ public sealed record EventArchive(EventRefreshStatus Status, EventSnapshot? Snap
         if (item.TryGetProperty("TeacherSets", out var groups) && groups.ValueKind == JsonValueKind.Array)
             foreach (var teacher in groups.EnumerateArray())
                 if (teacher.ValueKind == JsonValueKind.Object) AddTeacher(teacher);
-        return results.Select(teacher => teacher.Initials).ToArray();
+        return results;
     }
 
     private static string Initials(string name) => string.Concat(name.Split(
@@ -256,7 +264,8 @@ public sealed record EventAgendaRow(string Key, SchoolEvent Event, SchoolEventTi
     internal string SearchText => MessageInsights.Fold(string.Join('\n', new[]
         {
             Title, Description, Event.Type, Event.Note, DateText, Time is null ? "" : MessageInsights.DateSearchText(Time.Start)
-        }.Concat(Event.Classes).Concat(Event.Teachers).Concat(Event.Rooms).Concat(Owners.Select(owner => owner.Name))));
+        }.Concat(Event.Classes).Concat(Event.Teachers).Concat(TeacherInitials).Concat(Event.Rooms)
+        .Concat(Owners.Select(owner => owner.Name))));
 
     private static string Initials(string name) => string.Concat(name.Split(
         [' ', ',', '.', '-', '\'', '’'], StringSplitOptions.RemoveEmptyEntries)

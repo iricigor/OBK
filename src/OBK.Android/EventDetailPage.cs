@@ -78,14 +78,10 @@ internal sealed class EventDetailPage : ContentPage
     private async Task AddToCalendarAsync()
     {
         if (row.Time is not { } time) return;
-        var end = time.WholeDay
-            ? new DateTimeOffset(time.LastDate.AddDays(1).ToDateTime(TimeOnly.MinValue), time.End.Offset)
-                .ToUnixTimeMilliseconds()
-            : time.End.ToUnixTimeMilliseconds();
         using var intent = new Intent(Intent.ActionInsert);
         intent.SetData(CalendarContract.Events.ContentUri);
-        intent.PutExtra(CalendarContract.ExtraEventBeginTime, time.Start.ToUnixTimeMilliseconds());
-        intent.PutExtra(CalendarContract.ExtraEventEndTime, end);
+        intent.PutExtra(CalendarContract.ExtraEventBeginTime, time.CalendarStart.ToUnixTimeMilliseconds());
+        intent.PutExtra(CalendarContract.ExtraEventEndTime, time.CalendarEnd.ToUnixTimeMilliseconds());
         intent.PutExtra(CalendarContract.ExtraEventAllDay, time.WholeDay);
         intent.PutExtra(CalendarContract.Events.InterfaceConsts.Title, row.Title);
         intent.PutExtra(CalendarContract.Events.InterfaceConsts.Description, row.Description);

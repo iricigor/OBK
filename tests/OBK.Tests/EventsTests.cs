@@ -109,6 +109,69 @@ public sealed class EventsTests : IDisposable
     }
 
     [Theory]
+    [InlineData("""[{"Name":42,"Abbrev":"AB"},{"Name":"Jane Doe","Abbrev":false},{"Name":[],"Abbrev":{}},null,42]""", "AB", "JD")]
+    [InlineData("""[{"Id":"T1","Name":"Alex Smith","Abbrev":"AS"},{"Id":"T2","Name":"Alex Smith","Abbrev":"AX"},{"Id":"T1","Name":"Alex Smith","Abbrev":"AS"}]""", "AS", "AX")]
+    [InlineData("""[{"Name":"Alex Smith","Abbrev":"AS"},{"Name":"Alex Smith","Abbrev":"AX"},{"Name":"Alex Smith","Abbrev":"AS"}]""", "AS", "AX")]
+    public async Task TeacherSetsAreBestEffortAndPreserveDistinctOrganizers(string teachers, string first, string second)
+    {
+        var body = $$"""{"Events":[{"Id":"A","TeacherSets":{{teachers}}}]}""";
+        var store = new LocalStore(database);
+        using var school = new SchoolHandler(Supported, _ => (HttpStatusCode.OK, body));
+        await Refresh(store, school, School, "alex");
+        var archive = store.LoadEvents(School, "alex")!;
+        Assert.Equal(EventRefreshStatus.Downloaded, archive.Status);
+        Assert.Equal([first, second], Assert.Single(archive.Snapshot!.Events).TeacherInitials);
+    }
+
+    [Fact]
+    public async Task DirectTeachersWithTheSameNameKeepDistinctIdsAndAbbreviations()
+    {
+        var body = """
+            {"Events":[{"Id":"A","Teachers":[
+              {"Id":"T1","Name":"Alex Smith","Abbrev":"AS"},
+              {"Id":"T2","Name":"Alex Smith","Abbrev":"AX"},
+              {"Name":"Alex Smith","Abbrev":"AY"},
+              {"Name":"Alex Smith","Abbrev":"AZ"}],
+              "TeacherSets":[{"Id":"T1","Name":"Alex Smith","Abbrev":"AS"}]}]}
+            """;
+        var store = new LocalStore(database);
+        using var school = new SchoolHandler(Supported, _ => (HttpStatusCode.OK, body));
+        await Refresh(store, school, School, "alex");
+        Assert.Equal(["AS", "AX", "AY", "AZ"],
+            Assert.Single(store.LoadEvents(School, "alex")!.Snapshot!.Events).TeacherInitials);
+    }
+
+    [Theory]
+    [InlineData(1, 22)]
+    [InlineData(-8, 24)]
+    public void AllDayCalendarBoundariesUseLocalDatesAtUtcMidnight(int offsetHours, int endDay)
+    {
+        var offset = TimeSpan.FromHours(offsetHours);
+        var time = new SchoolEventTime(true, new(2026, 12, 22, 0, 0, 0, offset),
+            new(2026, 12, endDay, 23, 59, 0, offset));
+        Assert.Equal(new DateTimeOffset(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), time.CalendarStart);
+        Assert.Equal(new DateTimeOffset(2026, 12, endDay + 1, 0, 0, 0, TimeSpan.Zero), time.CalendarEnd);
+        Assert.Equal(TimeSpan.Zero, time.CalendarStart.Offset);
+        Assert.Equal(TimeSpan.Zero, time.CalendarEnd.Offset);
+        var timed = time with { WholeDay = false };
+        Assert.Equal(time.Start, timed.CalendarStart);
+        Assert.Equal(time.End, timed.CalendarEnd);
+        Assert.Equal(offset, timed.CalendarStart.Offset);
+    }
+
+    [Theory]
+    [InlineData("nv")]
+    [InlineData("JD")]
+    public async Task AgendaSearchIncludesPublishedTeacherLabels(string search)
+    {
+        var store = new LocalStore(database);
+        using var school = new SchoolHandler(Supported, path => (HttpStatusCode.OK, path.EndsWith("/my") ? Mine : All));
+        await Refresh(store, school, School, "alex");
+        var agenda = EventAgenda.Build(ChildEvents.Load(store, [new(School, "alex")]), false, false, search, Today);
+        Assert.Equal("CLASS1", Assert.Single(agenda.Rows).Event.Id);
+    }
+
+    [Theory]
     [InlineData("""{"Events":null}""")]
     [InlineData("""{"Events":[{"Title":"No identifier"}]}""")]
     [InlineData("""{"Events":[{"Id":"A","Times":{}}]}""")]

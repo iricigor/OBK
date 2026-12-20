@@ -119,7 +119,9 @@ type icon, teacher abbreviations or initials, weekday and date, time or
 **All day**, and a date counter for events with several dates. Tap a row to
 open its details; **Add to calendar** opens the Android calendar with the
 selected date and event details prefilled for review. OBK does not add the event
-without confirmation. Back returns to the agenda. The options and search
+without confirmation. All-day exports preserve the school's calendar dates;
+timed events preserve their original instants. Search also matches the displayed
+teacher abbreviations or initials. Back returns to the agenda. The options and search
 survive a language change and reset when opening a new Events page.
 See [school events](features/OFFLINE.md#school-events) for what is shown.
 
