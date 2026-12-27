@@ -1,3 +1,7 @@
+#if Ver < EncodeVer(6,7,4)
+  #error Inno Setup 6.7.4 or later is required.
+#endif
+
 #ifndef AppVersion
   #error AppVersion must be supplied by the build script.
 #endif
@@ -25,7 +29,7 @@ Compression=lzma2/fast
 Compression=lzma2
 #endif
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern dynamic
 SetupIconFile=..\src\OBK.App\Assets\OBK.ico
 UninstallDisplayIcon={app}\OBK.exe
 SetupLogging=yes

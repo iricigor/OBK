@@ -2130,8 +2130,10 @@ displaying a fabricated timestamp. Android and PR/test-specific labels are
 outside this feature's scope.
 
 Development runs from source using the .NET command above.
-To build an installer, install the .NET 10 SDK and Inno Setup 6
-(6.3 or later). From the repository root:
+To build an installer, install the .NET 10 SDK and Inno Setup **6.7.4 or later**.
+Older compilers are rejected by the installer script. The installer follows
+Windows' light/dark appearance and retains OBK's existing app icon.
+From the repository root:
 
 ```powershell
 dotnet test .\tests\OBK.Tests\OBK.Tests.csproj -c Release
@@ -2141,6 +2143,13 @@ dotnet test .\tests\OBK.Tests\OBK.Tests.csproj -c Release
 
 For a non-default compiler location, pass `-Iscc "C:\path\to\ISCC.exe"` to the
 build script. Build output is under `dist`, which is not committed.
+CI downloads Inno Setup **6.7.4** from its official GitHub release, verifies the
+pinned SHA-256 checksum before installing it portably in the runner's temporary
+directory, and explicitly passes that compiler to the build script rather than
+using the runner's preinstalled version. Compiler upgrades require updating both
+the download URL and checksum in `.github\workflows\windows-build.yml`.
+This checksum verification does not sign OBK or remove SmartScreen warnings;
+the existing optional SignPath signing flow is unchanged.
 The script uses `dotnet publish -c Release -r win-x64 --self-contained true`.
 The published app, README, MIT license, code signing policy, and dependency
 license texts are packaged; Python

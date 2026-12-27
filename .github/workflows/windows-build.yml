@@ -124,12 +124,30 @@ jobs:
           $files = @('OBK.exe', 'OBK.dll', 'OBK.Core.dll') | ForEach-Object { Join-Path '.\dist\signed-application' $_ }
           .\packaging\verify_signatures.ps1 -Files $files -Version "$env:APP_VERSION" -CertificateThumbprint "$env:SIGNPATH_CERTIFICATE_THUMBPRINT"
           $files | ForEach-Object { Copy-Item -LiteralPath $_ -Destination '.\dist\stage' -Force }
-      - name: Build installer with the runner's Inno Setup 6
+      - name: Install pinned Inno Setup
+        env:
+          INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe
+          INNO_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+          Invoke-WebRequest -Uri $env:INNO_URL -OutFile $setup
+          $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $env:INNO_SHA256) { throw "Inno Setup SHA-256 mismatch: $hash" }
+          $dir = Join-Path $env:RUNNER_TEMP 'obk-inno-setup'
+          $installed = Start-Process -FilePath $setup -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/PORTABLE=1', '/NOICONS', "/DIR=`"$dir`""
+          ) -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "Installing Inno Setup failed ($($installed.ExitCode))." }
+          $compiler = Join-Path $dir 'ISCC.exe'
+          if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) { throw "Inno Setup compiler not found: $compiler" }
+          "OBK_ISCC=$compiler" >> $env:GITHUB_ENV
+      - name: Build installer with pinned Inno Setup
         env:
           APP_VERSION: ${{ inputs.version }}
           FAST_COMPRESSION: ${{ inputs.fast-compression }}
           SIGN_RELEASE: ${{ inputs.sign-release }}
-        run: .\packaging\build_installer.ps1 -Version "$env:APP_VERSION" -LocalBuild:$false -FastCompression:($env:FAST_COMPRESSION -eq 'true') -CompilePreparedStage:($env:SIGN_RELEASE -eq 'true')
+        run: .\packaging\build_installer.ps1 -Version "$env:APP_VERSION" -Iscc "$env:OBK_ISCC" -LocalBuild:$false -FastCompression:($env:FAST_COMPRESSION -eq 'true') -CompilePreparedStage:($env:SIGN_RELEASE -eq 'true')
       - name: Upload unsigned installer containing signed OBK binaries
         if: inputs.sign-release
         id: unsigned-installer
